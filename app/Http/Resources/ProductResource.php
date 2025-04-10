@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ProductResource extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'business_id' => $this->business_id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'price' => $this->price,
+            'discount_price' => $this->discount_price,
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'business' => $this->business ? [
+                'id' => $this->business->id,
+                'name' => $this->business->name
+            ] : null
+        ];
+    }
+}
