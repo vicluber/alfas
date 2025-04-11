@@ -23,7 +23,7 @@ class AdminUserSeeder extends Seeder
         User::create([
             'person_id' => $adminPerson->id,
             'username' => 'administrator',
-            'email' => 'admin@alphas.com',
+            'email' => 'admin@alfas.com',
             'password' => Hash::make('adminpassword'),
             'role' => 'admin'
         ]);

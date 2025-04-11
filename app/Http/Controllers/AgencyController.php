@@ -48,6 +48,6 @@ class AgencyController extends Controller
 
     public function createPlanSale()
     {
-        return response()->json(['message' => 'Alphas Plan sale created successfully']);
+        return response()->json(['message' => 'Alfas Plan sale created successfully']);
     }
 }

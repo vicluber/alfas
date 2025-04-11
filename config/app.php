@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Alphas'),
+    'name' => env('APP_NAME', 'Alfas'),
 
     /*
     |--------------------------------------------------------------------------
@@ -55,7 +55,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'https://alphas.ddev.site/'),
+    'url' => env('APP_URL', 'https://alfas.ddev.site/'),
 
     'asset_url' => env('ASSET_URL'),
 
