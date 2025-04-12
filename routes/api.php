@@ -53,6 +53,8 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('agencies', AgencyController::class);
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
+		Route::apiResource('purchases', PurchaseController::class);
+
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:sales_agent')->group(function () {

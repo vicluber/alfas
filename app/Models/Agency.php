@@ -11,10 +11,6 @@ class Agency extends Model
 
     protected $fillable = ['name'];
 
-    public function users()
-    {
-        return $this->hasMany(User::class);
-    }
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
