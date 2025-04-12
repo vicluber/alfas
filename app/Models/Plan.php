@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Plan extends Model
 {
@@ -14,6 +14,7 @@ class Plan extends Model
         'invoice_id',
         'starting_date',
         'ending_date',
+        'city_id', // Make sure this is fillable if you want mass assignment
     ];
 
     public function user()
@@ -24,5 +25,10 @@ class Plan extends Model
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
     }
 }
