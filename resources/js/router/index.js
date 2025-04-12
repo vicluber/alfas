@@ -75,7 +75,7 @@ router.beforeEach(async (to, from, next) => {
     return next('/')
   }
 
-  if (to.path === '/sales' && userStore.role !== 'sales_agent') {
+  if (to.path === '/sales' && userStore.role !== 'agency') {
     return next('/')
   }
 

@@ -1,6 +1,6 @@
 <template>
   <div class="row justify-content-center align-items-center" style="min-height: 10vh;">
-    <InvoiceSearch class="col-6" />\
+    <InvoiceSearch class="col-6" />
   </div>
   <div class="row justify-content-center">
     <div class="col-12 col-md-6 d-flex justify-content-center flex-wrap gap-4">

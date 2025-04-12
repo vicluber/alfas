@@ -15,7 +15,7 @@
   onMounted(() => {
     if (userStore.role === 'admin') {
       router.push('/admin')
-    } else if (userStore.role === 'sales_agent') {
+    } else if (userStore.role === 'agency') {
       router.push('/sales')
     } else {
       loading.value = false
