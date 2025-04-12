@@ -10,7 +10,9 @@ class Business extends Model
     use HasFactory;
 
     protected $fillable = [
-        'owner_id', 'name', 'location'
+        'name',
+        'location',
+        'city_id', // Make sure this is fillable if you want mass assignment
     ];
 
     public function people()
@@ -21,5 +23,10 @@ class Business extends Model
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
     }
 }
