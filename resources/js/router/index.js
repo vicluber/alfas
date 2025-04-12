@@ -3,10 +3,9 @@ import Index from '../components/Index.vue'
 import Login from '../components/views/Login.vue'
 import Register from '../components/views/Register.vue'
 import EmailConfirmation from '../components/views/EmailConfirmation.vue'
-import CreateSale from '../components/dashboards/sales-agent-components/CreateSale.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
 import SalesAgentDashboard from '@/js/components/dashboards/SalesAgent.vue'
-import UsersTable from '../components/dashboards/administrator-components/UsersTable.vue'
+import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '../components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '../components/dashboards/administrator-components/ProductsTable.vue'
 import api from '@/js/services/api'
@@ -24,9 +23,9 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       {
-        path: 'users-table',
+        path: 'people-table',
         components: {
-          admin: UsersTable
+          admin: PeopleTable
         }
       },
       {
