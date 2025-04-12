@@ -57,7 +57,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
 
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:sales_agent')->group(function () {
+Route::middleware('auth:sanctum', 'verified', 'role:agency')->group(function () {
     Route::post('/createPlanSale', [AgencyController::class, 'createPlanSale']);
     Route::get('/invoices/agency/{agency}', [\App\Http\Controllers\InvoiceController::class, 'getByAgency']);
 });
