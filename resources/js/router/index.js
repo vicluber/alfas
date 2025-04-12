@@ -71,18 +71,6 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  if (to.path === '/admin' && userStore.role !== 'admin') {
-    return next('/')
-  }
-
-  if (to.path === '/sales' && userStore.role !== 'agency') {
-    return next('/')
-  }
-
-  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
-    return next('/login')
-  }
-
   next()
 })
 
