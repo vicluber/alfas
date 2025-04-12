@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             ProductsSeeder::class,
             AgenciesSeeder::class,
             InvoiceSeeder::class,
+						CitySeeder::class,
             PlanSeeder::class
         ]);
     }
