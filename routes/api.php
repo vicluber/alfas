@@ -9,6 +9,7 @@ use App\Http\Controllers\AgencyController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\CityController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -54,7 +55,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
 		Route::apiResource('purchases', PurchaseController::class);
-
+		Route::apiResource('cities', CityController::class);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:agency')->group(function () {
