@@ -111,7 +111,6 @@ const loadTableData = async () => {
       throw new Error("Invalid API response format");
     }
     people.value = rawData;
-    console.log(people.value)
   } catch (error) {
     console.error("Error loading table data:", error);
   }
