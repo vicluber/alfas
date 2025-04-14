@@ -56,15 +56,19 @@ export default {
         return apiClient.get('/agencies');
     },
 
-		getAgencies() {
-			return apiClient.get('/agencies');
-		},
+    getAgencies() {
+        return apiClient.get('/agencies');
+    },
 
-		getCities() {
-			return apiClient.get('/cities');
-		},
+    getCities() {
+        return apiClient.get('/cities');
+    },
     // Agency user role enpoints
-
+    createPlanSale(saleForm) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/agency/createSale', saleForm);
+        });
+    },
     getInvoicesByAgency(agencyId) {
         return apiClient.get(`/invoices/agency/${agencyId}`);
     }    

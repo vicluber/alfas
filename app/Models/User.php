@@ -50,9 +50,4 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsTo(Person::class);
     }
-
-    public function business()
-    {
-        return $this->person->business;
-    }
 }
