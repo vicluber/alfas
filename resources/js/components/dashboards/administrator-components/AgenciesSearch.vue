@@ -2,8 +2,8 @@
   <SearchBar 
     placeholder="Buscar agencia por id o por nombre..."
     :option-label="option => `${option.id } - ${option.name}`"
-    :getApiRequest="api.getAgencies"
     :onItemSelect="onItemSelect"
+    :initialData="agencies"
   />
 </template>
 
@@ -12,6 +12,10 @@ import api from '@/js/services/api';
 import SearchBar from '@/js/components/common/SearchBar.vue';
 
 const emit = defineEmits(['select']);
+
+const { agencies } = defineProps({
+  agencies: { type: Object, required: true }
+});
 
 const onItemSelect = (e) => {
   const id = e.value.id
