@@ -56,7 +56,7 @@
     try {
       await api.login({ email: email.value, password: password.value });
       const userResponse = await api.getUser();
-      userStore.setUser(userResponse.data);
+      userStore.setUser(userResponse.data.data);
       router.push('/')
     } catch (err) {
       error.value = err.response?.data?.message || 'Login failed';

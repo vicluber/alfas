@@ -46,7 +46,7 @@ class AgencyController extends Controller
         return response()->json(['message' => 'Agency deleted successfully']);
     }
 
-    public function createPlanSale()
+    public function createSale()
     {
         return response()->json(['message' => 'Alfas Plan sale created successfully']);
     }

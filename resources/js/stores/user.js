@@ -6,22 +6,41 @@ export const useUserStore = defineStore('user', () => {
     const role = ref('');
     const isLoggedIn = ref(false);
 
+    const firstName = ref('');
+    const lastName = ref('');
+    const businessId = ref(null);
+    const agencyId = ref(null);
+
     function setUser(data) {
         user.value = data;
         role.value = data.role;
         isLoggedIn.value = true;
+
+        firstName.value = data.person?.first_name || '';
+        lastName.value = data.person?.last_name || '';
+        businessId.value = data.person?.business_id || null;
+        agencyId.value = data.person?.agency_id || null;
     }
 
     function clearUser() {
         user.value = null;
         role.value = '';
         isLoggedIn.value = false;
+
+        firstName.value = '';
+        lastName.value = '';
+        businessId.value = null;
+        agencyId.value = null;
     }
 
     return {
         user,
         role,
         isLoggedIn,
+        firstName,
+        lastName,
+        businessId,
+        agencyId,
         setUser,
         clearUser,
     };

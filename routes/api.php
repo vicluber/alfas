@@ -10,6 +10,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\CityController;
+use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -54,18 +55,17 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('agencies', AgencyController::class);
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
-		Route::apiResource('purchases', PurchaseController::class);
-		Route::apiResource('cities', CityController::class);
+    Route::apiResource('purchases', PurchaseController::class);
+    Route::apiResource('cities', CityController::class);
+    Route::apiResource('users', UserController::class);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:agency')->group(function () {
-    Route::post('/createPlanSale', [AgencyController::class, 'createPlanSale']);
+    Route::post('/agency/createSale', [AgencyController::class, 'createSale']);
     Route::get('/invoices/agency/{agency}', [\App\Http\Controllers\InvoiceController::class, 'getByAgency']);
 });
 
 Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
+    Route::get('/user', [UserController::class, 'me']);
 });
