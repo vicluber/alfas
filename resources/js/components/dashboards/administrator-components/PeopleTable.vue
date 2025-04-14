@@ -65,6 +65,8 @@
 <script setup>
 import { Button, Column, DataTable, Dialog, Tag } from 'primevue';
 import { onMounted, ref } from 'vue';
+import { yupResolver } from '@primevue/forms/resolvers/yup';
+import { resolver } from '@/js/validations/formValidations';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
@@ -89,6 +91,13 @@ const editDetails = async (data) => {
   visibleEditDetails.value = true;
 };
 
+const roles = [
+  { label: 'Admin', value: 'admin' },
+  { label: 'User', value: 'user' },
+  { label: 'Manager', value: 'manager' },
+  { label: 'Guest', value: 'guest' },
+];
+
 const getSeverity = (role) => {
   switch (role) {
     case 'admin':
@@ -101,6 +110,26 @@ const getSeverity = (role) => {
       return 'info';
   }
 };
+
+const onFormSubmit = (form) => {
+  console.log('Formulario enviado:', form)
+  if(!form.valid){
+    return;
+  }
+
+  const formValues = {};
+  for (const [key, state] of Object.entries(form.states)) {
+    formValues[key] = state.value;
+  }
+  console.log(formValues)
+  try{
+    // const saleResponse = api.createPlanSale(formValues);
+    console.log('Venta creada:', saleResponse);
+  }
+  catch (err){
+    console.error(err.respose?.data?.message);
+  }
+}
 
 const loadTableData = async () => {
   try {
