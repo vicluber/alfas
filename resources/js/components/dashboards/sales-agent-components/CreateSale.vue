@@ -129,22 +129,22 @@
       </div>
 
       <div class="row">
-        <FormField v-slot="$field" name="price" initialValue="" class="col-12 mb-3">
+        <FormField v-slot="$field" name="role" :initialValue="selectedPerson?.user?.role" class="col-12 mb-3">
           <FloatLabel variant="in">
-            <InputNumber 
-            name="price" 
-            inputId="in_label" 
-            mode="currency" 
-            currency="ARS" 
-            locale="en-AR" 
-            :min="0"
-            class="w-100"
+            <SelectButton 
+              name="role"
+              inputId="role_select"
+              :options="roles"
+              v-model="$form.role.value"
+              class="w-100"
             />
-          <label for="in_label">Precio</label>
-        </FloatLabel>
+            <label for="role_select">Rol</label>
+          </FloatLabel>
 
-        <Message v-if="$form.price?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.price.error?.message }}</Message>
-      </FormField>
+          <Message v-if="$form.role?.invalid" class="mt-3" severity="error" size="small" variant="simple">
+            {{ $form.role.error?.message }}
+          </Message>
+        </FormField>
       </div>
 
       <div class="row">
@@ -154,9 +154,8 @@
 </template>
 
 <script setup>
-
 import { Form, FormField } from '@primevue/forms';
-import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message } from 'primevue';
+import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, SelectButton } from 'primevue';
 import api from "@/js/services/api"
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
