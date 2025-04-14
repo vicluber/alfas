@@ -2,7 +2,7 @@
   <div class="container">
     <div class="row justify-content-center mb-3">
       <div class="col-6">
-        <AgenciesSearch @select="viewDetails" />
+        <AgenciesSearch :agencies="agencies" @select="viewDetails" />
       </div>
     </div>
     <div class="row">

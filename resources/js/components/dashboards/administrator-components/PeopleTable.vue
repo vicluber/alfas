@@ -2,7 +2,7 @@
   <div class="container">
     <div class="row justify-content-center mb-3">
       <div class="col-6">
-        <PeopleSearch @select="viewDetails" />
+        <PeopleSearch :people="people" @select="viewDetails" />
       </div>
     </div>
     <div class="row">
@@ -107,8 +107,8 @@ const loadTableData = async () => {
     if (!Array.isArray(rawData)) {
       throw new Error("Invalid API response format");
     }
-
     people.value = rawData;
+    console.log(people.value)
   } catch (error) {
     console.error("Error loading table data:", error);
   }
