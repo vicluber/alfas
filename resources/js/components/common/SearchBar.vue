@@ -32,7 +32,6 @@ const autoCompleteComponent = ref(null);
 const filtered = ref([]);
 const nodes = ref([]);
 
-// Maneja si initialData viene como array o como ref
 watch(
   () => (Array.isArray(props.initialData) ? props.initialData : props.initialData?.value),
   (newData) => {

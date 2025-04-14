@@ -54,7 +54,6 @@
       <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
       <p><strong>Rol:</strong> {{ selectedPerson?.user?.role }}</p>
     </div>
-
   </Dialog>
 
   <Dialog v-model:visible="visibleEditDetails" header="Editar Perona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
@@ -108,7 +107,6 @@ const loadTableData = async () => {
       throw new Error("Invalid API response format");
     }
     people.value = rawData;
-    console.log(people.value)
   } catch (error) {
     console.error("Error loading table data:", error);
   }
