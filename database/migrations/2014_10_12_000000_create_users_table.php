@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->string('email')->unique();
             $table->string('password');
             $table->timestamp('email_verified_at')->nullable();
-            $table->enum('role', ['admin', 'tourist', 'agency_user', 'host_user', 'business_owner', 'external_user']);
+            $table->enum('role', ['admin', 'tourist', 'agency_user', 'host_user', 'business_user', 'external_user']);
             $table->rememberToken();
             $table->timestamps();
 

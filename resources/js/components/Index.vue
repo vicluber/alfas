@@ -17,6 +17,10 @@
       router.push('/admin')
     } else if (userStore.role === 'agency_user') {
       router.push('/sales')
+    } else if (userStore.role === 'host_user') {
+      router.push('/host')
+    } else if (userStore.role === 'business_user') {
+      router.push('/business')
     } else {
       loading.value = false
     }

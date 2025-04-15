@@ -1,5 +1,5 @@
 <template>
-  <div class="container">
+  <div class="container-fluid">
     <div class="row justify-content-center mb-3">
       <div class="col-6">
         <PeopleSearch @select="viewDetails" />

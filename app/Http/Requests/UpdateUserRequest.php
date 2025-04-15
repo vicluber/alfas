@@ -26,7 +26,7 @@ class UpdateUserRequest extends FormRequest
             'username' => 'required|string|unique:users,username|max:50',
             'email' => 'required|email|unique:users,email|max:255',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,tourist,agency_user,host_user,business_owner'
+            'role' => 'required|in:admin,tourist,agency_user,host_user,business_user'
         ];
     }
 }

@@ -26,7 +26,9 @@ export default {
     },
 
     logout() {
-        return apiClient.post('/logout');
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/logout');
+        });
     },
 
     register(data) {
