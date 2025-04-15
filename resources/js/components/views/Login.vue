@@ -8,7 +8,7 @@
         <div :key="authMode">
           <div class="text-center pb-5">
             <img
-              src="@/assets/logo.png"
+              :src="logo"
               alt="Logo"
               :class="['logo mb-3', { 'logo-small': authMode !== 0 }]"
             />
@@ -107,7 +107,7 @@ import { useRouter } from 'vue-router';
 import InputText from 'primevue/inputtext';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
-
+import logo from '@/assets/logo.png';
 const email = ref('');
 const password = ref('');
 const confirmPassword = ref('');
