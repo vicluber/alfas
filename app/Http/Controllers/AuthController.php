@@ -20,7 +20,7 @@ class AuthController extends Controller
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
-            'role' => 'nullable|string|in:admin,tourist,agency_user,business_owner,external_user'
+            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_owner,external_user'
         ]);
 
         $person = Person::create([
