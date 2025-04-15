@@ -7,7 +7,7 @@
     @vite('resources/js/app.js')
 </head>
 <body style="height: 100vh;">
-    <div class="h-100 p-3" id="app">
+    <div class="h-100" id="app">
     </div>
 </body>
 </html>

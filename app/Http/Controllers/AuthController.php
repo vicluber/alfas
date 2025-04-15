@@ -20,7 +20,7 @@ class AuthController extends Controller
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
-            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_owner,external_user'
+            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user'
         ]);
 
         $person = Person::create([
@@ -84,6 +84,7 @@ class AuthController extends Controller
     
         return response()->json(['message' => 'Logged out successfully']);
     }
+
     
 
     // ESTE LOGIN EXISTE SOLO PARA RECORDAR QUE ASI SE HACE EL LOGIN EN SAFE/CLOSED ENVIROMENTS (LIKE SMARTPHONES)
@@ -113,5 +114,10 @@ class AuthController extends Controller
             'user' => $user,
         ]);
     }
+    public function tokenLogout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
 
+        return response()->json(['message' => 'Token revoked']);
+    }
 }

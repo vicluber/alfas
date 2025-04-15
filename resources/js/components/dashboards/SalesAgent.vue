@@ -1,5 +1,6 @@
 <template>
-  <div class="row justify-content-center align-items-center my-3">
+  <div class="p-3">
+    <div class="row justify-content-center align-items-center my-3">
     <InvoiceSearch class="col-6" />
   </div>
   <div class="row justify-content-center">
@@ -41,6 +42,7 @@
     <div class="col-12">
       <router-view name="salesAgent" />
     </div>
+  </div>
   </div>
 </template>
   
