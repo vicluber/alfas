@@ -6,7 +6,8 @@
     <title>Alfa ahorro inteligente</title>
     @vite('resources/js/app.js')
 </head>
-<body>
-    <div class="m-3" id="app"></div>
+<body style="height: 100vh;">
+    <div class="h-100 p-3" id="app">
+    </div>
 </body>
 </html>

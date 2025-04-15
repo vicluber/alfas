@@ -67,10 +67,10 @@ const reloadTableData = () => {
         <div class="text-xl font-bold">{{ tableName }}</div>
       </template>
 
-      <Column field="name" header="Name" expander style="width: 250px" />
-      <Column field="size" header="Price/Info" style="width: 150px" />
-      <Column field="type" header="Type" style="width: 150px" />
-      <Column style="width: 10rem">
+      <Column field="name" header="Name" expander />
+      <Column field="size" header="Price/Info" />
+      <Column field="type" header="Type" />
+      <Column>
         <template #body="{ node }">
           <div class="flex flex-wrap gap-2">
             <Button type="button" icon="pi pi-search" rounded @click="viewRowDetails(node)" />

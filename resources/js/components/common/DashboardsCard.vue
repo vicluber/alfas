@@ -1,6 +1,6 @@
 <template>
 
-  <Card style="width: 25rem; overflow: hidden">
+  <Card>
     <template #title>{{ title }}</template>
     <template #subtitle>{{ subtitle }}</template>
     <template #content>
