@@ -1,5 +1,5 @@
 <template>
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     <div class="row my-3">
       <h5 class="col-12">Datos del Cliente</h5>
     </div>

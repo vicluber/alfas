@@ -3,7 +3,7 @@
     <InvoiceSearch class="col-6" />
   </div>
   <div class="row justify-content-center">
-    <div class="col-12 col-md-4 d-flex justify-content-center flex-wrap gap-4 mb-3">
+    <div class="col-12 col-lg-4 gap-4 mb-3">
       <DashboardsCard
         title="Venta"
         subtitle="Cargador datos"
@@ -14,7 +14,7 @@
           <CreateSale />
       </DashboardsCard>
     </div>
-    <div class="col-12 col-md-4 d-flex justify-content-center flex-wrap gap-4 mb-3">
+    <div class="col-12 col-lg-4 gap-4 mb-3">
       <DashboardsCard
         title="Convenio"
         subtitle="Cargador datos"
@@ -25,7 +25,7 @@
           <CreateAccomodationAgreement />
       </DashboardsCard>
     </div>
-    <div class="col-12 col-md-4 d-flex justify-content-center flex-wrap gap-4">
+    <div class="col-12 col-lg-4 gap-4">
       <DashboardsCard
         title="Convenio sin fines de lucro"
         subtitle="Cargador datos"

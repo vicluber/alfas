@@ -1,5 +1,5 @@
 <template>
-    <div v-if="!userStore.isLoggedIn">
+    <div class="h-100" v-if="!userStore.isLoggedIn">
       <div class="text-center pt-5"><img src="@/assets/logo.png" alt="Logo" class="logo mb-3" width="150" /></div>
       <div class="container d-flex justify-content-center">
         <form @submit.prevent="login">
