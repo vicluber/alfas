@@ -7,6 +7,6 @@
     @vite('resources/js/app.js')
 </head>
 <body>
-    <div id="app"></div>
+    <div class="m-3" id="app"></div>
 </body>
 </html>
