@@ -13,7 +13,7 @@ const userStore = useUserStore()
 const router = useRouter()
 
 function handlePopState(event) {
-  alert('Botón atrás interceptado')
+  console.log('Going back')
 
   // Volvemos a inflar el historial para que no se cierre la app
   window.history.pushState(null, '', window.location.href)
