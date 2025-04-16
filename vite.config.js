@@ -20,5 +20,5 @@ export default defineConfig({
         outDir: 'public/build',
         emptyOutDir: true,
     },
-    base: process.env.APP_ENV === 'production' ? '/build/' : '/', // Forces correct base path
+    base: '/build/',
 });
