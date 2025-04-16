@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://alfas.ddev.site';
+const API_BASE_URL = 'https://alphas.onrender.com';
 
 // Axios instance
 const apiClient = axios.create({
