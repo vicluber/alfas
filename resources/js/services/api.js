@@ -9,7 +9,9 @@ const apiClient = axios.create({
         'Content-Type': 'application/json'
     }
 });
-
+console.log(API_BASE_URL)
+console.log(`${API_BASE_URL}/api`)
+console.log('ENV VARS:', import.meta.env);
 // CSRF protection (debe llamarse antes del login o cualquier POST)
 const getCsrfCookie = () => {
     return axios.get(`${API_BASE_URL}/sanctum/csrf-cookie`, {
