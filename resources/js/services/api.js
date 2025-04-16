@@ -1,8 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://alphas.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-// Axios instance
 const apiClient = axios.create({
     baseURL: `${API_BASE_URL}/api`,
     withCredentials: true,
@@ -58,20 +57,18 @@ export default {
         return apiClient.get('/agencies');
     },
 
-    getAgencies() {
-        return apiClient.get('/agencies');
-    },
-
     getCities() {
         return apiClient.get('/cities');
     },
-    // Agency user role enpoints
+
+    // Agency user role endpoints
     createPlanSale(saleForm) {
         return getCsrfCookie().then(() => {
             return apiClient.post('/agency/createSale', saleForm);
         });
     },
+
     getInvoicesByAgency(agencyId) {
         return apiClient.get(`/invoices/agency/${agencyId}`);
-    }    
+    }
 };
