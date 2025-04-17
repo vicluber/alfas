@@ -1,14 +1,26 @@
 FROM php:8.2-fpm
+
+# Aceptar variable del entorno como argumento en tiempo de build
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
 RUN apt-get update && apt-get install -y \
     nginx git unzip curl libpq-dev libpng-dev libonig-dev libxml2-dev nodejs npm \
     && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+
 WORKDIR /var/www
+
 COPY --from=composer:2.6 /usr/bin/composer /usr/bin/composer
 COPY . .
+
 RUN composer install --no-dev --optimize-autoloader
+
+# En este punto, la variable VITE_API_BASE_URL está disponible para Vite
 RUN npm install && npm run build
+
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache /var/www/public \
     && chmod -R 775 /var/www/storage /var/www/bootstrap/cache /var/www/public
+
 RUN echo 'server { \
     listen 80; \
     server_name localhost; \
@@ -27,5 +39,7 @@ RUN echo 'server { \
         deny all; \
     } \
 }' > /etc/nginx/sites-available/default
+
 EXPOSE 80
+
 CMD php artisan migrate:fresh --seed --force && service nginx restart && php-fpm
