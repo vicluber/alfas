@@ -17,7 +17,7 @@
 
           <Column header="Rol">
             <template #body="{ data }">
-                <Tag :value="data.user?.role ?? 'Sin usuario'" :severity="getSeverity(data.user?.role)" />
+                <Tag :value="getRoleLabel(data.user?.role) ?? 'Sin usuario'" :severity="getSeverity(data.user?.role)" />
             </template>
           </Column>
 
@@ -52,7 +52,7 @@
       <h5 class="mb-3">Informacion de Usuario</h5>
       <p><strong>ID Usuario:</strong> {{ selectedPerson?.user?.id }}</p>
       <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
-      <p><strong>Rol:</strong> {{ selectedPerson?.user?.role }}</p>
+      <p><strong>Rol:</strong> {{ getRoleLabel(selectedPerson?.user?.role) }}</p>
     </div>
   </Dialog>
 
@@ -68,6 +68,7 @@ import { onMounted, ref } from 'vue';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
+import { roles, getRoleLabel } from '../../../enums/roles';
 
 const people = ref(null)
 
