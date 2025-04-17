@@ -168,8 +168,8 @@ const {person} = defineProps({
 const roles = [
   { label: 'Admin', value: 'admin' },
   { label: 'User', value: 'user' },
-  { label: 'Manager', value: 'manager' },
-  { label: 'Guest', value: 'guest' },
+  { label: 'Bussiness', value: 'bussiness' },
+  { label: 'Agent', value: 'agent' },
 ];
 
 const onFormSubmit = (form) => {
