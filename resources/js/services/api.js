@@ -72,5 +72,10 @@ export default {
 
     getInvoicesByAgency(agencyId) {
         return apiClient.get(`/invoices/agency/${agencyId}`);
+    },
+
+    getPerson(personId) {
+      return apiClient.get(`/people/${personId}`);
     }
+    
 };

@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <div class="row justify-content-center mb-3">
       <div class="col-6">
-        <PeopleSearch @select="viewDetails" />
+        <PeopleSearch :people="people" @select="viewDetails" />
       </div>
     </div>
     <div class="row">
@@ -17,7 +17,7 @@
 
           <Column header="Rol">
             <template #body="{ data }">
-                <Tag :value="data.user?.role ?? 'Sin usuario'" :severity="getSeverity(data.user?.role)" />
+                <Tag :value="getRoleLabel(data.user?.role) ?? 'Sin usuario'" :severity="getSeverity(data.user?.role)" />
             </template>
           </Column>
 
@@ -43,7 +43,7 @@
   <Dialog v-model:visible="visibleDetails" header="Informacion personal" :draggable="false" :modal="true" :style="{ width: '30rem' }">
     <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
     <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
-    <p><strong>Fecha creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
+    <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
     <p><strong>CUIL:</strong> {{ selectedPerson?.tax_number }}</p>
     <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
 
@@ -52,22 +52,23 @@
       <h5 class="mb-3">Informacion de Usuario</h5>
       <p><strong>ID Usuario:</strong> {{ selectedPerson?.user?.id }}</p>
       <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
-      <p><strong>Rol:</strong> {{ selectedPerson?.user?.role }}</p>
+      <p><strong>Rol:</strong> {{ getRoleLabel(selectedPerson?.user?.role) }}</p>
     </div>
-
   </Dialog>
 
-  <Dialog v-model:visible="visibleEditDetails" header="Editar Perona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
-    componente de editar
+  <Dialog v-model:visible="visibleEditDetails" header="Editar Persona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
+    <EditPersonForm :person="selectedPerson.data" />
   </Dialog>
   
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Dialog, Select, Tag } from 'primevue';
+import { Button, Column, DataTable, Dialog, Tag } from 'primevue';
 import { onMounted, ref } from 'vue';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
+import EditPersonForm from './EditPersonForm.vue';
+import { roles, getRoleLabel } from '../../../enums/roles';
 
 const people = ref(null)
 
@@ -80,8 +81,11 @@ const viewDetails = (data) => {
   console.log(selectedPerson);
   visibleDetails.value = true;
 };
-const editDetails = (data) => {
-  selectedPerson.value = data;
+
+const editDetails = async (data) => {
+  const res = await api.getPerson(data.id)
+  
+  selectedPerson.value = res.data;
   console.log(selectedPerson);
   visibleEditDetails.value = true;
 };
@@ -107,7 +111,6 @@ const loadTableData = async () => {
     if (!Array.isArray(rawData)) {
       throw new Error("Invalid API response format");
     }
-
     people.value = rawData;
   } catch (error) {
     console.error("Error loading table data:", error);
@@ -115,6 +118,5 @@ const loadTableData = async () => {
 };
 
 onMounted(loadTableData);
-
 
 </script>

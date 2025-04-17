@@ -33,10 +33,9 @@
     <div class="row">
       <FormField v-slot="$field" name="taxNumber" initialValue="" class="col-12 mb-3">
         <FloatLabel variant="in">
-          <InputNumber 
+          <InputText 
             name="taxNumber" 
-            inputId="in_label" 
-            :min="0"
+            inputId="in_label"
             class="w-100"
           />
           <label for="in_label">CUIL</label>
@@ -211,7 +210,6 @@
 </template>
 
 <script setup>
-
 import { Form, FormField } from '@primevue/forms';
 import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
 import api from "@/js/services/api"

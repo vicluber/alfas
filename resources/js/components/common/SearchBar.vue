@@ -18,20 +18,31 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, watch } from 'vue';
 import { AutoComplete } from 'primevue';
 
-const { placeholder, optionLabel, getApiRequest, onItemSelect } = defineProps({
+const props = defineProps({
   placeholder: String,
   optionLabel: Function,
-  getApiRequest: Function,
+  initialData: { type: [Array, Object], required: true }, // puede venir como array o ref
   onItemSelect: Function,
 });
 
 const autoCompleteComponent = ref(null);
-
 const filtered = ref([]);
 const nodes = ref([]);
+
+watch(
+  () => (Array.isArray(props.initialData) ? props.initialData : props.initialData?.value),
+  (newData) => {
+    if (!Array.isArray(newData)) return;
+    nodes.value = newData.map(node => ({
+      ...node,
+      label: props.optionLabel(node),
+    }));
+  },
+  { immediate: true }
+);
 
 const onSearch = (event) => {
   const query = event.query?.toLowerCase() ?? '';
@@ -39,17 +50,4 @@ const onSearch = (event) => {
     item.label.toLowerCase().includes(query)
   );
 };
-
-onMounted(async () => {
-  try {
-    const res = await getApiRequest();
-    console.log(res);
-    nodes.value = res.data.data.map(node => ({
-      ...node,
-      label: optionLabel(node),
-    }));
-  } catch (e) {
-    console.error('Error fetching SearchBar:', e);
-  }
-});
 </script>
