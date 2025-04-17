@@ -128,8 +128,7 @@
           <FormField v-slot="$field" name="role" :initialValue="person?.user?.role" class="col-12 mb-3">
             <FloatLabel variant="in">
               <Select 
-                name="roleSelect" 
-                v-model="person.user.role"
+                name="role" 
                 :options="roles"
                 optionLabel="label"
                 optionValue="value"                  
