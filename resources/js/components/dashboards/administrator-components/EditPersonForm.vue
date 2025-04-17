@@ -10,68 +10,69 @@
         <FloatLabel variant="in">
           <InputText  
             name="id" 
-            inputId="in_label" 
+            inputId="inLabel" 
             class="w-100"
             :disabled="true"
           />
-          <label for="in_label">ID</label>
+          <label for="inLabel">ID</label>
         </FloatLabel>
         <Message v-if="$form.id?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
       </FormField>
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="first_name" :initialValue="person.first_name" class="col-12 col-md-6 mb-3">
+      <FormField v-slot="$field" name="firstName" :initialValue="person.first_name" class="col-12 col-md-6 mb-3">
         <FloatLabel variant="in">
           <InputText 
-            name="first_name" 
-            inputId="in_label" 
+            name="firstName" 
+            inputId="inLabel" 
             class="w-100"
           />
-          <label for="in_label">Nombre</label>
+          <label for="inLabel">Nombre</label>
         </FloatLabel>
-        <Message v-if="$form.first_name?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.first_name.error?.message }}</Message>
+        <Message v-if="$form.firstName?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.firstName.error?.message }}</Message>
       </FormField>
 
-      <FormField v-slot="$field" name="last_name" :initialValue="person.last_name" class="col-12 col-md-6 mb-3">
+      <FormField v-slot="$field" name="lastName" :initialValue="person.last_name" class="col-12 col-md-6 mb-3">
         <FloatLabel variant="in">
           <InputText 
-            name="last_name" 
-            inputId="in_label"
+            name="lastName" 
+            inputId="inLabel"
             class="w-100"
           />
-          <label for="in_label">Apellido</label>
+          <label for="inLabel">Apellido</label>
         </FloatLabel>
-        <Message v-if="$form.last_name?.invalid" class="mt-3"severity="error" size="small" variant="simple">{{ $form.last_name.error?.message }}</Message>
+        <Message v-if="$form.lastName?.invalid" class="mt-3"severity="error" size="small" variant="simple">{{ $form.lastName.error?.message }}</Message>
       </FormField>
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="create_at" :initialValue="person.created_at" class="col-12 mb-3">
+      <FormField v-slot="$field" name="createAt" :initialValue="person.created_at" class="col-12 mb-3">
         <FloatLabel variant="in">
           <InputText  
-            name="create_at" 
-            inputId="in_label" 
+            name="createAt" 
+            inputId="inLabel" 
             class="w-100"
             :disabled="true"
           />
-          <label for="in_label">Fecha de creacion</label>
+          <label for="inLabel">Fecha de creacion</label>
         </FloatLabel>
-        <Message v-if="$form.create_at?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.create_at.error?.message }}</Message>
+        <Message v-if="$form.createAt?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.createAt.error?.message }}</Message>
       </FormField>
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="tax_number" :initialValue="person.tax_number" class="col-12 mb-3">
+      <FormField v-slot="$field" name="taxNumber" :initialValue="person.tax_number" class="col-12 mb-3">
         <FloatLabel variant="in">
           <InputText  
-            name="tax_number" 
-            inputId="in_label" 
+            name="taxNumber" 
+            inputId="inLabel" 
+            :min="0"
             class="w-100"
           />
-          <label for="in_label">CUIL</label>
+          <label for="inLabel">CUIL</label>
         </FloatLabel>
-        <Message v-if="$form.tax_number?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.tax_number.error?.message }}</Message>
+        <Message v-if="$form.taxNumber?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.taxNumber.error?.message }}</Message>
       </FormField>
     </div>
 
@@ -81,10 +82,10 @@
         <FloatLabel variant="in">
           <InputText  
             name="address" 
-            inputId="in_label" 
+            inputId="inLabel" 
             class="w-100"
           />
-          <label for="in_label">Direccion</label>
+          <label for="inLabel">Direccion</label>
         </FloatLabel>
         <Message v-if="$form.address?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.address.error?.message }}</Message>
       </FormField>
@@ -95,17 +96,17 @@
       <h5 class="mb-3">Informacion de Usuario</h5>
       <div v-if="person?.user">
         <div class="row">
-          <FormField v-slot="$field" name="user_id" :initialValue="person?.user?.id" class="col-12 mb-3">
+          <FormField v-slot="$field" name="userId" :initialValue="person?.user?.id" class="col-12 mb-3">
             <FloatLabel variant="in">
               <InputText  
-                name="user_id" 
-                inputId="in_label" 
+                name="userId" 
+                inputId="inLabel" 
                 class="w-100"
                 :disabled="true"
               />
-              <label for="in_label">ID Usuario</label>
+              <label for="inLabel">ID Usuario</label>
             </FloatLabel>
-            <Message v-if="$form.user_id?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.user_id.error?.message }}</Message>
+            <Message v-if="$form.userId?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.userId.error?.message }}</Message>
           </FormField>
         </div>
 
@@ -114,10 +115,10 @@
             <FloatLabel variant="in">
               <InputText  
                 name="email" 
-                inputId="in_label" 
+                inputId="inLabel" 
                 class="w-100"
               />
-              <label for="in_label">Email</label>
+              <label for="inLabel">Email</label>
             </FloatLabel>
             <Message v-if="$form.email?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.email.error?.message }}</Message>
           </FormField>
@@ -127,7 +128,7 @@
           <FormField v-slot="$field" name="role" :initialValue="person?.user?.role" class="col-12 mb-3">
             <FloatLabel variant="in">
               <Select 
-                name="role" 
+                name="roleSelect" 
                 v-model="person.user.role"
                 :options="roles"
                 optionLabel="label"
@@ -136,7 +137,7 @@
                 fluid
               />
 
-              <label for="role_select">Rol</label>
+              <label for="roleSelect">Rol</label>
             </FloatLabel>
 
             <Message v-if="$form.role?.invalid" class="mt-3" severity="error" size="small" variant="simple">
@@ -161,16 +162,11 @@ import { Button, FloatLabel, Message, Select, InputText } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
 
+import { roles } from '@/js/enums/roles.js';
+
 const {person} = defineProps({
   person: { type: Object, required: true }
 });
-
-const roles = [
-  { label: 'Admin', value: 'admin' },
-  { label: 'User', value: 'user' },
-  { label: 'Bussiness', value: 'bussiness' },
-  { label: 'Agent', value: 'agent' },
-];
 
 const onFormSubmit = (form) => {
   console.log('Formulario enviado:', form)
@@ -182,7 +178,7 @@ const onFormSubmit = (form) => {
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
   }
-  console.log(formValues)
+  console.log('Valores formulario:', formValues)
   try{
     // const saleResponse = api.createPlanSale(formValues);
     console.log('Venta creada:', saleResponse);
