@@ -1,6 +1,12 @@
 import * as yup from 'yup';
 
 export const resolver = yup.object({
+
+  role: yup
+    .string()
+    .oneOf(['admin', 'user', 'bussiness', 'agent'])
+    .required('El rol es obligatorio'),
+
   email: yup
     .string()
     .email('Email no es valido')
@@ -21,6 +27,11 @@ export const resolver = yup.object({
     .positive()
     .typeError('El precio es obligatorio')
     .required('El precio es obligatorio'),
+
+  address: yup
+    .string()
+    .max(20, 'Máximo 20 caracteres')
+    .required('La direccion es obligatorio'),
 
   taxNumber: yup
     .number()
