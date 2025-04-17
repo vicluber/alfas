@@ -166,6 +166,12 @@
     </div>
 
     <div class="row">
+      <div class="col-12 mt-0 mb-3">
+        <CitiesSelect v-model="selectedCity" />
+      </div>
+    </div>
+
+    <div class="row">
       <h5 class="col-12 mt-0 mb-3">Datos de factura</h5>
     </div>
 
