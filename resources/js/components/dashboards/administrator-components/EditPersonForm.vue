@@ -129,7 +129,7 @@
             <FloatLabel variant="in">
               <Select 
                 name="role" 
-                :options="roles"
+                :options="Object.values(roles)"
                 optionLabel="label"
                 optionValue="value"                  
                 placeholder="Seleccionar un rol"

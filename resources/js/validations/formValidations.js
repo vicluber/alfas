@@ -5,7 +5,7 @@ export const resolver = yup.object({
 
   role: yup
     .string()
-    .oneOf(roles.map(r => r.value), 'El rol es obligatorio')
+    .oneOf(Object.values(roles).map(r => r.value), 'El rol es obligatorio')
     .required('El rol es obligatorio'),
 
   email: yup
