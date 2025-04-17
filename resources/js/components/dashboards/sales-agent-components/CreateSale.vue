@@ -148,6 +148,12 @@
     </div>
 
     <div class="row">
+      <div class="col-12 mt-0 mb-3">
+        <CitiesSelect v-model="selectedCity" />
+      </div>
+    </div>
+
+    <div class="row">
       <h5 class="col-12 mt-0 mb-3">Datos de factura</h5>
     </div>
 
@@ -212,6 +218,8 @@ import api from "@/js/services/api"
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
 import { ref } from 'vue';
+import CitiesSelect from '@/js/components/common/CitiesSelect.vue'
+
 const toast = useToast();
 const fileupload = ref();
 const today = new Date();
@@ -219,11 +227,15 @@ const upload = () => {
   fileupload.value.upload();
 };
 
+const selectedCity = ref(null)
+
 const onUpload = () => {
   toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
 };
 const onFormSubmit = (form) => {
   console.log('Formulario enviado:', form)
+  console.log('Ciudad seleccionada:', selectedCity)
+
   if(!form.valid){
     return;
   }
