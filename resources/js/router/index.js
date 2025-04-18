@@ -70,7 +70,7 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
 
-  if (to.path === '/login' || to.path === '/register') {
+  if (to.path === '/' || to.path === '/login' || to.path === '/register' ) {
     return next()
   }
 
