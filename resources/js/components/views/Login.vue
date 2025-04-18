@@ -11,31 +11,32 @@
 				</div>
 				<!-- Login Form -->
 				<div>
-					<div class="container d-flex justify-content-center">
-						<form @submit.prevent="login">
-							<h1 class="h3 mb-3 fw-normal text-white">Bienvenido de nuevo!</h1>
+					<div class="container">
+						<div class="row justify-content-center">
+							<div class="col-9">
+								<form @submit.prevent="login">
+									<h1 class="h3 mb-3 fw-normal text-white">Bienvenido de nuevo!</h1>
 
-							<div class="form-floating mb-3">
-								<InputText v-model="email" type="email" class="form-control bg-white" id="floatingInput"
-									placeholder="name@example.com" />
-								<label for="floatingInput">Email address</label>
+									<div class="form-floating mb-3">
+										<InputText v-model="email" type="email" class="form-control bg-white" id="floatingInput"
+											placeholder="name@example.com" />
+										<label for="floatingInput">Email address</label>
+									</div>
+
+									<div class="form-floating mb-3">
+										<InputText v-model="password" type="password" class="form-control bg-white" id="floatingPassword"
+											placeholder="Password" />
+										<label for="floatingPassword">Password</label>
+									</div>
+									<button class="w-100 btn btn-lg btn-primary fw-bolder" type="submit">Ingresar</button>
+									<p class="text-muted text-center">© 2017–2021</p>
+									<div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
+								</form>
+								<div class="mt-3">
+									<button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
+								</div>
 							</div>
-
-							<div class="form-floating mb-3">
-								<InputText v-model="password" type="password" class="form-control bg-white" id="floatingPassword"
-									placeholder="Password" />
-								<label for="floatingPassword">Password</label>
-							</div>
-
-							<button class="w-100 btn btn-lg btn-primary fw-bolder" type="submit">Ingresar</button>
-
-							<div class="mt-3">
-								<button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
-							</div>
-
-							<p class="text-muted text-center">© 2017–2021</p>
-							<div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
-						</form>
+						</div>
 					</div>
 				</div>
 			</div>
