@@ -18,7 +18,7 @@
       </div>
       <div class="row">
         <div class="col-12">
-          <router-view name="salesAgent" />
+          <router-view name="Agency" />
         </div>
       </div>
     </div>
@@ -26,9 +26,9 @@
     
   <script setup>
   import InvoiceSearch from '../common/InvoiceSearch.vue';
-  import CreateSale from './sales-agent-components/CreateSale.vue';
+  import CreateSale from './agency-components/CreateSale.vue';
   import DashboardsCard from '../common/DashboardsCard.vue';
-  import CreateAccomodationAgreement from './sales-agent-components/CreateAccomodationAgreement.vue';
-  import CreateNonProfitableAgreemen from './sales-agent-components/CreateNonProfitableAgreement.vue';
+  import CreateAccomodationAgreement from './agency-components/CreateAccomodationAgreement.vue';
+  import CreateNonProfitableAgreemen from './agency-components/CreateNonProfitableAgreement.vue';
   </script>
     

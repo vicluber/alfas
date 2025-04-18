@@ -1,9 +1,17 @@
 import * as yup from 'yup';
+import { roles } from '../enums/roles';
 
 export const resolver = yup.object({
+
+  role: yup
+    .string()
+    .oneOf(Object.values(roles).map(r => r.value), 'El rol es obligatorio')
+    .required('El rol es obligatorio'),
+
   email: yup
     .string()
     .email('Email no es valido')
+    .matches(/\.[a-zA-Z]{2,}$/, 'Email no es valido')
     .required('El email es obligatorio'),
 
   firstName: yup
@@ -22,10 +30,15 @@ export const resolver = yup.object({
     .typeError('El precio es obligatorio')
     .required('El precio es obligatorio'),
 
+  address: yup
+    .string()
+    .max(20, 'Máximo 20 caracteres')
+    .required('La direccion es obligatorio'),
+
   taxNumber: yup
-    .number()
-    .positive()
+    .string()
     .typeError('El CUIL es obligatorio')
+    .max(20, 'Máximo 20 caracteres')
     .required('El CUIL es obligatorio'),
 
   postalCode: yup

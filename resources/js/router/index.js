@@ -4,7 +4,7 @@ import Login from '../components/views/Login.vue'
 import Register from '../components/views/Register.vue'
 import EmailConfirmation from '../components/views/EmailConfirmation.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
-import SalesAgentDashboard from '@/js/components/dashboards/SalesAgent.vue'
+import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
 import HostDashboard from '@/js/components/dashboards/Host.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
@@ -47,7 +47,7 @@ const routes = [
 
   {
     path: '/sales',
-    component: SalesAgentDashboard,
+    component: AgencyDashboard,
     meta: { requiresAuth: true },
   },
   {

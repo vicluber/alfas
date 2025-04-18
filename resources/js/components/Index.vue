@@ -1,5 +1,5 @@
 <template>
-	<div class="d-flex flex-column justify-content-center align-items-center min-vh-100" v-if="!userStore.isLoggedIn">
+<div class="d-flex flex-column justify-content-center align-items-center min-vh-100" v-if="!userStore.isLoggedIn">
 		<div>
 
 
@@ -24,38 +24,34 @@
 			</transition>
 		</div>
 	</div>
-</template>
+  </template>
+  
+  <script setup>
+  import { useUserStore } from '@/js/stores/user'
+  import { onMounted, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
-<script setup>
-import { useUserStore } from '@/js/stores/user'
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import logo from '@/assets/logo.png';
-const userStore = useUserStore()
-const router = useRouter()
-const loading = ref(true)
+  import { roles } from '@/js/enums/roles.js'
+  
+  const userStore = useUserStore()
+  const router = useRouter()
+  const loading = ref(true)
+  
+  onMounted(() => {
+    if (userStore.role === roles.admin.value) {
+      router.push('/admin')
+    } else if (userStore.role === roles.agency.value) {
+      router.push('/sales')
+    } else if (userStore.role === roles.host_user.value) {
+      router.push('/host')
+    } else if (userStore.role === roles.business_user.value) {
+      router.push('/business')
+    } else {
+      loading.value = false
+    }
+  })
+  </script>
 
-function showLogin() {
-	router.push('/login')
-}
-function showRegister() {
-	router.push('/register')
-}
-
-onMounted(() => {
-	if (userStore.role === 'admin') {
-		router.push('/admin')
-	} else if (userStore.role === 'agency_user') {
-		router.push('/sales')
-	} else if (userStore.role === 'host_user') {
-		router.push('/host')
-	} else if (userStore.role === 'business_user') {
-		router.push('/business')
-	} else {
-		loading.value = false
-	}
-})
-</script>
 <style scoped>
 .logo {
 	width: 65%;
@@ -76,3 +72,4 @@ onMounted(() => {
 	opacity: 0;
 }
 </style>
+
