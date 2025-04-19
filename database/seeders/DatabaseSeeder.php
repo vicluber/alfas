@@ -20,12 +20,12 @@ class DatabaseSeeder extends Seeder
         // ]);
         $this->call([
             BusinessesSeeder::class,
-            PeopleSeeder::class,
-            UsersSeeder::class,
             ProductsSeeder::class,
             AgenciesSeeder::class,
+			CitySeeder::class,
+            PeopleSeeder::class,
+            UsersSeeder::class,
             InvoiceSeeder::class,
-						CitySeeder::class,
             PlanSeeder::class
         ]);
     }

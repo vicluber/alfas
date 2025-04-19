@@ -152,7 +152,7 @@
 
     <div class="row align-items-end align-items-center">
       <!-- Numero de factura input -->
-      <FormField v-slot="$field" name="firstName" initialValue="" class="col-12 col-md-6 mb-3">
+      <FormField v-slot="$field" name="invoiceNumber" initialValue="" class="col-12 col-md-6 mb-3">
         <FloatLabel variant="in">
           <InputText 
             v-bind="$field"
@@ -162,13 +162,13 @@
           <label for="in_label_factura">Numero de factura</label>
         </FloatLabel>
         <Message 
-          v-if="$form.firstName?.invalid" 
+          v-if="$form.invoiceNumber?.invalid" 
           class="mt-3" 
           severity="error" 
           size="small" 
           variant="simple"
         >
-          {{ $form.firstName.error?.message }}
+          {{ $form.invoiceNumber.error?.message }}
         </Message>
       </FormField>
 

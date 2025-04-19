@@ -60,7 +60,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('users', UserController::class);
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:agency')->group(function () {
+Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(function () {
     Route::post('/agency/createSale', [AgencyController::class, 'createSale']);
     Route::get('/invoices/agency/{agency}', [\App\Http\Controllers\InvoiceController::class, 'getByAgency']);
 });

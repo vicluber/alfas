@@ -20,6 +20,17 @@ class AgenciesSeeder extends Seeder
             ['name' => 'Sunshine Getaways'],
             ['name' => 'Roman Holiday Co.'],
             ['name' => 'Touritaly Group'],
+            ['name' => 'Victoria Travel'],
+            ['name' => 'Italian Escapades'],
+            ['name' => 'Italy Travel Co.'],
+            ['name' => 'Italian Odyssey'],
+            ['name' => 'Italy Dream Tours'],
+            ['name' => 'Italian Heritage Tours'],
+            ['name' => 'Italy Travel Experts'],
+            ['name' => 'Italy Travel Agency'],
+            ['name' => 'Italy Travel Services'],
+            ['name' => 'Italy Travel Solutions'],
+            ['name' => 'Italy Travel Group'],
         ];
 
         foreach ($agencies as $agency) {
