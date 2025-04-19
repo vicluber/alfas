@@ -8,6 +8,8 @@ use App\Http\Resources\AgencyResource;
 use App\Models\Agency;
 use App\Repositories\AgencyRepository;
 use Illuminate\Http\Request;
+use App\Mail\AlfasPlanNotification;
+use Illuminate\Support\Facades\Mail;
 
 class AgencyController extends Controller
 {
@@ -101,8 +103,14 @@ class AgencyController extends Controller
 
             \DB::commit();
 
+            // Send email notification for the plan
+            Mail::to($user->email)->send(new AlfasPlanNotification($user));
+
+            // Send email verification link
+            $user->sendEmailVerificationNotification();
+
             return response()->json([
-                'message' => 'Sale created successfully',
+                'message' => 'Sale created successfully. Verification email sent.',
                 'person' => $person,
                 'user' => $user,
                 'invoice' => $invoice,
