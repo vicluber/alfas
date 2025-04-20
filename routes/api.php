@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use App\Models\User;
+use App\Http\Controllers\FileUploadController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,8 +60,6 @@ Route::get('/email/verify/{id}/{hash}', function ($id, $hash, Request $request) 
 
 // Password reset route
 Route::post('/reset-password', function (Request $request) {
-    \Log::info('Reset Password Request', $request->all());
-
     $request->validate([
         'email' => 'required|email',
         'token' => 'required',
@@ -80,7 +79,6 @@ Route::post('/reset-password', function (Request $request) {
         return response()->json(['message' => 'Password reset successfully']);
     }
 
-    \Log::error('Password Reset Failed', ['status' => $status]);
     return response()->json(['message' => 'Invalid or expired token'], 403);
 });
 
@@ -101,6 +99,8 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
 Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(function () {
     Route::post('/agency/createSale', [AgencyController::class, 'createSale']);
     Route::get('/invoices/agency/{agency}', [InvoiceController::class, 'getByAgency']);
+    // File upload route
+    Route::post('/upload', [FileUploadController::class, 'upload']);
 });
 
 // General authenticated user routes
