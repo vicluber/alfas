@@ -9,7 +9,6 @@
 <script setup>
 import TopNavbar from './components/common/TopNavbar.vue'
 import { useUserStore } from '@/js/stores/user'
-import { onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()

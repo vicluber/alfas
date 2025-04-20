@@ -152,7 +152,7 @@
 
     <div class="row align-items-end align-items-center">
       <!-- Numero de factura input -->
-      <FormField v-slot="$field" name="firstName" initialValue="" class="col-12 col-md-6 mb-3">
+      <FormField v-slot="$field" name="invoiceNumber" initialValue="" class="col-12 col-md-6 mb-3">
         <FloatLabel variant="in">
           <InputText 
             v-bind="$field"
@@ -162,82 +162,132 @@
           <label for="in_label_factura">Numero de factura</label>
         </FloatLabel>
         <Message 
-          v-if="$form.firstName?.invalid" 
+          v-if="$form.invoiceNumber?.invalid" 
           class="mt-3" 
           severity="error" 
           size="small" 
           variant="simple"
         >
-          {{ $form.firstName.error?.message }}
+          {{ $form.invoiceNumber.error?.message }}
         </Message>
       </FormField>
 
-      <!-- FileUpload + Button side by side -->
+      <!-- Custom File Upload -->
       <div class="col-12 col-md-6 mb-3">
-          <Toast />
-          <div class="row">
-            <div class="col-8">
-              <FileUpload 
-                ref="fileupload" 
-                mode="basic" 
-                name="demo[]" 
-                url="/api/upload" 
-                accept="image/*" 
-                :maxFileSize="1000000" 
-                @upload="onUpload" 
-              />
-            </div>
-            <div class="col-4">
-              <Button 
-                label="Upload" 
-                @click="upload" 
-                severity="secondary" 
-              />
-            </div>
+        <div class="row">
+          <div class="col-8">
+            <input 
+              type="file" 
+              ref="fileInput" 
+              @change="onFileSelected" 
+              accept="image/*" 
+              class="form-control"
+            />
           </div>
+          <div class="col-4">
+            <button 
+              @click="uploadFile" 
+              class="btn btn-secondary w-100"
+              type="button"
+            >
+              Upload
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="row">
-      <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
+      <Button 
+        type="submit" 
+        severity="secondary" 
+        label="Enviar" 
+        class="mt-4 col-12"
+        :disabled="!fileUploaded"
+      />
     </div>
   </Form>
 </template>
 
 <script setup>
 import { Form, FormField } from '@primevue/forms';
-import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
-import api from "@/js/services/api"
+import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message } from 'primevue';
+import api from "@/js/services/api";
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
-import { ref } from 'vue';
-const toast = useToast();
-const fileupload = ref();
+import { ref, reactive } from 'vue';
+import axios from 'axios';
+
+const fileInput = ref(null);
+const selectedFile = ref(null);
+const fileUploaded = ref(false); // Track if a file has been uploaded
 const today = new Date();
-const upload = () => {
-  fileupload.value.upload();
+
+// Define formValues as a reactive object
+const formValues = reactive({});
+
+const onFileSelected = () => {
+  const files = fileInput.value.files;
+  if (files && files.length > 0) {
+    selectedFile.value = files[0];
+    console.log('File selected:', selectedFile.value);
+  }
 };
 
-const onUpload = () => {
-  toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
-};
-const onFormSubmit = (form) => {
-  console.log('Formulario enviado:', form)
-  if(!form.valid){
+const uploadFile = async () => {
+  if (!selectedFile.value) {
+    alert('Please select a file first.');
     return;
   }
 
-  const formValues = {};
+  const formData = new FormData();
+  formData.append('file', selectedFile.value);
+
+  try {
+    const response = await axios.post('/api/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    console.log('Upload successful:', response.data);
+    alert('File uploaded successfully!');
+
+    // Save the uploaded file data to formValues
+    formValues.file = {
+      stored_file_name: response.data.stored_file_name,
+      original_file_name: response.data.original_file_name,
+      mime_type: selectedFile.value.type, // Add mime_type here
+    };
+
+    fileUploaded.value = true; // Mark the file as uploaded
+  } catch (error) {
+    console.error('Upload failed:', error.response || error);
+    alert('File upload failed.');
+    fileUploaded.value = false; // Reset the upload status on failure
+  }
+};
+
+const onFormSubmit = async (form) => {
+  console.log('Formulario enviado:', form);
+  if (!form.valid) {
+    return;
+  }
+
+  // Populate formValues with form data
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
   }
-  console.log(formValues)
-  try{
-    const saleResponse = api.createPlanSale(formValues);
+
+  console.log('Form values with file data:', formValues);
+
+  try {
+    const saleResponse = await api.createPlanSale(formValues);
     console.log('Venta creada:', saleResponse);
+    alert('Sale created successfully!');
+  } catch (err) {
+    console.error('Error creating sale:', err.response?.data?.message || err.message);
+    alert('Failed to create sale.');
   }
-  catch (err){
-    console.error(err.respose?.data?.message);
-  }
-}
+};
 </script>
 

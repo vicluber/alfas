@@ -1,0 +1,24 @@
+<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class FileUploadController extends Controller
+{
+    public function upload(Request $request)
+    {
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $storedFileName = $file->store('invoices', 'public'); // Save the file and get the path
+            $originalFileName = $file->getClientOriginalName(); // Get the original file name
+
+            return response()->json([
+                'message' => 'File uploaded successfully',
+                'stored_file_name' => $storedFileName, // Path with the hashed name
+                'original_file_name' => $originalFileName, // Original file name
+            ], 200);
+        }
+
+        return response()->json(['message' => 'No file uploaded'], 400);
+    }
+}
