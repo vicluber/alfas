@@ -54,9 +54,6 @@ Route::get('/email/verify/{id}/{hash}', function ($id, $hash, Request $request) 
             'created_at' => now(),
         ]
     );
-
-    \Log::info('Stored Password Reset Token', ['token' => $plainToken, 'email' => $user->email]);
-
     return redirect(config('app.frontend_url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
 })->middleware(['signed'])->name('verification.verify');
 
@@ -73,14 +70,11 @@ Route::post('/reset-password', function (Request $request) {
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function ($user, $password) {
-            \Log::info('User Found for Password Reset', ['user' => $user->email]);
             $user->forceFill([
                 'password' => Hash::make($password),
             ])->save();
         }
     );
-
-    \Log::info('Password Reset Status', ['status' => $status]);
 
     if ($status === Password::PASSWORD_RESET) {
         return response()->json(['message' => 'Password reset successfully']);

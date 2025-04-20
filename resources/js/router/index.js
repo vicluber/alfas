@@ -68,23 +68,5 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach(async (to, from, next) => {
-  const userStore = useUserStore()
-
-  if (to.path === '/' || to.path === '/login' || to.path === '/register' ) {
-    return next()
-  }
-
-  if (!userStore.isLoggedIn) {
-    try {
-      const userResponse = await api.getUser()
-      userStore.setUser(userResponse.data)
-    } catch {
-      return next('/login')
-    }
-  }
-
-  next()
-})
 
 export default router
