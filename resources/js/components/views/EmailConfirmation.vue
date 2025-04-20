@@ -11,7 +11,7 @@
                         <div class="row justify-content-center">
                             <div class="col-9">
                                 <h1 v-if="username">Welcome, {{ username }}!</h1>
-                                <p>You can now log in with your account. But first you need a pasword for it.</p>
+                                <p>You can now log in with your account. But first you need a password for it.</p>
                                 <form @submit.prevent="setPassword">
                                     <div class="form-group">
                                         <label for="password">New Password</label>
@@ -19,14 +19,12 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="password_confirmation">Confirm Password</label>
-                                        <input type="password" v-model="password_confirmation" class="form-control"
-                                            required />
+                                        <input type="password" v-model="password_confirmation" class="form-control" required />
                                     </div>
                                     <button type="submit" class="btn btn-primary">Set Password</button>
                                 </form>
                                 <div class="mt-3">
-                                    <button class="btn btn-link text-white w-100 fw-bolder text-primary"
-                                        @click="goBack">Atrás</button>
+                                    <button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
                                 </div>
                             </div>
                         </div>
@@ -41,18 +39,23 @@
 import { ref } from 'vue';
 import axios from 'axios';
 import { useRoute, useRouter } from 'vue-router';
+import logo from '@/assets/logo.png';
 
 const route = useRoute();
 const router = useRouter();
-const userId = route.query.user_id;
+
+const token = route.query.token;
+const email = route.query.email;
+const username = route.query.name || '';
 
 const password = ref('');
 const password_confirmation = ref('');
 
 const setPassword = async () => {
     try {
-        await axios.post('/api/set-password', {
-            user_id: userId,
+        await axios.post('/api/reset-password', {
+            email: email,
+            token: token,
             password: password.value,
             password_confirmation: password_confirmation.value,
         });
