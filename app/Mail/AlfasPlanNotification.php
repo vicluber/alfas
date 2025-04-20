@@ -29,8 +29,8 @@ class AlfasPlanNotification extends Mailable
      */
     public function build()
     {
-        return $this->subject('Welcome to Alfas Ahorro Infinito Plan')
-                    ->view('emails.alfas_plan_notification')
+        return $this->subject('Bienvenido a Alfas Ahorro Infinito')
+                    ->markdown('emails.alfas_plan_notification')
                     ->with([
                         'user' => $this->user,
                     ]);

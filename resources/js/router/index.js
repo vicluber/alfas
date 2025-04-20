@@ -10,6 +10,7 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '../components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '../components/dashboards/administrator-components/ProductsTable.vue'
+import SetPassword from '../components/views/SetPassword.vue'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
 
@@ -18,7 +19,7 @@ const routes = [
   { path: '/login', component: Login },
   { path: '/register', component: Register },
   { path: '/email-confirmation', component: EmailConfirmation },
-
+  { path: '/set-password', component: SetPassword },
   {
     path: '/admin',
     component: AdministratorDashboard,
