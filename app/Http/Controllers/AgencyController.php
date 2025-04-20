@@ -67,6 +67,7 @@ class AgencyController extends Controller
         \DB::beginTransaction();
 
         try {
+            // Create the person
             $person = $this->personRepository->create([
                 'first_name' => $request->input('firstName'),
                 'last_name' => $request->input('lastName'),
@@ -75,6 +76,7 @@ class AgencyController extends Controller
                 'tax_number' => $request->input('taxNumber'),
             ]);
 
+            // Create the user
             $user = $this->userRepository->create([
                 'email' => $request->input('email'),
                 'username' => $request->input('firstName') . $request->input('lastName'),
@@ -83,6 +85,7 @@ class AgencyController extends Controller
                 'person_id' => $person->id,
             ]);
 
+            // Create the invoice
             $invoice = $this->invoicesRepository->create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
@@ -90,10 +93,20 @@ class AgencyController extends Controller
                 'agency_id' => auth()->user()->person->agency_id,
             ]);
 
-            // Convert ISO 8601 dates to MySQL-compatible format
+            // Handle the file data
+            if ($request->has('file')) {
+                $fileData = $request->input('file');
+                $file = new \App\Models\File([
+                    'file_name' => $fileData['original_file_name'], // Save the original file name
+                    'mime_type' => $fileData['mime_type'], // Save the MIME type
+                    'file_path' => $fileData['stored_file_name'], // Save the stored file path
+                ]);
+                $invoice->file()->save($file); // Associate the file with the invoice
+            }
+
+            // Create the plan
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
-
             $plan = $this->planRepository->create([
                 'user_id' => $user->id,
                 'starting_date' => $startDate,
@@ -103,10 +116,8 @@ class AgencyController extends Controller
 
             \DB::commit();
 
-            // Send email notification for the plan
+            // Send email notifications
             Mail::to($user->email)->send(new AlfasPlanNotification($user));
-
-            // Send email verification link
             $user->sendEmailVerificationNotification();
 
             return response()->json([
