@@ -1,4 +1,3 @@
-
 <template>
   <div class="d-flex flex-column justify-content-center align-items-center min-vh-100">
     <div>
@@ -7,15 +6,13 @@
           <img
             :src="logo"
             alt="Logo"
-            class="logo-small mb-3"
+            class="logo-small mb-1"
           />
         </div>
         <!-- Register Form -->
         <div>
           <div class="container d-flex flex-column justify-content-center">
             <form @submit.prevent="register">
-              <p class="text-white">Por favor ingresa tus datos</p>
-
               <div class="form-floating mb-3">
                 <InputText v-model="username" type="text" class="form-control bg-white" id="floatingUsername"
                   placeholder="Nombre de usuario" />
@@ -128,7 +125,7 @@ const register = async () => {
 
 <style scoped>
 .logo-small {
-  width: 35%;
+  width: 15%;
 }
 .form-control {
   color: #212529 !important;

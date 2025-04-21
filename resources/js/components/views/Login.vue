@@ -29,11 +29,10 @@
 										<label for="floatingPassword">Password</label>
 									</div>
 									<button class="w-100 btn btn-lg btn-primary fw-bolder" type="submit">Ingresar</button>
-									<p class="text-muted text-center">© 2017–2021</p>
 									<div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
 								</form>
 								<div class="mt-3">
-									<button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
+									<button class="btn btn-link text-white w-100 fw-bolder decoration-none" @click="goBack">Atrás</button>
 								</div>
 							</div>
 						</div>
@@ -93,5 +92,8 @@ const register = () => {
 }
 .form-control {
   color: #212529 !important;
+}
+.decoration-none {
+  text-decoration: none !important;
 }
 </style>
