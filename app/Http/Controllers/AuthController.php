@@ -38,7 +38,7 @@ class AuthController extends Controller
             'role' => $request->role ?? 'external_user',
         ]);
 
-        $user->sendEmailVerificationNotification();
+        //$user->sendEmailVerificationNotification();
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
