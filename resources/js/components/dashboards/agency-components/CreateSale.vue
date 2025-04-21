@@ -92,6 +92,25 @@
     <div class="row">
       <h5 class="col-12 mt-0 mb-3">Datos del Paquete</h5>
     </div>
+    <div class="row">
+      <FormField v-slot="$field" name="city" initialValue="" class="col-12 col-md-6 mb-3">
+        <FloatLabel variant="in">
+          <Select 
+            v-model="selectedCity" 
+            :options="cities" 
+            optionLabel="name"
+            optionValue="id"
+            class="w-100"
+            name="city"
+            inputId="in_label" 
+          />
+          <label for="in_label">Ciudad</label>
+        </FloatLabel>
+        <Message v-if="$form.startDate?.invalid" severity="error" size="small" variant="simple">{{ $form.startDate.error?.message }}</Message>
+      </FormField>
+    </div>
+
+    
 
     <div class="row">
       <FormField v-slot="$field" name="startDate" initialValue="" class="col-12 col-md-6 mb-3">
@@ -210,11 +229,11 @@
 
 <script setup>
 import { Form, FormField } from '@primevue/forms';
-import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message } from 'primevue';
+import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, Select } from 'primevue';
 import api from "@/js/services/api";
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
 
 const fileInput = ref(null);
@@ -224,6 +243,28 @@ const today = new Date();
 
 // Define formValues as a reactive object
 const formValues = reactive({});
+const cities = ref([]); // Reactive variable to store cities
+const selectedCity = ref(null); // Selected city
+
+// Fetch cities from getCities()
+const getCities = async () => {
+  try {
+    const response = await api.getCities(); // Assuming api.getCities() fetches the cities
+    // Map the response to match the expected structure of the Select component
+    cities.value = response.data.data.map(city => ({
+      name: city.name, // Label for the Select component
+      id: city.id     // Value for the Select component
+    }));
+  } catch (error) {
+    console.error('Error fetching cities:', error);
+    alert('Failed to load cities.');
+  }
+};
+
+// Fetch cities when the component is mounted
+onMounted(() => {
+  getCities();
+});
 
 const onFileSelected = () => {
   const files = fileInput.value.files;
