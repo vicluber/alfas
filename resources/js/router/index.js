@@ -10,56 +10,56 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '../components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '../components/dashboards/administrator-components/ProductsTable.vue'
-import api from '@/js/services/api'
+import SetPassword from '../components/views/SetPassword.vue'
+import RestrictedAccess from '../components/views/RestrictedAccess.vue'
+import NotFound from '../components/views/NotFound.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
-  { path: '/', component: Index, meta: { requiresAuth: true } },
-  { path: '/login', component: Login },
-  { path: '/register', component: Register },
-  { path: '/email-confirmation', component: EmailConfirmation },
-
+  { path: '/', component: Index, meta: { requiresAuth: false } },
+  { path: '/login', component: Login, meta: { requiresAuth: false } },
+  { path: '/register', component: Register, meta: { requiresAuth: false } },
+  { path: '/email-confirmation', component: EmailConfirmation, meta: { requiresAuth: false } },
+  { path: '/set-password', component: SetPassword, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, roles: ['admin'] },
     children: [
       {
         path: 'people-table',
-        components: {
-          admin: PeopleTable
-        }
+        components: { admin: PeopleTable },
+        meta: { requiresAuth: true, roles: ['admin'] },
       },
       {
         path: 'agencies-table',
-        components: {
-          admin: AgenciesTable
-        }
+        components: { admin: AgenciesTable },
+        meta: { requiresAuth: true, roles: ['admin'] },
       },
       {
         path: 'products-table',
-        components: {
-          admin: ProductsTable
-        }
-      }
-    ]
+        components: { admin: ProductsTable },
+        meta: { requiresAuth: true, roles: ['admin'] },
+      },
+    ],
   },
-
   {
     path: '/sales',
     component: AgencyDashboard,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, roles: ['agency_user'] },
   },
   {
     path: '/host',
     component: HostDashboard,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, roles: ['host_user'] },
   },
   {
     path: '/business',
     component: BusinessDashboard,
-    meta: { requiresAuth: true },
-  }
+    meta: { requiresAuth: true, roles: ['business_user'] },
+  },
+  { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },
+  { path: '/:pathMatch(.*)*', component: NotFound, meta: { requiresAuth: false } }, // Catch-all for 404
 ]
 
 const router = createRouter({
@@ -67,22 +67,26 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach(async (to, from, next) => {
+// Navigation Guard
+router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
-
-  if (to.path === '/login' || to.path === '/register') {
-    return next()
-  }
-
-  if (!userStore.isLoggedIn) {
-    try {
-      const userResponse = await api.getUser()
-      userStore.setUser(userResponse.data)
-    } catch {
+  const isLoggedIn = userStore.isLoggedIn
+  const userRole = userStore.role
+  // If the route requires authentication
+  if (to.meta.requiresAuth) {
+    if (!isLoggedIn) {
+      // Redirect to login if not authenticated
       return next('/login')
+    }
+
+    // Check if the user has the required role
+    if (to.meta.roles && !to.meta.roles.includes(userRole)) {
+      // Redirect to restricted access page
+      return next('/restricted')
     }
   }
 
+  // Allow access to public routes
   next()
 })
 

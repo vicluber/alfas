@@ -1,38 +1,81 @@
 <template>
   <TopNavbar v-if="userStore.isLoggedIn" />
-  <router-view></router-view>
+
+  <!-- Dynamically set the transition name based on navigation direction -->
+  <transition :name="transitionName" mode="out-in">
+    <router-view :key="$route.fullPath" />
+  </transition>
 </template>
 
 <script setup>
 import TopNavbar from './components/common/TopNavbar.vue'
 import { useUserStore } from '@/js/stores/user'
-import { onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { ref } from 'vue'
 
 const userStore = useUserStore()
+const route = useRoute()
 const router = useRouter()
 
-function handlePopState(event) {
-  console.log('Going back')
+// Track the current and previous route to determine navigation direction
+const transitionName = ref('slide') // Default transition
+let previousRoute = null
 
-  // Volvemos a inflar el historial para que no se cierre la app
-  window.history.pushState(null, '', window.location.href)
-
-  // Y navegamos atrás en el historial de Vue
-  router.back()
-}
-
-onMounted(() => {
-  // Inflamos la historia inicial para prevenir que el back cierre la app
-  window.history.pushState(null, '', window.location.href)
-
-  // Interceptamos el botón atrás
-  window.addEventListener('popstate', handlePopState)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('popstate', handlePopState)
+router.beforeEach((to, from, next) => {
+  if (previousRoute && to.fullPath === previousRoute.fullPath) {
+    // If navigating back, reverse the transition
+    transitionName.value = 'slide-reverse'
+  } else {
+    // If navigating forward, use the default slide transition
+    transitionName.value = 'slide'
+  }
+  previousRoute = from // Update the previous route
+  next()
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+/* Slide forward transition */
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.4s ease; /* Smooth slide effect */
+}
+
+.slide-enter-from {
+  transform: translateX(100%); /* Incoming component starts off-screen to the right */
+}
+
+.slide-enter-to {
+  transform: translateX(0); /* Incoming component slides into its final position */
+}
+
+.slide-leave-from {
+  transform: translateX(0); /* Outgoing component starts at its current position */
+}
+
+.slide-leave-to {
+  transform: translateX(-100%); /* Outgoing component slides off-screen to the left */
+}
+
+/* Slide reverse transition (for back navigation) */
+.slide-reverse-enter-active,
+.slide-reverse-leave-active {
+  transition: transform 0.4s ease; /* Smooth slide effect */
+}
+
+.slide-reverse-enter-from {
+  transform: translateX(-100%); /* Incoming component starts off-screen to the left */
+}
+
+.slide-reverse-enter-to {
+  transform: translateX(0); /* Incoming component slides into its final position */
+}
+
+.slide-reverse-leave-from {
+  transform: translateX(0); /* Outgoing component starts at its current position */
+}
+
+.slide-reverse-leave-to {
+  transform: translateX(100%); /* Outgoing component slides off-screen to the right */
+}
+</style>

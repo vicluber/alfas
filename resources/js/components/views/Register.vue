@@ -1,21 +1,78 @@
 <template>
-  <div class="container">
-    <img src="@/assets/logo.png" alt="Logo" class="logo" width="150" />
-    <p>Por favor ingresa tus datos</p>
+  <div class="d-flex flex-column justify-content-center align-items-center min-vh-100">
+    <div>
+      <div>
+        <div class="text-center py-5">
+          <img
+            :src="logo"
+            alt="Logo"
+            class="logo-small mb-1"
+          />
+        </div>
+        <!-- Register Form -->
+        <div>
+          <div class="container d-flex flex-column justify-content-center">
+            <form @submit.prevent="register">
+              <div class="form-floating mb-3">
+                <InputText v-model="username" type="text" class="form-control bg-white" id="floatingUsername"
+                  placeholder="Nombre de usuario" />
+                <label for="floatingUsername">Nombre de usuario</label>
+              </div>
 
-    <InputText v-model="username" placeholder="Username.." class="input-field" />
-    <InputText v-model="firstName" placeholder="First name.." class="input-field" />
-    <InputText v-model="lastName" placeholder="Last name.." class="input-field" />
-    <InputText v-model="address" placeholder="Address.." class="input-field" />
-    <InputText v-model="taxNumber" placeholder="Tax number.." class="input-field" />
-    <InputText v-model="email" placeholder="Ingresa tu email.." class="input-field" />
-    <Password v-model="password" placeholder="Ingresa tu contraseña.." class="input-field" />
-    <Password v-model="password_confirmation" placeholder="Repite tu contraseña.." class="input-field" />
+              <div class="form-floating mb-3">
+                <InputText v-model="firstName" type="text" class="form-control bg-white" id="floatingFirstName"
+                  placeholder="Nombre" />
+                <label for="floatingFirstName">Nombre</label>
+              </div>
 
-    <Button label="Registrarse" class="login-btn" @click="register" />
+              <div class="form-floating mb-3">
+                <InputText v-model="lastName" type="text" class="form-control bg-white" id="floatingLastName"
+                  placeholder="Apellido" />
+                <label for="floatingLastName">Apellido</label>
+              </div>
 
-    <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="success" class="success">{{ success }}</p>
+              <div class="form-floating mb-3">
+                <InputText v-model="address" type="text" class="form-control bg-white" id="floatingAddress"
+                  placeholder="Dirección" />
+                <label for="floatingAddress">Dirección</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <InputText v-model="taxNumber" type="text" class="form-control bg-white" id="floatingTaxNumber"
+                  placeholder="Número de identificación fiscal" />
+                <label for="floatingTaxNumber">Número de identificación fiscal</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <InputText v-model="email" type="email" class="form-control bg-white" id="floatingInput"
+                  placeholder="name@example.com" />
+                <label for="floatingInput">Email address</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <InputText v-model="password" type="password" class="form-control bg-white" id="floatingPassword"
+                  placeholder="Password" />
+                <label for="floatingPassword">Password</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <InputText v-model="password_confirmation" type="password" class="form-control bg-white" id="floatingPasswordConfirm"
+                  placeholder="Confirmar contraseña" />
+                <label for="floatingPasswordConfirm">Confirmar contraseña</label>
+              </div>
+
+              <button class="w-100 btn btn-lg btn-primary fw-bolder" type="submit">Registrarse</button>
+              
+              <div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
+              <div v-if="success" class="text-success mt-3 text-center">{{ success }}</div>
+            </form>
+						<div class="mt-3">
+								<button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
+							</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -26,7 +83,7 @@ import { useRouter } from 'vue-router';
 import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
 import Button from 'primevue/button';
-
+import logo from '@/assets/logo.png';
 const email = ref('');
 const password = ref('');
 const username = ref('');
@@ -38,13 +95,15 @@ const address = ref('');
 const error = ref('');
 const success = ref('');
 const router = useRouter();
-
+const goBack = () => {
+  router.back();
+};
 const register = async () => {
   error.value = '';
   success.value = '';
 
   try {
-    const response = await axios.post('/api/register', {
+    await axios.post('/api/register', {
       email: email.value,
       password: password.value,
       username: username.value,
@@ -54,6 +113,7 @@ const register = async () => {
       password_confirmation: password_confirmation.value,
       address: address.value,
     });
+    success.value = 'Registro exitoso. Redirigiendo...';
     setTimeout(() => {
       router.push('/login');
     }, 1500);
@@ -62,3 +122,12 @@ const register = async () => {
   }
 };
 </script>
+
+<style scoped>
+.logo-small {
+  width: 15%;
+}
+.form-control {
+  color: #212529 !important;
+}
+</style>

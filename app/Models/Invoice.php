@@ -25,4 +25,9 @@ class Invoice extends Model
     {
         return $this->belongsTo(Agency::class);
     }
+
+    public function file()
+    {
+        return $this->hasOne(File::class);
+    }
 }

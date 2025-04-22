@@ -8,7 +8,9 @@ import Aura from '@primeuix/themes/aura';
 import '@/css/app.scss';
 import 'primeicons/primeicons.css';
 import { createPinia } from 'pinia';
-import ToastService from 'primevue/toastservice'
+import ToastService from 'primevue/toastservice';
+import { useUserStore } from './stores/user';
+import api from './services/api';
 
 const app = createApp(App);
 app.use(PrimeVue, {
@@ -19,7 +21,21 @@ app.use(PrimeVue, {
       overlay: 2000
     }
 });
-app.use(ToastService)
+app.use(ToastService);
 app.use(createPinia());
-app.use(router);
-app.mount('#app');
+
+const userStore = useUserStore();
+
+// Fetch user data before initializing the router
+api.getUser()
+  .then(response => {
+    userStore.setUser(response.data.data);
+  })
+  .catch(error => {
+    userStore.clearUser();
+  })
+  .finally(() => {
+    // Initialize the router only after user data is loaded
+    app.use(router);
+    app.mount('#app'); // Mount the app only after the router is initialized
+  });
