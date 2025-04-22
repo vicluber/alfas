@@ -235,27 +235,25 @@
 
 <script setup>
 import { Form, FormField } from '@primevue/forms';
-import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, Select } from 'primevue';
-import api from "@/js/services/api";
+import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, Select, useToast } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { resolver } from '@/js/validations/formValidations';
-import { ref } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
+import axios from 'axios';
+import api from "@/js/services/api";
 import CitiesSelect from '@/js/components/common/CitiesSelect.vue'
 
 const toast = useToast();
 const fileupload = ref();
-import { ref, reactive, onMounted } from 'vue';
-import axios from 'axios';
 
 const fileInput = ref(null);
-const selectedFile = ref(null);
 const fileUploaded = ref(false); // Track if a file has been uploaded
 const today = new Date();
 
-// Define formValues as a reactive object
 const formValues = reactive({});
 const cities = ref([]); // Reactive variable to store cities
 const selectedCity = ref(null); // Selected city
+
 
 // Fetch cities from getCities()
 const getCities = async () => {
@@ -279,8 +277,6 @@ onMounted(() => {
 const upload = () => {
   fileupload.value.upload();
 };
-
-const selectedCity = ref(null)
 
 const onFileSelected = () => {
   const files = fileInput.value.files;
