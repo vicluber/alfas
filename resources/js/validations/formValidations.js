@@ -13,6 +13,16 @@ export const resolver = yup.object({
     .email('Email no es valido')
     .matches(/\.[a-zA-Z]{2,}$/, 'Email no es valido')
     .required('El email es obligatorio'),
+  
+  startDate: yup
+    .date()
+    .typeError('La Fecha de Inicio es obligatoria')
+    .required('La Fecha de Inicio es obligatoria'),
+
+  finishDate: yup
+    .date()
+    .typeError('La Fecha de Finalizacion es obligatoria')
+    .required('La Fecha de Finalizacion es obligatoria'),
 
   firstName: yup
     .string()
@@ -46,4 +56,9 @@ export const resolver = yup.object({
     .positive()
     .typeError('El Codigo Postal es obligatorio')
     .required('El Codigo Postal es obligatorio'),
+
+  invoiceNumber: yup
+    .string()
+    .max(20, 'Máximo 20 caracteres')
+    .required('El Numero de Factura es obligatorio'),
 })
