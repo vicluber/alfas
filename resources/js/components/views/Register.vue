@@ -67,7 +67,7 @@
               <div v-if="success" class="text-success mt-3 text-center">{{ success }}</div>
             </form>
 						<div class="mt-3">
-								<button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
+								<button class="btn btn-link text-white w-100 fw-bolder decoration-none" @click="goBack">Atrás</button>
 							</div>
           </div>
         </div>
@@ -129,5 +129,8 @@ const register = async () => {
 }
 .form-control {
   color: #212529 !important;
+}
+.decoration-none {
+  text-decoration: none !important;
 }
 </style>

@@ -24,7 +24,7 @@
                                     <button type="submit" class="btn btn-primary">Set Password</button>
                                 </form>
                                 <div class="mt-3">
-                                    <button class="btn btn-link text-white w-100 fw-bolder text-primary" @click="goBack">Atrás</button>
+                                    <button class="btn btn-link text-white w-100 fw-bolder decoration-none" @click="goBack">Atrás</button>
                                 </div>
                             </div>
                         </div>
@@ -66,3 +66,8 @@ const setPassword = async () => {
     }
 };
 </script>
+<style scoped>
+.decoration-none {
+  text-decoration: none !important;
+}
+</style>
