@@ -4,8 +4,7 @@
     <hr class="my-4" />
     <PackageDetailsForm />
     <hr class="my-4" />
-    <InvoiceDetailsForm />
-    <!-- <FileUpload /> -->
+    <FileUpload />
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -18,8 +17,7 @@ import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
 import PackageDetailsForm from './CreateSaleForm/PackageDetailsForm.vue';
-import InvoiceDetailsForm from './CreateSaleForm/InvoiceDetailsForm.vue';
-import FileUpload from './CreateSaleForm/FileUpload.vue';
+import FileUpload from './CreateSaleForm/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js'
