@@ -19,11 +19,10 @@
 </template>
 
 <script setup>
-import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
-import FirstNameField from '../../../common/formFields/FirstNameField.vue';
-import LastNameField from '../../../common/formFields/LastNameField.vue';
-import EmailField from '../../../common/formFields/EmailField.vue';
-import AddressField from '../../../common/formFields/AddressField.vue';
-import PostalCodeField from '../../../common/formFields/PostalCodeField.vue';
-import TaxNumberField from '../../../common/formFields/TaxNumberField.vue';
+import FirstNameField from '@/js/components/common/formFields/FirstNameField.vue';
+import LastNameField from '@/js/components/common/formFields/LastNameField.vue';
+import EmailField from '@/js/components/common/formFields/EmailField.vue';
+import AddressField from '@/js/components/common/formFields/AddressField.vue';
+import PostalCodeField from '@/js/components/common/formFields/PostalCodeField.vue';
+import TaxNumberField from '@/js/components/common/formFields/TaxNumberField.vue';
 </script>

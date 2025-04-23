@@ -1,10 +1,23 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
+    
     <ClientDetailsForm />
     <hr class="my-4" />
-    <PackageDetailsForm />
+    
+    <h5>Datos del Paquete</h5>
+    <div class="row">
+      <CitiesSelect className="col-12"/>
+    </div>
+    <div class="row">
+      <StartDateField className="col-6"/>
+      <FinishDateField className="col-6"/>
+    </div>
+    <div class="row">
+      <InvoiceNumberField className="'col-12'"/>
+    </div>
+
     <hr class="my-4" />
-    <FileUpload />
+    <FileUploadForm />
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -17,10 +30,15 @@ import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
 import PackageDetailsForm from './CreateSaleForm/PackageDetailsForm.vue';
-import FileUpload from './CreateSaleForm/FileUploadForm.vue';
+import FileUploadForm from './CreateSaleForm/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js'
+
+import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
+import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
+import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
+import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
 
 const formValues = reactive({});
 
