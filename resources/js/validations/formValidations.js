@@ -8,6 +8,11 @@ export const resolver = yup.object({
     .oneOf(Object.values(roles).map(r => r.value), 'El rol es obligatorio')
     .required('El rol es obligatorio'),
 
+  city: yup
+    .string()
+    .required('La ciudad de destino es obligatoria')
+    .min(2, 'La ciudad de destino es obligatoria'),
+
   email: yup
     .string()
     .email('Email no es valido')
