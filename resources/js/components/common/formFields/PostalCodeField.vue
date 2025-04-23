@@ -5,7 +5,6 @@
         v-bind="field"
         inputId="postalCode"
         :min="0"
-        :max="100000"
         :mode="'decimal'"
         :useGrouping="false"
         class="w-100"

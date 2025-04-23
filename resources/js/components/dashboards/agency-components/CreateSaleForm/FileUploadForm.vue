@@ -12,8 +12,6 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
-import { button } from '@primeuix/themes/aura/inputnumber';
-
 
 const fileInput = ref(null);
 const selectedFile = ref(null);

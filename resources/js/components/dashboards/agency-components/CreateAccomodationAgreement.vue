@@ -1,149 +1,31 @@
 <template>
-    <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
-        <div class="row my-3">
-          <h5 class="col-12">Datos del Cliente</h5>
-        </div>
+  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+    <ClientDetailsForm />
+
+    <hr class="my-4">
+    <h5>Duracion del convenio</h5>
+    <div class="row">
+      <StartDateField className="col-6"/>
+      <FinishDateField className="col-6"/>
+    </div>
   
-        <div class="row">
-          <FormField v-slot="$field" name="firstName" initialValue="" class="col-12 col-md-6 mb-3">
-            <FloatLabel variant="in">
-              <InputText 
-                name="firstName" 
-                inputId="in_label" 
-                class="w-100"
-              />
-              <label for="in_label">Nombre</label>
-            </FloatLabel>
-            <Message v-if="$form.firstName?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.firstName.error?.message }}</Message>
-          </FormField>
-  
-          <FormField v-slot="$field" name="lastName" initialValue="" class="col-12 col-md-6 mb-3">
-            <FloatLabel variant="in">
-              <InputText 
-                name="lastName" 
-                inputId="in_label"
-                class="w-100"
-              />
-              <label for="in_label">Apellido</label>
-            </FloatLabel>
-            <Message v-if="$form.lastName?.invalid" class="mt-3"severity="error" size="small" variant="simple">{{ $form.lastName.error?.message }}</Message>
-          </FormField>
-        </div>
-  
-        <div class="row">
-          <FormField v-slot="$field" name="taxNumber" initialValue="" class="col-12 mb-3">
-            <FloatLabel variant="in">
-              <InputNumber 
-                name="taxNumber" 
-                inputId="in_label" 
-                :min="0"
-                class="w-100"
-              />
-              <label for="in_label">CUIL</label>
-            </FloatLabel>
-            <Message v-if="$form.taxNumber?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.taxNumber.error?.message }}</Message>
-          </FormField>
-        </div>
-        <div class="row">
-          <FormField v-slot="$field" name="email" initialValue="" class="col-12 mb-3">
-            <FloatLabel variant="in">
-              <InputText 
-                name="email" 
-                inputId="in_label" 
-                class="w-100"
-              />
-              <label for="in_label">Email</label>
-            </FloatLabel>
-  
-            <Message v-if="$form.email?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.email.error?.message }}</Message>
-          </FormField>
-        </div>
-        <div class="row">
-          <FormField v-slot="$field" name="address" initialValue="" class="col-12 col-md-7 mb-3">
-            <FloatLabel variant="in">
-              <InputText 
-                name="address" 
-                inputId="in_label"
-                class="w-100" 
-              />
-              <label for="in_label">Direccion</label>
-            </FloatLabel>
-  
-            <Message v-if="$form.address?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.address.error?.message }}</Message>
-          </FormField>
-  
-          <FormField v-slot="$field" name="postalCode" initialValue="" class="col-12 col-md-5 mb-3">
-            <FloatLabel variant="in">
-              <InputNumber 
-                name="postalCode" 
-                inputId="in_label" 
-                :min="0"
-                :max="100000"
-                class="w-100"
-              />
-              <label for="in_label">Codidgo postal</label>
-            </FloatLabel>
-  
-            <Message v-if="$form.postalCode?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.postalCode.error?.message }}</Message>
-          </FormField>
-        </div>
-  
-        <hr class="my-4">
-        
-        <div class="row">
-          <h5 class="col-12 mt-0 mb-3">Duración del convenio</h5>
-        </div>
-  
-        <div class="row">
-          <FormField v-slot="$field" name="startDate" initialValue="" class="col-12 col-md-6 mb-3">
-            <FloatLabel variant="in">
-              <DatePicker
-                name="startDate"
-                showIcon
-                :minDate="today"  
-                inputId="in_label" 
-                iconDisplay="input"
-                :dateFormat="'dd-mm-yy'"
-                class="w-100"
-              />
-              <label for="in_label">Fecha de inicio</label>
-            </FloatLabel>
-            <Message v-if="$form.startDate?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.startDate.error?.message }}</Message>
-          </FormField>
-  
-          <FormField v-slot="$field" name="finishDate" initialValue="" class="col-12 col-md-6 mb-3">
-            <FloatLabel variant="in">
-              <DatePicker
-                name="finishDate"
-                showIcon
-                :minDate="$form.startDate?.value || today"
-                inputId="in_label" 
-                iconDisplay="input"
-                :dateFormat="'dd-mm-yy'"
-                class="w-100"
-              />
-              <label for="in_label">Fecha final</label>
-            </FloatLabel>
-            <Message v-if="$form.finishDate?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.finishDate.error?.message }}</Message>
-          </FormField>
-        </div>
-  
-        <div class="row">
-          <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
-        </div>
-    </Form>
+    <div class="row">
+      <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
+    </div>
+  </Form>
   </template>
   
   <script setup>
   
-  import { Form, FormField } from '@primevue/forms';
-  import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message } from 'primevue';
+  import { Form } from '@primevue/forms';
+  import { Button } from 'primevue';
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-  
-  const today = new Date();
-  
+  import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
+  import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
+  import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
+      
   const onFormSubmit = (form) => {
     console.log('Formulario enviado:', form)
     if(!form.valid){
