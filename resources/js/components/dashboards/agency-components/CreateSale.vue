@@ -29,7 +29,6 @@ import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
-import PackageDetailsForm from './CreateSaleForm/PackageDetailsForm.vue';
 import FileUploadForm from './CreateSaleForm/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
