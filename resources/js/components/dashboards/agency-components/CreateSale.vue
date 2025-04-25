@@ -13,7 +13,10 @@
       <FinishDateField className="col-6"/>
     </div>
     <div class="row">
-      <InvoiceNumberField className="'col-12'"/>
+      <InvoiceNumberField className="col-12"/>
+    </div>
+    <div class="row">
+      <PriceField className="col-12"/>
     </div>
 
     <hr class="my-4" />
@@ -38,6 +41,7 @@ import StartDateField from '@/js/components/common/formFields/StartDateField.vue
 import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
 import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
 import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
+import PriceField from '../../common/formFields/PriceField.vue';
 
 const formValues = reactive({});
 
