@@ -22,7 +22,7 @@
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-  import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
+  import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
   import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
   import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
       

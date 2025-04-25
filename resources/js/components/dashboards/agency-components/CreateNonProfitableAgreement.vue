@@ -3,7 +3,7 @@
     <ClientDetailsForm />
 
     <hr class="my-4">
-    
+
     <h5>Datos del Paquete</h5>
 
     <div class="row">
@@ -28,8 +28,8 @@
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
-import PriceField from '../../common/formFields/PriceField.vue';
+import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
+import PriceField from '@/js/components/common/formFields/PriceField.vue';
   
   const today = new Date();
   
