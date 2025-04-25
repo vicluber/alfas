@@ -23,30 +23,43 @@ class AuthController extends Controller
             'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user'
         ]);
 
-        $person = Person::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'address' => $request->address,
-            'tax_number' => $request->tax_number,
-        ]);
+        \DB::beginTransaction();
 
-        $user = User::create([
-            'person_id' => $person->id,
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role ?? 'external_user',
-        ]);
+        try {
+            $person = Person::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'address' => $request->address,
+                'tax_number' => $request->tax_number,
+            ]);
 
-        //$user->sendEmailVerificationNotification();
+            $user = User::create([
+                'person_id' => $person->id,
+                'username' => $request->username,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => $request->role ?? 'external_user',
+            ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+            $user->sendEmailVerificationNotification();
 
-        return response()->json([
-            'message' => 'User registered successfully!',
-            'token' => $token,
-            'user' => $user
-        ], 201);
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            \DB::commit();
+
+            return response()->json([
+                'message' => 'User registered successfully!',
+                'token' => $token,
+                'user' => $user
+            ], 201);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+
+            return response()->json([
+                'message' => 'Registration failed. Please try again.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
     public function login(Request $request)
     {
