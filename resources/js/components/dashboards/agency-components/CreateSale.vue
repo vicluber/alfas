@@ -8,10 +8,9 @@
     <div class="row">
       <CitiesSelect className="col-12"/>
     </div>
-    <div class="row">
-      <StartDateField className="col-6"/>
-      <FinishDateField className="col-6"/>
-    </div>
+
+    <DateRangeForm />
+
     <div class="row">
       <InvoiceNumberField className="col-12"/>
     </div>
@@ -37,11 +36,10 @@ import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js'
 
-import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
-import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
 import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
 import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
 import PriceField from '../../common/formFields/PriceField.vue';
+import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
 
 const formValues = reactive({});
 

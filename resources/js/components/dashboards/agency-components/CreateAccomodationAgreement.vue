@@ -4,10 +4,8 @@
 
     <hr class="my-4">
     <h5>Duracion del convenio</h5>
-    <div class="row">
-      <StartDateField className="col-6"/>
-      <FinishDateField className="col-6"/>
-    </div>
+
+    <DateRangeForm />
   
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
@@ -23,8 +21,7 @@
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
   import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-  import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
-  import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
+  import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
       
   const onFormSubmit = (form) => {
     console.log('Formulario enviado:', form)
