@@ -28,8 +28,8 @@
 import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
-import ClientDetailsForm from './CreateSaleForm/ClientDetailsForm.vue';
-import FileUploadForm from './CreateSaleForm/FileUploadForm.vue';
+import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
+import FileUploadForm from './agencyFormGroups/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js'
@@ -47,20 +47,19 @@ const onFormSubmit = async (form) => {
     return;
   }
 
-  // Populate formValues with form data
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
   }
 
   console.log('Form values:', formValues);
 
-  // try {
-  //   const saleResponse = await api.createPlanSale(formValues);
-  //   console.log('Venta creada:', saleResponse);
-  //   alert('Sale created successfully!');
-  // } catch (err) {
-  //   console.error('Error creating sale:', err.response?.data?.message || err.message);
-  //   alert('Failed to create sale.');
-  // }
+  try {
+    const saleResponse = await api.createPlanSale(formValues);
+    console.log('Venta creada:', saleResponse);
+    alert('Sale created successfully!');
+  } catch (err) {
+    console.error('Error creating sale:', err.response?.data?.message || err.message);
+    alert('Failed to create sale.');
+  }
 };
 </script>

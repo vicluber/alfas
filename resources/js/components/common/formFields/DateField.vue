@@ -19,8 +19,14 @@ import { DatePicker } from 'primevue';
 import FormInputField from './FormInputField.vue';
 
 defineProps({
-  name: String, 
-  label: String, 
+  name: {
+    type: String,
+    required: true
+  }, 
+  label: {
+    type: String,
+    required: true
+  }, 
   initialValue: String, 
   className: String, 
   minDate: Date,
