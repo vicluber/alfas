@@ -24,7 +24,7 @@ import { AutoComplete } from 'primevue';
 const props = defineProps({
   placeholder: String,
   optionLabel: Function,
-  initialData: { type: [Array, Object], required: true }, // puede venir como array o ref
+  initialData: { type: Object, required: true },
   onItemSelect: Function,
 });
 
@@ -33,21 +33,18 @@ const filtered = ref([]);
 const nodes = ref([]);
 
 watch(
-  () => (Array.isArray(props.initialData) ? props.initialData : props.initialData?.value),
-  (newData) => {
-    if (!Array.isArray(newData)) return;
-    nodes.value = newData.map(node => ({
-      ...node,
-      label: props.optionLabel(node),
-    }));
+  () => props.initialData,
+  (newVal) => {
+    console.log(newVal.data)
+    nodes.value = Array.isArray(newVal.data) ? newVal.data : [];
   },
-  { immediate: true }
+  { immediate: true, deep: true }
 );
 
 const onSearch = (event) => {
   const query = event.query?.toLowerCase() ?? '';
   filtered.value = nodes.value.filter(item =>
-    item.label.toLowerCase().includes(query)
+    props.optionLabel(item)?.toLowerCase().includes(query)
   );
 };
 </script>
