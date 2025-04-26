@@ -1,0 +1,19 @@
+<template>
+  <DateField
+    name="finishDate"
+    label="Fecha final"
+    initialValue=""
+    :className="className"
+    :minDate="today"
+  />
+</template>
+
+<script setup>
+import DateField from '@/js/components/common/formFields/DateField.vue';
+
+const today = new Date();
+
+defineProps({
+  className: String
+});
+</script>
