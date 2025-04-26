@@ -83,6 +83,7 @@ class AgencyController extends Controller
                 'role' => 'external_user',
                 'password' => bcrypt('default_password'),
                 'person_id' => $person->id,
+                'is_new' => 1,
             ]);
 
             // Create the invoice

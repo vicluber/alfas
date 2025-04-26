@@ -78,6 +78,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Please verify your email.'], 403);
         }
 
+        $user->update(['is_new' => false]);
         $token = $user->createToken('auth_token')->plainTextToken;
         $role = $user->role;
 

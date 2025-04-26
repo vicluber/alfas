@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Resources\UserResource;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 
 class UserController extends Controller
 {
@@ -25,6 +28,7 @@ class UserController extends Controller
             'password' => 'required|string|confirmed',
             'role' => 'required|string',
             'person_id' => 'required|exists:people,id',
+            'is_new' => 'sometimes|boolean',
         ]);
 
         $data['password'] = bcrypt($data['password']);
@@ -63,5 +67,62 @@ class UserController extends Controller
     public function me(Request $request)
     {
         return new UserResource($request->user()->load('person'));
+    }
+
+    public function verifyEmail($id, $hash, Request $request)
+    {
+        $user = User::findOrFail($id);
+
+        if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+            return response()->json(['message' => 'Invalid verification link'], 403);
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect(config('app.frontend_url') . '/login');
+        }
+        if(!$user->isNew){
+            $user->markEmailAsVerified();
+            return redirect(config('app.frontend_url') . '/login');
+        }
+
+        $user->markEmailAsVerified();
+
+        // Generate plain token
+        $plainToken = Str::random(64);
+
+        // Store hashed token in password_reset_tokens table
+        \DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            [
+                'token' => Hash::make($plainToken),
+                'created_at' => now(),
+            ]
+        );
+
+        return redirect(config('app.frontend_url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'token' => 'required',
+            'password' => 'required|confirmed|min:6',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return response()->json(['message' => 'Password reset successfully']);
+        }
+
+        return response()->json(['message' => 'Invalid or expired token'], 403);
     }
 }
