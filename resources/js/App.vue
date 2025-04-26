@@ -10,10 +10,10 @@
 import TopNavbar from './components/common/TopNavbar.vue'
 import { useUserStore } from '@/js/stores/user'
 import { useRoute, useRouter } from 'vue-router'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref } from 'vue'
 import Toast from 'primevue/toast';
+
 const userStore = useUserStore()
-const route = useRoute()
 const router = useRouter()
 
 // Track the current and previous route to determine navigation direction
@@ -22,32 +22,16 @@ let previousRoute = null
 
 router.beforeEach((to, from, next) => {
   if (previousRoute && to.fullPath === previousRoute.fullPath) {
+    // If navigating back, reverse the transition
     transitionName.value = 'slide-reverse'
   } else {
+    // If navigating forward, use the default slide transition
     transitionName.value = 'slide'
   }
-  previousRoute = from
+  previousRoute = from // Update the previous route
   next()
 })
-
-// 🛠 NEW: Adjust app height dynamically
-const adjustAppHeight = () => {
-  const app = document.getElementById('app')
-  if (app) {
-    app.style.height = `${window.innerHeight}px`
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('resize', adjustAppHeight)
-  adjustAppHeight() // call once immediately
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', adjustAppHeight)
-})
 </script>
-
 
 <style scoped>
 /* Slide forward transition */
