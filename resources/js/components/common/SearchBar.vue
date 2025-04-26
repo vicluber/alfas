@@ -35,7 +35,6 @@ const nodes = ref([]);
 watch(
   () => props.initialData,
   (newVal) => {
-    console.log(newVal.data)
     nodes.value = Array.isArray(newVal.data) ? newVal.data : [];
   },
   { immediate: true, deep: true }
