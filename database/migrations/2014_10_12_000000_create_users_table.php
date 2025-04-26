@@ -12,6 +12,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('person_id')->unique();
             $table->string('email')->unique();
             $table->string('password');
+            $table->boolean('is_new')->default(false);
             $table->timestamp('email_verified_at')->nullable();
             $table->enum('role', ['admin', 'tourist', 'agency_user', 'host_user', 'business_user', 'external_user']);
             $table->rememberToken();

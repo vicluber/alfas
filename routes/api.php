@@ -27,61 +27,10 @@ use App\Http\Controllers\FileUploadController;
 | various functionalities like authentication, user management, etc.
 */
 
-// Authentication routes
-Route::post('/register', [AuthController::class, 'register']); // Handles user registration
-Route::post('/login', [AuthController::class, 'login']);       // Handles user login
-
-// Email verification route
-Route::get('/email/verify/{id}/{hash}', function ($id, $hash, Request $request) {
-    $user = User::findOrFail($id);
-
-    if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-        return response()->json(['message' => 'Invalid verification link'], 403);
-    }
-
-    if ($user->hasVerifiedEmail()) {
-        return redirect(config('app.frontend_url') . '/email-confirmation');
-    }
-
-    $user->markEmailAsVerified();
-
-    // Generate plain token
-    $plainToken = Str::random(64);
-
-    // Store hashed token in password_reset_tokens table
-    \DB::table('password_reset_tokens')->updateOrInsert(
-        ['email' => $user->email],
-        [
-            'token' => Hash::make($plainToken),
-            'created_at' => now(),
-        ]
-    );
-    return redirect(config('app.frontend_url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
-})->middleware(['signed'])->name('verification.verify');
-
-// Password reset route
-Route::post('/reset-password', function (Request $request) {
-    $request->validate([
-        'email' => 'required|email',
-        'token' => 'required',
-        'password' => 'required|confirmed|min:6',
-    ]);
-
-    $status = Password::reset(
-        $request->only('email', 'password', 'password_confirmation', 'token'),
-        function ($user, $password) {
-            $user->forceFill([
-                'password' => Hash::make($password),
-            ])->save();
-        }
-    );
-
-    if ($status === Password::PASSWORD_RESET) {
-        return response()->json(['message' => 'Password reset successfully']);
-    }
-
-    return response()->json(['message' => 'Invalid or expired token'], 403);
-});
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
+Route::post('/reset-password', [UserController::class, 'resetPassword']);
 
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
