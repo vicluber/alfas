@@ -1,7 +1,6 @@
 <template>
   <TopNavbar v-if="userStore.isLoggedIn" />
-
-  <!-- Dynamically set the transition name based on navigation direction -->
+  <Toast />
   <transition :name="transitionName" mode="out-in">
     <router-view :key="$route.fullPath" />
   </transition>
@@ -12,7 +11,7 @@ import TopNavbar from './components/common/TopNavbar.vue'
 import { useUserStore } from '@/js/stores/user'
 import { useRoute, useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted } from 'vue'
-
+import Toast from 'primevue/toast';
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()

@@ -12,21 +12,27 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
+import { useToast } from 'primevue/usetoast';
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
+const toast = useToast();
 
 const onFileSelected = () => {
   const files = fileInput.value.files;
   if (files && files.length > 0) {
     selectedFile.value = files[0];
-    console.log('File selected:', selectedFile.value);
   }
 };
 
 const uploadFile = async () => {
   if (!selectedFile.value) {
-    alert('Please select a file first.');
+    toast.add({
+      severity: 'warn',
+      summary: 'Warning',
+      detail: 'Please select a file first.',
+      life: 3000,
+    });
     return;
   }
 
@@ -40,11 +46,20 @@ const uploadFile = async () => {
       },
     });
 
-    console.log('Upload successful:', response.data);
-    alert('File uploaded successfully!');
+    toast.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'File uploaded successfully!',
+      life: 3000,
+    });
   } catch (error) {
-    console.error('Upload failed:', error.response || error);
-    alert('File upload failed.');
+
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'File upload failed.',
+      life: 3000,
+    });
   }
 };
 </script>

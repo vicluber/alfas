@@ -1,6 +1,5 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
-    
     <ClientDetailsForm />
     <hr class="my-4" />
     
@@ -34,7 +33,8 @@ import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
 import FileUploadForm from './agencyFormGroups/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
-import { resolver } from '@/js/validations/formValidations.js'
+import { resolver } from '@/js/validations/formValidations.js';
+import { useToast } from 'primevue/usetoast';
 
 import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
 import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
@@ -42,9 +42,9 @@ import PriceField from '../../common/formFields/PriceField.vue';
 import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
 
 const formValues = reactive({});
+const toast = useToast();
 
 const onFormSubmit = async (form) => {
-  console.log('Formulario enviado:', form);
   if (!form.valid) {
     return;
   }
@@ -53,15 +53,34 @@ const onFormSubmit = async (form) => {
     formValues[key] = state.value;
   }
 
-  console.log('Form values:', formValues);
-
   try {
     const saleResponse = await api.createPlanSale(formValues);
-    console.log('Venta creada:', saleResponse);
-    alert('Sale created successfully!');
+
+    // Show success toast
+    toast.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'Sale created successfully!',
+      life: 3000,
+    });
   } catch (err) {
-    console.error('Error creating sale:', err.response?.data?.message || err.message);
-    alert('Failed to create sale.');
+    // Handle duplicate email error
+    if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'The email already exists in the database.',
+        life: 3000,
+      });
+    } else {
+      // Handle other errors
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to create sale. Please try again.',
+        life: 3000,
+      });
+    }
   }
 };
 </script>

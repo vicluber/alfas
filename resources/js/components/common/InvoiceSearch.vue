@@ -22,7 +22,6 @@ onMounted(async () => {
   try {
     const response = await api.getInvoicesByAgency(userStore.user.person.agency_id);
     invoices.value = response.data;
-    console.log(invoices.value.data)
   } catch (error) {
     console.error("InvoiceSearch Error - Loading:", error);
   }

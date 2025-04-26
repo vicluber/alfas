@@ -117,22 +117,32 @@ class AgencyController extends Controller
 
             \DB::commit();
 
-            // Send email notifications
-            Mail::to($user->email)->send(new AlfasPlanNotification($user));
-            $user->sendEmailVerificationNotification();
-
             return response()->json([
-                'message' => 'Sale created successfully. Verification email sent.',
+                'message' => 'Sale created successfully.',
                 'person' => $person,
                 'user' => $user,
                 'invoice' => $invoice,
                 'plan' => $plan,
             ], 201);
+        } catch (\Illuminate\Database\QueryException $e) {
+            \DB::rollBack();
+
+            // Check if the error is a duplicate entry for the email
+            if ($e->getCode() === '23000' && str_contains($e->getMessage(), 'users_email_unique')) {
+                return response()->json([
+                    'message' => 'The email already exists in the database.',
+                ], 422);
+            }
+
+            return response()->json([
+                'message' => 'Failed to create sale.',
+                'error' => $e->getMessage(),
+            ], 500);
         } catch (\Exception $e) {
             \DB::rollBack();
 
             return response()->json([
-                'message' => 'Failed to create sale',
+                'message' => 'Failed to create sale.',
                 'error' => $e->getMessage(),
             ], 500);
         }
