@@ -73,6 +73,9 @@ export default {
 
     getPerson(personId) {
       return apiClient.get(`/people/${personId}`);
+    },
+
+    editPerson(personId, personData) {
+        return apiClient.put(`/people/${personId}`, personData);
     }
-    
 };
