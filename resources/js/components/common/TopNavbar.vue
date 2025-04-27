@@ -1,15 +1,16 @@
 <template>
   <header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow">
-    <router-link class="navbar-brand col-md-3 col-lg-2 me-0 px-3" to="/">
+    <div class="col-md-3 col-lg-2 me-0 p-4" to="/">
       <img src="@/assets/logo.png" alt="Logo" class="logo me-3" width="40" />
-      Alfas
-    </router-link>
+    </div>
     
     <div class="navbar-nav">
       <div class="d-flex flex-row">
-        <a class="nav-link px-3" href="#"><i class="pi pi-user"></i></a>
+        <a class="nav-link px-3" href="#">
+          <i class="pi pi-user" style="font-size: 1.5rem"></i>
+        </a>
         <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click="logout">
-          <i class="pi pi-sign-out text-white"></i>
+          <i class="pi pi-sign-out text-white" style="font-size: 1.5rem"></i>
         </a>
       </div>
     </div>
