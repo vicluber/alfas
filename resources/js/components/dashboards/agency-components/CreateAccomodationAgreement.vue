@@ -5,15 +5,15 @@
     <hr class="my-4">
     <h5>Duracion del convenio</h5>
 
-    <DateRangeForm />
+    <DateRangeField />
   
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
     </div>
   </Form>
-  </template>
+</template>
   
-  <script setup>
+<script setup>
   
   import { Form } from '@primevue/forms';
   import { Button } from 'primevue';
@@ -21,7 +21,7 @@
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
   import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-  import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
+  import DateRangeField from '@/js/components/common/form-fields/DateRangeField.vue';
       
   const onFormSubmit = (form) => {
     console.log('Formulario enviado:', form)
@@ -42,4 +42,4 @@
       console.error(err.respose?.data?.message);
     }
   }
-  </script>
+</script>

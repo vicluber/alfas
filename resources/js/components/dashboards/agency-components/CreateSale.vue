@@ -8,7 +8,7 @@
       <CitiesSelect className="col-12"/>
     </div>
 
-    <DateRangeForm />
+    <DateRangeField />
 
     <div class="row">
       <InvoiceNumberField className="col-12"/>
@@ -39,7 +39,7 @@ import { useToast } from 'primevue/usetoast';
 import InvoiceNumberField from '@/js/components/common//form-fields/InvoiceNumberField.vue';
 import CitiesSelect from '@/js/components/common//form-fields/CitiesSelect.vue';
 import PriceField from '../../common//form-fields/PriceField.vue';
-import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
+import DateRangeField from '@/js/components/common/form-fields/DateRangeField.vue';
 
 const formValues = reactive({});
 const toast = useToast();
