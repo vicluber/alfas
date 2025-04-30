@@ -54,17 +54,10 @@ import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
 
-import FileUploadField from '@/js/components/common//form-fields/FileUploadField.vue';
-import InvoiceNumberField from '@/js/components/common//form-fields/InvoiceNumberField.vue';
-import CitiesSelect from '@/js/components/common//form-fields/CitiesSelect.vue';
-import PriceField from '@/js/components/common//form-fields/PriceField.vue';
-import DateRangeField from '@/js/components/common/form-fields/DateRangeField.vue';
-import FirstNameField from '@/js/components/common//form-fields/FirstNameField.vue';
-import LastNameField from '@/js/components/common//form-fields/LastNameField.vue';
-import EmailField from '@/js/components/common//form-fields/EmailField.vue';
-import AddressField from '@/js/components/common//form-fields/AddressField.vue';
-import PostalCodeField from '@/js/components/common//form-fields/PostalCodeField.vue';
-import TaxNumberField from '@/js/components/common//form-fields/TaxNumberField.vue';
+import {
+  FileUploadField, InvoiceNumberField, CitiesSelect, PriceField, DateRangeField, 
+  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
+} from '@/js/components/common/form-fields';
 
 const formValues = reactive({});
 const toast = useToast();

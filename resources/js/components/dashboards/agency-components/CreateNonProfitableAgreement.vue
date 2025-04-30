@@ -48,14 +48,11 @@
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
 
-  import PriceField from '@/js/components/common//form-fields/PriceField.vue';
-  import FirstNameField from '@/js/components/common//form-fields/FirstNameField.vue';
-  import LastNameField from '@/js/components/common//form-fields/LastNameField.vue';
-  import EmailField from '@/js/components/common//form-fields/EmailField.vue';
-  import AddressField from '@/js/components/common//form-fields/AddressField.vue';
-  import PostalCodeField from '@/js/components/common//form-fields/PostalCodeField.vue';
-  import TaxNumberField from '@/js/components/common//form-fields/TaxNumberField.vue';
-  
+  import {
+    PriceField, FirstNameField, LastNameField, EmailField, AddressField, 
+    PostalCodeField, TaxNumberField
+  } from '@/js/components/common/form-fields';
+
   const today = new Date();
   
   const onFormSubmit = (form) => {
