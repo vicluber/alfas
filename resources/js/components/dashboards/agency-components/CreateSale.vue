@@ -18,7 +18,7 @@
     </div>
 
     <hr class="my-4" />
-    <FileUploadForm />
+    <FileUploadField />
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -30,7 +30,7 @@ import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-import FileUploadForm from './agencyFormGroups/FileUploadForm.vue';
+import FileUploadField from '@/js/components/common//form-fields/FileUploadField.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
