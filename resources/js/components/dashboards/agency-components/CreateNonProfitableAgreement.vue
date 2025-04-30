@@ -1,7 +1,26 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
-    <ClientDetailsForm />
 
+    <h5>Datos del Cliente</h5>
+
+    <div class="row">
+      <FirstNameField className="col-6"/>
+      <LastNameField className="col-6"/>
+    </div>
+
+    <div class="row">
+      <EmailField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <TaxNumberField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <AddressField className="col-6"/>
+      <PostalCodeField className="col-6"/> 
+    </div>
+        
     <hr class="my-4">
 
     <h5>Datos del Paquete</h5>
@@ -28,8 +47,14 @@
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-import PriceField from '@/js/components/common//form-fields/PriceField.vue';
+
+  import PriceField from '@/js/components/common//form-fields/PriceField.vue';
+  import FirstNameField from '@/js/components/common//form-fields/FirstNameField.vue';
+  import LastNameField from '@/js/components/common//form-fields/LastNameField.vue';
+  import EmailField from '@/js/components/common//form-fields/EmailField.vue';
+  import AddressField from '@/js/components/common//form-fields/AddressField.vue';
+  import PostalCodeField from '@/js/components/common//form-fields/PostalCodeField.vue';
+  import TaxNumberField from '@/js/components/common//form-fields/TaxNumberField.vue';
   
   const today = new Date();
   
