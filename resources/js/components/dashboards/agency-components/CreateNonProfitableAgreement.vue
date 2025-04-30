@@ -29,7 +29,7 @@
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
 import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-import PriceField from '@/js/components/common/formFields/PriceField.vue';
+import PriceField from '@/js/components/common//form-fields/PriceField.vue';
   
   const today = new Date();
   

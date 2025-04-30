@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-import DateField from '@/js/components/common/formFields/DateField.vue';
+import DateField from '@/js/components/common//form-fields/DateField.vue';
 
 const today = new Date();
 

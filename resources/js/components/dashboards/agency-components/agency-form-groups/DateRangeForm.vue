@@ -8,6 +8,6 @@
 </template>
 
 <script setup>
-  import StartDateField from '@/js/components/common/formFields/StartDateField.vue';
-  import FinishDateField from '@/js/components/common/formFields/FinishDateField.vue';
+  import StartDateField from '@/js/components/common//form-fields/StartDateField.vue';
+  import FinishDateField from '@/js/components/common//form-fields/FinishDateField.vue';
 </script>

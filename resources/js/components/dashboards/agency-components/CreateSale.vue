@@ -36,9 +36,9 @@ import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
 
-import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
-import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
-import PriceField from '../../common/formFields/PriceField.vue';
+import InvoiceNumberField from '@/js/components/common//form-fields/InvoiceNumberField.vue';
+import CitiesSelect from '@/js/components/common//form-fields/CitiesSelect.vue';
+import PriceField from '../../common//form-fields/PriceField.vue';
 import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
 
 const formValues = reactive({});
