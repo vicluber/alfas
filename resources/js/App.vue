@@ -1,9 +1,11 @@
 <template>
   <TopNavbar v-if="userStore.isLoggedIn" />
   <Toast />
-  <transition :name="transitionName" mode="out-in">
-    <router-view :key="$route.fullPath" />
-  </transition>
+  <router-view v-slot="{ Component }">
+    <transition :name="transitionName" mode="out-in">
+      <component :is="Component" :key="$route.fullPath" />
+    </transition>
+  </router-view>
 </template>
 
 <script setup>

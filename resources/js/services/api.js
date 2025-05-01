@@ -40,6 +40,10 @@ export default {
         return apiClient.get('/user');
     },
 
+    checkSession() {
+        return apiClient.get('/session-check');
+    },
+
     getPeople() {
         return apiClient.get('/people');
     },

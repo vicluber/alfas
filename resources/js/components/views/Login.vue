@@ -6,7 +6,7 @@
 					<img
 						:src="logo"
 						alt="Logo"
-						:class="['logo mb-3', { 'logo-small': authMode !== 0 }]"
+						:class="['logo mb-3']"
 					/>
 				</div>
 				<!-- Login Form -->

@@ -31,6 +31,7 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/reset-password', [UserController::class, 'resetPassword']);
+Route::get('/session-check', [AuthController::class, 'checkSession']);
 
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {

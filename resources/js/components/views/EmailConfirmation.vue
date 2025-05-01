@@ -3,7 +3,7 @@
         <div>
             <div>
                 <div class="text-center pb-5">
-                    <img :src="logo" alt="Logo" :class="['logo mb-3', { 'logo-small': authMode !== 0 }]" />
+                    <img :src="logo" alt="Logo" :class="['logo mb-3']" />
                 </div>
                 <!-- Login Form -->
                 <div>
