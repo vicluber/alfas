@@ -13,6 +13,7 @@ class BusinessResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'location' => $this->location,
+            'role' => $this->role,
             'products' => ProductResource::collection($this->products)
         ];
     }

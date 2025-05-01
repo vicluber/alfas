@@ -16,6 +16,7 @@ class UpdateBusinessRequest extends FormRequest
         return [
             'name' => 'sometimes|string|max:255',
             'location' => 'sometimes|string|max:255',
+            'role' => 'required|in:service,retail,restaurant,host',
         ];
     }
 }

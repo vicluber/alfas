@@ -15,4 +15,8 @@ class Agency extends Model
     {
         return $this->hasMany(Invoice::class);
     }
+    public function agreements()
+    {
+        return $this->hasMany(Agreement::class);
+    }
 }

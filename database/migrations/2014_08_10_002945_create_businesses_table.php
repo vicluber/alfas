@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('location');
+            $table->enum('role', ['service', 'retail', 'restaurant', 'host'])->default('retail');
             $table->unsignedBigInteger('city_id')->nullable();
             $table->timestamps();
             $table->foreign('city_id')->references('id')->on('cities')->onDelete('cascade');
