@@ -1,9 +1,9 @@
 <template>
-  <FormInputField name="taxNumber" label="CUIL" initialValue="" :className="className">
+  <FormInputField name="price" label="Precio" initialValue="" :className="className">
     <template #input="{ field }">
       <InputNumber
         v-bind="field"
-        inputId="taxNumber"
+        inputId="price"
         :min="0"
         :mode="'decimal'"
         :useGrouping="false"
@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common/formFields/FormInputField.vue';
+import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
 import { InputNumber } from 'primevue';
 
 defineProps({

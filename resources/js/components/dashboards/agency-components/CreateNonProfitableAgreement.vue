@@ -1,7 +1,26 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
-    <ClientDetailsForm />
 
+    <h5>Datos del Cliente</h5>
+
+    <div class="row">
+      <FirstNameField className="col-6"/>
+      <LastNameField className="col-6"/>
+    </div>
+
+    <div class="row">
+      <EmailField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <TaxNumberField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <AddressField className="col-6"/>
+      <PostalCodeField className="col-6"/> 
+    </div>
+        
     <hr class="my-4">
 
     <h5>Datos del Paquete</h5>
@@ -28,9 +47,12 @@
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-import PriceField from '@/js/components/common/formFields/PriceField.vue';
-  
+
+  import {
+    PriceField, FirstNameField, LastNameField, EmailField, AddressField, 
+    PostalCodeField, TaxNumberField
+  } from '@/js/components/common/form-fields';
+
   const today = new Date();
   
   const onFormSubmit = (form) => {

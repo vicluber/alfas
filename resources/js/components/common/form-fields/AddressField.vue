@@ -7,7 +7,7 @@
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common/formFields/FormInputField.vue';
+import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
 import { InputText } from 'primevue';
 
 defineProps({

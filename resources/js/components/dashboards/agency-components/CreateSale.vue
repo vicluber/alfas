@@ -1,6 +1,26 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
-    <ClientDetailsForm />
+    
+    <h5>Datos del Cliente</h5>
+
+    <div class="row">
+      <FirstNameField className="col-6"/>
+      <LastNameField className="col-6"/>
+    </div>
+
+    <div class="row">
+      <EmailField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <TaxNumberField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <AddressField className="col-6"/>
+      <PostalCodeField className="col-6"/> 
+    </div>
+        
     <hr class="my-4" />
     
     <h5>Datos del Paquete</h5>
@@ -8,7 +28,7 @@
       <CitiesSelect className="col-12"/>
     </div>
 
-    <DateRangeForm />
+    <DateRangeField />
 
     <div class="row">
       <InvoiceNumberField className="col-12"/>
@@ -18,7 +38,7 @@
     </div>
 
     <hr class="my-4" />
-    <FileUploadForm />
+    <FileUploadField />
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -29,17 +49,15 @@
 import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
-import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-import FileUploadForm from './agencyFormGroups/FileUploadForm.vue';
 import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
 
-import InvoiceNumberField from '@/js/components/common/formFields/InvoiceNumberField.vue';
-import CitiesSelect from '@/js/components/common/formFields/CitiesSelect.vue';
-import PriceField from '../../common/formFields/PriceField.vue';
-import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
+import {
+  FileUploadField, InvoiceNumberField, CitiesSelect, PriceField, DateRangeField, 
+  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
+} from '@/js/components/common/form-fields';
 
 const formValues = reactive({});
 const toast = useToast();

@@ -1,28 +1,50 @@
 <template>
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
-    <ClientDetailsForm />
 
+    <h5>Datos del Cliente</h5>
+
+    <div class="row">
+      <FirstNameField className="col-6"/>
+      <LastNameField className="col-6"/>
+    </div>
+
+    <div class="row">
+      <EmailField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <TaxNumberField className="col-12"/>
+    </div>
+
+    <div class="row">
+      <AddressField className="col-6"/>
+      <PostalCodeField className="col-6"/> 
+    </div>
+        
     <hr class="my-4">
     <h5>Duracion del convenio</h5>
 
-    <DateRangeForm />
+    <DateRangeField />
   
     <div class="row">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12"/>
     </div>
   </Form>
-  </template>
+</template>
   
-  <script setup>
+<script setup>
   
   import { Form } from '@primevue/forms';
   import { Button } from 'primevue';
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
-  import ClientDetailsForm from './agencyFormGroups/ClientDetailsForm.vue';
-  import DateRangeForm from './agencyFormGroups/DateRangeForm.vue';
-      
+  
+  import {
+    DateRangeField, FirstNameField, LastNameField, EmailField, AddressField, 
+    PostalCodeField, TaxNumberField
+  } from '@/js/components/common/form-fields';
+
   const onFormSubmit = (form) => {
     console.log('Formulario enviado:', form)
     if(!form.valid){
@@ -42,4 +64,4 @@
       console.error(err.respose?.data?.message);
     }
   }
-  </script>
+</script>
