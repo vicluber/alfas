@@ -25,16 +25,16 @@ app.use(createPinia());
 
 const userStore = useUserStore();
 
-// Fetch user data before initializing the router
-api.getUser()
+api.checkSession()
   .then(response => {
-    userStore.setUser(response.data.data);
-  })
-  .catch(error => {
-    userStore.clearUser();
+    if (response.data.authenticated !== false) {
+      console.log(response.data.data);
+      userStore.setUser(response.data.data);
+    } else {
+      userStore.clearUser();
+    }
   })
   .finally(() => {
-    // Initialize the router only after user data is loaded
     app.use(router);
-    app.mount('#app'); // Mount the app only after the router is initialized
+    app.mount('#app');
   });

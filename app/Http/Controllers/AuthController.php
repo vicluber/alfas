@@ -134,4 +134,18 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Token revoked']);
     }
+
+    public function checkSession()
+    {
+        if (Auth::check()) {
+            return response()->json([
+                'authenticated' => true,
+                'data' => Auth::user()
+            ], 200);
+        }
+        
+        return response()->json([
+            'authenticated' => false
+        ], 200);
+    }
 }
