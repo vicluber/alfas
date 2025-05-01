@@ -29,4 +29,9 @@ class Business extends Model
     {
         return $this->belongsTo(City::class);
     }
+
+    public function agreements()
+    {
+        return $this->hasMany(Agreement::class);
+    }
 }

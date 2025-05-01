@@ -44,6 +44,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('purchases', PurchaseController::class);
     Route::apiResource('cities', CityController::class);
     Route::apiResource('users', UserController::class);
+    Route::apiResource('agreements', AgreementController::class);
 });
 
 // Agency user routes (requires 'agency_user' role)

@@ -17,6 +17,7 @@ class StoreBusinessRequest extends FormRequest
             'owner_id' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
             'location' => 'nullable|string|max:255',
+            'role' => 'required|in:service,retail,restaurant,host',
         ];
     }
 }
