@@ -18,19 +18,22 @@ class AgencyController extends Controller
     protected $userRepository;
     protected $invoicesRepository;
     protected $planRepository;
+    protected $agreementRepository;
 
     public function __construct(
         AgencyRepository $repository,
         \App\Repositories\PersonRepository $personRepository,
         \App\Repositories\UserRepository $userRepository,
         \App\Repositories\InvoicesRepository $invoicesRepository,
-        \App\Repositories\PlanRepository $planRepository
+        \App\Repositories\PlanRepository $planRepository,
+        \App\Repositories\AgreementRepository $agreementRepository
     ) {
         $this->repository = $repository;
         $this->personRepository = $personRepository;
         $this->userRepository = $userRepository;
         $this->invoicesRepository = $invoicesRepository;
         $this->planRepository = $planRepository;
+        $this->agreementRepository = $agreementRepository;
     }
 
     public function index()
@@ -143,6 +146,84 @@ class AgencyController extends Controller
 
             return response()->json([
                 'message' => 'Failed to create sale.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function createAgreement(Request $request)
+    {
+        \DB::beginTransaction();
+
+        try {
+            // Get agency_id from the logged-in user
+            $agencyId = auth()->user()->person->agency_id;
+            
+            // First create the business with role 'host'
+            $business = \App\Models\Business::create([
+                'name' => $request->input('name'),
+                'location' => $request->input('location'),
+                'city_id' => $request->input('city_id'),
+                'role' => 'host', // Fixed role for accommodation agreements
+            ]);
+
+            // Create the person responsible for the business
+            $person = $this->personRepository->create([
+                'first_name' => $request->input('firstName'),
+                'last_name' => $request->input('lastName'),
+                'address' => $request->input('address'),
+                'postal_code' => $request->input('postalCode'),
+                'tax_number' => $request->input('taxNumber'),
+                'business_id' => $business->id, // Associate with the business
+            ]);
+
+            // Create user account for the person
+            $user = $this->userRepository->create([
+                'email' => $request->input('email'),
+                'username' => $request->input('firstName') . $request->input('lastName'),
+                'role' => 'host_user',
+                'password' => bcrypt('default_password'),
+                'person_id' => $person->id,
+                'is_new' => 1,
+            ]);
+            
+            // Create the agreement between agency and business
+            $agreement = $this->agreementRepository->create([
+                'agency_id' => $agencyId,
+                'business_id' => $business->id,
+                'start_date' => \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d'),
+                'end_date' => \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d'),
+                'profit' => true,
+            ]);
+
+            \DB::commit();
+
+            return response()->json([
+                'message' => 'Agreement created successfully.',
+                'business' => $business,
+                'person' => $person,
+                'user' => $user,
+                'agreement' => $agreement,
+            ], 201);
+        } catch (\Illuminate\Database\QueryException $e) {
+            \DB::rollBack();
+
+            // Check if the error is a duplicate entry for the email
+            if ($e->getCode() === '23000' && str_contains($e->getMessage(), 'users_email_unique')) {
+                return response()->json([
+                    'message' => 'The email already exists in the database.',
+                ], 422);
+            }
+
+            return response()->json([
+                'message' => 'Failed to create agreement.',
+                'error' => $e->getMessage(),
+            ], 500);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+
+            return response()->json([
+                'message' => 'Failed to create agreement.',
                 'error' => $e->getMessage(),
             ], 500);
         }

@@ -28,7 +28,6 @@ const userStore = useUserStore();
 api.checkSession()
   .then(response => {
     if (response.data.authenticated !== false) {
-      console.log(response.data.data);
       userStore.setUser(response.data.data);
     } else {
       userStore.clearUser();

@@ -71,6 +71,12 @@ export default {
         });
     },
 
+    createAgreement(agreementData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/agency/createAgreement', agreementData);
+        });
+    },
+
     getInvoicesByAgency(agencyId) {
         return apiClient.get(`/invoices/agency/${agencyId}`);
     },

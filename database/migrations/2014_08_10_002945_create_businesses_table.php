@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('businesses', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('location');
+            $table->string('location')->nullable();
             $table->enum('role', ['service', 'retail', 'restaurant', 'host'])->default('retail');
             $table->unsignedBigInteger('city_id')->nullable();
             $table->timestamps();

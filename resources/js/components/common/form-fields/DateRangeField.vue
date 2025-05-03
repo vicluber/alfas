@@ -4,7 +4,7 @@
       name="startDate"
       label="Fecha de inicio"
       initialValue=""
-      :className="['col-6',className]"
+      :className="className ? `col-6 ${className}` : 'col-6'"
       :minDate="today"
     />
 
@@ -12,7 +12,7 @@
       name="finishDate"
       label="Fecha final"
       initialValue=""
-      :className="['col-6',className]"
+      :className="className ? `col-6 ${className}` : 'col-6'"
       :minDate="today"
     />
   </div>

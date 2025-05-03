@@ -12,7 +12,8 @@ class Business extends Model
     protected $fillable = [
         'name',
         'location',
-        'city_id', // Make sure this is fillable if you want mass assignment
+        'role',
+        'city_id',
     ];
 
     public function people()

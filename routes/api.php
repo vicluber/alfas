@@ -54,6 +54,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(functio
     Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
+    Route::post('/agency/createAgreement', [AgencyController::class, 'createAgreement']);
 });
 
 // General authenticated user routes

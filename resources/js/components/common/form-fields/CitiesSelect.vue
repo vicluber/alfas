@@ -12,7 +12,7 @@
           :forceSelection="true"
           dropdown
         />
-        <label for="in_label">Ciudad de destino</label>
+        <label for="in_label">Lugar</label>
       </FloatLabel>
       <Message v-if="$field?.invalid" class="mt-3" severity="error" size="small" variant="simple">
         {{ $field?.error?.message }}

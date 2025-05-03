@@ -2,7 +2,7 @@
   <FormInputField :name="name" :label="label" :initialValue="initialValue" :className="className">
     <template #input="{ field }">
       <DatePicker
-        v-bind="$field"
+        v-bind="field"
         :showIcon="true"
         :minDate="minDate"
         :dateFormat="dateFormat"
