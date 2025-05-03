@@ -1,7 +1,8 @@
 <template>
+  <div class="p-3 bg-primary">
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     
-    <h5>Datos del Cliente</h5>
+    <h5 class="text-light">Datos del Cliente</h5>
 
     <div class="row">
       <FirstNameField className="col-6"/>
@@ -23,7 +24,7 @@
         
     <hr class="my-4" />
     
-    <h5>Datos del Paquete</h5>
+    <h5 class="text-light">Datos del Paquete</h5>
     <div class="row">
       <CitiesSelect className="col-12"/>
     </div>
@@ -39,10 +40,11 @@
 
     <hr class="my-4" />
     <FileUploadField />
-    <div class="row">
+    <div class="">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
   </Form>
+  </div>
 </template>
 
 <script setup>
