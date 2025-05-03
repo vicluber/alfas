@@ -193,7 +193,7 @@ class AgencyController extends Controller
                 'business_id' => $business->id,
                 'start_date' => \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d'),
                 'end_date' => \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d'),
-                'profit' => true,
+                'profit' => $request->input('profitable'),
             ]);
 
             \DB::commit();

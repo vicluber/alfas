@@ -10,6 +10,10 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '../components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '../components/dashboards/administrator-components/ProductsTable.vue'
+// Import the new agency components
+import CreateSale from '../components/dashboards/agency-components/CreateSale.vue'
+import CreateAccomodationAgreement from '../components/dashboards/agency-components/CreateAccomodationAgreement.vue'
+import CreateNonProfitableAgreement from '../components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
 import SetPassword from '../components/views/SetPassword.vue'
 import RestrictedAccess from '../components/views/RestrictedAccess.vue'
 import NotFound from '../components/views/NotFound.vue'
@@ -43,11 +47,31 @@ const routes = [
       },
     ],
   },
-  {
-    path: '/sales',
-    component: AgencyDashboard,
-    meta: { requiresAuth: true, roles: ['agency_user'] },
+  
+  // Agency dashboard route
+  { 
+    path: '/sales', 
+    component: AgencyDashboard, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
   },
+  
+  // Direct routes for agency components
+  { 
+    path: '/sales/create-sale', 
+    component: CreateSale, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  { 
+    path: '/sales/create-accomodation-agreement', 
+    component: CreateAccomodationAgreement, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  { 
+    path: '/sales/create-non-profitable-agreement', 
+    component: CreateNonProfitableAgreement, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  
   {
     path: '/host',
     component: HostDashboard,

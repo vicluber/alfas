@@ -1,7 +1,8 @@
 <template>
+  <div class="p-3 bg-primary">
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     
-    <h5>Datos del responsable</h5>
+    <h5 class="text-light">Datos del responsable</h5>
 
     <div class="row">
       <FirstNameField className="col-6"/>
@@ -23,7 +24,7 @@
       <PostalCodeField className="col-6"/> 
     </div>
 
-    <h5>Datos del alojamiento</h5>
+    <h5 class="text-light">Datos del alojamiento</h5>
     <div class="row">
       <FormInputField name="name" label="Nombre del alojamiento" initialValue="" className="col-12">
         <template #input="{ field }">
@@ -39,12 +40,13 @@
       <AddressField className="col-6"/>
       <PostalCodeField className="col-6"/> 
     </div>
-    <h5>Datos del Convenio</h5>
+    <h5 class="text-light">Datos del Convenio</h5>
     <DateRangeField />
-    <div class="row">
+    <div class="">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
     </div>
   </Form>
+  </div>
 </template>
 
 <script setup>
@@ -72,7 +74,7 @@ const onFormSubmit = async (form) => {
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
   }
-  console.log(formValues);
+  formValues.profitable = true; // This field defines the aggrement as profitable in the db. Is the only difference with the componentNonProfitableAgreement
   try {
     const response = await api.createAgreement(formValues);
 
