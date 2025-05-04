@@ -1,14 +1,14 @@
 <template>
-  <header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow">
-    <div class="col-md-3 col-lg-2 me-0 p-4" to="/">
+  <header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow w-100 topNavbar p-3 pt-5 bg-primary">
+    <div class="col-md-3 col-lg-2" to="/">
       <img src="@/assets/logo.png" alt="Logo" class="logo me-3" width="40" />
     </div>
     
     <div class="navbar-nav">
       <div class="d-flex flex-row">
-        <a class="nav-link px-3" href="#">
-          <i class="pi pi-user" style="font-size: 1.5rem"></i>
-        </a>
+        <router-link class="nav-link px-3" to="/user-settings" custom v-slot="{ navigate }">
+            <i class="pi pi-user text-white" @click="navigate" style="font-size: 1.5rem;"></i>
+        </router-link>
         <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click="logout">
           <i class="pi pi-sign-out text-white" style="font-size: 1.5rem"></i>
         </a>

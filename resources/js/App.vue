@@ -1,10 +1,8 @@
 <template>
-  <div style="height: 100vh;" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
+  <div style="height: 100vh;">
     <div class="d-flex flex-column h-100 align-items-center">
-      <div class="w-100">
-        <TopNavbar v-if="userStore.isLoggedIn" />
-      </div>
-      <div class="flex-grow-1 d-flex align-items-center">
+      <TopNavbar v-if="userStore.isLoggedIn" />
+      <div class="flex-grow-1 d-flex align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
         <router-view v-slot="{ Component }">
           <transition :name="transitionName" mode="out-in">
             <component :is="Component" :key="$route.fullPath" />
@@ -44,6 +42,12 @@ router.beforeEach((to, from, next) => {
 </script>
 
 <style scoped>
+.topNavbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* Ensure it stays above other content */
+}
+
 /* Slide forward transition */
 .slide-enter-active,
 .slide-leave-active {

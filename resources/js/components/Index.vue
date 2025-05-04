@@ -13,7 +13,7 @@
                         <button class="btn btn-primary w-100 fw-bolder" @click="showRegister">Registrarse</button>
                     </div>
                     <div class="col-12 text-center mt-3">
-                        <a href="#" class="text-light" @click.prevent>Leer términos y condiciones</a>
+                        <a href="https://alfas.com.ar/terminos-y-condiciones.html" class="text-light">Leer términos y condiciones</a>
                     </div>
                 </div>
             </div>
