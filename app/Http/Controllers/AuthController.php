@@ -140,7 +140,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return response()->json([
                 'authenticated' => true,
-                'data' => Auth::user()
+                'data' => Auth::user()->load('person')
             ], 200);
         }
         
