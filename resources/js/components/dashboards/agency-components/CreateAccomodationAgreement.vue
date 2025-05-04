@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3">
+  <div class="p-3 component-main">
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     
     <h5>Datos del responsable</h5>
@@ -43,7 +43,7 @@
     <h5>Datos del Convenio</h5>
     <DateRangeField />
     <div class="">
-      <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
+      <Button type="submit" label="Enviar" class="mt-4 col-12" />
     </div>
   </Form>
   </div>

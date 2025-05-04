@@ -33,7 +33,6 @@ const filteredCities = ref([])
 const fetchCities = async () => {
   try {
     const res = await api.getCities()
-    console.log('Respuesta de API', res)
     cities.value = res.data.data
   } catch (err) {
     console.error('Error al traer ciudades', err)

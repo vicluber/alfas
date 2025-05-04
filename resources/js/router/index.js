@@ -17,6 +17,7 @@ import CreateNonProfitableAgreement from '../components/dashboards/agency-compon
 import SetPassword from '../components/views/SetPassword.vue'
 import RestrictedAccess from '../components/views/RestrictedAccess.vue'
 import NotFound from '../components/views/NotFound.vue'
+import UserSettings from '../components/views/UserSettings.vue'  // Add this import
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -82,6 +83,14 @@ const routes = [
     component: BusinessDashboard,
     meta: { requiresAuth: true, roles: ['business_user'] },
   },
+
+  // Add the user settings route here - accessible to all authenticated users
+  { 
+    path: '/user-settings', 
+    component: UserSettings, 
+    meta: { requiresAuth: true } 
+  },
+  
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },
   { path: '/:pathMatch(.*)*', component: NotFound, meta: { requiresAuth: false } }, // Catch-all for 404
 ]
