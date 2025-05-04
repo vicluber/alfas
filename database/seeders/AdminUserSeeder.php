@@ -13,10 +13,9 @@ class AdminUserSeeder extends Seeder
     {
         // Step 1: Create the Admin Person
         $adminPerson = Person::create([
-            'first_name' => 'Admin',
-            'last_name' => 'User',
-            'address' => 'Headquarters',
-            'tax_number' => 'ADMIN-001'
+            'first_name' => 'Macho',
+            'last_name' => 'Alfa',
+            'address' => 'Headquarters'
         ]);
 
         // Step 2: Create the Admin User linked to the Admin Person
@@ -25,6 +24,8 @@ class AdminUserSeeder extends Seeder
             'username' => 'administrator',
             'email' => 'admin@alfas.com.ar',
             'password' => Hash::make('c9XfeWal4W47"SHo%UU3ir%D$'),
+            'email_verified_at' => '2025-03-27 19:10:52',
+            'person_id' => 1,
             'role' => 'admin'
         ]);
     }

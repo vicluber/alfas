@@ -1,11 +1,19 @@
 <template>
-  <TopNavbar v-if="userStore.isLoggedIn" />
+  <div style="height: 100vh;" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
+    <div class="d-flex flex-column h-100 align-items-center">
+      <div class="w-100">
+        <TopNavbar v-if="userStore.isLoggedIn" />
+      </div>
+      <div class="flex-grow-1 d-flex align-items-center">
+        <router-view v-slot="{ Component }">
+          <transition :name="transitionName" mode="out-in">
+            <component :is="Component" :key="$route.fullPath" />
+          </transition>
+        </router-view>
+      </div>
+    </div>
+  </div>
   <Toast />
-  <router-view v-slot="{ Component }">
-    <transition :name="transitionName" mode="out-in">
-      <component :is="Component" :key="$route.fullPath" />
-    </transition>
-  </router-view>
 </template>
 
 <script setup>
@@ -39,44 +47,54 @@ router.beforeEach((to, from, next) => {
 /* Slide forward transition */
 .slide-enter-active,
 .slide-leave-active {
-  transition: transform 0.4s ease; /* Smooth slide effect */
+  transition: transform 0.4s ease;
+  /* Smooth slide effect */
 }
 
 .slide-enter-from {
-  transform: translateX(100%); /* Incoming component starts off-screen to the right */
+  transform: translateX(100%);
+  /* Incoming component starts off-screen to the right */
 }
 
 .slide-enter-to {
-  transform: translateX(0); /* Incoming component slides into its final position */
+  transform: translateX(0);
+  /* Incoming component slides into its final position */
 }
 
 .slide-leave-from {
-  transform: translateX(0); /* Outgoing component starts at its current position */
+  transform: translateX(0);
+  /* Outgoing component starts at its current position */
 }
 
 .slide-leave-to {
-  transform: translateX(-100%); /* Outgoing component slides off-screen to the left */
+  transform: translateX(-100%);
+  /* Outgoing component slides off-screen to the left */
 }
 
 /* Slide reverse transition (for back navigation) */
 .slide-reverse-enter-active,
 .slide-reverse-leave-active {
-  transition: transform 0.4s ease; /* Smooth slide effect */
+  transition: transform 0.4s ease;
+  /* Smooth slide effect */
 }
 
 .slide-reverse-enter-from {
-  transform: translateX(-100%); /* Incoming component starts off-screen to the left */
+  transform: translateX(-100%);
+  /* Incoming component starts off-screen to the left */
 }
 
 .slide-reverse-enter-to {
-  transform: translateX(0); /* Incoming component slides into its final position */
+  transform: translateX(0);
+  /* Incoming component slides into its final position */
 }
 
 .slide-reverse-leave-from {
-  transform: translateX(0); /* Outgoing component starts at its current position */
+  transform: translateX(0);
+  /* Outgoing component starts at its current position */
 }
 
 .slide-reverse-leave-to {
-  transform: translateX(100%); /* Outgoing component slides off-screen to the right */
+  transform: translateX(100%);
+  /* Outgoing component slides off-screen to the right */
 }
 </style>

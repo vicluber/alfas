@@ -1,5 +1,5 @@
 <template>
-    <div class="d-flex flex-column justify-content-center align-items-center min-vh-100">
+    <div>
         <div>
             <div>
                 <div class="text-center pb-5">

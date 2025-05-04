@@ -14,7 +14,6 @@ class UsersSeeder extends Seeder
         $people = Person::all(); // Get seeded people
 
         $users = [
-            ['username' => 'administrator', 'email' => 'admin@alfas.com', 'password' => Hash::make('adminpassword'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[0]->id, 'role' => 'admin'],
             ['username' => 'asmith', 'email' => 'hostuser@alfas.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[1]->id, 'role' => 'host_user'],
             ['username' => 'bjohnson', 'email' => 'bjohnson@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[2]->id, 'role' => 'agency_user'],
             ['username' => 'edavis', 'email' => 'edavis@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[3]->id, 'role' => 'external_user'],

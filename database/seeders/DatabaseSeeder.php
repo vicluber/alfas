@@ -26,7 +26,8 @@ class DatabaseSeeder extends Seeder
             PeopleSeeder::class,
             UsersSeeder::class,
             InvoiceSeeder::class,
-            PlanSeeder::class
+            PlanSeeder::class,
+            AdminUserSeeder::class,
         ]);
     }
 }

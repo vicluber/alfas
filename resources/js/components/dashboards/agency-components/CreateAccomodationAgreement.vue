@@ -1,8 +1,8 @@
 <template>
-  <div class="p-3 bg-primary">
+  <div class="p-3">
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     
-    <h5 class="text-light">Datos del responsable</h5>
+    <h5>Datos del responsable</h5>
 
     <div class="row">
       <FirstNameField className="col-6"/>
@@ -24,7 +24,7 @@
       <PostalCodeField className="col-6"/> 
     </div>
 
-    <h5 class="text-light">Datos del alojamiento</h5>
+    <h5>Datos del alojamiento</h5>
     <div class="row">
       <FormInputField name="name" label="Nombre del alojamiento" initialValue="" className="col-12">
         <template #input="{ field }">
@@ -40,7 +40,7 @@
       <AddressField className="col-6"/>
       <PostalCodeField className="col-6"/> 
     </div>
-    <h5 class="text-light">Datos del Convenio</h5>
+    <h5>Datos del Convenio</h5>
     <DateRangeField />
     <div class="">
       <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />

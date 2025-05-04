@@ -5,6 +5,5 @@
     </div>
 </template>
 <script setup>
-import TopNavbar from '../common/TopNavbar.vue';
 import AdminSideBarMenu from './administrator-components/AdminSideBarMenu.vue';
 </script>
