@@ -4,7 +4,10 @@
     <div class="row mb-4">
       <div class="col-12">
         <div class="text-center">
-          <Button label="Create Product" icon="pi pi-plus" class="p-button-primary" />
+          <router-link to="/business/create-product" custom v-slot="{ navigate }">
+            <Button label="Create Product" severity="secondary" @click="navigate" icon="pi pi-plus"
+              class="p-button-primary" />
+          </router-link>
         </div>
       </div>
     </div>
@@ -76,7 +79,7 @@
 </template>
   
 <script setup>
-import { Button, InputText, Dropdown, Card, Badge, Paginator } from 'primevue';
+import { Button, Card, Badge } from 'primevue';
 import { ref } from 'vue';
 
 // Mock data

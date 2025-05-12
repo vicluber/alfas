@@ -71,6 +71,12 @@ export default {
         });
     },
 
+    createProduct(productData){
+      return getCsrfCookie().then( () => {
+        return apiClient.post('/business/createProduct', productData);
+      });
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post('/agency/createAgreement', agreementData);
