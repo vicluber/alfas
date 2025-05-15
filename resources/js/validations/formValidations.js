@@ -54,7 +54,7 @@ export const resolver = yup.object({
     .typeError('El precio es obligatorio')
     .required('El precio es obligatorio'),
 
-  discountPrice: yup
+  priceDiscount: yup
     .number()
     .positive()
     .typeError('El precio de descuento es obligatorio')
