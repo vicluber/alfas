@@ -89,11 +89,6 @@ const routes = [
     meta: { requiresAuth: true, roles: ['business_user'] },
     component: CreateProduct
   },
-  { 
-    path: '/business/create-sale', 
-    component: CreateSale, 
-    meta: { requiresAuth: true, roles: ['agency_user'] }
-  },
 
   // Add the user settings route here - accessible to all authenticated users
   { 
