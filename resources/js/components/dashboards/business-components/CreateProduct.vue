@@ -23,10 +23,10 @@
     </div>
 
 
-    <hr class="my-4" />
+    <!-- <hr class="my-4" /> -->
 
-    <h5>Imagen</h5>
-    <FileUploadField />
+    <!-- <h5>Imagen</h5>
+    <FileUploadField /> -->
     <div class="">
       <Button type="submit" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -42,6 +42,9 @@ import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
+import {useUserStore} from '@/js/stores/user.js'
+const toast = useToast()
+const userStore = useUserStore()
 
 import {
   FileUploadField, NameProductField, DescriptionField, PriceField, DiscountPriceField
@@ -59,34 +62,26 @@ const onFormSubmit = async (form) => {
     formValues[key] = state.value;
   }
 
-  // try {
-  //   const saleResponse = await api.createProduct(formValues);
-  // }
-  //   // Show success toast
-  //   toast.add({
-  //     severity: 'success',
-  //     summary: 'Success',
-  //     detail: 'Sale created successfully!',
-  //     life: 3000,
-  //   });
-  // } catch (err) {
-  //   // Handle duplicate email error
-  //   if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
-  //     toast.add({
-  //       severity: 'error',
-  //       summary: 'Error',
-  //       detail: 'The email already exists in the database.',
-  //       life: 3000,
-  //     });
-  //   } else {
-  //     // Handle other errors
-  //     toast.add({
-  //       severity: 'error',
-  //       summary: 'Error',
-  //       detail: 'Failed to create sale. Please try again.',
-  //       life: 3000,
-  //     });
-  //   }
-  // }
+  console.log(userStore.business_id)
+  formValues['business_id'] = userStore.business_id
+  try {
+    // const productResponse = await api.createProduct(formValues);
+
+    // console.log(productResponse)
+    toast.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'Sale created successfully!',
+      life: 3000,
+    });
+  } catch (err) {
+    // Handle duplicate email error
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Failed to create product. Please try again.',
+      life: 3000,
+    });
+  }
 };
 </script>
