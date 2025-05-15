@@ -58,16 +58,22 @@ const onFormSubmit = async (form) => {
     return;
   }
 
+  // the idea of keymap is match name of field in camelcase with bdd field's naming 
+  const keyMap = {
+    nameProduct: 'name',
+    priceDiscount: 'discount_price',
+  };
+
   for (const [key, state] of Object.entries(form.states)) {
-    formValues[key] = state.value;
+    const newKey = keyMap[key] || key;
+    formValues[newKey] = state.value;
   }
+  formValues['business_id'] = userStore.businessId
 
-  console.log(userStore.business_id)
-  formValues['business_id'] = userStore.business_id
   try {
-    // const productResponse = await api.createProduct(formValues);
+    const productResponse = await api.createProduct(formValues);
 
-    // console.log(productResponse)
+    console.log(productResponse)
     toast.add({
       severity: 'success',
       summary: 'Success',
