@@ -58,7 +58,7 @@ const onFormSubmit = async (form) => {
     return;
   }
 
-  // the idea of keymap is match name of field in camelcase with bdd field's naming 
+  // the idea of keymap is matches camelCase field names with BDD field naming. 
   const keyMap = {
     nameProduct: 'name',
     priceDiscount: 'discount_price',
