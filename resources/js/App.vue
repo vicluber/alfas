@@ -1,6 +1,6 @@
 <template>
   <div style="height: 100vh;">
-    <div class="d-flex flex-column h-100 align-items-center">
+    <div class="d-flex flex-column h-100 align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
       <TopNavbar v-if="userStore.isLoggedIn" />
       <div class="flex-grow-1 d-flex align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
         <router-view v-slot="{ Component }">
