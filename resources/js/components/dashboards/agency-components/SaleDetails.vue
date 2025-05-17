@@ -8,7 +8,7 @@
       <IntegerField
         name="id"
         label="ID"
-        :initialValue="person?.id"
+        :initialValue="sale?.id"
         className="col-12 mb-3"
         :disabled="true"
       />
@@ -16,45 +16,33 @@
 
     <div class="row">
       <DateRangeField
-        :initialStartDate="person?.startDate"
-        :initialFinishDate="person?.finishDate"
+        :initialStartDate="sale?.startDate"
+        :initialFinishDate="sale?.finishDate"
         :disabled="true"
       />
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="destiny" :initialValue="person?.destiny" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="destiny" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Destino</label>
-        </FloatLabel>
-        <Message v-if="$form.destiny?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
+      <TextField
+        name="destiny" 
+        label="Destino"
+        :initialValue="sale?.destiny"
+        :disabled="true"
+        class="w-100"
+      />
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="price" :initialValue="person?.price" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputNumber  
-            name="price" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Precio</label>
-        </FloatLabel>
-        <Message v-if="$form.price?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
+      <PriceField 
+        class="w-100"
+        :initialValue="sale?.price"
+        :disabled="true"
+      />
     </div>
 
     <!-- ACA DEBERIA IR EL ARCHIVO DE LA FACTURA ADJUNTO -->
     <!-- <div class="row">
-      <FormField v-slot="$field" name="invoice" :initialValue="person?.invoice" class="col-12 mb-3">
+      <FormField v-slot="$field" name="invoice" :initialValue="sale?.invoice" class="col-12 mb-3">
         <FloatLabel variant="in">
           <InputText  
             name="invoice" 
@@ -77,14 +65,14 @@
       <TextField
         name="firstName"
         label="Nombre"
-        :initialValue="person?.firstName"
+        :initialValue="sale?.firstName"
         className="col-6"
         :disabled="true"
       />
       <TextField
         name="lastName"
         label="Apellido"
-        :initialValue="person?.lastName"
+        :initialValue="sale?.lastName"
         className="col-6"
         :disabled="true"
       />
@@ -92,7 +80,7 @@
 
     <div class="row">
       <EmailField
-        :initialValue="person?.email"
+        :initialValue="sale?.email"
         className="col-12"
         :disabled="true"
       />
@@ -120,6 +108,7 @@ import IntegerField from '../../common/form-fields/IntegerField.vue';
 import TextField from '../../common/form-fields/TextField.vue';
 import EmailField from '../../common/form-fields/EmailField.vue';
 import DateRangeField from '../../common/form-fields/DateRangeField.vue';
+import PriceField from '../../common/form-fields/PriceField.vue';
 
 const route = useRoute();
 const saleID = route.params.id;
@@ -127,21 +116,26 @@ const saleID = route.params.id;
 const isLoading = ref(true);
 const toast = useToast();
 
-const person = ref(null)
+const sale = ref(null)
 
 const fetchData = async () => {
   isLoading.value = true;
   try {
-      await new Promise(resolve => setTimeout(resolve, 1500)); 
-      person.value = {
-      id: saleID || 20, // Usar saleID si está disponible
+
+
+    // WE HAVE TO CHANGE THIS FOR A API REQUEST
+    // const saleResponse = await api.getSaleByID(saleID);
+
+    await new Promise(resolve => setTimeout(resolve, 1500)); 
+    sale.value = {
+      id: 20,
       firstName: 'Juan',
       lastName: 'Pérez',
       email: 'juan.perez@gmail.com',
       destiny: 'BARILOCHE',
       price: 400000,
-      startDate: new Date(), // Ejemplo de fecha
-      finishDate: new Date(new Date().setDate(new Date().getDate() + 7)) // Ejemplo de fecha
+      startDate: new Date(),
+      finishDate: new Date(new Date().setDate(new Date().getDate() + 7))
     };
     isLoading.value = false;
   } catch (error) {
@@ -153,7 +147,6 @@ const fetchData = async () => {
       life: 3000,
     });
     router.push('/')
-    // Manejar el error, quizás mostrar un mensaje al usuario
   }
 };
 
