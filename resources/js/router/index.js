@@ -1,23 +1,24 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Index from '../components/Index.vue'
-import Login from '../components/views/Login.vue'
-import Register from '../components/views/Register.vue'
-import EmailConfirmation from '../components/views/EmailConfirmation.vue'
+import Index from '@/js/components/Index.vue'
+import Login from '@/js/components/views/Login.vue'
+import Register from '@/js/components/views/Register.vue'
+import EmailConfirmation from '@/js/components/views/EmailConfirmation.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
 import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
 import HostDashboard from '@/js/components/dashboards/Host.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
-import PeopleTable from '../components/dashboards/administrator-components/PeopleTable.vue'
-import AgenciesTable from '../components/dashboards/administrator-components/AgenciesTable.vue'
-import ProductsTable from '../components/dashboards/administrator-components/ProductsTable.vue'
+import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
+import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
+import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 // Import the new agency components
-import CreateSale from '../components/dashboards/agency-components/CreateSale.vue'
-import CreateAccomodationAgreement from '../components/dashboards/agency-components/CreateAccomodationAgreement.vue'
-import CreateNonProfitableAgreement from '../components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
-import SetPassword from '../components/views/SetPassword.vue'
-import RestrictedAccess from '../components/views/RestrictedAccess.vue'
-import NotFound from '../components/views/NotFound.vue'
-import UserSettings from '../components/views/UserSettings.vue'  // Add this import
+import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
+import CreateAccomodationAgreement from '@/js/components/dashboards/agency-components/CreateAccomodationAgreement.vue'
+import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
+import SaleDetail from '@/js/components/dashboards/agency-components/SaleDetail.vue'
+import SetPassword from '@/js/components/views/SetPassword.vue'
+import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
+import NotFound from '@/js/components/views/NotFound.vue'
+import UserSettings from '@/js/components/views/UserSettings.vue'  // Add this import
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -70,6 +71,11 @@ const routes = [
   { 
     path: '/sales/create-non-profitable-agreement', 
     component: CreateNonProfitableAgreement, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  { 
+    path: '/sale/details/{id}', 
+    component: SaleDetail, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   

@@ -22,13 +22,13 @@ onMounted(async () => {
   try {
     const response = await api.getInvoicesByAgency(userStore.agencyId);
     invoices.value = response.data;
+    console.log(invoices)
   } catch (error) {
-    console.error("InvoiceSearch Error - Loading:", error);
+    console.error("SaleSearch Error - Loading:", error);
   }
 })
 
 const onInvoiceSelect = (e) => {
-  const id = e.value.invoice_id
-  router.push(`/agency/invoices/${id}`);
+  router.push(`/sale/details/${e.value.id}`);
 }
 </script>
