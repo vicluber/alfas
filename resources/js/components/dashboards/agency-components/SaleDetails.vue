@@ -1,8 +1,6 @@
 <template>
-  <div v-if="isLoading" class="flex justify-content-center align-items-center" style="height: 300px;">
-    <ProgressSpinner />
-  </div>
-  <Form v-else v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+
+  <Form v-if="!isLoading" v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
