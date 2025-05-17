@@ -1,6 +1,8 @@
 <template>
-
-  <Form v-if="!isLoading" v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <div v-if="isLoading" class="flex justify-content-center align-items-center" style="height: 300px;">
+    <ProgressSpinner />
+  </div>
+  <Form v-else v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -144,7 +146,7 @@ import { resolver } from '@/js/validations/formValidations';
 import { useRoute } from 'vue-router';
 import { onMounted, ref } from 'vue';
 import { Form, FormField } from '@primevue/forms';
-import { Button, InputNumber, FloatLabel, InputText, Message } from 'primevue';
+import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import DateField from '../../common/form-fields/DateField.vue';
 
