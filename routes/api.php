@@ -51,7 +51,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
 Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(function () {
     Route::post('/agency/createSale', [AgencyController::class, 'createSale']);
     Route::get('/invoices/agency/{agency}', [InvoiceController::class, 'getByAgency']);
-    Route::get('/sale/{saleID}', [InvoiceController::class, 'getByAgency']);
+    Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
     Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
     // File upload route

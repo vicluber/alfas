@@ -1,6 +1,6 @@
 <template>
 
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <Form v-if="!isLoading" v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -150,21 +150,38 @@ import DateField from '../../common/form-fields/DateField.vue';
 
 const route = useRoute();
 const saleID = route.params.id;
+const isLoading = ref(true);
 
 const person = ref(null)
 
-onMounted(() => {
-  setTimeout(() => {
+const fetchData = async () => {
+  isLoading.value = true;
+  try {
+    // Aquí iría tu llamada real, ej: const response = await api.getSaleDetails(saleID);
+    // person.value = response.data;
+    // Simulando una demora de red:
+    await new Promise(resolve => setTimeout(resolve, 1500)); 
     person.value = {
-      id: 20,
+      id: saleID || 20, // Usar saleID si está disponible
       firstName: 'Juan',
       lastName: 'Pérez',
       email: 'juan.perez@gmail.com',
       destiny: 'BARILOCHE',
       price: 400000,
+      startDate: new Date(), // Ejemplo de fecha
+      finishDate: new Date(new Date().setDate(new Date().getDate() + 7)) // Ejemplo de fecha
     };
-  }, 1000);
-  console.log('El ID desde Composition API es:', saleID);
+  } catch (error) {
+    console.error("Error fetching sale data:", error);
+    // Manejar el error, quizás mostrar un mensaje al usuario
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+
+onMounted(() => {
+  fetchData();
 });
 
 const onFormSubmit = (form) => {
