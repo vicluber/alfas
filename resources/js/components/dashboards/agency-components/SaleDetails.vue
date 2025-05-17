@@ -17,20 +17,10 @@
     </div>
 
     <div class="row">
-      <DateField
-        name="startDate"
-        label="Fecha de inicio"
-        initialValue=""
-        :className="className ? `col-6 ${className}` : 'col-6'"
-        :minDate="today"
-      />
-
-      <DateField
-        name="finishDate"
-        label="Fecha final"
-        initialValue=""
-        :className="className ? `col-6 ${className}` : 'col-6'"
-        :minDate="today"
+      <DateRangeField
+        :initialStartDate="person?.startDate"
+        :initialFinishDate="person?.finishDate"
+        :disabled="true"
       />
     </div>
 
@@ -86,45 +76,28 @@
     </div>
 
     <div class="row">
-        <FormField v-slot="$field" name="firstName" :initialValue="person?.firstName" class="col-6 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="firstName" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Nombre</label>
-        </FloatLabel>
-        <Message v-if="$form.firstName?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
-      <FormField v-slot="$field" name="lastName" :initialValue="person?.lastName" class="col-6 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="lastName" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Apellido</label>
-        </FloatLabel>
-        <Message v-if="$form.lastName?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
+      <TextField
+        name="firstName"
+        label="Nombre"
+        :initialValue="person?.firstName"
+        className="col-6"
+        :disabled="true"
+      />
+      <TextField
+        name="lastName"
+        label="Apellido"
+        :initialValue="person?.lastName"
+        className="col-6"
+        :disabled="true"
+      />
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="email" :initialValue="person?.email" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="email" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Email</label>
-        </FloatLabel>
-        <Message v-if="$form.email?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
+      <EmailField
+        :initialValue="person?.email"
+        className="col-12"
+        :disabled="true"
+      />
     </div>
 
     <div class="row">
@@ -146,6 +119,9 @@ import { yupResolver } from '@primevue/forms/resolvers/yup';
 import DateField from '../../common/form-fields/DateField.vue';
 import { useRoute } from 'vue-router';
 import IntegerField from '../../common/form-fields/IntegerField.vue';
+import TextField from '../../common/form-fields/TextField.vue';
+import EmailField from '../../common/form-fields/EmailField.vue';
+import DateRangeField from '../../common/form-fields/DateRangeField.vue';
 
 const route = useRoute();
 const saleID = route.params.id;
