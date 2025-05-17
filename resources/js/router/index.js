@@ -14,7 +14,7 @@ import ProductsTable from '@/js/components/dashboards/administrator-components/P
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccomodationAgreement from '@/js/components/dashboards/agency-components/CreateAccomodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
-import SaleDetail from '@/js/components/dashboards/agency-components/SaleDetail.vue'
+import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
@@ -74,8 +74,8 @@ const routes = [
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   { 
-    path: '/sale/details/{id}', 
-    component: SaleDetail, 
+    path: '/sale/details/:id', 
+    component: SaleDetails, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   
