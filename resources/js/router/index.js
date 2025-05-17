@@ -14,10 +14,11 @@ import ProductsTable from '@/js/components/dashboards/administrator-components/P
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccomodationAgreement from '@/js/components/dashboards/agency-components/CreateAccomodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
-import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
+import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
+import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
 import UserSettings from '@/js/components/views/UserSettings.vue'  // Add this import
 import { useUserStore } from '@/js/stores/user'
 
@@ -89,6 +90,11 @@ const routes = [
     component: BusinessDashboard,
     meta: { requiresAuth: true, roles: ['business_user'] },
   },
+  {
+    path: '/business/create-product',
+    meta: { requiresAuth: true, roles: ['business_user'] },
+    component: CreateProduct
+  },
 
   // Add the user settings route here - accessible to all authenticated users
   { 
@@ -111,6 +117,7 @@ router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   const isLoggedIn = userStore.isLoggedIn
   const userRole = userStore.role
+
   // If the route requires authentication
   if (to.meta.requiresAuth) {
     if (!isLoggedIn) {

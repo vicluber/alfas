@@ -29,6 +29,15 @@ export const resolver = yup.object({
     .typeError('La Fecha de Finalizacion es obligatoria')
     .required('La Fecha de Finalizacion es obligatoria'),
 
+  description: yup
+    .string()
+    .max(100, 'Máximo 100 caracteres'),
+
+  nameProduct: yup
+    .string()
+    .max(20, 'Máximo 20 caracteres')
+    .required('El nombre de producto es obligatorio'),
+
   firstName: yup
     .string()
     .max(20, 'Máximo 20 caracteres')
@@ -44,6 +53,12 @@ export const resolver = yup.object({
     .positive()
     .typeError('El precio es obligatorio')
     .required('El precio es obligatorio'),
+
+  priceDiscount: yup
+    .number()
+    .positive()
+    .typeError('El precio de descuento es obligatorio')
+    .required('El precio de descuento es obligatorio'),
 
   address: yup
     .string()
