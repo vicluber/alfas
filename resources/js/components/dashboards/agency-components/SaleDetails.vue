@@ -143,27 +143,32 @@
 <script setup>
 
 import { resolver } from '@/js/validations/formValidations';
-import { useRoute } from 'vue-router';
+import router from "@/js/router"
 import { onMounted, ref } from 'vue';
 import { Form, FormField } from '@primevue/forms';
-import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner } from 'primevue';
+import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner, useToast } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import DateField from '../../common/form-fields/DateField.vue';
+import { useRoute } from 'vue-router';
 
 const route = useRoute();
 const saleID = route.params.id;
+
 const isLoading = ref(true);
+const toast = useToast();
 
 const person = ref(null)
 
 const fetchData = async () => {
   isLoading.value = true;
   try {
-    // Aquí iría tu llamada real, ej: const response = await api.getSaleDetails(saleID);
-    // person.value = response.data;
-    // Simulando una demora de red:
-    await new Promise(resolve => setTimeout(resolve, 1500)); 
-    person.value = {
+      await new Promise((resolve, reject) => {
+        setTimeout(() => {
+          // En lugar de resolver, rechazamos la promesa para simular un error
+          reject(new Error("Simulated API Error: Failed to fetch data."));
+        }, 1500);
+      });    
+      person.value = {
       id: saleID || 20, // Usar saleID si está disponible
       firstName: 'Juan',
       lastName: 'Pérez',
@@ -173,11 +178,17 @@ const fetchData = async () => {
       startDate: new Date(), // Ejemplo de fecha
       finishDate: new Date(new Date().setDate(new Date().getDate() + 7)) // Ejemplo de fecha
     };
+    isLoading.value = false;
   } catch (error) {
     console.error("Error fetching sale data:", error);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Failed to get sale.',
+      life: 3000,
+    });
+    router.push('/')
     // Manejar el error, quizás mostrar un mensaje al usuario
-  } finally {
-    isLoading.value = false;
   }
 };
 
