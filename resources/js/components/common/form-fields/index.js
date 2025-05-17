@@ -11,7 +11,7 @@ export { default as FirstNameField } from './FirstNameField.vue';
 export { default as FormInputField } from './FormInputField.vue'
 export { default as LastNameField } from './LastNameField.vue';
 export { default as NameProductField } from './NameProductField.vue';
-export { default as IntegerField } from './IntegerField.vue'
+export { default as NumberField } from './NumberField.vue'
 export { default as InvoiceNumberField } from './InvoiceNumberField.vue';
 export { default as PostalCodeField } from './PostalCodeField.vue';
 export { default as PriceField } from './PriceField.vue';

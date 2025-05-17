@@ -1,36 +1,25 @@
 <template>
-  <FormInputField
+  <NumberField
     name="price"
     label="Precio"
     :initialValue="initialValue"
     :className="className"
     :disabled="disabled"
-  >
-    <template #input="{ field, form }">
-      <InputNumber
-        v-bind="field"
-        inputId="price"
-        :min="0"
-        mode="currency"
-        currency="ARS"
-        :useGrouping="true"
-        :minFractionDigits="2"
-        :maxFractionDigits="2"
-        class="w-100"
-        :disabled="disabled"
-        :placeholder="placeholder"
-        @blur="form.setTouched('price', true)"
-      />
-    </template>
-  </FormInputField>
+    :placeholder="placeholder"
+    mode="currency"
+    currency="ARS"
+    :useGrouping="true"
+    :minFractionDigits="2"
+    :maxFractionDigits="2"
+    :min="0"
+  />
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common/form-fields/FormInputField.vue';
-import { InputNumber } from 'primevue';
+import NumberField from './NumberField.vue';
 
 const props = defineProps({
-  initialValue: { type: [Number, String], default: '' },
+  initialValue: { type: Number, default: null },
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   placeholder: { type: String, default: '' },

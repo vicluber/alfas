@@ -5,7 +5,7 @@
       <h5 class="col-12">Datos de la venta</h5>
     </div>
     <div class="row">
-      <IntegerField
+      <NumberField
         name="id"
         label="ID"
         :initialValue="sale?.id"
@@ -104,7 +104,7 @@ import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner, u
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import DateField from '../../common/form-fields/DateField.vue';
 import { useRoute } from 'vue-router';
-import IntegerField from '../../common/form-fields/IntegerField.vue';
+import NumberField from '../../common/form-fields/NumberField.vue';
 import TextField from '../../common/form-fields/TextField.vue';
 import EmailField from '../../common/form-fields/EmailField.vue';
 import DateRangeField from '../../common/form-fields/DateRangeField.vue';

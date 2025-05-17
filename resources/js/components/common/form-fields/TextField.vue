@@ -13,7 +13,6 @@
         class="w-100"
         :disabled="disabled"
         :placeholder="placeholder"
-        @blur="form.setTouched(name, true)"
       />
     </template>
   </FormInputField>
