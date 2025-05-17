@@ -7,19 +7,14 @@
       <h5 class="col-12">Datos de la venta</h5>
     </div>
     <div class="row">
-      <FormField v-slot="$field" name="id" :initialValue="person?.id" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputNumber  
-            name="id" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">ID</label>
-        </FloatLabel>
-        <Message v-if="$form.id?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
-      </div>
+      <IntegerField
+        name="id"
+        label="ID"
+        :initialValue="person?.id"
+        className="col-12 mb-3"
+        :disabled="true"
+      />
+    </div>
 
     <div class="row">
       <DateField
@@ -150,6 +145,7 @@ import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner, u
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import DateField from '../../common/form-fields/DateField.vue';
 import { useRoute } from 'vue-router';
+import IntegerField from '../../common/form-fields/IntegerField.vue';
 
 const route = useRoute();
 const saleID = route.params.id;
@@ -162,12 +158,7 @@ const person = ref(null)
 const fetchData = async () => {
   isLoading.value = true;
   try {
-      await new Promise((resolve, reject) => {
-        setTimeout(() => {
-          // En lugar de resolver, rechazamos la promesa para simular un error
-          reject(new Error("Simulated API Error: Failed to fetch data."));
-        }, 1500);
-      });    
+      await new Promise(resolve => setTimeout(resolve, 1500)); 
       person.value = {
       id: saleID || 20, // Usar saleID si está disponible
       firstName: 'Juan',
