@@ -14,7 +14,10 @@ import SearchBar from '@/js/components/common/SearchBar.vue';
 const emit = defineEmits(['select']);
 
 const { agencies } = defineProps({
-  agencies: { type: Object, required: true }
+  agencies: {
+    type: [Object, null],
+    default: null
+  }
 });
 
 const onItemSelect = (e) => {
