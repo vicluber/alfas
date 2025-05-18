@@ -31,26 +31,23 @@ const routes = [
   {
     path: '/admin',
     component: AdministratorDashboard,
-    meta: { requiresAuth: true, roles: ['admin'] },
-    children: [
-      {
-        path: 'people-table',
-        components: { admin: PeopleTable },
-        meta: { requiresAuth: true, roles: ['admin'] },
-      },
-      {
-        path: 'agencies-table',
-        components: { admin: AgenciesTable },
-        meta: { requiresAuth: true, roles: ['admin'] },
-      },
-      {
-        path: 'products-table',
-        components: { admin: ProductsTable },
-        meta: { requiresAuth: true, roles: ['admin'] },
-      },
-    ],
+    meta: { requiresAuth: true, roles: ['admin'] }
   },
-  
+  { 
+    path: '/admin/products-table', 
+    component: ProductsTable, 
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  { 
+    path: '/admin/agencies-table', 
+    component: AgenciesTable, 
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  { 
+    path: '/admin/people-table', 
+    component: PeopleTable, 
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
   // Agency dashboard route
   { 
     path: '/sales', 
