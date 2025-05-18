@@ -14,7 +14,8 @@ COPY --from=composer:2.6 /usr/bin/composer /usr/bin/composer
 COPY . .
 
 RUN composer install --no-dev --optimize-autoloader
-
+# Clear and rebuild config cache
+RUN php artisan config:clear && php artisan cache:clear && php artisan config:cache
 # En este punto, la variable VITE_API_BASE_URL está disponible para Vite
 RUN npm install && npm run build
 
