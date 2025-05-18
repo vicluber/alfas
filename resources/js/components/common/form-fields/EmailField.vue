@@ -5,7 +5,6 @@
     :initialValue="initialValue"
     :className="className"
     :disabled="disabled"
-    :placeholder="placeholder"
     type="email"
     autocomplete="email"
   />
@@ -20,6 +19,5 @@ const props = defineProps({
   initialValue: { type: String, default: '' },
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
-  placeholder: { type: String, default: '' },
 });
 </script>

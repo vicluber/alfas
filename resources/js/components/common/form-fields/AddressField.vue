@@ -1,16 +1,19 @@
 <template>
-    <FormInputField name="address" label="Direccion" initialValue="" :className="className">
-      <template #input="{ field }">
-        <InputText v-bind="field" inputId="address" class="w-100" />
-      </template>
-    </FormInputField>
+  <TextField
+    name="address"
+    label="Dirección"
+    :initialValue="initialValue"
+    :className="className"
+    :disabled="disabled"
+  />
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
-import { InputText } from 'primevue';
+import TextField from '@/js/components/common/form-fields/TextField.vue';
 
 defineProps({
-  className: String
+  className: { type: String, default: '' },
+  initialValue: { type: String, default: '' },
+  disabled: { type: Boolean, default: false }
 });
 </script>
