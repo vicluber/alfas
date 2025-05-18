@@ -1,7 +1,10 @@
 <template>
-    <div class="row bg-light py-3">
-        <div class="col-12 col-lg-2"><AdminSideBarMenu /></div>
-        <div class="col-12 col-lg-10"><router-view name="admin" /></div>
+    <div class="p-3 component-main">
+        <div class="row">
+            <div class="col-12">
+                <AdminSideBarMenu />
+            </div>
+        </div>
     </div>
 </template>
 <script setup>
