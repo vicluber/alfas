@@ -12,7 +12,8 @@
         :inputId="name"
         class="w-100"
         :disabled="disabled"
-        :placeholder="placeholder"
+        :autocomplete="autocomplete"
+        :type="type"
       />
     </template>
   </FormInputField>
@@ -29,5 +30,7 @@ const props = defineProps({
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   placeholder: { type: String, default: '' },
+  autocomplete: { type: String, default: 'off' },
+  type: { type: String, default: 'text' },
 });
 </script>

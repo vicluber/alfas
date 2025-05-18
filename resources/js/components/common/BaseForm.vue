@@ -1,0 +1,45 @@
+<template>
+  <div class="p-3 component-main">
+    <Form
+      v-slot="$form"
+      :resolver="yupResolver(resolver)"
+      :validateOnSubmit="true"
+      :initialValues="initialValues"
+      :autocomplete="autocomplete"
+      @submit="handleSubmit"
+      ref="formRef"
+      :class="['w-100', className]"
+    >
+      <slot :$form="$form"></slot>
+    </Form>
+  </div>
+</template>
+
+<script setup>
+import { Form } from '@primevue/forms';
+import { resolver } from '@/js/validations/formValidations.js';
+import { yupResolver } from '@primevue/forms/resolvers/yup';
+
+const props = defineProps({
+  showSubmit: { type: Boolean, default: true },
+  className: { type: String, default: '' },
+  initialValues: { type: Object, default: () => ({}) },
+  autocomplete: { type: String, default: 'off' },
+});
+
+const emit = defineEmits(['submit']);
+
+function handleSubmit(form) {
+  if (!form.valid) {
+    return;
+  }
+
+  const formValues = {};
+  for (const [key, state] of Object.entries(form.states)) {
+    formValues[key] = state.value;
+  }
+
+  console.log(formValues)
+  emit('submit', formValues);
+}
+</script>
