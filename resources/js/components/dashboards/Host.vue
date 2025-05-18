@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import InvoiceSearch from '../common/InvoiceSearch.vue';
+import SaleSearch from '../common/SaleSearch.vue';
 import { Button } from 'primevue';
 import Accordion from 'primevue/accordion';
 import AccordionTab from 'primevue/accordiontab';

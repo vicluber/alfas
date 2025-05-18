@@ -22,8 +22,8 @@
               </div>
               <div class="col-md-8">
                 <div class="card-body">
-                    <h5 class="card-title">Buscar factura</h5>
-                    <InvoiceSearch />
+                    <h5 class="card-title">Buscar venta</h5>
+                    <SaleSearch />
                 </div>
               </div>
             </div>
@@ -53,7 +53,7 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio</h5>
-                    <InvoiceSearch />
+                    <SaleSearch />
                 </div>
               </div>
             </div>
@@ -83,7 +83,7 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio sin fines de lucro</h5>
-                    <InvoiceSearch />
+                    <SaleSearch />
                 </div>
               </div>
             </div>
@@ -96,7 +96,7 @@
 </template>
 
 <script setup>
-import InvoiceSearch from '../common/InvoiceSearch.vue';
+import SaleSearch from '../common/SaleSearch.vue';
 import { Button } from 'primevue';
 import Accordion from 'primevue/accordion';
 import AccordionTab from 'primevue/accordiontab';

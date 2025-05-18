@@ -17,6 +17,7 @@ import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-comp
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
+import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
 import UserSettings from '@/js/components/views/UserSettings.vue'  // Add this import
 import { useUserStore } from '@/js/stores/user'
@@ -71,6 +72,11 @@ const routes = [
   { 
     path: '/sales/create-non-profitable-agreement', 
     component: CreateNonProfitableAgreement, 
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  { 
+    path: '/sale/details/:id', 
+    component: SaleDetails, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   

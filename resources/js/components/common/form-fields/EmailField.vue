@@ -1,16 +1,25 @@
 <template>
-  <FormInputField name="email" label="Email" initialValue="" :className="className">
-    <template #input="{ field }">
-      <InputText v-bind="field" inputId="email" class="w-100" />
-    </template>
-  </FormInputField>
+  <TextField
+    :name="name"
+    :label="label"
+    :initialValue="initialValue"
+    :className="className"
+    :disabled="disabled"
+    :placeholder="placeholder"
+    type="email"
+    autocomplete="email"
+  />
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
-import { InputText } from 'primevue';
+import TextField from './TextField.vue';
 
-defineProps({
-  className: String
+const props = defineProps({
+  name: { type: String, default: 'email' },
+  label: { type: String, default: 'Email' },
+  initialValue: { type: String, default: '' },
+  className: { type: String, default: '' },
+  disabled: { type: Boolean, default: false },
+  placeholder: { type: String, default: '' },
 });
 </script>
