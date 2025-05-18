@@ -27,18 +27,19 @@ const router = useRouter()
 // Track the current and previous route to determine navigation direction
 const transitionName = ref('slide') // Default transition
 let previousRoute = null
+function getRouteDepth(route) {
+  return route.fullPath.split('/').filter(Boolean).length;
+}
 
 router.beforeEach((to, from, next) => {
-  if (previousRoute && to.fullPath === previousRoute.fullPath) {
-    // If navigating back, reverse the transition
-    transitionName.value = 'slide-reverse'
-  } else {
-    // If navigating forward, use the default slide transition
-    transitionName.value = 'slide'
-  }
-  previousRoute = from // Update the previous route
-  next()
-})
+  const toDepth = getRouteDepth(to);
+  const fromDepth = getRouteDepth(from);
+
+  transitionName.value = toDepth < fromDepth ? 'slide-reverse' : 'slide';
+
+  next();
+});
+
 </script>
 
 <style scoped>
