@@ -27,7 +27,7 @@ defineProps({
     type: String,
     required: true
   }, 
-  initialValue: String, 
+  initialValue: Date, 
   className: String, 
   minDate: Date,
   dateFormat: {
