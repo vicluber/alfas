@@ -3,58 +3,54 @@ import { ref, computed } from 'vue';
 import api from '@/js/services/api';
 
 export const useInvoiceStore = defineStore('invoice', () => {
-  const invoices = ref([]); // all loaded invoices
-  const selectedInvoice = ref(null); // single selected invoice
+    const invoices = ref([]); // all loaded invoices
+    const selectedInvoice = ref(null); // single selected invoice
 
-  // --- Actions ---
-  const setInvoices = (data) => {
-    invoices.value = data;
-  };
-
-  const selectInvoice = (invoice) => {
-    selectedInvoice.value = invoice;
-  };
-
-  const getInvoiceById = (id) => {
-    return invoices.value.find(inv => inv.id === Number(id)) || null;
-  };
-
-  const getAllInvoices = () => {
-    return invoices.value;
-  };
-
-  const loadInvoicesForAgency = async (agencyId) => {
-    try {
-      const res = await api.getInvoicesByAgency(agencyId);
-      invoices.value = res.data;
-    } catch (err) {
-      console.error('Failed to load invoices', err);
+    // --- Actions ---
+    const setInvoices = (data) => {
+        invoices.value = data.data;
     }
-  };
 
-  // --- Computed Getters ---
-  const invoiceCount = computed(() => invoices.value.length);
+    const selectInvoice = (invoice) => {
+        selectedInvoice.value = invoice;
+    };
 
-  const selectedAgency = computed(() => selectedInvoice.value?.agency ?? null);
-  const selectedPerson = computed(() => selectedInvoice.value?.person ?? null);
-  const selectedUser = computed(() => selectedInvoice.value?.person?.user ?? null);
+    const getInvoiceById = (id) => {
+        if (!Array.isArray(invoices.value)) return null;
+        return invoices.value.find(inv => inv.id === Number(id)) || null;
+    };
 
-  return {
-    // state
-    invoices,
-    selectedInvoice,
+    const loadInvoicesForAgency = async (agencyId) => {
+        try {
+            const res = await api.getInvoicesByAgency(agencyId);
+            invoices.value = res.data.data;
+        } catch (err) {
+            console.error('Failed to load invoices', err);
+        }
+    };
 
-    // actions
-    setInvoices,
-    selectInvoice,
-    getInvoiceById,
-    getAllInvoices,
-    loadInvoicesForAgency,
+    // --- Computed Getters ---
+    const invoiceCount = computed(() => invoices.value.length);
 
-    // getters
-    invoiceCount,
-    selectedAgency,
-    selectedPerson,
-    selectedUser,
-  };
+    const selectedAgency = computed(() => selectedInvoice.value?.agency ?? null);
+    const selectedPerson = computed(() => selectedInvoice.value?.person ?? null);
+    const selectedUser = computed(() => selectedInvoice.value?.person?.user ?? null);
+
+    return {
+        // state
+        invoices,
+        selectedInvoice,
+
+        // actions
+        setInvoices,
+        selectInvoice,
+        getInvoiceById,
+        loadInvoicesForAgency,
+
+        // getters
+        invoiceCount,
+        selectedAgency,
+        selectedPerson,
+        selectedUser,
+    };
 });

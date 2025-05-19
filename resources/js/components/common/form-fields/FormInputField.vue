@@ -17,7 +17,7 @@ import { FloatLabel, Message } from 'primevue';
 defineProps({
   name: String,
   label: String,
-  initialValue: String,
+  initialValue: { type: [String, Number, Date], default: '' },
   className: String,
 });
 </script>

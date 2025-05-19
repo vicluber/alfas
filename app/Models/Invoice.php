@@ -30,4 +30,9 @@ class Invoice extends Model
     {
         return $this->hasOne(File::class);
     }
+
+    public function plan()
+    {
+        return $this->hasOne(Plan::class);
+    }
 }
