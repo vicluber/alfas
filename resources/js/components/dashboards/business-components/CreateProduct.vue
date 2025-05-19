@@ -12,7 +12,6 @@
       <DescriptionField />
     </div>
 
-
     <div class="row">
       <div class="col-6">
         <PriceField />
@@ -21,7 +20,6 @@
         <DiscountPriceField />
       </div>
     </div>
-
 
     <!-- <hr class="my-4" /> -->
 

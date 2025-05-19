@@ -30,7 +30,7 @@
       </div>
 
       <div class="row">
-        <TextField name="accomodationName" label="Nombre del alojamiento" className="col-12" />
+        <TextField name="name" label="Nombre del alojamiento" className="col-12" />
       </div>
 
       <div class="row">
@@ -38,8 +38,8 @@
       </div>
 
       <div class="row">
-        <AddressField name='acommodationAddress' className="col-6"/>
-        <PostalCodeField name='acomodationPostaCode' className="col-6"/> 
+        <AddressField name='location' className="col-6"/>
+        <PostalCodeField name='business_postal_code' className="col-6"/> 
       </div>
 
       <hr>
