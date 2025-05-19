@@ -111,17 +111,12 @@ import router from "@/js/router"
 import { onMounted, ref } from 'vue';
 import { Button, useToast } from 'primevue';
 import { useRoute } from 'vue-router';
-import NumberField from '../../common/form-fields/NumberField.vue';
-import TextField from '../../common/form-fields/TextField.vue';
-import EmailField from '../../common/form-fields/EmailField.vue';
-import DateRangeField from '../../common/form-fields/DateRangeField.vue';
-import PriceField from '../../common/form-fields/PriceField.vue';
-import BaseForm from '../../common/BaseForm.vue';
+import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
+import BaseForm from '@/js/components/common/BaseForm.vue';
 
 import { useInvoiceStore } from '@/js/stores/invoice';
-import { Button } from 'primevue';
 const route = useRoute();
-const router = useRouter();
+
 const toast = useToast();
 const invoiceStore = useInvoiceStore();
 
@@ -142,14 +137,14 @@ const fetchInvoice = () => {
     router.push('/');
     return;
   }
-  
+  console.log(invoice)
   // Map the nested structure into flat sale fields
   sale.value = {
     id: invoice.id,
     firstName: invoice.person.first_name,
     lastName: invoice.person.last_name,
     email: invoice.person.user?.email || '',
-    destiny: invoice.plan.city.name || 'N/A', // fallback if not present
+    destiny: invoice.plan.city?.name || 'N/A', // fallback if not present
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),

@@ -66,7 +66,6 @@ const toast = useToast();
 const onFormSubmit = async (formValues) => {
   try {
     const saleResponse = await api.createPlanSale(formValues);
-    console.log(response)
 
     // Show success toast
     toast.add({
@@ -86,6 +85,7 @@ const onFormSubmit = async (formValues) => {
       });
     } else {
       // Handle other errors
+      console.log(err)
       toast.add({
         severity: 'error',
         summary: 'Error',
