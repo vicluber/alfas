@@ -1,34 +1,44 @@
 import { createApp } from 'vue';
-import 'bootstrap/dist/css/bootstrap.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import App from './App.vue';
 import router from './router';
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
+import 'bootstrap/dist/css/bootstrap.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'primeicons/primeicons.css';
+import '@/css/app.scss';
+
 import { createPinia } from 'pinia';
 import ToastService from 'primevue/toastservice';
+
 import { useUserStore } from './stores/user';
+import { useInvoiceStore } from './stores/invoice';
 import api from './services/api';
-import '@/css/app.scss';
+
 const app = createApp(App);
+
 app.use(PrimeVue, {
-    theme: {
-        preset: Aura
-    },
-    zIndex: {
-      overlay: 2000
-    }
+  theme: {
+    preset: Aura
+  },
+  zIndex: {
+    overlay: 2000
+  }
 });
 app.use(ToastService);
 app.use(createPinia());
 
 const userStore = useUserStore();
+const invoiceStore = useInvoiceStore();
 
 api.checkSession()
-  .then(response => {
+  .then(async response => {
     if (response.data.authenticated !== false) {
       userStore.setUser(response.data.data);
+      console.log(userStore.agencyId)
+      if (userStore.agencyId) {
+        await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
+      }
     } else {
       userStore.clearUser();
     }
