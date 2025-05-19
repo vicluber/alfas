@@ -2,7 +2,6 @@
   <NumberField
     name="postalCode"
     label="Código postal"
-    :initialValue="initialValue"
     :className="className"
     :disabled="disabled"
     :min="0"
@@ -16,7 +15,6 @@ import NumberField from '@/js/components/common/form-fields/NumberField.vue';
 
 defineProps({
   className: { type: String, default: '' },
-  initialValue: { type: Number, default: null },
   disabled: { type: Boolean, default: false }
 });
 </script>

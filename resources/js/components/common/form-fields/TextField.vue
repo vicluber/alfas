@@ -2,7 +2,6 @@
   <FormInputField
     :name="name"
     :label="label"
-    :initialValue="initialValue"
     :className="className"
     :disabled="disabled"
   >
@@ -26,10 +25,8 @@ import { InputText } from 'primevue';
 const props = defineProps({
   name: { type: String, required: true },
   label: { type: String, required: true },
-  initialValue: { type: String, default: '' },
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
-  placeholder: { type: String, default: '' },
   autocomplete: { type: String, default: 'off' },
   type: { type: String, default: 'text' },
 });

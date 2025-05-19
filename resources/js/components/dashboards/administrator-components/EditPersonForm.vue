@@ -1,170 +1,110 @@
 <template>
-
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <BaseForm @submit="onFormSubmit" :initialValues="formInitialValues" className="container">
     <div class="row my-3">
       <h5 class="col-12">Datos del Cliente</h5>
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="id" :initialValue="person.id" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="id" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">ID</label>
-        </FloatLabel>
-        <Message v-if="$form.id?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
+      <NumberField
+        name="person_id"
+        label="Person ID"
+        className="col-12 mb-3"
+        :disabled="true"
+      />
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="firstName" :initialValue="person.first_name" class="col-12 col-md-6 mb-3">
-        <FloatLabel variant="in">
-          <InputText 
-            name="firstName" 
-            inputId="inLabel" 
-            class="w-100"
-          />
-          <label for="inLabel">Nombre</label>
-        </FloatLabel>
-        <Message v-if="$form.firstName?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.firstName.error?.message }}</Message>
-      </FormField>
-
-      <FormField v-slot="$field" name="lastName" :initialValue="person.last_name" class="col-12 col-md-6 mb-3">
-        <FloatLabel variant="in">
-          <InputText 
-            name="lastName" 
-            inputId="inLabel"
-            class="w-100"
-          />
-          <label for="inLabel">Apellido</label>
-        </FloatLabel>
-        <Message v-if="$form.lastName?.invalid" class="mt-3"severity="error" size="small" variant="simple">{{ $form.lastName.error?.message }}</Message>
-      </FormField>
+      <FirstNameField className="col-6 mb-3"/>
+      <LastNameField className="col-6 mb-3"/>
+    </div>
+    
+    <div class="row">
+      <DateField 
+        name="created_at" 
+        label="Fecha de creacion" 
+        :disabled="true"
+      />
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="createAt" :initialValue="person.created_at" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="createAt" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Fecha de creacion</label>
-        </FloatLabel>
-        <Message v-if="$form.createAt?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.createAt.error?.message }}</Message>
-      </FormField>
+      <TaxNumberField className="col-12 mb-3"/>
     </div>
 
     <div class="row">
-      <FormField v-slot="$field" name="taxNumber" :initialValue="person.tax_number" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="taxNumber" 
-            inputId="inLabel" 
-            :min="0"
-            class="w-100"
-          />
-          <label for="inLabel">CUIL</label>
-        </FloatLabel>
-        <Message v-if="$form.taxNumber?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.taxNumber.error?.message }}</Message>
-      </FormField>
-    </div>
-
-
-    <div class="row">
-      <FormField v-slot="$field" name="address" :initialValue="person.address" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="address" 
-            inputId="inLabel" 
-            class="w-100"
-          />
-          <label for="inLabel">Direccion</label>
-        </FloatLabel>
-        <Message v-if="$form.address?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.address.error?.message }}</Message>
-      </FormField>
+      <AddressField className="col-12 mb-3" />
     </div>
 
     <div v-if="person?.user">
       <hr>
       <h5 class="mb-3">Informacion de Usuario</h5>
-      <div v-if="person?.user">
-        <div class="row">
-          <FormField v-slot="$field" name="userId" :initialValue="person?.user?.id" class="col-12 mb-3">
-            <FloatLabel variant="in">
-              <InputText  
-                name="userId" 
-                inputId="inLabel" 
-                class="w-100"
-                :disabled="true"
-              />
-              <label for="inLabel">ID Usuario</label>
-            </FloatLabel>
-            <Message v-if="$form.userId?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.userId.error?.message }}</Message>
-          </FormField>
-        </div>
 
-        <div class="row">
-          <FormField v-slot="$field" name="email" :initialValue="person?.user?.email" class="col-12 mb-3">
-            <FloatLabel variant="in">
-              <InputText  
-                name="email" 
-                inputId="inLabel" 
-                class="w-100"
-              />
-              <label for="inLabel">Email</label>
-            </FloatLabel>
-            <Message v-if="$form.email?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.email.error?.message }}</Message>
-          </FormField>
-        </div>
-
-        <div class="row">
-          <FormField v-slot="$field" name="role" :initialValue="person?.user?.role" class="col-12 mb-3">
-            <FloatLabel variant="in">
-              <Select 
-                name="role" 
-                :options="Object.values(roles)"
-                optionLabel="label"
-                optionValue="value"                  
-                placeholder="Seleccionar un rol"
-                fluid
-              />
-
-              <label for="roleSelect">Rol</label>
-            </FloatLabel>
-
-            <Message v-if="$form.role?.invalid" class="mt-3" severity="error" size="small" variant="simple">
-              {{ $form.role.error?.message }}
-            </Message>
-          </FormField>
-        </div>
+      <div class="row">
+        <NumberField
+          name="user_id"
+          label="User ID"
+          className="col-12 mb-3"
+          :disabled="true"
+        />
       </div>
+
+      <div class="row">
+        <EmailField
+          className="col-12 mb-3"
+          :disabled="true"
+        />
+      </div>
+
+      <div class="row">
+        <FormInputField
+          name="role"
+          label="Seleccionar un rol"
+          className="col-12"
+        >
+          <template #input="{ field, form }">
+            <Select 
+              name="role" 
+              :options="Object.values(roles)"
+              optionLabel="label"
+              optionValue="value"               
+              fluid
+            />
+          </template>
+        </FormInputField>
+      </div>
+
+    </div>
 
     <div class="row">
       <Button type="submit" severity="secondary" label="Editar" class="mt-4 col-12"/>
     </div>
-    </div>
-  </Form>
+
+  </BaseForm>
 </template>
 
 
 <script setup>
-
-import { Form, FormField } from '@primevue/forms';
-import { Button, FloatLabel, Message, Select, InputText } from 'primevue';
-import { yupResolver } from '@primevue/forms/resolvers/yup';
-import { resolver } from '@/js/validations/formValidations';
-
-import { roles } from '@/js/enums/roles.js';
+import { Button, Select } from 'primevue';
+import { computed, onMounted } from 'vue';
+import { roles } from '@/js/enums/roles';
+import { DateField, AddressField, TaxNumberField, NumberField, EmailField, FormInputField, LastNameField, FirstNameField } from '../../common/form-fields';
+import BaseForm from '@/js/components/common/BaseForm.vue'
 
 const {person} = defineProps({
   person: { type: Object, required: true }
+});
+
+const formInitialValues = computed(() => {
+  return {
+    'personId': person.id,
+    firstName: person.first_name,
+    lastName: person.last_name,
+    taxNumber: person.tax_number,
+    created_at: person.created_at,
+    address: person.address,
+    'userId': person.user?.id,
+    email: person.user?.email,
+    role: person.user?.role,
+  };
 });
 
 const onFormSubmit = (form) => {

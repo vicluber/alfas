@@ -2,7 +2,6 @@
   <NumberField
     name="price"
     label="Precio"
-    :initialValue="initialValue"
     :className="className"
     :disabled="disabled"
     mode="currency"
@@ -20,7 +19,6 @@
 import NumberField from './NumberField.vue';
 
 const props = defineProps({
-  initialValue: { type: Number, default: null },
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
 });
