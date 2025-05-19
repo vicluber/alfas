@@ -29,14 +29,14 @@ app.use(ToastService);
 app.use(createPinia());
 
 const userStore = useUserStore();
-const invoiceStore = useInvoiceStore();
+
 
 api.checkSession()
   .then(async response => {
     if (response.data.authenticated !== false) {
       userStore.setUser(response.data.data);
-      console.log(userStore.agencyId)
-      if (userStore.agencyId) {
+      if (userStore.agencyId && userStore.role == 'agency_user') {
+        const invoiceStore = useInvoiceStore();
         await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
       }
     } else {
