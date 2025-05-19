@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# Accept env var for Vite
+# Aceptar variable del entorno como argumento en tiempo de build
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
@@ -15,9 +15,7 @@ COPY . .
 
 RUN composer install --no-dev --optimize-autoloader
 
-# Clear and rebuild config cache
-RUN php artisan config:clear && php artisan cache:clear && php artisan config:cache
-
+# En este punto, la variable VITE_API_BASE_URL está disponible para Vite
 RUN npm install && npm run build
 
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache /var/www/public \
@@ -44,5 +42,5 @@ RUN echo 'server { \
 
 EXPOSE 80
 
-# ✅ Wait for DB before running migration
-CMD bash -c "until php artisan migrate --force; do echo 'Waiting for DB...'; sleep 5; done && service nginx restart && php-fpm"
+CMD php artisan migrate --force && service nginx restart && php-fpm
+
