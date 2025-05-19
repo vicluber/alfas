@@ -6,20 +6,20 @@
         <h5 class="col-12">Datos del Cliente</h5>
       </div>
       <div class="row">
-        <NumberField name="personId" label="Person ID" className="col-12 mb-3" :disabled="true"/>
+        <NumberField name="personId" label="Person ID" className="col-12" :disabled="true"/>
       </div>
       <div class="row">
-        <FirstNameField className="col-6 mb-3"/>
-        <LastNameField className="col-6 mb-3"/>
+        <FirstNameField className="col-6"/>
+        <LastNameField className="col-6"/>
       </div>
       <div class="row">
-        <DateField name="createdAt" label="Fecha de creacion" className='col-12 mb-3' :disabled="true"/>
+        <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
       </div>
       <div class="row">
-        <TaxNumberField className="col-12 mb-3"/>
+        <TaxNumberField className="col-12"/>
       </div>
       <div class="row">
-        <AddressField className="col-12 mb-3" />
+        <AddressField className="col-12" />
       </div>
     </div>
 
@@ -30,15 +30,15 @@
       </div>
 
       <div class="row">
-        <NumberField name="userId" label="User ID" className="col-12 mb-3" :disabled="true" />
+        <NumberField name="userId" label="User ID" className="col-12" :disabled="true" />
       </div>
 
       <div class="row">
-        <EmailField className="col-12 mb-3" :disabled="true" />
+        <EmailField className="col-12" :disabled="true" />
       </div>
 
       <div class="row">
-        <SelectField name="role" label="Seleccionar un rol" :options="Object.values(roles)" className="col-12 mb-3" />
+        <SelectField name="role" label="Seleccionar un rol" :options="Object.values(roles)" className="col-12" />
       </div>
     </div>
 

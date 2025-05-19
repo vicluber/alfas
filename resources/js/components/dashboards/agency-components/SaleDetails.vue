@@ -14,13 +14,10 @@
       />
     </div>
 
-    <div class="row">
-      <DateRangeField
-        :initialStartDate="sale?.startDate"
-        :initialFinishDate="sale?.finishDate"
-        :disabled="true"
-      />
-    </div>
+    <DateRangeField
+      :initialStartDate="sale?.startDate"
+      :initialFinishDate="sale?.finishDate"
+    />
 
     <div class="row">
       <TextField
@@ -56,7 +53,7 @@
       </FormField>
     </div> -->
     
-
+    <hr>
     <div class="row my-3">
       <h5 class="col-12">Datos del cliente</h5>
     </div>

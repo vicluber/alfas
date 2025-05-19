@@ -1,9 +1,10 @@
 <template>
   <div class="p-3 component-main">
-    <BaseForm  @submit="onFormSubmit" autocomplete="off" >
+    <BaseForm @submit="onFormSubmit" autocomplete="off" >
 
-      <h5>Datos del Cliente</h5>
-
+      <div class="r">
+        <h5>Datos del Cliente</h5>
+      </div>
       <div class="row">
         <FirstNameField className="col-6"/>
         <LastNameField className="col-6"/>
@@ -19,32 +20,26 @@
         <PostalCodeField className="col-6"/> 
       </div>
     
-      <hr class="my-4" />
-
+      <hr>
       <div class="row">
         <h5 class="col-12">Datos del Paquete</h5>
       </div>
-      
       <div class="row">
         <CitiesSelect className="col-12"/>
       </div>
-
-      <div class="row">
-        <DateRangeField />
-      </div>
-
+      <DateRangeField />
       <div class="row">
         <InvoiceNumberField className="col-12"/>
       </div>
-
       <div class="row">
         <PriceField className="col-12"/>
       </div>
-
-      <hr class="my-4" />
-
+      
+      <hr>
       <div class="row">
         <h5 class="col-12">Adjuntar Factura</h5>
+      </div>
+      <div class="row">
         <FileUploadField name="file"/>
       </div>
 
@@ -71,6 +66,7 @@ const toast = useToast();
 const onFormSubmit = async (formValues) => {
   try {
     const saleResponse = await api.createPlanSale(formValues);
+    console.log(response)
 
     // Show success toast
     toast.add({
@@ -79,7 +75,6 @@ const onFormSubmit = async (formValues) => {
       detail: 'Sale created successfully!',
       life: 3000,
     });
-    console.log(saleResponse)
   } catch (err) {
     // Handle duplicate email error
     if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
