@@ -1,6 +1,6 @@
 <template>
 
-  <Form v-if="!isLoading" v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="sale">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -89,26 +89,22 @@
     <div class="row">
       <Button type="submit" severity="secondary" label="Actualizar" class="mt-4 col-12"/>
     </div>
-  </Form>
+  </BaseForm>
 
 </template>
 
 
 <script setup>
-
-import { resolver } from '@/js/validations/formValidations';
 import router from "@/js/router"
 import { onMounted, ref } from 'vue';
-import { Form, FormField } from '@primevue/forms';
-import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner, useToast } from 'primevue';
-import { yupResolver } from '@primevue/forms/resolvers/yup';
-import DateField from '../../common/form-fields/DateField.vue';
+import { Button, useToast } from 'primevue';
 import { useRoute } from 'vue-router';
 import NumberField from '../../common/form-fields/NumberField.vue';
 import TextField from '../../common/form-fields/TextField.vue';
 import EmailField from '../../common/form-fields/EmailField.vue';
 import DateRangeField from '../../common/form-fields/DateRangeField.vue';
 import PriceField from '../../common/form-fields/PriceField.vue';
+import BaseForm from '../../common/BaseForm.vue';
 
 const route = useRoute();
 const saleID = route.params.id;
@@ -118,10 +114,11 @@ const toast = useToast();
 
 const sale = ref(null)
 
-const fetchData = async () => {
+
+
+onMounted(async () => {
   isLoading.value = true;
   try {
-
 
     // WE HAVE TO CHANGE THIS FOR A API REQUEST
     // const saleResponse = await api.getSaleByID(saleID);
@@ -138,33 +135,19 @@ const fetchData = async () => {
       finishDate: new Date(new Date().setDate(new Date().getDate() + 7))
     };
     isLoading.value = false;
-  } catch (error) {
-    console.error("Error fetching sale data:", error);
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Failed to get sale.',
-      life: 3000,
-    });
-    router.push('/')
-  }
-};
-
-
-onMounted(() => {
-  fetchData();
+    } catch (error) {
+      console.error("Error fetching sale data:", error);
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to get sale.',
+        life: 3000,
+      });
+      router.push('/')
+    }
 });
 
-const onFormSubmit = (form) => {
-  console.log('Formulario enviado:', form)
-  if(!form.valid){
-    return;
-  }
-
-  const formValues = {};
-  for (const [key, state] of Object.entries(form.states)) {
-    formValues[key] = state.value;
-  }
+const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)
   try{
     // const saleResponse = api.createPlanSale(formValues);
