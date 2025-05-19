@@ -41,9 +41,8 @@ class InvoiceController extends Controller
     public function getByAgency($agencyId)
     {
         $invoices = Invoice::where('agency_id', $agencyId)
-            ->with(['person', 'agency'])
+            ->with(['person', 'agency', 'plan'])
             ->get();
-
         return InvoiceResource::collection($invoices);
     }
 }

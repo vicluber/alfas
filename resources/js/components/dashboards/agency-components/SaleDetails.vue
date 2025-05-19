@@ -4,6 +4,7 @@
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
+
     <div class="row">
       <NumberField
         name="id"
@@ -21,7 +22,7 @@
 
     <div class="row">
       <TextField
-        name="destiny" 
+        name="destiny"
         label="Destino"
         :initialValue="sale?.destiny"
         :disabled="true"
@@ -30,9 +31,9 @@
     </div>
 
     <div class="row">
-      <PriceField 
+      <PriceField
         class="w-100"
-        :initialValue="sale?.price"
+        :initialValue="Number(sale?.price)"
         :disabled="true"
       />
     </div>
@@ -84,12 +85,26 @@
     </div>
 
     <div class="row">
-      <Button type="submit" severity="secondary" label="Actualizar" class="mt-4 col-12"/>
+      <div class="col-6">
+        <Button
+          type="submit"
+          severity="success"
+          label="Actualizar"
+          class="mt-4 col-12"
+        />
+      </div>
+      <div class="col-6">
+        <Button
+          type="submit"
+          severity="danger"
+          label="Anular"
+          class="mt-4 col-12"
+        />
+      </div>
     </div>
   </BaseForm>
 
 </template>
-
 
 <script setup>
 import router from "@/js/router"
@@ -103,46 +118,47 @@ import DateRangeField from '../../common/form-fields/DateRangeField.vue';
 import PriceField from '../../common/form-fields/PriceField.vue';
 import BaseForm from '../../common/BaseForm.vue';
 
+import { useInvoiceStore } from '@/js/stores/invoice';
+import { Button } from 'primevue';
 const route = useRoute();
-const saleID = route.params.id;
-
-const isLoading = ref(true);
+const router = useRouter();
 const toast = useToast();
+const invoiceStore = useInvoiceStore();
 
-const sale = ref(null)
+const sale = ref(null);
+const isLoading = ref(true);
 
+const fetchInvoice = () => {
+  const invoiceId = route.params.id;
+  const invoice = invoiceStore.getInvoiceById(invoiceId);
 
+  if (!invoice) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Venta no encontrada.',
+      life: 3000,
+    });
+    router.push('/');
+    return;
+  }
+  
+  // Map the nested structure into flat sale fields
+  sale.value = {
+    id: invoice.id,
+    firstName: invoice.person.first_name,
+    lastName: invoice.person.last_name,
+    email: invoice.person.user?.email || '',
+    destiny: invoice.plan.city.name || 'N/A', // fallback if not present
+    price: Number(invoice.total_price),
+    startDate: new Date(invoice.plan.starting_date),
+    finishDate: new Date(invoice.plan.ending_date),
+  };
 
-onMounted(async () => {
-  isLoading.value = true;
-  try {
+  isLoading.value = false;
+};
 
-    // WE HAVE TO CHANGE THIS FOR A API REQUEST
-    // const saleResponse = await api.getSaleByID(saleID);
-
-    await new Promise(resolve => setTimeout(resolve, 1500)); 
-    sale.value = {
-      id: 20,
-      firstName: 'Juan',
-      lastName: 'Pérez',
-      email: 'juan.perez@gmail.com',
-      destiny: 'BARILOCHE',
-      price: 400000,
-      startDate: new Date(),
-      finishDate: new Date(new Date().setDate(new Date().getDate() + 7))
-    };
-    isLoading.value = false;
-    } catch (error) {
-      console.error("Error fetching sale data:", error);
-      toast.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to get sale.',
-        life: 3000,
-      });
-      router.push('/')
-    }
-});
+onMounted(fetchInvoice);
 
 const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)

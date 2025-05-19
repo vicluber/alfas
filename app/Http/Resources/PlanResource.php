@@ -17,6 +17,7 @@ class PlanResource extends JsonResource
             'ending_date' => $this->ending_date,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'city' => $this->city
         ];
     }
 }

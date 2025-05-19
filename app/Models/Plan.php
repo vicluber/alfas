@@ -14,7 +14,7 @@ class Plan extends Model
         'invoice_id',
         'starting_date',
         'ending_date',
-        'city_id', // Make sure this is fillable if you want mass assignment
+        'city_id',
     ];
 
     public function user()
