@@ -2,13 +2,11 @@
   <div style="height: 100vh;">
     <div class="d-flex flex-column h-100 align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
       <TopNavbar v-if="userStore.isLoggedIn" />
-      <div class="flex-grow-1 d-flex align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
         <router-view v-slot="{ Component }">
           <transition :name="transitionName" mode="out-in">
             <component :is="Component" :key="$route.fullPath" />
           </transition>
         </router-view>
-      </div>
     </div>
   </div>
   <Toast />
@@ -27,18 +25,19 @@ const router = useRouter()
 // Track the current and previous route to determine navigation direction
 const transitionName = ref('slide') // Default transition
 let previousRoute = null
+function getRouteDepth(route) {
+  return route.fullPath.split('/').filter(Boolean).length;
+}
 
 router.beforeEach((to, from, next) => {
-  if (previousRoute && to.fullPath === previousRoute.fullPath) {
-    // If navigating back, reverse the transition
-    transitionName.value = 'slide-reverse'
-  } else {
-    // If navigating forward, use the default slide transition
-    transitionName.value = 'slide'
-  }
-  previousRoute = from // Update the previous route
-  next()
-})
+  const toDepth = getRouteDepth(to);
+  const fromDepth = getRouteDepth(from);
+
+  transitionName.value = toDepth < fromDepth ? 'slide-reverse' : 'slide';
+
+  next();
+});
+
 </script>
 
 <style scoped>

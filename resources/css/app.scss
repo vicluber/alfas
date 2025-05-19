@@ -22,7 +22,8 @@ body {
 
 // Role-based background colors with transitions
 .role-admin {
-  background-color: black;
+  background-color: 
+  rgb(255, 255, 255);
 }
 
 .role-agency_user {
@@ -139,5 +140,3 @@ body {
   border-color: transparent;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .25);
 }
-
-input { border-radius: 29px !important; }
