@@ -1,9 +1,17 @@
 <template>
-
-  <Form v-if="!isLoading" v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="container">
+  <Form
+    v-if="!isLoading"
+    v-slot="$form"
+    :resolver="yupResolver(resolver)"
+    :validateOnSubmit="true"
+    @submit="onFormSubmit"
+    ref="formRef"
+    class="container"
+  >
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
+
     <div class="row">
       <NumberField
         name="id"
@@ -24,7 +32,7 @@
 
     <div class="row">
       <TextField
-        name="destiny" 
+        name="destiny"
         label="Destino"
         :initialValue="sale?.destiny"
         :disabled="true"
@@ -33,29 +41,12 @@
     </div>
 
     <div class="row">
-      <PriceField 
+      <PriceField
         class="w-100"
-        :initialValue="sale?.price"
+        :initialValue="Number(sale?.price)"
         :disabled="true"
       />
     </div>
-
-    <!-- ACA DEBERIA IR EL ARCHIVO DE LA FACTURA ADJUNTO -->
-    <!-- <div class="row">
-      <FormField v-slot="$field" name="invoice" :initialValue="sale?.invoice" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="invoice" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Factura</label>
-        </FloatLabel>
-        <Message v-if="$form.invoice?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
-    </div> -->
-    
 
     <div class="row my-3">
       <h5 class="col-12">Datos del cliente</h5>
@@ -87,91 +78,89 @@
     </div>
 
     <div class="row">
-      <Button type="submit" severity="secondary" label="Actualizar" class="mt-4 col-12"/>
+      <div class="col-6">
+        <Button
+          type="submit"
+          severity="success"
+          label="Actualizar"
+          class="mt-4 col-12"
+        />
+      </div>
+      <div class="col-6">
+        <Button
+          type="submit"
+          severity="danger"
+          label="Anular"
+          class="mt-4 col-12"
+        />
+      </div>
     </div>
   </Form>
-
 </template>
 
-
 <script setup>
-
-import { resolver } from '@/js/validations/formValidations';
-import router from "@/js/router"
-import { onMounted, ref } from 'vue';
-import { Form, FormField } from '@primevue/forms';
-import { Button, InputNumber, FloatLabel, InputText, Message, ProgressSpinner, useToast } from 'primevue';
+import { ref, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useToast } from 'primevue/usetoast';
+import { Form } from '@primevue/forms';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
-import DateField from '../../common/form-fields/DateField.vue';
-import { useRoute } from 'vue-router';
+import { resolver } from '@/js/validations/formValidations';
 import NumberField from '../../common/form-fields/NumberField.vue';
 import TextField from '../../common/form-fields/TextField.vue';
 import EmailField from '../../common/form-fields/EmailField.vue';
 import DateRangeField from '../../common/form-fields/DateRangeField.vue';
 import PriceField from '../../common/form-fields/PriceField.vue';
-
+import { useInvoiceStore } from '@/js/stores/invoice';
+import { Button } from 'primevue';
 const route = useRoute();
-const saleID = route.params.id;
-
-const isLoading = ref(true);
+const router = useRouter();
 const toast = useToast();
+const invoiceStore = useInvoiceStore();
 
-const sale = ref(null)
+const sale = ref(null);
+const isLoading = ref(true);
 
-const fetchData = async () => {
-  isLoading.value = true;
-  try {
+const fetchInvoice = () => {
+  const invoiceId = route.params.id;
+  const invoice = invoiceStore.getInvoiceById(invoiceId);
 
-
-    // WE HAVE TO CHANGE THIS FOR A API REQUEST
-    // const saleResponse = await api.getSaleByID(saleID);
-
-    await new Promise(resolve => setTimeout(resolve, 1500)); 
-    sale.value = {
-      id: 20,
-      firstName: 'Juan',
-      lastName: 'Pérez',
-      email: 'juan.perez@gmail.com',
-      destiny: 'BARILOCHE',
-      price: 400000,
-      startDate: new Date(),
-      finishDate: new Date(new Date().setDate(new Date().getDate() + 7))
-    };
-    isLoading.value = false;
-  } catch (error) {
-    console.error("Error fetching sale data:", error);
+  if (!invoice) {
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Failed to get sale.',
+      detail: 'Venta no encontrada.',
       life: 3000,
     });
-    router.push('/')
-  }
-};
-
-
-onMounted(() => {
-  fetchData();
-});
-
-const onFormSubmit = (form) => {
-  console.log('Formulario enviado:', form)
-  if(!form.valid){
+    router.push('/');
     return;
   }
+  
+  // Map the nested structure into flat sale fields
+  sale.value = {
+    id: invoice.id,
+    firstName: invoice.person.first_name,
+    lastName: invoice.person.last_name,
+    email: invoice.person.user?.email || '',
+    destiny: invoice.destiny || 'N/A', // fallback if not present
+    price: Number(invoice.total_price),
+    startDate: new Date(invoice.plan.starting_date),
+    finishDate: new Date(invoice.plan.ending_date),
+  };
+  console.log(invoice)
+  isLoading.value = false;
+};
+
+onMounted(fetchInvoice);
+
+const onFormSubmit = (form) => {
+  if (!form.valid) return;
 
   const formValues = {};
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
   }
-  console.log('Valores formulario:', formValues)
-  try{
-    // const saleResponse = api.createPlanSale(formValues);
-    console.log('Venta creada:', saleResponse);
-  }
-  catch (err){
-    console.error(err.respose?.data?.message);
-  }
-}
+
+  console.log('Formulario enviado:', formValues);
+  // await api.updateSale(formValues); // or similar
+};
 </script>

@@ -1,14 +1,6 @@
 <template>
-  <AutoComplete
-    ref="autoCompleteComponent"
-    :suggestions="filtered"
-    @complete="onSearch"
-    :optionLabel="optionLabel"
-    :placeholder="placeholder"
-    :inputStyle="{ width: '100%' }"
-    @item-select="onItemSelect"
-    class="w-100"
-  >
+  <AutoComplete ref="autoCompleteComponent" :suggestions="filtered" @complete="onSearch" :optionLabel="optionLabel"
+    :placeholder="placeholder" :inputStyle="{ width: '100%' }" @item-select="onItemSelect" class="w-100">
     <template #option="slotProps">
       <div class="d-flex justify-content-between">
         <span>{{ optionLabel(slotProps.option) }}</span>
@@ -24,7 +16,10 @@ import { AutoComplete } from 'primevue';
 const props = defineProps({
   placeholder: String,
   optionLabel: Function,
-  initialData: { type: [Object, null], required: true },
+  initialData: {
+    type: Array,
+    required: true
+  },
 
   onItemSelect: Function,
 });
@@ -36,8 +31,8 @@ const nodes = ref([]);
 watch(
   () => props.initialData,
   (newVal) => {
-    if (newVal && Array.isArray(newVal.data)) {
-      nodes.value = newVal.data;
+    if (Array.isArray(newVal)) {
+      nodes.value = newVal;
     } else {
       nodes.value = [];
     }
