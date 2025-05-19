@@ -141,7 +141,7 @@ const fetchInvoice = () => {
     firstName: invoice.person.first_name,
     lastName: invoice.person.last_name,
     email: invoice.person.user?.email || '',
-    destiny: invoice.destiny || 'N/A', // fallback if not present
+    destiny: invoice.plan.city.name || 'N/A', // fallback if not present
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
