@@ -146,7 +146,7 @@ const fetchInvoice = () => {
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
   };
-  console.log(invoice)
+
   isLoading.value = false;
 };
 
