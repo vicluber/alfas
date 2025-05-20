@@ -1,26 +1,18 @@
 <template>
-  <FormInputField name="invoiceNumber" label="Numero de factura" initialValue="" :className="className">
-    <template #input="{ field }">
-      <InputNumber 
-        v-bind="field" 
-        inputId="invoiceNumber" 
-        :min="0"
-        :max="100000"
-        :mode="'decimal'"
-        :useGrouping="false"
-        class="w-100"
-      />
-    </template>
-  </FormInputField>
+  <NumberField
+    name="invoiceNumber"
+    label="Numero de factura"
+    :className="className"
+    :min="0"
+    :useGrouping="false"
+    mode="decimal"
+  />
 </template>
 
 <script setup>
-
-import { InputNumber } from 'primevue';
-import FormInputField from './FormInputField.vue';
+import NumberField from '@/js/components/common/form-fields/NumberField.vue';
 
 defineProps({
-  className: String
-})
-
+  className: { type: String, default: '' },
+});
 </script>

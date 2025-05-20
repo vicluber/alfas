@@ -1,83 +1,78 @@
 <template>
   <div class="p-3 component-main">
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
-    
-    <h5>Datos del responsable</h5>
+    <BaseForm @submit="onFormSubmit" autocomplete="off" >
 
-    <div class="row">
-      <FirstNameField className="col-6"/>
-      <LastNameField className="col-6"/>
-    </div>
+      <div class="row">
+        <h5>Datos del responsable</h5>
+      </div>
 
-    
+      <div class="row">
+        <FirstNameField className="col-6"/>
+        <LastNameField className="col-6"/>
+      </div>
 
-    <div class="row">
-      <EmailField className="col-12"/>
-    </div>
+      <div class="row">
+        <EmailField className="col-12"/>
+      </div>
 
-    <div class="row">
-      <TaxNumberField className="col-12"/>
-    </div>
+      <div class="row">
+        <TaxNumberField className="col-12"/>
+      </div>
 
-    <div class="row">
-      <AddressField className="col-6"/>
-      <PostalCodeField className="col-6"/> 
-    </div>
+      <div class="row">
+        <AddressField className="col-6"/>
+        <PostalCodeField className="col-6"/> 
+      </div>
 
-    <h5>Datos del alojamiento</h5>
-    <div class="row">
-      <FormInputField name="name" label="Nombre del alojamiento" initialValue="" className="col-12">
-        <template #input="{ field }">
-          <InputText v-bind="field" inputId="firstName" class="w-100" />
-        </template>
-      </FormInputField>
-    </div>
+      <hr>
+      <div class="row">
+        <h5>Datos del alojamiento</h5>
+      </div>
 
-    <div class="row">
-      <CitiesSelect className="col-12"/>
-    </div>
-    <div class="row">
-      <AddressField className="col-6"/>
-      <PostalCodeField className="col-6"/> 
-    </div>
-    <h5>Datos del Convenio</h5>
-    <DateRangeField />
-    <div class="">
-      <Button type="submit" label="Enviar" class="mt-4 col-12" />
-    </div>
-  </Form>
+      <div class="row">
+        <TextField name="name" label="Nombre del alojamiento" className="col-12" />
+      </div>
+
+      <div class="row">
+        <CitiesSelect className="col-12"/>
+      </div>
+
+      <div class="row">
+        <AddressField name='location' className="col-6"/>
+        <PostalCodeField name='business_postal_code' className="col-6"/> 
+      </div>
+
+      <hr>
+      <div class="row">
+        <h5>Datos del Convenio</h5>
+      </div>
+
+      <DateRangeField/>
+
+      <div class="row">
+        <Button type="submit" label="Enviar" class="mt-4 col-12" />
+      </div>
+    </BaseForm>
   </div>
 </template>
 
 <script setup>
-import { Form } from '@primevue/forms';
-import { Button, InputText } from 'primevue'; // Add InputText here
-import { yupResolver } from '@primevue/forms/resolvers/yup';
-import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
-import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
-import FormInputField from '../../common/form-fields/FormInputField.vue';
 import {
-  CitiesSelect, DateRangeField, 
+  CitiesSelect, DateRangeField, TextField,
   FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
 } from '@/js/components/common/form-fields';
+import BaseForm from '@/js/components/common/BaseForm.vue';
+import { Button } from 'primevue';
 
-const formValues = reactive({});
 const toast = useToast();
 
-const onFormSubmit = async (form) => {
-  if (!form.valid) {
-    return;
-  }
-
-  for (const [key, state] of Object.entries(form.states)) {
-    formValues[key] = state.value;
-  }
-  formValues.profitable = true; // This field defines the aggrement as profitable in the db. Is the only difference with the componentNonProfitableAgreement
+const onFormSubmit = async (formValues) => {
   try {
+    formValues.profitable = true; // This field defines the aggrement as profitable in the db. Is the only difference with the componentNonProfitableAgreement
     const response = await api.createAgreement(formValues);
-
+    console.log(response)
     // Show success toast
     toast.add({
       severity: 'success',

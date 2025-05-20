@@ -1,16 +1,20 @@
 <template>
-  <FormInputField name="postalCode" label="Codigo postal" initialValue="" :className="className">
-    <template #input="{ field }">
-      <InputText v-bind="field" inputId="postalCode" class="w-100" />
-    </template>
-  </FormInputField>
+  <NumberField
+    name="postalCode"
+    label="Código postal"
+    :className="className"
+    :disabled="disabled"
+    :min="0"
+    :useGrouping="false"
+    mode="decimal"
+  />
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
-import { InputText } from 'primevue';
+import NumberField from '@/js/components/common/form-fields/NumberField.vue';
 
 defineProps({
-  className: String
+  className: { type: String, default: '' },
+  disabled: { type: Boolean, default: false }
 });
 </script>

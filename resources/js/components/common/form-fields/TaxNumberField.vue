@@ -1,23 +1,20 @@
 <template>
-  <FormInputField name="taxNumber" label="CUIL" initialValue="" :className="className">
-    <template #input="{ field }">
-      <InputNumber
-        v-bind="field"
-        inputId="taxNumber"
-        :min="0"
-        :mode="'decimal'"
-        :useGrouping="false"
-        class="w-100"
-      />
-    </template>
-  </FormInputField>
+  <NumberField
+    name="tax_number"
+    label="CUIL"
+    :className="className"
+    :disabled="disabled"
+    :min="0"
+    :useGrouping="false"
+    mode="decimal"
+  />
 </template>
 
 <script setup>
-import FormInputField from '@/js/components/common//form-fields/FormInputField.vue';
-import { InputNumber } from 'primevue';
+import NumberField from '@/js/components/common/form-fields/NumberField.vue';
 
 defineProps({
-  className: String
+  className: { type: String, default: '' },
+  disabled: { type: Boolean, default: false }
 });
 </script>

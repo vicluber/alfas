@@ -1,13 +1,6 @@
 <template>
-  <Form
-    v-if="!isLoading"
-    v-slot="$form"
-    :resolver="yupResolver(resolver)"
-    :validateOnSubmit="true"
-    @submit="onFormSubmit"
-    ref="formRef"
-    class="container"
-  >
+
+  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="sale">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -22,13 +15,10 @@
       />
     </div>
 
-    <div class="row">
-      <DateRangeField
-        :initialStartDate="sale?.startDate"
-        :initialFinishDate="sale?.finishDate"
-        :disabled="true"
-      />
-    </div>
+    <DateRangeField
+      :initialStartDate="sale?.startDate"
+      :initialFinishDate="sale?.finishDate"
+    />
 
     <div class="row">
       <TextField
@@ -48,6 +38,23 @@
       />
     </div>
 
+    <!-- ACA DEBERIA IR EL ARCHIVO DE LA FACTURA ADJUNTO -->
+    <!-- <div class="row">
+      <FormField v-slot="$field" name="invoice" :initialValue="sale?.invoice" class="col-12 mb-3">
+        <FloatLabel variant="in">
+          <InputText  
+            name="invoice" 
+            inputId="inLabel" 
+            class="w-100"
+            :disabled="true"
+          />
+          <label for="inLabel">Factura</label>
+        </FloatLabel>
+        <Message v-if="$form.invoice?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
+      </FormField>
+    </div> -->
+    
+    <hr>
     <div class="row my-3">
       <h5 class="col-12">Datos del cliente</h5>
     </div>
@@ -95,25 +102,21 @@
         />
       </div>
     </div>
-  </Form>
+  </BaseForm>
+
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useToast } from 'primevue/usetoast';
-import { Form } from '@primevue/forms';
-import { yupResolver } from '@primevue/forms/resolvers/yup';
-import { resolver } from '@/js/validations/formValidations';
-import NumberField from '../../common/form-fields/NumberField.vue';
-import TextField from '../../common/form-fields/TextField.vue';
-import EmailField from '../../common/form-fields/EmailField.vue';
-import DateRangeField from '../../common/form-fields/DateRangeField.vue';
-import PriceField from '../../common/form-fields/PriceField.vue';
+import router from "@/js/router"
+import { onMounted, ref } from 'vue';
+import { Button, useToast } from 'primevue';
+import { useRoute } from 'vue-router';
+import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
+import BaseForm from '@/js/components/common/BaseForm.vue';
+
 import { useInvoiceStore } from '@/js/stores/invoice';
-import { Button } from 'primevue';
 const route = useRoute();
-const router = useRouter();
+
 const toast = useToast();
 const invoiceStore = useInvoiceStore();
 
@@ -134,14 +137,14 @@ const fetchInvoice = () => {
     router.push('/');
     return;
   }
-  
+  console.log(invoice)
   // Map the nested structure into flat sale fields
   sale.value = {
     id: invoice.id,
     firstName: invoice.person.first_name,
     lastName: invoice.person.last_name,
     email: invoice.person.user?.email || '',
-    destiny: invoice.plan.city.name || 'N/A', // fallback if not present
+    destiny: invoice.plan.city?.name || 'N/A', // fallback if not present
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
@@ -152,15 +155,14 @@ const fetchInvoice = () => {
 
 onMounted(fetchInvoice);
 
-const onFormSubmit = (form) => {
-  if (!form.valid) return;
-
-  const formValues = {};
-  for (const [key, state] of Object.entries(form.states)) {
-    formValues[key] = state.value;
+const onFormSubmit = (formValues) => {
+  console.log('Valores formulario:', formValues)
+  try{
+    // const saleResponse = api.createPlanSale(formValues);
+    console.log('Venta creada:', saleResponse);
   }
-
-  console.log('Formulario enviado:', formValues);
-  // await api.updateSale(formValues); // or similar
-};
+  catch (err){
+    console.error(err.respose?.data?.message);
+  }
+}
 </script>
