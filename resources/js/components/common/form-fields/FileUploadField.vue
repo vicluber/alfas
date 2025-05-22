@@ -10,13 +10,16 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, inject } from 'vue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
 const toast = useToast();
+
+// 👇 Get access to the parent's shared ref
+const fileUploadedSuccessfully = inject('fileUploadedSuccessfully');
 
 const onFileSelected = () => {
   const files = fileInput.value.files;
@@ -40,10 +43,8 @@ const uploadFile = async () => {
   formData.append('file', selectedFile.value);
 
   try {
-    const response = await axios.post('/api/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    await axios.post('/api/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
 
     toast.add({
@@ -52,8 +53,13 @@ const uploadFile = async () => {
       detail: 'File uploaded successfully!',
       life: 3000,
     });
-  } catch (error) {
 
+    // ✅ Tell parent the upload succeeded
+    if (fileUploadedSuccessfully) {
+      fileUploadedSuccessfully.value = true;
+    }
+
+  } catch (error) {
     toast.add({
       severity: 'error',
       summary: 'Error',
@@ -62,4 +68,5 @@ const uploadFile = async () => {
     });
   }
 };
+
 </script>

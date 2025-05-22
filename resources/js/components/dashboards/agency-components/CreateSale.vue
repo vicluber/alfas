@@ -44,7 +44,12 @@
       </div>
 
       <div class="row">
-        <Button type="submit" label="Enviar" class="mt-4 col-12" />
+        <Button
+          type="submit"
+          label="Enviar"
+          class="mt-4 col-12"
+          :disabled="!fileUploadedSuccessfully"
+        />
       </div>
     </BaseForm>
   </div>
@@ -60,7 +65,10 @@ import {
   FileUploadField, InvoiceNumberField, CitiesSelect, PriceField, DateRangeField, 
   FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
 } from '@/js/components/common/form-fields';
+import { ref, provide } from 'vue';
 
+const fileUploadedSuccessfully = ref(false);
+provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
 const toast = useToast();
 
 const onFormSubmit = async (formValues) => {
