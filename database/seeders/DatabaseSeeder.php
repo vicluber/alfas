@@ -22,12 +22,13 @@ class DatabaseSeeder extends Seeder
             BusinessesSeeder::class,
             ProductsSeeder::class,
             AgenciesSeeder::class,
-			CitySeeder::class,
+			      CitySeeder::class,
             PeopleSeeder::class,
             UsersSeeder::class,
             InvoiceSeeder::class,
             PlanSeeder::class,
             AdminUserSeeder::class,
+            AgreementSeeder::class,
         ]);
     }
 }
