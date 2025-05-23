@@ -5,10 +5,15 @@ import api from '@/js/services/api';
 export const useInvoiceStore = defineStore('invoice', () => {
     const invoices = ref([]); // all loaded invoices
     const selectedInvoice = ref(null); // single selected invoice
+    const agreements = ref([]);
 
     // --- Actions ---
     const setInvoices = (data) => {
         invoices.value = data.data;
+    }
+
+    const setAgreements = (data) => {
+      agreements.value = data.data;
     }
 
     const selectInvoice = (invoice) => {
@@ -29,6 +34,16 @@ export const useInvoiceStore = defineStore('invoice', () => {
         }
     };
 
+    const loadAgreementsForAgency = async (agencyId) => {
+        try {
+            const res = await api.getAgreementsByAgency(agencyId);
+            agreements.value = res.data.data;
+            console.log(agreements.value)
+        } catch (err) {
+            console.error('Failed to load agreements', err);
+        }
+    };
+
     // --- Computed Getters ---
     const invoiceCount = computed(() => invoices.value.length);
 
@@ -39,13 +54,16 @@ export const useInvoiceStore = defineStore('invoice', () => {
     return {
         // state
         invoices,
+        agreements,
         selectedInvoice,
 
         // actions
         setInvoices,
+        setAgreements,
         selectInvoice,
         getInvoiceById,
         loadInvoicesForAgency,
+        loadAgreementsForAgency,
 
         // getters
         invoiceCount,
