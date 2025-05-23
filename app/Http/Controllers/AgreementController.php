@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agreement;
+use App\Http\Resources\AgreementResource;
 use Illuminate\Http\Request;
 
 class AgreementController extends Controller
@@ -44,5 +46,13 @@ class AgreementController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function getByAgency($agencyId)
+    {
+        $agreements = Agreement::where('agency_id', $agencyId)
+            ->with(['business'])
+            ->get();
+        return AgreementResource::collection($agreements);
     }
 }
