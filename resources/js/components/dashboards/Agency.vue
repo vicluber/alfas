@@ -59,8 +59,8 @@
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio</h5>
                                         <SearchBar 
-                      placeholder="Buscar acuerdo por id o por comercio..."
-                      :optionLabel="option => `${option}`"
+                      placeholder="Buscar convenio por id o por comercio..."
+                      :optionLabel="option => `${option.id} - ${option.business.name}`"
                       :initialData="aggreements"
                       :onItemSelect="onAgreementsSelect"
                     />
@@ -94,7 +94,7 @@
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio sin fines de lucro</h5>
                     <SearchBar 
-                      placeholder="Buscar acuerdo por id o por comercio..."
+                      placeholder="Buscar convenio por id o por comercio..."
                       :optionLabel="option => `${option.agreement_id} - ${option.business.name}`"
                       :initialData="aggreements"
                       :onItemSelect="onAgreementsSelect"
@@ -129,7 +129,7 @@ const onSaleSelect = (e) => {
 };
 
 const onAgreementsSelect = (e) => {
-  router.push(`/aggreement/details/${e.value.id}`);
+  router.push(`/agreement/details/${e.value.id}`);
 };
 
 </script>

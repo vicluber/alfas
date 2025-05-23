@@ -25,6 +25,11 @@ export const useInvoiceStore = defineStore('invoice', () => {
         return invoices.value.find(inv => inv.id === Number(id)) || null;
     };
 
+    const getAgreementById = (id) => {
+        if (!Array.isArray(agreements.value)) return null;
+        return agreements.value.find(agr => agr.id === Number(id)) || null;
+    };
+
     const loadInvoicesForAgency = async (agencyId) => {
         try {
             const res = await api.getInvoicesByAgency(agencyId);
@@ -62,6 +67,7 @@ export const useInvoiceStore = defineStore('invoice', () => {
         setAgreements,
         selectInvoice,
         getInvoiceById,
+        getAgreementById,
         loadInvoicesForAgency,
         loadAgreementsForAgency,
 
