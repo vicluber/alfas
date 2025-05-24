@@ -29,7 +29,6 @@ class Person extends Model
 
     public function agencies()
     {
-        return $this->belongsTo(Agencies::class);
+        return $this->belongsTo(Agency::class);
     }
 }
-;
