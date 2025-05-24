@@ -59,7 +59,8 @@
 </template>
 
 <script setup>
-import { Button } from 'primevue'; // Add InputText here
+// PrimeVue button component used for form submission
+import { Button } from 'primevue';
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
