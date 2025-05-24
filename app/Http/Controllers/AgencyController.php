@@ -121,6 +121,7 @@ class AgencyController extends Controller
             \DB::commit();
 
             return response()->json([
+                'sale_id' => $invoice->id,
                 'message' => 'Sale created successfully.',
                 'person' => $person,
                 'user' => $user,
