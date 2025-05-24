@@ -59,7 +59,8 @@
 </template>
 
 <script setup>
-import { Button } from 'primevue'; // Add InputText here
+// PrimeVue button component used for form submission
+import { Button } from 'primevue';
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
@@ -72,7 +73,7 @@ const toast = useToast();
 
 const onFormSubmit = async (formValues) => {
   try {
-    formValues.profitable = false; // This field defines the aggrement as non profitable in the db. Is the only difference with the componentAccomodationAgreement
+    formValues.profitable = false; // This field defines the aggrement as non profitable in the db. Is the only difference with the componentAccommodationAgreement
     const response = await api.createAgreement(formValues);
     console.log(response)
 

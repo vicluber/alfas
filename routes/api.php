@@ -11,7 +11,9 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\CityController;
+use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -43,6 +45,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
     Route::apiResource('purchases', PurchaseController::class);
+    Route::apiResource('states', StateController::class);
     Route::apiResource('cities', CityController::class);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
@@ -56,6 +59,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(functio
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
     Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
+    Route::get('/states', [StateController::class, 'index']);
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
     Route::post('/agency/createAgreement', [AgencyController::class, 'createAgreement']);
