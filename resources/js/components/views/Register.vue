@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <div>
+
+    <div class="d-flex justify-content-center align-items-center h-100">
       <div>
         <div class="text-center py-5">
           <img
@@ -73,7 +73,6 @@
         </div>
       </div>
     </div>
-  </div>
 </template>
 
 <script setup>

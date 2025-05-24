@@ -10,7 +10,7 @@ class City extends Model
         'name',
         'state_id',
         'postal_code',
-        'alfa_zone',
+        'alfa_zone'
     ];
 
     public function plans()
