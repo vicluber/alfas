@@ -17,6 +17,7 @@ class StoreCityRequest extends FormRequest
             'name' => 'required|unique:cities,name|max:255',
             'state_id' => 'required|exists:states,id',
             'postal_code' => 'required|integer',
+            'alfa_zone' => 'sometimes|string|max:50'
         ];
     }
 }
