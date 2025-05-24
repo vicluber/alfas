@@ -35,7 +35,6 @@ api.checkSession()
   .then(async response => {
     if (response.data.authenticated !== false) {
       userStore.setUser(response.data.data);
-      console.log('userStore.agencyId', userStore.agencyId)
       if (userStore.agencyId && userStore.role == 'agency_user') {
         const invoiceStore = useInvoiceStore();
         await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
