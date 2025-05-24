@@ -38,6 +38,7 @@ api.checkSession()
       if (userStore.agencyId && userStore.role == 'agency_user') {
         const invoiceStore = useInvoiceStore();
         await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
+        await invoiceStore.loadAgreementsForAgency(userStore.agencyId);
       }
     } else {
       userStore.clearUser();
