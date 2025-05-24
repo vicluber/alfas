@@ -89,7 +89,7 @@ const onFormSubmit = async (formValues) => {
 
       setTimeout(() => {
         router.push(`/sale/details/${saleId}`);
-      }, 3000); 
+      }, 1000); 
     }
   } catch (err) {
     if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {

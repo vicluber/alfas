@@ -1,6 +1,6 @@
 <template>
-
-  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="sale">
+  <ProgressSpinner v-if="isLoading" />
+  <BaseForm v-else @submit="onFormSubmit" :initialValues="sale">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -109,7 +109,7 @@
 <script setup>
 import router from "@/js/router"
 import { onMounted, ref } from 'vue';
-import { Button, useToast } from 'primevue';
+import { Button, useToast, ProgressSpinner } from 'primevue';
 import { useRoute } from 'vue-router';
 import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
@@ -156,7 +156,12 @@ const fetchInvoice = async () => {
   isLoading.value = false;
 };
 
-onMounted(fetchInvoice);
+onMounted(() => {
+  isLoading.value = true;
+  setTimeout(() => {
+    fetchInvoice()
+  }, 1500)
+});
 
 const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)
