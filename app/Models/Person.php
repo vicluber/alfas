@@ -27,7 +27,7 @@ class Person extends Model
         return $this->hasMany(Invoice::class);
     }
 
-    public function agencies()
+    public function agency()
     {
         return $this->belongsTo(Agency::class);
     }
