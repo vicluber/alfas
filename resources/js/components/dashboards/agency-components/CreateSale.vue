@@ -75,6 +75,7 @@ const router = useRouter();
 
 const onFormSubmit = async (formValues) => {
   try {
+    console.log(formValues)
     const saleResponse = await api.createPlanSale(formValues);
     
     // Assuming the sale ID is in saleResponse.data.id
