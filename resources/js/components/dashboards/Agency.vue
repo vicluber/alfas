@@ -23,7 +23,12 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar venta</h5>
-                    <SaleSearch />
+                    <SearchBar 
+                      placeholder="Buscar venta por id o por apellido..."
+                      :optionLabel="option => `${option.invoice_id} - ${option.person.last_name} ${option.person.first_name}`"
+                      :initialData="sales"
+                      :onItemSelect="onSaleSelect"
+                    />
                 </div>
               </div>
             </div>
@@ -53,7 +58,12 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio</h5>
-                    <SaleSearch />
+                                        <SearchBar 
+                      placeholder="Buscar convenio por id o por comercio..."
+                      :optionLabel="option => `${option.id} - ${option.business.name}`"
+                      :initialData="aggreements"
+                      :onItemSelect="onAgreementsSelect"
+                    />
                 </div>
               </div>
             </div>
@@ -83,7 +93,12 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar convenio sin fines de lucro</h5>
-                    <SaleSearch />
+                    <SearchBar 
+                      placeholder="Buscar convenio por id o por comercio..."
+                      :optionLabel="option => `${option.agreement_id} - ${option.business.name}`"
+                      :initialData="aggreements"
+                      :onItemSelect="onAgreementsSelect"
+                    />
                 </div>
               </div>
             </div>
@@ -96,8 +111,25 @@
 </template>
 
 <script setup>
-import SaleSearch from '../common/SaleSearch.vue';
 import { Button } from 'primevue';
-import Accordion from 'primevue/accordion';
-import AccordionTab from 'primevue/accordiontab';
+import SearchBar from '../common/SearchBar.vue';
+import { useInvoiceStore } from '@/js/stores/invoice';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+const invoiceStore = useInvoiceStore();
+
+const sales = computed(() => invoiceStore.invoices);
+const aggreements = computed(() => invoiceStore.agreements);
+
+const onSaleSelect = (e) => {
+  router.push(`/sale/details/${e.value.id}`);
+};
+
+const onAgreementsSelect = (e) => {
+  router.push(`/agreement/details/${e.value.id}`);
+};
+
 </script>

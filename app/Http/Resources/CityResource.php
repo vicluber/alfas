@@ -13,6 +13,7 @@ class CityResource extends JsonResource
             'name' => $this->name,
             'state_id' => $this->state_id,
             'postal_code' => $this->postal_code,
+            'alfa_zone' => $this->alfa_zone
         ];
     }
 }
