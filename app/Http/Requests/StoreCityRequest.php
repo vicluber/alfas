@@ -15,6 +15,8 @@ class StoreCityRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:cities,name|max:255',
+            'state_id' => 'required|exists:states,id',
+            'postal_code' => 'required|integer',
         ];
     }
 }
