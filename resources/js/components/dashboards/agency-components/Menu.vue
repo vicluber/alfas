@@ -8,7 +8,7 @@
               <Button label="Registrar Venta" severity="secondary" @click="navigate" icon="pi pi-plus" />
             </router-link>
             
-            <router-link to="/sales/create-accomodation-agreement" custom v-slot="{ navigate }">
+            <router-link to="/sales/create-accommodation-agreement" custom v-slot="{ navigate }">
               <Button label="Registrar Convenio" severity="secondary" @click="navigate" icon="pi pi-file" />
             </router-link>
             
