@@ -15,7 +15,7 @@
                 </div>
               </div>
               <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <router-link to="/sales/create-accomodation-agreement" custom v-slot="{ navigate }">
+                <router-link to="/sales/create-accommodation-agreement" custom v-slot="{ navigate }">
                   <Button label="Checkear convenio" severity="secondary" @click="navigate" icon="pi pi-file"
                     class="w-75" />
                 </router-link>
