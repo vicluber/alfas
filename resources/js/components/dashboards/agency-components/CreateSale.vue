@@ -58,6 +58,7 @@
 <script setup>
 import { Button } from 'primevue';
 import { useToast } from 'primevue/usetoast';
+import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
@@ -70,34 +71,39 @@ import { ref, provide } from 'vue';
 const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
 const toast = useToast();
+const router = useRouter();
 
 const onFormSubmit = async (formValues) => {
   try {
     const saleResponse = await api.createPlanSale(formValues);
+    
+    // Assuming the sale ID is in saleResponse.data.id
+    const saleId = saleResponse.data?.sale_id;
+    if (saleId) {
+      toast.add({
+        severity: 'success',
+        summary: 'Éxito',
+        detail: '¡Venta creada exitosamente! Redirigiendo...',
+        life: 3000,
+      });
 
-    // Show success toast
-    toast.add({
-      severity: 'success',
-      summary: 'Success',
-      detail: 'Sale created successfully!',
-      life: 3000,
-    });
+      setTimeout(() => {
+        router.push(`/sale/details/${saleId}`);
+      }, 3000); 
+    }
   } catch (err) {
-    // Handle duplicate email error
     if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'The email already exists in the database.',
+        detail: 'El correo electrónico ya existe en la base de datos.',
         life: 3000,
       });
     } else {
-      // Handle other errors
-      console.log(err)
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Failed to create sale. Please try again.',
+        detail: 'Error al crear la venta. Por favor, inténtelo de nuevo.',
         life: 3000,
       });
     }

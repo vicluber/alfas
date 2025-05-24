@@ -115,15 +115,19 @@ import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '
 import BaseForm from '@/js/components/common/BaseForm.vue';
 
 import { useInvoiceStore } from '@/js/stores/invoice';
+import { useUserStore } from '@/js/stores/user';
+
 const route = useRoute();
 
 const toast = useToast();
 const invoiceStore = useInvoiceStore();
+const userStore = useUserStore();
 
 const sale = ref(null);
 const isLoading = ref(true);
 
-const fetchInvoice = () => {
+const fetchInvoice = async () => {
+  await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
   const invoiceId = route.params.id;
   const invoice = invoiceStore.getInvoiceById(invoiceId);
 
@@ -137,7 +141,6 @@ const fetchInvoice = () => {
     router.push('/');
     return;
   }
-  console.log(invoice)
   // Map the nested structure into flat sale fields
   sale.value = {
     id: invoice.id,
