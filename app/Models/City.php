@@ -8,6 +8,9 @@ class City extends Model
 {
     protected $fillable = [
         'name',
+        'state_id',
+        'postal_code',
+        'alfa_zone',
     ];
 
     public function plans()
@@ -18,5 +21,10 @@ class City extends Model
     public function businesses()
     {
         return $this->hasMany(Business::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 }
