@@ -114,15 +114,17 @@
 import { Button } from 'primevue';
 import SearchBar from '../common/SearchBar.vue';
 import { useInvoiceStore } from '@/js/stores/invoice';
+import { useAgreementStore } from '@/js/stores/agreement';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 
 const invoiceStore = useInvoiceStore();
+const agreementStore = useAgreementStore();
 
 const sales = computed(() => invoiceStore.invoices);
-const aggreements = computed(() => invoiceStore.agreements);
+const aggreements = computed(() => agreementStore.agreements);
 
 const onSaleSelect = (e) => {
   router.push(`/sale/details/${e.value.id}`);
