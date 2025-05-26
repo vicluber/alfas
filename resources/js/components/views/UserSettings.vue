@@ -1,11 +1,7 @@
 <template>
-  <div class="user-settings-container space-y-4">
-
-
-
-    <!-- Personal Information -->
-
-    <form class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8" @submit.prevent="onSave">
+<div class="d-flex justify-content-center align-items-center h-100">
+    <div>
+    <form @submit.prevent="onSave">
       <FirstNameField name="first_name" label="First Name" :initialValue="firstName" />
       <EmailField name="email" label="Email" :initialValue="user.email" />
     </form>
@@ -25,6 +21,7 @@
       </template>
     </FormInputField>
   </div>
+</div>
 </template>
 <script setup>
 import EmailField from '../../../js/components/common/form-fields/EmailField.vue'

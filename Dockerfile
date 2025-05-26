@@ -42,5 +42,5 @@ RUN echo 'server { \
 
 EXPOSE 80
 
-CMD php artisan migrate:fresh --seed && service nginx restart && php-fpm
+CMD php artisan migrate:fresh --seed --force && service nginx restart && php-fpm
 
