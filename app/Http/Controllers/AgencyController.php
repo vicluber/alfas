@@ -111,16 +111,19 @@ class AgencyController extends Controller
             // Create the plan
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
+
             $plan = $this->planRepository->create([
                 'user_id' => $user->id,
                 'starting_date' => $startDate,
                 'ending_date' => $endDate,
                 'invoice_id' => $invoice->id,
+                'city_id' => $request->input('destiny.id'),
             ]);
 
             \DB::commit();
 
             return response()->json([
+                'sale_id' => $invoice->id,
                 'message' => 'Sale created successfully.',
                 'person' => $person,
                 'user' => $user,

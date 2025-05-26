@@ -1,6 +1,6 @@
 <template>
   <div class="row">
-    <FormField v-slot="$field" name="cities" class="col-12 mb-3">
+    <FormField v-slot="$field" name="destiny" class="col-12 mb-3">
       <FloatLabel variant="in">
         <AutoComplete
           v-bind="$field"
