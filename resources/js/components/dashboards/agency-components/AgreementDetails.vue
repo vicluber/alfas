@@ -83,18 +83,18 @@ import { useRoute } from 'vue-router';
 import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 
-import { useInvoiceStore } from '@/js/stores/invoice';
+import { useAgreementStore } from '@/js/stores/agreement';
 const route = useRoute();
 
 const toast = useToast();
-const invoiceStore = useInvoiceStore();
+const agreementStore = useAgreementStore();
 
 const agreement = ref(null);
 const isLoading = ref(true);
 
 const fetchAgreement = async () => {
   const agreementId = route.params.id;
-  const agreementReponse = await invoiceStore.getAgreementById(agreementId);
+  const agreementReponse = await agreementStore.getAgreementById(agreementId);
 
   if (!agreementReponse) {
     toast.add({
