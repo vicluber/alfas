@@ -10,7 +10,6 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
-// Import the new agency components
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
@@ -20,7 +19,7 @@ import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import AgreementDetails from '@/js/components/dashboards/agency-components/AgreementDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
-import UserSettings from '@/js/components/views/UserSettings.vue'  // Add this import
+import UserSettings from '@/js/components/views/UserSettings.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -49,14 +48,11 @@ const routes = [
     component: PeopleTable, 
     meta: { requiresAuth: true, roles: ['admin'] }
   },
-  // Agency dashboard route
   { 
     path: '/sales', 
     component: AgencyDashboard, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
-  
-  // Direct routes for agency components
   { 
     path: '/sales/create-sale', 
     component: CreateSale, 
