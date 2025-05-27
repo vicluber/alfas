@@ -1,5 +1,5 @@
 import axios from 'axios';
-
+import { useLoadingStore } from '@/js/stores/useLoadingStore'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const apiClient = axios.create({
@@ -9,6 +9,27 @@ const apiClient = axios.create({
         'Content-Type': 'application/json'
     }
 });
+
+apiClient.interceptors.request.use(config => {
+  const store = useLoadingStore();
+  store.start();
+  return config;
+}, error => {
+  const store = useLoadingStore();
+  store.stop();
+  return Promise.reject(error);
+});
+
+apiClient.interceptors.response.use(response => {
+  const store = useLoadingStore();
+  store.stop();
+  return response;
+}, error => {
+  const store = useLoadingStore();
+  store.stop();
+  return Promise.reject(error);
+});
+
 // CSRF protection (debe llamarse antes del login o cualquier POST)
 const getCsrfCookie = () => {
     return axios.get(`${API_BASE_URL}/sanctum/csrf-cookie`, {

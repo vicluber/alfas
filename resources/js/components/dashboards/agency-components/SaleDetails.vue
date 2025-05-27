@@ -1,6 +1,5 @@
 <template>
-  <ProgressSpinner v-if="isLoading" />
-  <BaseForm v-else @submit="onFormSubmit" :initialValues="sale">
+  <BaseForm @submit="onFormSubmit" :initialValues="sale">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -124,7 +123,6 @@ const invoiceStore = useInvoiceStore();
 const userStore = useUserStore();
 
 const sale = ref(null);
-const isLoading = ref(true);
 
 const fetchInvoice = async () => {
   await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
@@ -152,16 +150,7 @@ const fetchInvoice = async () => {
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
   };
-
-  isLoading.value = false;
 };
-
-onMounted(() => {
-  isLoading.value = true;
-  setTimeout(() => {
-    fetchInvoice()
-  }, 1500)
-});
 
 const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)

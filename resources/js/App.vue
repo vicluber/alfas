@@ -1,5 +1,6 @@
 <template>
   <div style="height: 100vh;">
+    <ProgressSpinner v-if="loadingStore.loading" />
     <div class="d-flex flex-column h-100 align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
       <TopNavbar v-if="userStore.isLoggedIn" />
         <router-view v-slot="{ Component }">
@@ -15,15 +16,21 @@
 <script setup>
 import TopNavbar from './components/common/TopNavbar.vue'
 import { useUserStore } from '@/js/stores/user'
-import { useRoute, useRouter } from 'vue-router'
+import { useInvoiceStore } from '@/js/stores/invoice'
+import { useAgreementStore } from '@/js/stores/agreement'
+import { useLoadingStore } from '@/js/stores/useLoadingStore'
+import { ProgressSpinner } from 'primevue';
+import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 import Toast from 'primevue/toast';
 
 const userStore = useUserStore()
+const invoiceStore = useInvoiceStore() //-------------------------> This is just for dev purpose. Remove after.
+const agreementStore = useAgreementStore() //-------------------------> This is just for dev purpose. Remove after.
 const router = useRouter()
+const loadingStore = useLoadingStore()
 
-// Track the current and previous route to determine navigation direction
-const transitionName = ref('slide') // Default transition
+const transitionName = ref('slide')
 let previousRoute = null
 function getRouteDepth(route) {
   return route.fullPath.split('/').filter(Boolean).length;
@@ -44,60 +51,38 @@ router.beforeEach((to, from, next) => {
 .topNavbar {
   position: sticky;
   top: 0;
-  z-index: 1000; /* Ensure it stays above other content */
+  z-index: 1000;
 }
-
-/* Slide forward transition */
 .slide-enter-active,
 .slide-leave-active {
   transition: transform 0.4s ease;
-  /* Smooth slide effect */
 }
-
 .slide-enter-from {
   transform: translateX(100%);
-  /* Incoming component starts off-screen to the right */
 }
-
 .slide-enter-to {
   transform: translateX(0);
-  /* Incoming component slides into its final position */
 }
-
 .slide-leave-from {
   transform: translateX(0);
-  /* Outgoing component starts at its current position */
 }
-
 .slide-leave-to {
   transform: translateX(-100%);
-  /* Outgoing component slides off-screen to the left */
 }
-
-/* Slide reverse transition (for back navigation) */
 .slide-reverse-enter-active,
 .slide-reverse-leave-active {
   transition: transform 0.4s ease;
-  /* Smooth slide effect */
 }
-
 .slide-reverse-enter-from {
   transform: translateX(-100%);
-  /* Incoming component starts off-screen to the left */
 }
-
 .slide-reverse-enter-to {
   transform: translateX(0);
-  /* Incoming component slides into its final position */
 }
-
 .slide-reverse-leave-from {
   transform: translateX(0);
-  /* Outgoing component starts at its current position */
 }
-
 .slide-reverse-leave-to {
   transform: translateX(100%);
-  /* Outgoing component slides off-screen to the right */
 }
 </style>

@@ -6,10 +6,10 @@
                     <img :src="logo" alt="Logo" :class="['logo mb-3']" />
                 </div>
                 <div class="row mx-4">
-                    <div class="col-6">
+                    <div class="col-12 col-sm-6 mb-3">
                         <button class="btn btn-primary w-100 fw-bolder" @click="showLogin">Ingresar</button>
                     </div>
-                    <div class="col-6">
+                    <div class="col-12 col-sm-6">
                         <button class="btn btn-primary w-100 fw-bolder" @click="showRegister">Registrarse</button>
                     </div>
                     <div class="col-12 text-center mt-3">
