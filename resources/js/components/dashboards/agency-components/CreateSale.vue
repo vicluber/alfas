@@ -20,10 +20,7 @@
         <PostalCodeField className="col-6"/>
       </div>
 
-      <div class="row">
-        <StatesSelect className="col-6"/>
-        <CitiesSelect className="col-6"/>
-      </div>
+      <HomeTown stateClassName="col-6" cityClassName="col-6" />
 
       <hr>
       <div class="row">
@@ -65,7 +62,7 @@ import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
 import {
-  FileUploadField, InvoiceNumberField, CitiesSelect, StatesSelect, PriceField, DateRangeField,
+  FileUploadField, InvoiceNumberField, HomeTown, PriceField, DateRangeField,
   FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';
