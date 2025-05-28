@@ -20,7 +20,7 @@
         <PostalCodeField className="col-6"/>
       </div>
 
-      <HomeTown stateClassName="col-6" cityClassName="col-6" />
+      <HomeTown />
 
       <hr>
       <div class="row">
