@@ -20,7 +20,8 @@
       </Message>
     </FormField>
 
-    <FormField v-slot="cityField" name="destiny" :class="`${cityClassName} mb-3`">
+  <transition name="slide-down">
+    <FormField v-if="showCity" v-slot="cityField" name="destiny" :class="`${cityClassName} mb-3`">
       <FloatLabel variant="in">
         <AutoComplete
           v-bind="cityField"
@@ -39,6 +40,7 @@
         {{ cityField?.error?.message }}
       </Message>
     </FormField>
+  </transition>
   </div>
 </template>
 
@@ -50,8 +52,8 @@ import { useStateStore } from '@/js/stores/state'
 import { useCityStore } from '@/js/stores/city'
 
 const props = defineProps({
-  stateClassName: { type: String, default: 'col-6' },
-  cityClassName: { type: String, default: 'col-6' },
+  stateClassName: { type: String, default: 'col-12' },
+  cityClassName: { type: String, default: 'col-12' },
 })
 
 const stateStore = useStateStore()
@@ -63,6 +65,7 @@ const cities = computed(() => cityStore.cities)
 const filteredStates = ref([])
 const filteredCities = ref([])
 const selectedState = ref(null)
+const showCity = ref(false)
 
 const searchState = (event) => {
   const query = event.query.toLowerCase()
@@ -85,6 +88,7 @@ const searchCity = (event) => {
 const onStateSelect = (event) => {
   selectedState.value = event.value
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
+  showCity.value = true
 }
 
 onMounted(async () => {
@@ -96,3 +100,21 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+.slide-down-enter-from,
+.slide-down-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+.slide-down-enter-to,
+.slide-down-leave-from {
+  max-height: 500px;
+  opacity: 1;
+}
+</style>
