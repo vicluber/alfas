@@ -20,3 +20,4 @@ export { default as TaxNumberField } from './TaxNumberField.vue';
 export { default as TextField } from './TextField.vue'
 export { default as StatesSelect } from './StatesSelect.vue';
 export { default as HomeTown } from './HomeTown.vue';
+export { default as CountrySelect } from './CountrySelect.vue';

@@ -15,12 +15,22 @@
       <div class="row">
         <TaxNumberField className="col-12"/>
       </div>
-      <div class="row">
-        <AddressField className="col-6"/>
-        <PostalCodeField className="col-6"/>
-      </div>
+      <CountrySelect @select="onCountrySelect" />
 
-      <HomeTown />
+      <transition>
+        <HomeTown
+          v-if="showState"
+          @state-selected="onStateSelect"
+          @city-selected="onCitySelect"
+        />
+      </transition>
+
+      <transition>
+        <div v-if="showAddress" class="row">
+          <AddressField className="col-6"/>
+          <PostalCodeField className="col-6"/>
+        </div>
+      </transition>
 
       <hr>
       <div class="row">
@@ -63,7 +73,8 @@ import BaseForm from '../../common/BaseForm.vue';
 
 import {
   FileUploadField, InvoiceNumberField, HomeTown, PriceField, DateRangeField,
-  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
+  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField,
+  CountrySelect
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';
 
@@ -71,6 +82,24 @@ const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
 const toast = useToast();
 const router = useRouter();
+
+const showState = ref(false)
+const showAddress = ref(false)
+
+const onCountrySelect = (country) => {
+  showState.value = country?.country_name === 'Argentina'
+  if (!showState.value) {
+    showAddress.value = false
+  }
+}
+
+const onStateSelect = () => {
+  // state selected -> show city handled inside HomeTown, but we wait for city selected
+}
+
+const onCitySelect = () => {
+  showAddress.value = true
+}
 
 const onFormSubmit = async (formValues) => {
   try {

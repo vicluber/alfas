@@ -19,10 +19,22 @@
         <TaxNumberField className="col-12"/>
       </div>
 
-      <div class="row">
-        <AddressField className="col-6"/>
-        <PostalCodeField className="col-6"/> 
-      </div>
+      <CountrySelect @select="onCountrySelect" />
+
+      <transition>
+        <HomeTown
+          v-if="showState"
+          @state-selected="onStateSelect"
+          @city-selected="onCitySelect"
+        />
+      </transition>
+
+      <transition>
+        <div v-if="showAddress" class="row">
+          <AddressField className="col-6"/>
+          <PostalCodeField className="col-6"/>
+        </div>
+      </transition>
 
       <hr>
       <div class="row">
@@ -66,11 +78,29 @@ import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
   HomeTown, DateRangeField, TextField,
-  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
+  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField,
+  CountrySelect
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
+import { ref } from 'vue';
 
 const toast = useToast();
+
+const showState = ref(false)
+const showAddress = ref(false)
+
+const onCountrySelect = (country) => {
+  showState.value = country?.country_name === 'Argentina'
+  if (!showState.value) {
+    showAddress.value = false
+  }
+}
+
+const onStateSelect = () => {}
+
+const onCitySelect = () => {
+  showAddress.value = true
+}
 
 const onFormSubmit = async (formValues) => {
   try {

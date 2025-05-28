@@ -33,6 +33,7 @@
           :forceSelection="true"
           dropdown
           :disabled="!selectedState"
+          @item-select="onCitySelect"
         />
         <label for="city_in_label">Lugar</label>
       </FloatLabel>
@@ -55,6 +56,8 @@ const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
   cityClassName: { type: String, default: 'col-12' },
 })
+
+const emit = defineEmits(['state-selected', 'city-selected'])
 
 const stateStore = useStateStore()
 const cityStore = useCityStore()
@@ -89,6 +92,11 @@ const onStateSelect = (event) => {
   selectedState.value = event.value
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
   showCity.value = true
+  emit('state-selected', event.value)
+}
+
+const onCitySelect = () => {
+  emit('city-selected')
 }
 
 onMounted(async () => {
