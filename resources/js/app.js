@@ -15,6 +15,7 @@ import { useUserStore } from './stores/user';
 import { useInvoiceStore } from './stores/invoice';
 import { useAgreementStore } from './stores/agreement';
 import { useCityStore } from './stores/city';
+import { useStateStore } from './stores/state';
 import api from './services/api';
 
 const app = createApp(App);
@@ -41,9 +42,11 @@ api.checkSession()
         const invoiceStore = useInvoiceStore();
         const agreementStore = useAgreementStore();
         const cityStore = useCityStore();
+        const stateStore = useStateStore();
         await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
         await agreementStore.loadAgreementsForAgency(userStore.agencyId);
         await cityStore.loadCities();
+        await stateStore.loadStates();
       }
     } else {
       userStore.clearUser();

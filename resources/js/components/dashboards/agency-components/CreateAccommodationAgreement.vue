@@ -34,12 +34,16 @@
       </div>
 
       <div class="row">
-        <CitiesSelect className="col-12"/>
+        <AddressField name='location' className="col-12"/>
       </div>
 
       <div class="row">
-        <AddressField name='location' className="col-6"/>
-        <PostalCodeField name='business_postal_code' className="col-6"/> 
+        <StatesSelect className="col-6"/>
+        <CitiesSelect className="col-6"/>
+      </div>
+
+      <div class="row">
+        <PostalCodeField name='business_postal_code' className="col-12"/>
       </div>
 
       <hr>
@@ -60,7 +64,7 @@
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
-  CitiesSelect, DateRangeField, TextField,
+  CitiesSelect, StatesSelect, DateRangeField, TextField,
   FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';

@@ -85,6 +85,10 @@ export default {
         return apiClient.get('/cities');
     },
 
+    getStates() {
+        return apiClient.get('/states');
+    },
+
     // Agency user role endpoints
     createPlanSale(saleForm) {
         return getCsrfCookie().then(() => {
