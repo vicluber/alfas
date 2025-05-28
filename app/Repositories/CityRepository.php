@@ -31,4 +31,9 @@ class CityRepository
     {
         return $city->delete();
     }
+
+    public function getByState($stateId)
+    {
+        return City::where('state_id', $stateId)->get();
+    }
 }

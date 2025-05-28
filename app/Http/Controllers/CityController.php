@@ -48,4 +48,10 @@ class CityController extends Controller
         $this->cityRepository->delete($city);
         return response()->json(['message' => 'City deleted']);
     }
+
+    public function getByState($stateId)
+    {
+        $cities = $this->cityRepository->getByState($stateId);
+        return CityResource::collection($cities);
+    }
 }
