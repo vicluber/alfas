@@ -22,24 +22,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { AutoComplete, FloatLabel, Message } from 'primevue'
-import api from '@/js/services/api'
 import { FormField } from '@primevue/forms'
+import { useCityStore } from '@/js/stores/city'
 
-const cities = ref([])
+const cityStore = useCityStore()
+const cities = computed(() => cityStore.cities)
 const filteredCities = ref([])
-
-const fetchCities = async () => {
-  try {
-    const res = await api.getCities()
-    cities.value = res.data.data
-  } catch (err) {
-    console.error('Error al traer ciudades', err)
-    cities.value = []
-    filteredCities.value = []
-  }
-}
 
 const search = (event) => {
   const query = event.query.toLowerCase()
@@ -48,5 +38,9 @@ const search = (event) => {
   )
 }
 
-fetchCities()
+onMounted(async () => {
+  if (!cities.value.length) {
+    await cityStore.loadCities()
+  }
+})
 </script>
