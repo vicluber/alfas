@@ -46,6 +46,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
     Route::apiResource('purchases', PurchaseController::class);
     Route::apiResource('states', StateController::class);
     Route::apiResource('cities', CityController::class);
+    Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
 });
@@ -58,6 +59,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(functio
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
     Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
+    Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::get('/states', [StateController::class, 'index']);
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
