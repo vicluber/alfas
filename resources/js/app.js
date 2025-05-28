@@ -14,6 +14,7 @@ import ToastService from 'primevue/toastservice';
 import { useUserStore } from './stores/user';
 import { useInvoiceStore } from './stores/invoice';
 import { useAgreementStore } from './stores/agreement';
+import { useCityStore } from './stores/city';
 import api from './services/api';
 
 const app = createApp(App);
@@ -39,8 +40,10 @@ api.checkSession()
       if (userStore.agencyId && userStore.role == 'agency_user') {
         const invoiceStore = useInvoiceStore();
         const agreementStore = useAgreementStore();
+        const cityStore = useCityStore();
         await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
         await agreementStore.loadAgreementsForAgency(userStore.agencyId);
+        await cityStore.loadCities();
       }
     } else {
       userStore.clearUser();

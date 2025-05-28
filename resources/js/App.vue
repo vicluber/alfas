@@ -19,6 +19,7 @@ import { useUserStore } from '@/js/stores/user'
 import { useInvoiceStore } from '@/js/stores/invoice'
 import { useAgreementStore } from '@/js/stores/agreement'
 import { useLoadingStore } from '@/js/stores/useLoadingStore'
+import { useCityStore } from '@/js/stores/city';
 import { ProgressSpinner } from 'primevue';
 import { useRouter } from 'vue-router'
 import { ref } from 'vue'
@@ -27,6 +28,7 @@ import Toast from 'primevue/toast';
 const userStore = useUserStore()
 const invoiceStore = useInvoiceStore() //-------------------------> This is just for dev purpose. Remove after.
 const agreementStore = useAgreementStore() //-------------------------> This is just for dev purpose. Remove after.
+const cityStore = useCityStore()
 const router = useRouter()
 const loadingStore = useLoadingStore()
 
