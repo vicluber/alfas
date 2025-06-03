@@ -6,8 +6,11 @@
     
     <div class="navbar-nav">
       <div class="d-flex flex-row">
+        <router-link class="nav-link px-3" to="/" custom v-slot="{ navigate }">
+          <i class="pi pi-home text-white" @click="navigate" style="font-size: 1.5rem;"></i>
+        </router-link>
         <router-link class="nav-link px-3" to="/user-settings" custom v-slot="{ navigate }">
-            <i class="pi pi-user text-white" @click="navigate" style="font-size: 1.5rem;"></i>
+          <i class="pi pi-user text-white" @click="navigate" style="font-size: 1.5rem;"></i>
         </router-link>
         <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click="logout">
           <i class="pi pi-sign-out text-white" style="font-size: 1.5rem"></i>
