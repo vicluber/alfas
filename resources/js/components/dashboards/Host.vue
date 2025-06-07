@@ -8,14 +8,12 @@
               <div class="col-md-8">
                 <div class="card-body">
                   <h5 class="card-title">Convenio</h5>
-                  <p class="card-text">Estás por crear un nuevo convenio con un hospedaje. Completá los datos del
-                    establecimiento y los términos del acuerdo, y registrá la operación. La información será subida y
-                    almacenada en el sistema para recibir la bonificación correspondiente.</p>
-                  <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p>
+                  <p class="card-text">Chequea el estado de tu agreement (Solo muestra los datos y dice si está vigente).</p>
+                  <p class="card-text"><small class="text-muted"></small></p>
                 </div>
               </div>
               <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <router-link to="/sales/create-accommodation-agreement" custom v-slot="{ navigate }">
+                <router-link to="/host/check-agreement-status" custom v-slot="{ navigate }">
                   <Button label="Checkear convenio" severity="secondary" @click="navigate" icon="pi pi-file"
                     class="w-75" />
                 </router-link>
@@ -32,14 +30,12 @@
               <div class="col-md-8">
                 <div class="card-body">
                   <h5 class="card-title">Asignar plan a huesped</h5>
-                  <p class="card-text">Estas por crear una nueva venta para un paquete de viaje. Completá los datos del
-                    cliente y del paquete, y registrá la operación. La información será subida y almacenada en el
-                    sistema.</p>
-                  <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p>
+                  <p class="card-text">Con está opción inicias el proceso de venta y asignas el Plan de Ahorro infinito a tu huesped.</p>
+                  <p class="card-text"><small class="text-muted"></small></p>
                 </div>
               </div>
               <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <router-link to="/sales/create-non-profitable-agreement" custom v-slot="{ navigate }">
+                <router-link to="/host/host-plan-init" custom v-slot="{ navigate }">
                   <Button label="Enviar invitación a plan" severity="secondary" @click="navigate" icon="pi pi-heart"
                     class="w-75" />
                 </router-link>
@@ -54,8 +50,5 @@
 </template>
 
 <script setup>
-import SaleSearch from '../common/SaleSearch.vue';
 import { Button } from 'primevue';
-import Accordion from 'primevue/accordion';
-import AccordionTab from 'primevue/accordiontab';
 </script>
