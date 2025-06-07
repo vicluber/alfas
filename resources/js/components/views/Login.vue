@@ -47,8 +47,7 @@ import { useRouter } from 'vue-router';
 import InputText from 'primevue/inputtext';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
-import { useInvoiceStore } from '@/js/stores/invoice';
-import { useAgreementStore } from '@/js/stores/agreement';
+import { hydrateStores } from '@/js/helpers/hydrateStores';
 import logo from '@/assets/logo.png';
 const email = ref('');
 const password = ref('');
@@ -58,21 +57,16 @@ const router = useRouter();
 const userStore = useUserStore();
 
 const login = async () => {
-	error.value = '';
-	try {
-		await api.login({ email: email.value, password: password.value });
-		const userResponse = await api.getUser();
-		userStore.setUser(userResponse.data.data);
-		if (userStore.agencyId && userStore.role == 'agency_user') {
-			const invoiceStore = useInvoiceStore();
-			const agreementStore = useAgreementStore();
-			await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
-			await agreementStore.loadAgreementsForAgency(userStore.agencyId);
-		}
-		router.push('/');
-	} catch (err) {
-		error.value = err.response?.data?.message || 'Login failed';
-	}
+        error.value = '';
+        try {
+                await api.login({ email: email.value, password: password.value });
+                const userResponse = await api.getUser();
+                userStore.setUser(userResponse.data.data);
+                await hydrateStores();
+                router.push('/');
+        } catch (err) {
+                error.value = err.response?.data?.message || 'Login failed';
+        }
 };
 const register = () => {
 	error.value = '';
