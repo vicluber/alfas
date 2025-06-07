@@ -3,16 +3,17 @@
     <div v-if="loadingStore.loading" class="spinner-overlay">
       <ProgressSpinner />
     </div>
+    <TopNavbar v-if="userStore.isLoggedIn" />
     <div class="app-sections d-flex flex-column h-100 align-items-center justify-content-center">
-      <TopNavbar v-if="userStore.isLoggedIn" />
-        <div class="router-container" style="width: 1024px;">
-          <router-view v-slot="{ Component }">
-            <transition :name="transitionName" mode="out-in">
-              <component :is="Component" :key="$route.fullPath" />
-            </transition>
-          </router-view>
-        </div>
-        
+      <div style="width: 1024px;" :class="userStore.role ? `h-100` : ''">
+          <div class="router-container">
+            <router-view v-slot="{ Component }">
+              <transition :name="transitionName" mode="out-in">
+                <component :is="Component" :key="$route.fullPath" />
+              </transition>
+            </router-view>
+          </div>
+      </div>
     </div>
   </div>
   <Toast />

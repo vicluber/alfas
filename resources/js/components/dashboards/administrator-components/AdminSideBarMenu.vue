@@ -1,45 +1,43 @@
 <template>
-  <div class="position-sticky">
-    <ul class="nav flex-column">
-      <li class="nav-item">
-        <router-link class="nav-link" to="/admin/agencies-table">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="feather feather-home" aria-hidden="true">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-          Agencies
-        </router-link>
-      </li>
-      <li class="nav-item">
-        <router-link class="nav-link" to="/admin/people-table">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="feather feather-users" aria-hidden="true">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-          People
-        </router-link>
-      </li>
-      <li class="nav-item">
-        <router-link class="nav-link" to="/admin/products-table">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="feather feather-shopping-cart" aria-hidden="true">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          Products
-        </router-link>
-      </li>
-    </ul>
+  <div class="p-3 component-main">
+    <div class="row">
+      <div class="col-12">
+        <div>
+          <div class="card mb-3">
+            <div class="row g-0">
+              <div class="col-md-8">
+                <div class="card-body">
+                  <h5 class="card-title">Cargar Agencia</h5>
+                  <p class="card-text">Estas por crear una nueva agencia para que figure en el sistema, para darles un usuario y para definir su zona.</p>
+                  <p class="card-text"><small class="text-muted">Pequeña descripcion o tip</small></p>
+                </div>
+              </div>
+              <div class="col-md-4 d-flex align-items-center justify-content-center">
+                <router-link class="nav-link" to="/admin/products-table" custom v-slot="{ navigate }">
+                  <Button label="Agencia nueva" value="Nueva" severity="secondary" @click="navigate" icon="pi pi-plus"
+                    class="w-75" />
+                </router-link>
+              </div>
+              <div class="col-md-8">
+                <div class="card-body">
+                    <h5 class="card-title">Buscar Agencia</h5>
+                    <SearchBar 
+                      placeholder="Buscar agencia por nombre"
+                      :optionLabel="option => `${option.invoice_id} - ${option.person.last_name} ${option.person.first_name}`"
+                      :initialData="sales"
+                      :onItemSelect="onSaleSelect"
+                    />
+                </div>
+              </div>
+            </div>
+            <div class="row justify-content-center align-items-center my-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
-
 <script setup>
+import { Button } from 'primevue';
+import SearchBar from '../../common/SearchBar.vue';
 </script>
