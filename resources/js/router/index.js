@@ -6,6 +6,8 @@ import EmailConfirmation from '@/js/components/views/EmailConfirmation.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
 import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
 import HostDashboard from '@/js/components/dashboards/Host.vue'
+import CheckAgreementStatus from '@/js/components/dashboards/host-components/CheckAgreementStatus.vue'
+import HostPlanInit from '@/js/components/dashboards/host-components/HostPlanInit.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
@@ -82,6 +84,16 @@ const routes = [
   {
     path: '/host',
     component: HostDashboard,
+    meta: { requiresAuth: true, roles: ['host_user'] },
+  },
+  {
+    path: '/host/check-agreement-status',
+    component: CheckAgreementStatus,
+    meta: { requiresAuth: true, roles: ['host_user'] },
+  },
+  {
+    path: '/host/host-plan-init',
+    component: HostPlanInit,
     meta: { requiresAuth: true, roles: ['host_user'] },
   },
   {
