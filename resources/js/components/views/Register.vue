@@ -66,9 +66,9 @@
               <div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
               <div v-if="success" class="text-success mt-3 text-center">{{ success }}</div>
             </form>
-						<div class="mt-3">
-								<button class="btn btn-link text-white w-100 fw-bolder decoration-none" @click="goBack">Atrás</button>
-							</div>
+                                                <div class="mt-3">
+                                                                <router-link to="/" class="btn btn-link text-white w-100 fw-bolder decoration-none" role="button">Atrás</router-link>
+                                                        </div>
           </div>
         </div>
       </div>
@@ -94,9 +94,6 @@ const address = ref('');
 const error = ref('');
 const success = ref('');
 const router = useRouter();
-const goBack = () => {
-  router.back();
-};
 const register = async () => {
   error.value = '';
   success.value = '';

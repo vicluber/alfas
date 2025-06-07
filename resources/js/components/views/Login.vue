@@ -29,8 +29,7 @@
 									<div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
 								</form>
 								<div class="mt-3">
-									<button class="btn btn-link text-white w-100 fw-bolder decoration-none"
-										@click="goBack">Atrás</button>
+                                                                        <router-link to="/" class="btn btn-link text-white w-100 fw-bolder decoration-none" role="button">Atrás</router-link>
 								</div>
 							</div>
 						</div>
@@ -74,9 +73,6 @@ const login = async () => {
 	} catch (err) {
 		error.value = err.response?.data?.message || 'Login failed';
 	}
-};
-const goBack = () => {
-	router.back();
 };
 const register = () => {
 	error.value = '';
