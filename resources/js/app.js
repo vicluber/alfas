@@ -12,10 +12,7 @@ import { createPinia } from 'pinia';
 import ToastService from 'primevue/toastservice';
 
 import { useUserStore } from './stores/user';
-import { useInvoiceStore } from './stores/invoice';
-import { useAgreementStore } from './stores/agreement';
-import { useCityStore } from './stores/city';
-import { useStateStore } from './stores/state';
+import { hydrateStores } from '@/js/helpers/hydrateStores';
 import api from './services/api';
 
 const app = createApp(App);
@@ -38,16 +35,7 @@ api.checkSession()
   .then(async response => {
     if (response.data.authenticated !== false) {
       userStore.setUser(response.data.data);
-      if (userStore.agencyId && userStore.role == 'agency_user') {
-        const invoiceStore = useInvoiceStore();
-        const agreementStore = useAgreementStore();
-        const cityStore = useCityStore();
-        const stateStore = useStateStore();
-        await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
-        await agreementStore.loadAgreementsForAgency(userStore.agencyId);
-        await cityStore.loadCities();
-        await stateStore.loadStates();
-      }
+      await hydrateStores();
     } else {
       userStore.clearUser();
     }
