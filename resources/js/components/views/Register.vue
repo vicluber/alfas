@@ -6,7 +6,7 @@
           <img
             :src="logo"
             alt="Logo"
-            class="logo-small mb-1"
+            class="logo"
           />
         </div>
         <!-- Register Form -->
@@ -123,8 +123,8 @@ const register = async () => {
 </script>
 
 <style scoped>
-.logo-small {
-  width: 15%;
+.logo {
+  width: 20%;
 }
 .form-control {
   color: #212529 !important;

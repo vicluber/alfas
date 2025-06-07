@@ -1,9 +1,9 @@
 <template>
-    <div class="h-100" v-if="!userStore.isLoggedIn">
+    <div class="index-container h-100" v-if="!userStore.isLoggedIn">
         <div class="d-flex justify-content-center align-items-center h-100">
             <div class="w-75">
                 <div class="text-center pb-5">
-                    <img :src="logo" alt="Logo" :class="['logo mb-3']" />
+                    <img :src="logo" alt="Logo" :class="['logo']" />
                 </div>
                 <div class="row mx-4">
                     <div class="col-12 col-sm-6 mb-3">
@@ -50,13 +50,3 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.logo {
-    width: 65%;
-    transition: width 0.3s ease;
-}
-
-.logo-small {
-    width: 35%;
-}
-</style>

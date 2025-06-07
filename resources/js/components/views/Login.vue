@@ -3,7 +3,7 @@
 		<div class="d-flex justify-content-center align-items-center h-100">
 			<div>
 				<div class="text-center pb-5">
-					<img :src="logo" alt="Logo" :class="['logo mb-3']" />
+					<img :src="logo" alt="Logo" :class="['logo']" />
 				</div>
 				<!-- Login Form -->
 				<div>
@@ -88,15 +88,6 @@ const register = () => {
 </script>
 
 <style scoped>
-.logo {
-	width: 65%;
-	transition: width 0.3s ease;
-}
-
-.logo-small {
-	width: 35%;
-}
-
 .form-control {
 	color: #212529 !important;
 }

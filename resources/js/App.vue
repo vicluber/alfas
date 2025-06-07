@@ -1,13 +1,18 @@
 <template>
-  <div style="height: 100vh;">
-    <ProgressSpinner v-if="loadingStore.loading" />
-    <div class="d-flex flex-column h-100 align-items-center" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
+  <div class="app-container" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
+    <div v-if="loadingStore.loading" class="spinner-overlay">
+      <ProgressSpinner />
+    </div>
+    <div class="app-sections d-flex flex-column h-100 align-items-center justify-content-center">
       <TopNavbar v-if="userStore.isLoggedIn" />
-        <router-view v-slot="{ Component }">
-          <transition :name="transitionName" mode="out-in">
-            <component :is="Component" :key="$route.fullPath" />
-          </transition>
-        </router-view>
+        <div class="router-container" style="width: 1024px;">
+          <router-view v-slot="{ Component }">
+            <transition :name="transitionName" mode="out-in">
+              <component :is="Component" :key="$route.fullPath" />
+            </transition>
+          </router-view>
+        </div>
+        
     </div>
   </div>
   <Toast />
@@ -33,7 +38,6 @@ const cityStore = useCityStore()
 const stateStore = useStateStore()
 const router = useRouter()
 const loadingStore = useLoadingStore()
-
 const transitionName = ref('slide')
 let previousRoute = null
 function getRouteDepth(route) {
@@ -88,5 +92,22 @@ router.beforeEach((to, from, next) => {
 }
 .slide-reverse-leave-to {
   transform: translateX(100%);
+}
+.spinner-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+}
+
+.p-progressspinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2000;
+}
+.app-container {
+  height: 100vh;
 }
 </style>
