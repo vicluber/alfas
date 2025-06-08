@@ -17,6 +17,9 @@
       <div class="row">
         <TextField name="business_name" :initialValue="agreement.businessName" label="Nombre Comercio" :disabled="true" class="w-100" />
       </div>
+      <div class="row">
+        <TextField name="agency_name" :initialValue="agreement.agencyName" label="Agencia" :disabled="true" class="w-100" />
+      </div>
     </BaseForm>
   </div>
 </template>
@@ -37,7 +40,8 @@ const agreement = computed(() => {
       startDate: '',
       finishDate: '',
       status: '',
-      businessName: ''
+      businessName: '',
+      agencyName: ''
     }
   }
   return {
@@ -45,7 +49,8 @@ const agreement = computed(() => {
     startDate: agr.start_date,
     finishDate: agr.end_date,
     status: new Date(agr.end_date) >= new Date() ? 'Vigente' : 'Vencido',
-    businessName: agr.business?.name || ''
+    businessName: agr.business?.name || '',
+    agencyName: agr.agency?.name || ''
   }
 })
 </script>
