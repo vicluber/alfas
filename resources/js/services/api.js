@@ -116,6 +116,10 @@ export default {
         return apiClient.get(`/agreements/agency/${agencyId}`);
     },
 
+    getAgreementsByBusiness(businessId) {
+        return apiClient.get(`/agreements/business/${businessId}`);
+    },
+
     getSaleById(saleId) {
         return apiClient.get(`/sale/${saleId}`);
     },

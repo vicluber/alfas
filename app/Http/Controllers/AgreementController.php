@@ -55,4 +55,13 @@ class AgreementController extends Controller
             ->get();
         return AgreementResource::collection($agreements);
     }
+
+    public function getByBusiness($businessId)
+    {
+        $agreements = Agreement::where('business_id', $businessId)
+            ->with(['business'])
+            ->get();
+
+        return AgreementResource::collection($agreements);
+    }
 }

@@ -19,5 +19,15 @@ export async function hydrateStores() {
       cityStore.loadCities(),
       stateStore.loadStates(),
     ]);
+  } else if (userStore.businessId && userStore.role === 'host_user') {
+    const agreementStore = useAgreementStore();
+    const cityStore = useCityStore();
+    const stateStore = useStateStore();
+
+    await Promise.all([
+      agreementStore.loadAgreementsForBusiness(userStore.businessId),
+      cityStore.loadCities(),
+      stateStore.loadStates(),
+    ]);
   }
 }

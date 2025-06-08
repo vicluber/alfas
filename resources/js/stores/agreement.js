@@ -24,6 +24,15 @@ export const useAgreementStore = defineStore('agreement', () => {
         }
     };
 
+    const loadAgreementsForBusiness = async (businessId) => {
+        try {
+            const res = await api.getAgreementsByBusiness(businessId);
+            agreements.value = res.data.data;
+        } catch (err) {
+            console.error('Failed to load agreements', err);
+        }
+    };
+
 
     return {
         // state
@@ -33,5 +42,6 @@ export const useAgreementStore = defineStore('agreement', () => {
         setAgreements,
         getAgreementById,
         loadAgreementsForAgency,
+        loadAgreementsForBusiness,
     };
 });

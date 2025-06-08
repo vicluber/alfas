@@ -24,12 +24,28 @@
 <script setup>
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { NumberField, TextField, DateRangeField } from '@/js/components/common/form-fields'
+import { useAgreementStore } from '@/js/stores/agreement'
+import { computed } from 'vue'
 
-const agreement = {
-  id: 1,
-  startDate: new Date(),
-  finishDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
-  status: 'Vigente',
-  businessName: 'Comercio de Ejemplo',
-}
+const agreementStore = useAgreementStore()
+
+const agreement = computed(() => {
+  const agr = agreementStore.agreements[0]
+  if (!agr) {
+    return {
+      id: '',
+      startDate: '',
+      finishDate: '',
+      status: '',
+      businessName: ''
+    }
+  }
+  return {
+    id: agr.id,
+    startDate: agr.start_date,
+    finishDate: agr.end_date,
+    status: new Date(agr.end_date) >= new Date() ? 'Vigente' : 'Vencido',
+    businessName: agr.business?.name || ''
+  }
+})
 </script>
