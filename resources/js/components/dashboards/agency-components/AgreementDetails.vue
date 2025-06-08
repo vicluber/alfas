@@ -53,6 +53,20 @@
       />
     </div>
 
+    <div class="row my-3">
+      <h5 class="col-12">Agencia</h5>
+    </div>
+
+    <div class="row">
+      <TextField
+        name="agency_name"
+        :initialValue="agreement?.agency.name"
+        label="Nombre Agencia"
+        :disabled="true"
+        class="w-100"
+      />
+    </div>
+
     <div class="row">
       <div class="col-6">
         <Button
@@ -112,6 +126,7 @@ const fetchAgreement = async () => {
     startDate: new Date(agreementReponse.start_date),
     finishDate: new Date(agreementReponse.end_date),
     business: agreementReponse.business,
+    agency: agreementReponse.agency,
     agreement_type: (agreementReponse.profil == 1) ? 'Convenio' : 'Sin fines de lucro',
   };
 

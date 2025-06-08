@@ -12,8 +12,9 @@ class AgreementResource extends JsonResource
         return [
             'id' => $this->id,
             'business' => new BusinessResource($this->whenLoaded('business')),
+            'agency' => new AgencyResource($this->whenLoaded('agency')),
             'start_date' => $this->start_date,
-            'end_date' => $this->end_date,            
+            'end_date' => $this->end_date,
             'profil' => $this->profit,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

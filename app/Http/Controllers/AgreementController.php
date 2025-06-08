@@ -51,7 +51,7 @@ class AgreementController extends Controller
     public function getByAgency($agencyId)
     {
         $agreements = Agreement::where('agency_id', $agencyId)
-            ->with(['business'])
+            ->with(['business', 'agency'])
             ->get();
         return AgreementResource::collection($agreements);
     }
@@ -59,7 +59,7 @@ class AgreementController extends Controller
     public function getByBusiness($businessId)
     {
         $agreements = Agreement::where('business_id', $businessId)
-            ->with(['business'])
+            ->with(['business', 'agency'])
             ->get();
 
         return AgreementResource::collection($agreements);
