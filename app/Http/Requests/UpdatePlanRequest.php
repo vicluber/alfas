@@ -14,10 +14,13 @@ class UpdatePlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'sometimes|required|exists:users,id',
-            'invoice_id' => 'sometimes|required|exists:invoices,id',
+            'user_id' => 'sometimes|nullable|exists:users,id',
+            'invoice_id' => 'sometimes|nullable|exists:invoices,id',
+            'email' => 'sometimes|required|email',
             'starting_date' => 'sometimes|required|date',
             'ending_date' => 'sometimes|required|date|after_or_equal:starting_date',
+            'city_id' => 'sometimes|nullable|exists:cities,id',
+            'active' => 'sometimes|boolean',
         ];
     }
 }

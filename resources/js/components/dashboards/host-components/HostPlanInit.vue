@@ -16,8 +16,22 @@
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { EmailField, DateRangeField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
+import api from '@/js/services/api'
+import { useToast } from 'primevue/usetoast'
 
-const onSubmit = (values) => {
-  console.log('Invitacion enviada:', values)
+const toast = useToast()
+
+const onSubmit = async (values) => {
+  try {
+    const payload = {
+      email: values.email,
+      starting_date: values.startDate,
+      ending_date: values.finishDate,
+    }
+    await api.createPlan(payload)
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la invitación', life: 3000 })
+  }
 }
 </script>
