@@ -20,8 +20,10 @@ import { EmailField, DateRangeField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
+import { useUserStore } from '@/js/stores/user'
 
 const toast = useToast()
+const userStore = useUserStore()
 
 const onSubmit = async (values) => {
   try {
@@ -29,6 +31,7 @@ const onSubmit = async (values) => {
       email: values.email,
       starting_date: values.startDate.toISOString().slice(0, 10),
       ending_date: values.finishDate.toISOString().slice(0, 10),
+      agency_id: userStore.agencyId,
     }
     await api.createPlan(payload)
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })
