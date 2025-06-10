@@ -5,7 +5,7 @@
     </div>
     <TopNavbar v-if="userStore.isLoggedIn" />
     <div class="app-sections d-flex flex-column h-100 align-items-center justify-content-center">
-      <div style="width: 1024px;" :class="userStore.role ? `h-100` : ''">
+      <div :class="userStore.role ? `h-100` : ''">
           <div class="router-container">
             <router-view v-slot="{ Component }">
               <transition :name="transitionName" mode="out-in">

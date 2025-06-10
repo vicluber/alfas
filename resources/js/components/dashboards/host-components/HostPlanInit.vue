@@ -6,7 +6,9 @@
       </div>
       <DateRangeField />
       <div class="row">
-        <Button type="submit" severity="secondary" label="Enviar" class="mt-4 col-12" />
+        <div class="col-12">
+          <Button type="submit" severity="secondary" label="Enviar" class="w-100" />
+        </div>
       </div>
     </BaseForm>
   </div>
