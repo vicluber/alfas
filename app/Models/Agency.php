@@ -9,7 +9,15 @@ class Agency extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = [
+        'name',
+        'street',
+        'postal_code',
+        'city_id',
+        'state_id',
+        'company_email',
+        'owner_id',
+    ];
 
     public function invoices()
     {
@@ -18,5 +26,20 @@ class Agency extends Model
     public function agreements()
     {
         return $this->hasMany(Agreement::class);
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(Person::class, 'owner_id');
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 }

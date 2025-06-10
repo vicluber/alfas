@@ -31,4 +31,9 @@ class Person extends Model
     {
         return $this->belongsTo(Agency::class);
     }
+
+    public function ownedAgencies()
+    {
+        return $this->hasMany(Agency::class, 'owner_id');
+    }
 }

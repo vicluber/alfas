@@ -12,6 +12,22 @@ class AgencyResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'street' => $this->street,
+            'postal_code' => $this->postal_code,
+            'company_email' => $this->company_email,
+            'city' => $this->city ? [
+                'id' => $this->city->id,
+                'name' => $this->city->name,
+            ] : null,
+            'state' => $this->state ? [
+                'id' => $this->state->id,
+                'name' => $this->state->name,
+            ] : null,
+            'owner' => $this->owner ? [
+                'id' => $this->owner->id,
+                'first_name' => $this->owner->first_name,
+                'last_name' => $this->owner->last_name,
+            ] : null,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }
