@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('plans', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('invoice_id');
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->unsignedBigInteger('invoice_id')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
+            $table->string('email');
+            $table->string('token', 64)->unique();
+            $table->boolean('active')->default(false);
             $table->date('starting_date');
             $table->date('ending_date');
             $table->timestamps();

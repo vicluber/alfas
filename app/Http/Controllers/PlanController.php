@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
+use Illuminate\Support\Str;
 
 class PlanController extends Controller
 {
@@ -17,7 +18,10 @@ class PlanController extends Controller
 
     public function store(StorePlanRequest $request)
     {
-        $plan = Plan::create($request->validated());
+        $data = $request->validated();
+        $data['token'] = Str::random(64);
+        $data['active'] = $data['active'] ?? false;
+        $plan = Plan::create($data);
         return new PlanResource($plan);
     }
 

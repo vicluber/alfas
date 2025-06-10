@@ -12,9 +12,16 @@ class Plan extends Model
     protected $fillable = [
         'user_id',
         'invoice_id',
+        'email',
+        'token',
+        'active',
         'starting_date',
         'ending_date',
         'city_id',
+    ];
+
+    protected $casts = [
+        'active' => 'boolean',
     ];
 
     public function user()

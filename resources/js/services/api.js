@@ -130,5 +130,11 @@ export default {
 
     editPerson(personId, personData) {
         return apiClient.put(`/people/${personId}`, personData);
+    },
+
+    createPlan(planData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/plans', planData);
+        });
     }
 };

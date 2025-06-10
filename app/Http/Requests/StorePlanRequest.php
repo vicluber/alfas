@@ -14,10 +14,13 @@ class StorePlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'required|exists:users,id',
-            'invoice_id' => 'required|exists:invoices,id',
+            'user_id' => 'nullable|exists:users,id',
+            'invoice_id' => 'nullable|exists:invoices,id',
+            'email' => 'required|email',
             'starting_date' => 'required|date',
             'ending_date' => 'required|date|after_or_equal:starting_date',
+            'city_id' => 'nullable|exists:cities,id',
+            'active' => 'sometimes|boolean',
         ];
     }
 }
