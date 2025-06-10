@@ -33,8 +33,16 @@ class AgenciesSeeder extends Seeder
             ['name' => 'Italy Travel Group'],
         ];
 
-        foreach ($agencies as $agency) {
-            Agency::create($agency);
+        foreach ($agencies as $index => $agency) {
+            Agency::create([
+                'name' => $agency['name'],
+                'street' => 'Main St ' . ($index + 1),
+                'postal_code' => '1000',
+                'city_id' => 1,
+                'state_id' => 13,
+                'company_email' => 'agency' . ($index + 1) . '@example.com',
+                'owner_id' => null,
+            ]);
         }
     }
 }
