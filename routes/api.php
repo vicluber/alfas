@@ -72,6 +72,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')->group(funct
 
 Route::middleware('auth:sanctum', 'verified', 'role:host_user')->group(function () {
     Route::get('/agreements/business/{business}', [AgreementController::class, 'getByBusiness']);
+    Route::post('/plans', [PlanController::class, 'store']);
 });
 
 // General authenticated user routes

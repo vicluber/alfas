@@ -25,8 +25,8 @@ const onSubmit = async (values) => {
   try {
     const payload = {
       email: values.email,
-      starting_date: values.startDate,
-      ending_date: values.finishDate,
+      starting_date: values.startDate.toISOString().slice(0, 10),
+      ending_date: values.finishDate.toISOString().slice(0, 10),
     }
     await api.createPlan(payload)
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })

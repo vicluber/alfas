@@ -8,6 +8,7 @@ use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class PlanController extends Controller
 {
@@ -19,6 +20,8 @@ class PlanController extends Controller
     public function store(StorePlanRequest $request)
     {
         $data = $request->validated();
+        $data['starting_date'] = Carbon::parse($data['starting_date'])->format('Y-m-d');
+        $data['ending_date'] = Carbon::parse($data['ending_date'])->format('Y-m-d');
         $data['token'] = Str::random(64);
         $data['active'] = $data['active'] ?? false;
         $plan = Plan::create($data);
