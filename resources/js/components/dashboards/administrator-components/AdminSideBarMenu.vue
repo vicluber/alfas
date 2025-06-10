@@ -13,7 +13,7 @@
                 </div>
               </div>
               <div class="col-md-4 d-flex align-items-center justify-content-center">
-                <router-link class="nav-link" to="/admin/products-table" custom v-slot="{ navigate }">
+                <router-link class="nav-link" to="/admin/agencies-table" custom v-slot="{ navigate }">
                   <Button label="Agencia nueva" value="Nueva" severity="secondary" @click="navigate" icon="pi pi-plus"
                     class="w-75" />
                 </router-link>
