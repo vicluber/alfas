@@ -65,14 +65,7 @@
         </FormField>
       </div>
 
-      <HomeTown @city-selected="onCitySelect" />
-
-      <transition>
-        <div v-if="showAddress" class="row">
-          <TextField name="street" label="Calle" className="col-6" />
-          <PostalCodeField className="col-6" />
-        </div>
-      </transition>
+      <Location />
 
       <div class="row">
         <Button type="submit" label="Crear" class="mt-4 col-12" />
@@ -89,14 +82,13 @@ import { useToast } from 'primevue/usetoast';
 import api from '../../../services/api';
 import AgenciesSearch from './AgenciesSearch.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { HomeTown, TextField, EmailField, PostalCodeField } from '@/js/components/common/form-fields';
+import { TextField, EmailField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 
 const agencies = ref(null);
 const people = ref([]);
 const filteredOwners = ref([]);
-const showAddress = ref(false);
 
 const selectedAgency = ref(null);
 const visibleDetails = ref(false);
@@ -140,14 +132,11 @@ const searchOwner = (event) => {
   );
 };
 
-const onCitySelect = () => {
-  showAddress.value = true;
-};
 
 const onFormSubmit = async (values) => {
   const payload = {
     name: values.name,
-    street: values.street,
+    street: values.address,
     postal_code: values.postalCode,
     company_email: values.companyEmail,
     owner_id: values.owner_id?.id ?? values.owner_id,
