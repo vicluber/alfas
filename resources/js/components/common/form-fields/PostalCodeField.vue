@@ -1,17 +1,14 @@
 <template>
-  <NumberField
+  <TextField
     name="postalCode"
     label="Código postal"
     :className="className"
     :disabled="disabled"
-    :min="0"
-    :useGrouping="false"
-    mode="decimal"
   />
 </template>
 
 <script setup>
-import NumberField from '@/js/components/common/form-fields/NumberField.vue';
+import TextField from '@/js/components/common/form-fields/TextField.vue';
 
 defineProps({
   className: { type: String, default: '' },

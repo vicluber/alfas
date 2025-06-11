@@ -72,20 +72,7 @@
           <Message v-if="$form.address?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.address.error?.message }}</Message>
         </FormField>
   
-        <FormField v-slot="$field" name="postalCode" initialValue="" class="col-12 col-md-5 mb-3">
-          <FloatLabel variant="in">
-            <InputNumber 
-              name="postalCode" 
-              inputId="in_label" 
-              :min="0"
-              :max="100000"
-              class="w-100"
-            />
-            <label for="in_label">Codidgo postal</label>
-          </FloatLabel>
-  
-          <Message v-if="$form.postalCode?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.postalCode.error?.message }}</Message>
-        </FormField>
+        <PostalCodeField className="col-12 col-md-5 mb-3" />
       </div>
   
       <hr class="my-4">
@@ -206,8 +193,9 @@
   
   <script setup>
   
-  import { Form, FormField } from '@primevue/forms';
-  import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
+import { Form, FormField } from '@primevue/forms';
+import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
+import { PostalCodeField } from '@/js/components/common/form-fields';
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';
