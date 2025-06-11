@@ -93,12 +93,6 @@ export default {
         });
     },
 
-    createAgency(agencyData) {
-        return getCsrfCookie().then(() => {
-            return apiClient.post('/agencies', agencyData);
-        });
-    },
-
     getCities() {
         const userStore = useUserStore();
         const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
