@@ -60,16 +60,40 @@
       <Dialog v-model:visible="visibleEditDetails" header="Editar Persona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
         <EditPersonForm :person="selectedPerson.data" />
       </Dialog>
-  </div>  
+
+      <div class="container-fluid mt-5">
+        <h5 class="mb-3">Crear nueva persona</h5>
+        <BaseForm @submit="onFormSubmit" autocomplete="off">
+          <div class="row">
+            <FirstNameField className="col-6" />
+            <LastNameField className="col-6" />
+          </div>
+          <div class="row">
+            <AddressField className="col-12" />
+          </div>
+          <div class="row">
+            <TaxNumberField className="col-12" />
+          </div>
+          <div class="row">
+            <Button type="submit" label="Crear" class="mt-4 col-12" />
+          </div>
+        </BaseForm>
+      </div>
+  </div>
 </template>
 
 <script setup>
 import { Button, Column, DataTable, Dialog, Tag } from 'primevue';
 import { onMounted, ref } from 'vue';
+import { useToast } from 'primevue/usetoast';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
+import BaseForm from '@/js/components/common/BaseForm.vue';
+import { FirstNameField, LastNameField, AddressField, TaxNumberField } from '@/js/components/common/form-fields';
+
+const toast = useToast();
 
 const people = ref(null)
 
@@ -115,6 +139,22 @@ const loadTableData = async () => {
     people.value = rawData;
   } catch (error) {
     console.error("Error loading table data:", error);
+  }
+};
+
+const onFormSubmit = async (values) => {
+  const payload = {
+    first_name: values.firstName,
+    last_name: values.lastName,
+    address: values.address,
+    tax_number: values.taxNumber,
+  };
+  try {
+    await api.createPerson(payload);
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Persona creada', life: 3000 });
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la persona', life: 3000 });
   }
 };
 
