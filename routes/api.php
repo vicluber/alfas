@@ -36,7 +36,9 @@ Route::post('/reset-password', [UserController::class, 'resetPassword']);
 Route::get('/session-check', [AuthController::class, 'checkSession']);
 
 // Admin-only routes (requires 'admin' role)
-Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
+Route::middleware('auth:sanctum', 'verified', 'role:admin')
+    ->prefix('admin')
+    ->group(function () {
     Route::apiResource('people', PersonController::class);
     Route::apiResource('products', ProductController::class);
     Route::apiResource('businesses', BusinessController::class);
@@ -52,10 +54,12 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')->group(function () {
 });
 
 // Agency user routes (requires 'agency_user' role)
-Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(function () {
-    Route::post('/agency/createSale', [AgencyController::class, 'createSale']);
-    Route::get('/invoices/agency/{agency}', [InvoiceController::class, 'getByAgency']);
-    Route::get('/agreements/agency/{agency}', [AgreementController::class, 'getByAgency']);
+Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
+    ->prefix('agency')
+    ->group(function () {
+    Route::post('/createSale', [AgencyController::class, 'createSale']);
+    Route::get('/invoices/{agency}', [InvoiceController::class, 'getByAgency']);
+    Route::get('/agreements/{agency}', [AgreementController::class, 'getByAgency']);
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
     Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
@@ -63,14 +67,18 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')->group(functio
     Route::get('/states', [StateController::class, 'index']);
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
-    Route::post('/agency/createAgreement', [AgencyController::class, 'createAgreement']);
+    Route::post('/createAgreement', [AgencyController::class, 'createAgreement']);
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:business_user')->group(function () {
-  Route::post('/business/createProduct', [BusinessController::class, 'createProduct']);
+Route::middleware('auth:sanctum', 'verified', 'role:business_user')
+    ->prefix('business')
+    ->group(function () {
+  Route::post('/createProduct', [BusinessController::class, 'createProduct']);
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:host_user')->group(function () {
+Route::middleware('auth:sanctum', 'verified', 'role:host_user')
+    ->prefix('host')
+    ->group(function () {
     Route::get('/agreements/business/{business}', [AgreementController::class, 'getByBusiness']);
     Route::post('/plans', [PlanController::class, 'store']);
 });
