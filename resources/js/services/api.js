@@ -166,5 +166,9 @@ export default {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${HOST_PREFIX}/plans`, planData);
         });
+    },
+
+    acceptPlanInvitation(data) {
+        return apiClient.post('/plans/accept', data);
     }
 };
