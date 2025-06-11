@@ -72,9 +72,8 @@ export const resolver = yup.object({
     .required('El CUIL es obligatorio'),
 
   postalCode: yup
-    .number()
-    .positive()
-    .typeError('El Codigo Postal es obligatorio')
+    .string()
+    .max(20, 'Máximo 20 caracteres')
     .required('El Codigo Postal es obligatorio'),
 
   invoiceNumber: yup
