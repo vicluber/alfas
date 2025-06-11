@@ -2,7 +2,7 @@
   <div>
       <div class="container-fluid">
         <div class="row justify-content-center mb-3">
-          <div class="col-10">
+          <div class="col-12">
             <PeopleSearch :people="people" @select="viewDetails" class="p-3" />
           </div>
         </div>
