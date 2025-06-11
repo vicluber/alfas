@@ -34,7 +34,7 @@
         <AddressField name='location' className="col-12"/>
       </div>
 
-      <HomeTown />
+      <Location />
 
       <div class="row">
         <PostalCodeField name='business_postal_code' className="col-12"/>
@@ -60,7 +60,6 @@ import { useToast } from 'primevue/usetoast';
 import {
   DateRangeField, TextField,
   FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField,
-  HomeTown,
   Location
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
