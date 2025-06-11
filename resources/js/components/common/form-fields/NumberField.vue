@@ -21,7 +21,7 @@
         :locale="locale"
         :minFractionDigits="minFractionDigits"
         :maxFractionDigits="maxFractionDigits"
-        :autocomplete="autocomplete"
+        :autocomplete="off"
       />
     </template>
   </FormInputField>

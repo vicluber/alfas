@@ -11,7 +11,7 @@
         :inputId="name"
         class="w-100"
         :disabled="disabled"
-        :autocomplete="autocomplete"
+        :autocomplete="off"
         :type="type"
       />
     </template>
