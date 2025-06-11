@@ -10,6 +10,7 @@ use App\Repositories\AgencyRepository;
 use Illuminate\Http\Request;
 use App\Mail\AlfasPlanNotification;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AgencyController extends Controller
 {
@@ -114,6 +115,8 @@ class AgencyController extends Controller
 
             $plan = $this->planRepository->create([
                 'user_id' => $user->id,
+                'email' => $request->input('email'),
+                'token' => Str::random(64),
                 'starting_date' => $startDate,
                 'ending_date' => $endDate,
                 'invoice_id' => $invoice->id,
