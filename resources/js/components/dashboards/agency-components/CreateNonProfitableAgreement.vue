@@ -19,22 +19,7 @@
         <TaxNumberField className="col-12"/>
       </div>
 
-      <CountrySelect @select="onCountrySelect" />
-
-      <transition>
-        <HomeTown
-          v-if="showState"
-          @state-selected="onStateSelect"
-          @city-selected="onCitySelect"
-        />
-      </transition>
-
-      <transition>
-        <div v-if="showAddress" class="row">
-          <AddressField className="col-6"/>
-          <PostalCodeField className="col-6"/>
-        </div>
-      </transition>
+      <Location />
 
       <hr>
       <div class="row">
@@ -77,30 +62,16 @@ import { Button } from 'primevue';
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
-  HomeTown, DateRangeField, TextField,
-  FirstNameField, LastNameField, EmailField, AddressField, PostalCodeField, TaxNumberField,
-  CountrySelect
+  DateRangeField, TextField,
+  FirstNameField, LastNameField, EmailField, TaxNumberField,
+  AddressField, PostalCodeField,
+  Location
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { ref } from 'vue';
 
 const toast = useToast();
 
-const showState = ref(false)
-const showAddress = ref(false)
-
-const onCountrySelect = (country) => {
-  showState.value = country?.country_name === 'Argentina'
-  if (!showState.value) {
-    showAddress.value = false
-  }
-}
-
-const onStateSelect = () => {}
-
-const onCitySelect = () => {
-  showAddress.value = true
-}
 
 const onFormSubmit = async (formValues) => {
   try {
