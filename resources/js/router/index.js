@@ -7,7 +7,7 @@ import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue
 import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
 import HostDashboard from '@/js/components/dashboards/Host.vue'
 import CheckAgreementStatus from '@/js/components/dashboards/host-components/CheckAgreementStatus.vue'
-import HostPlanInit from '@/js/components/dashboards/host-components/HostPlanInit.vue'
+import CreatePlanInvitation from '@/js/components/dashboards/host-components/CreatePlanInvitation.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
@@ -93,7 +93,7 @@ const routes = [
   },
   {
     path: '/host/host-plan-init',
-    component: HostPlanInit,
+    component: CreatePlanInvitation,
     meta: { requiresAuth: true, roles: ['host_user'] },
   },
   {
