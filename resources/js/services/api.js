@@ -81,6 +81,12 @@ export default {
         return apiClient.get('/agencies');
     },
 
+    createAgency(agencyData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/agencies', agencyData);
+        });
+    },
+
     getCities() {
         return apiClient.get('/cities');
     },
