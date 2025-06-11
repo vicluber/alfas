@@ -83,8 +83,15 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     Route::post('/plans', [PlanController::class, 'store']);
 });
 
-// General authenticated user routes
+// Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [UserController::class, 'me']);
+
+    // Shared lookup data
+    Route::get('/states', [StateController::class, 'index']);
+    Route::get('/cities', [CityController::class, 'index']);
+    Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
+    // File upload accessible by any authenticated user
+    Route::post('/upload', [FileUploadController::class, 'upload']);
 });
