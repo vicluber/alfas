@@ -32,6 +32,24 @@
             </div>
             <div class="row justify-content-center align-items-center my-3"></div>
           </div>
+
+          <div class="card mb-3">
+            <div class="row g-0">
+              <div class="col-md-8">
+                <div class="card-body">
+                  <h5 class="card-title">Cargar Persona</h5>
+                  <p class="card-text">Crea una nueva persona para registrarla en el sistema.</p>
+                  <p class="card-text"><small class="text-muted">Pequeña descripcion o tip</small></p>
+                </div>
+              </div>
+              <div class="col-md-4 d-flex align-items-center justify-content-center">
+                <router-link class="nav-link" to="/admin/people-table" custom v-slot="{ navigate }">
+                  <Button label="Persona nueva" value="Nueva" severity="secondary" @click="navigate" icon="pi pi-plus" class="w-75" />
+                </router-link>
+              </div>
+            </div>
+            <div class="row justify-content-center align-items-center my-3"></div>
+          </div>
         </div>
       </div>
     </div>

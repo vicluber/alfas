@@ -93,6 +93,12 @@ export default {
         });
     },
 
+    createPerson(personData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/people`, personData);
+        });
+    },
+
     getCities() {
         const userStore = useUserStore();
         const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
