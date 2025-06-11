@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useLoadingStore } from '@/js/stores/useLoadingStore'
+import { useUserStore } from '@/js/stores/user';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const apiClient = axios.create({
@@ -37,6 +38,11 @@ const getCsrfCookie = () => {
     });
 };
 
+const ADMIN_PREFIX = '/admin';
+const AGENCY_PREFIX = '/agency';
+const BUSINESS_PREFIX = '/business';
+const HOST_PREFIX = '/host';
+
 export default {
     // Auth
     async login(credentials) {
@@ -66,75 +72,93 @@ export default {
     },
 
     getPeople() {
-        return apiClient.get('/people');
+        return apiClient.get(`${ADMIN_PREFIX}/people`);
     },
 
     getProducts() {
-        return apiClient.get('/products');
+        return apiClient.get(`${ADMIN_PREFIX}/products`);
     },
 
     getBusinesses() {
-        return apiClient.get('/businesses');
+        return apiClient.get(`${ADMIN_PREFIX}/businesses`);
     },
 
     getAgencies() {
-        return apiClient.get('/agencies');
+        return apiClient.get(`${ADMIN_PREFIX}/agencies`);
+    },
+
+    createAgency(agencyData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/agencies`, agencyData);
+        });
     },
 
     getCities() {
-        return apiClient.get('/cities');
+        const userStore = useUserStore();
+        const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
+            : userStore.role === 'agency_user' ? AGENCY_PREFIX
+            : userStore.role === 'host_user' ? HOST_PREFIX
+            : userStore.role === 'business_user' ? BUSINESS_PREFIX
+            : '';
+        return apiClient.get(`${prefix}/cities`);
     },
 
     getStates() {
-        return apiClient.get('/states');
+        const userStore = useUserStore();
+        const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
+            : userStore.role === 'agency_user' ? AGENCY_PREFIX
+            : userStore.role === 'host_user' ? HOST_PREFIX
+            : userStore.role === 'business_user' ? BUSINESS_PREFIX
+            : '';
+        return apiClient.get(`${prefix}/states`);
     },
 
     // Agency user role endpoints
     createPlanSale(saleForm) {
         return getCsrfCookie().then(() => {
-            return apiClient.post('/agency/createSale', saleForm);
+            return apiClient.post(`${AGENCY_PREFIX}/createSale`, saleForm);
         });
     },
 
     createProduct(productData){
       return getCsrfCookie().then( () => {
-        return apiClient.post('/business/createProduct', productData);
+        return apiClient.post(`${BUSINESS_PREFIX}/createProduct`, productData);
       });
     },
 
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
-            return apiClient.post('/agency/createAgreement', agreementData);
+            return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);
         });
     },
 
     getInvoicesByAgency(agencyId) {
-        return apiClient.get(`/invoices/agency/${agencyId}`);
+        return apiClient.get(`${AGENCY_PREFIX}/invoices/${agencyId}`);
     },
 
     getAgreementsByAgency(agencyId) {
-        return apiClient.get(`/agreements/agency/${agencyId}`);
+        return apiClient.get(`${AGENCY_PREFIX}/agreements/${agencyId}`);
     },
 
     getAgreementsByBusiness(businessId) {
-        return apiClient.get(`/agreements/business/${businessId}`);
+        return apiClient.get(`${HOST_PREFIX}/agreements/business/${businessId}`);
     },
 
     getSaleById(saleId) {
-        return apiClient.get(`/sale/${saleId}`);
+        return apiClient.get(`${AGENCY_PREFIX}/sale/${saleId}`);
     },
     
     getPerson(personId) {
-      return apiClient.get(`/people/${personId}`);
+      return apiClient.get(`${ADMIN_PREFIX}/people/${personId}`);
     },
 
     editPerson(personId, personData) {
-        return apiClient.put(`/people/${personId}`, personData);
+        return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },
 
     createPlan(planData) {
         return getCsrfCookie().then(() => {
-            return apiClient.post('/plans', planData);
+            return apiClient.post(`${HOST_PREFIX}/plans`, planData);
         });
     }
 };

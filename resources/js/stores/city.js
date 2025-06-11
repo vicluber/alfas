@@ -18,7 +18,6 @@ export const useCityStore = defineStore('city', () => {
     const loadCities = async () => {
         try {
             const res = await api.getCities();
-            console.log(cities)
             cities.value = res.data.data;
         } catch (err) {
             console.error('Failed to load cities', err);
