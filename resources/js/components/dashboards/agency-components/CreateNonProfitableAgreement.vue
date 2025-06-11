@@ -36,7 +36,7 @@
         <AddressField name='location' className="col-12"/>
       </div>
 
-      <HomeTown />
+      <Location />
 
       <div class="row">
         <PostalCodeField name='business_postal_code' className="col-12"/>
