@@ -4,11 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
+use App\Models\Person;
+use App\Models\User;
 use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PlanInvitationMail;
 
 class PlanController extends Controller
 {
@@ -25,6 +30,9 @@ class PlanController extends Controller
         $data['token'] = Str::random(64);
         $data['active'] = $data['active'] ?? false;
         $plan = Plan::create($data);
+
+        Mail::to($plan->email)->send(new PlanInvitationMail($plan));
+
         return new PlanResource($plan);
     }
 
@@ -43,5 +51,58 @@ class PlanController extends Controller
     {
         $plan->delete();
         return response()->noContent();
+    }
+
+    public function acceptInvitation(Request $request)
+    {
+        $data = $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+            'username' => 'required|string',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'password' => 'required|confirmed',
+            'address' => 'nullable|string',
+            'tax_number' => 'nullable|string',
+        ]);
+
+        $plan = Plan::where('token', $data['token'])
+            ->where('email', $data['email'])
+            ->whereNull('user_id')
+            ->firstOrFail();
+
+        \DB::beginTransaction();
+
+        try {
+            $person = Person::create([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'address' => $data['address'] ?? null,
+                'tax_number' => $data['tax_number'] ?? null,
+            ]);
+
+            $user = User::create([
+                'person_id' => $person->id,
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'role' => 'external_user',
+                'email_verified_at' => now(),
+            ]);
+
+            $plan->user_id = $user->id;
+            $plan->active = true;
+            $plan->save();
+
+            \DB::commit();
+
+            return response()->json(['message' => 'Invitation accepted']);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json([
+                'message' => 'Failed to accept invitation',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

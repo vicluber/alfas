@@ -16,6 +16,7 @@ import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
+import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
@@ -30,6 +31,7 @@ const routes = [
   { path: '/register', component: Register, meta: { requiresAuth: false } },
   { path: '/email-confirmation', component: EmailConfirmation, meta: { requiresAuth: false } },
   { path: '/set-password', component: SetPassword, meta: { requiresAuth: false } },
+  { path: '/plan-invitation', component: AcceptPlanInvitation, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,

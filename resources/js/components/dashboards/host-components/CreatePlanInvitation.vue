@@ -34,7 +34,7 @@ const onSubmit = async (values) => {
       agency_id: userStore.agencyId,
     }
     await api.createPlan(payload)
-    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada por correo', life: 3000 })
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la invitación', life: 3000 })
   }

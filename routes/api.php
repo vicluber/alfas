@@ -83,6 +83,8 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     Route::post('/plans', [PlanController::class, 'store']);
 });
 
+Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
+
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
