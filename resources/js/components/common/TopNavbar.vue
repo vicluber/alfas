@@ -1,7 +1,7 @@
 <template>
   <header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow w-100 topNavbar p-3 bg-primary">
     <div class="col-md-3 col-lg-2" to="/">
-      <img src="@/assets/logo.png" alt="Logo" class="logo me-3" width="40" />
+      <img src="@/assets/logo.png" alt="Logo" class="me-3" width="40" />
     </div>
     
     <div class="navbar-nav">
