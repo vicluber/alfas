@@ -44,4 +44,11 @@ class ProductController extends Controller
         $this->productRepo->delete($id);
         return response()->json(['message' => 'Product deleted successfully'], 200);
     }
+
+    public function getByBusiness()
+    {
+        $businessId = auth()->user()->person->business_id;
+        $products = $this->productRepo->getByBusiness($businessId);
+        return ProductResource::collection($products);
+    }
 }

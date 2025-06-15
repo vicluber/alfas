@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->prefix('business')
     ->group(function () {
   Route::post('/createProduct', [BusinessController::class, 'createProduct']);
+  Route::get('/products', [ProductController::class, 'getByBusiness']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:host_user')

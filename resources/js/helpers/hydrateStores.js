@@ -1,6 +1,7 @@
 import { useUserStore } from '@/js/stores/user';
 import { useInvoiceStore } from '@/js/stores/invoice';
 import { useAgreementStore } from '@/js/stores/agreement';
+import { useProductStore } from '@/js/stores/product';
 import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
 
@@ -32,6 +33,15 @@ export async function hydrateStores() {
 
     await Promise.all([
       agreementStore.loadAgreementsForBusiness(userStore.businessId),
+      cityStore.loadCities(),
+      stateStore.loadStates(),
+    ]);
+  }
+  else if (userStore.businessId && userStore.role === 'business_user') {
+    const productStore = useProductStore();
+
+    await Promise.all([
+      productStore.loadProductsForBusiness(userStore.businessId),
       cityStore.loadCities(),
       stateStore.loadStates(),
     ]);
