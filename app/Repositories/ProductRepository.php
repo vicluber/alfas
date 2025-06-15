@@ -32,4 +32,9 @@ class ProductRepository
         $product = Product::findOrFail($id);
         $product->delete();
     }
+
+    public function getByBusiness($businessId)
+    {
+        return Product::where('business_id', $businessId)->get();
+    }
 }

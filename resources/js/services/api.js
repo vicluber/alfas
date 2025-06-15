@@ -132,6 +132,10 @@ export default {
       });
     },
 
+    getProductsByBusiness() {
+        return apiClient.get(`${BUSINESS_PREFIX}/products`);
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);

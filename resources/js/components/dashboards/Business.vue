@@ -39,28 +39,22 @@
     <!-- Products Grid -->
     <div class="row">
       <!-- Product Card -->
-      <div class="col-md-6 col-lg-4 mb-4" v-for="product in mockProducts" :key="product.id">
+      <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
         <Card class="product-card h-100">
           <template #header>
-            <img :src="product.image" :alt="product.title" class="product-image" />
-            <Badge :value="product.status" :severity="getStatusSeverity(product.status)" class="status-badge" />
+            <img src="https://via.placeholder.com/300x200" :alt="product.name" class="product-image" />
           </template>
           
           <template #title>
             <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">{{ product.title }}</h5>
-              <span class="product-price">${{ product.price.toFixed(2) }}</span>
-            </div>
+              <h5 class="mb-0">{{ product.name }}</h5>
+              <span class="product-price">${{ Number(product.price).toFixed(2) }}</span>
+          </div>
           </template>
           
           <template #content>
             <p class="mb-2">{{ product.description }}</p>
-            <small class="text-muted">Added: {{ product.dateAdded }}</small>
-            <div class="product-stats d-flex gap-3 mt-2">
-              <small><i class="pi pi-eye"></i> {{ product.views }}</small>
-              <small><i class="pi pi-shopping-cart"></i> {{ product.sales }}</small>
-              <small><i class="pi pi-star"></i> {{ product.rating }}</small>
-            </div>
+            <small class="text-muted">Added: {{ product.created_at }}</small>
           </template>
           
           <template #footer>
@@ -79,96 +73,21 @@
 </template>
   
 <script setup>
-import { Button, Card, Badge } from 'primevue';
-import { ref } from 'vue';
+import { Button, Card } from 'primevue';
+import { onMounted, computed } from 'vue';
+import { useProductStore } from '@/js/stores/product';
+import { useUserStore } from '@/js/stores/user';
 
-// Mock data
-const mockProducts = ref([
-  {
-    id: 1,
-    title: 'Premium Hotel Room',
-    price: 129.99,
-    description: 'Luxury accommodation with breakfast included',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-12',
-    status: 'Active',
-    views: 245,
-    sales: 18,
-    rating: 4.7
-  },
-  {
-    id: 2,
-    title: 'City Tour Package',
-    price: 49.99,
-    description: 'Full day city tour with professional guide',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-10',
-    status: 'On Sale',
-    views: 187,
-    sales: 32,
-    rating: 4.2
-  },
-  {
-    id: 3,
-    title: 'Airport Transfer',
-    price: 25.00,
-    description: 'Comfortable transportation to/from airport',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-08',
-    status: 'Low Stock',
-    views: 98,
-    sales: 14,
-    rating: 4.5
-  },
-  {
-    id: 4,
-    title: 'Museum Pass',
-    price: 19.99,
-    description: 'Access to all major museums in the city',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-05',
-    status: 'Out of Stock',
-    views: 156,
-    sales: 27,
-    rating: 4.8
-  },
-  {
-    id: 5,
-    title: 'Dinner Cruise',
-    price: 89.99,
-    description: 'Romantic dinner cruise with live music',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-03',
-    status: 'Active',
-    views: 210,
-    sales: 22,
-    rating: 4.9
-  },
-  {
-    id: 6,
-    title: 'Adventure Day Trip',
-    price: 139.99,
-    description: 'Exciting outdoor activities and nature exploration',
-    image: 'https://via.placeholder.com/300x200',
-    dateAdded: '2025-04-01',
-    status: 'Featured',
-    views: 275,
-    sales: 41,
-    rating: 4.6
-  }
-]);
+const productStore = useProductStore();
+const userStore = useUserStore();
 
-// Helper function to determine badge color based on status
-const getStatusSeverity = (status) => {
-  switch (status) {
-    case 'Active': return 'success';
-    case 'On Sale': return 'info';
-    case 'Featured': return 'warning';
-    case 'Low Stock': return 'warning';
-    case 'Out of Stock': return 'danger';
-    default: return 'secondary';
+const products = computed(() => productStore.products);
+
+onMounted(() => {
+  if (userStore.businessId) {
+    productStore.loadProductsForBusiness(userStore.businessId);
   }
-};
+});
 </script>
 
 <style scoped>
@@ -176,12 +95,6 @@ const getStatusSeverity = (status) => {
   width: 100%;
   height: 180px;
   object-fit: cover;
-}
-
-.status-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
 }
 
 .product-price {
@@ -200,7 +113,4 @@ const getStatusSeverity = (status) => {
   box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
-.product-stats {
-  color: #606060;
-}
 </style>

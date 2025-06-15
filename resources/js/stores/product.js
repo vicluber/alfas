@@ -1,0 +1,32 @@
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+import api from '@/js/services/api';
+
+export const useProductStore = defineStore('product', () => {
+  const products = ref([]);
+
+  const setProducts = (data) => {
+    products.value = data.data;
+  };
+
+  const loadProductsForBusiness = async (businessId) => {
+    try {
+      const res = await api.getProductsByBusiness(businessId);
+      products.value = res.data.data;
+    } catch (err) {
+      console.error('Failed to load products', err);
+    }
+  };
+
+  const getProductById = (id) => {
+    if (!Array.isArray(products.value)) return null;
+    return products.value.find(prod => prod.id === Number(id)) || null;
+  };
+
+  return {
+    products,
+    setProducts,
+    loadProductsForBusiness,
+    getProductById,
+  };
+});
