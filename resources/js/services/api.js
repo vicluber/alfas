@@ -87,6 +87,16 @@ export default {
         return apiClient.get(`${ADMIN_PREFIX}/agencies`);
     },
 
+    getUsers() {
+        return apiClient.get(`${ADMIN_PREFIX}/users`);
+    },
+
+    createUser(userData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/users`, userData);
+        });
+    },
+
     createAgency(agencyData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${ADMIN_PREFIX}/agencies`, agencyData);

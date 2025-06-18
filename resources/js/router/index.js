@@ -12,6 +12,7 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
+import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
@@ -47,14 +48,19 @@ const routes = [
     component: AgenciesTable, 
     meta: { requiresAuth: true, roles: ['admin'] }
   },
-  { 
-    path: '/admin/people-table', 
-    component: PeopleTable, 
+  {
+    path: '/admin/people-table',
+    component: PeopleTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
-  { 
-    path: '/sales', 
-    component: AgencyDashboard, 
+  {
+    path: '/admin/users-table',
+    component: UsersTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/sales',
+    component: AgencyDashboard,
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   { 
