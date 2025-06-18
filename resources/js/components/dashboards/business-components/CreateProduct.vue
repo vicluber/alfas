@@ -40,9 +40,11 @@ import { ref, reactive } from 'vue';
 import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
-import {useUserStore} from '@/js/stores/user.js'
+import { useUserStore } from '@/js/stores/user.js'
+import { useProductStore } from '@/js/stores/product.js'
 const toast = useToast()
 const userStore = useUserStore()
+const productStore = useProductStore()
 
 import {
   FileUploadField, NameProductField, DescriptionField, PriceField, DiscountPriceField
@@ -70,8 +72,7 @@ const onFormSubmit = async (form) => {
 
   try {
     const productResponse = await api.createProduct(formValues);
-
-    console.log(productResponse)
+    productStore.addProduct(productResponse.data)
     toast.add({
       severity: 'success',
       summary: 'Success',

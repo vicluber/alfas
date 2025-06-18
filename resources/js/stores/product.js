@@ -18,6 +18,13 @@ export const useProductStore = defineStore('product', () => {
     }
   };
 
+  const addProduct = (product) => {
+    if (!Array.isArray(products.value)) {
+      products.value = [];
+    }
+    products.value.push(product);
+  };
+
   const getProductById = (id) => {
     if (!Array.isArray(products.value)) return null;
     return products.value.find(prod => prod.id === Number(id)) || null;
@@ -27,6 +34,7 @@ export const useProductStore = defineStore('product', () => {
     products,
     setProducts,
     loadProductsForBusiness,
+    addProduct,
     getProductById,
   };
 });
