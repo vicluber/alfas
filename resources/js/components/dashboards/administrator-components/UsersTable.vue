@@ -6,11 +6,17 @@
           <UsersSearch :users="users" @select="viewDetails" class="p-3" />
         </div>
       </div>
-      <div class="row">
-        <div class="col-12">
-          <DataTable :value="users" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+        <div class="row">
+          <div class="col-12">
+          <DataTable
+            :value="users"
+            paginator
+            :rows="10"
+            :rowsPerPageOptions="[10, 20]"
+            tableStyle="min-width: 50rem"
+            :rowClass="rowClass"
+          >
             <Column field="id" header="ID" />
-            <Column field="username" header="Usuario" />
             <Column field="email" header="Email" />
             <Column header="Persona">
               <template #body="{ data }">
@@ -20,11 +26,6 @@
             <Column header="Rol">
               <template #body="{ data }">
                 <Tag :value="getRoleLabel(data.role)" :severity="getSeverity(data.role)" />
-              </template>
-            </Column>
-            <Column field="created_at" header="Fecha Creacion">
-              <template #body="{ data }">
-                {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
               </template>
             </Column>
             <Column class="w-24 text-end">
@@ -161,6 +162,10 @@ const getSeverity = (role) => {
     default:
       return 'info';
   }
+};
+
+const rowClass = (data) => {
+  return { 'bg-warning': !data.email_verified_at };
 };
 
 const onFormSubmit = async (values) => {
