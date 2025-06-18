@@ -90,7 +90,8 @@ const showCity = ref(false)
 const showAddress = ref(false)
 
 const onCountrySelect = (country) => {
-  showState.value = !!country
+  const isArgentina = country && (country.id === 7 || country.country_name === 'Argentina')
+  showState.value = isArgentina
   showCity.value = false
   showAddress.value = false
   selectedState.value = null
