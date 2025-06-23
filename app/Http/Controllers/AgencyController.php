@@ -9,6 +9,7 @@ use App\Models\Agency;
 use App\Repositories\AgencyRepository;
 use Illuminate\Http\Request;
 use App\Mail\AlfasPlanNotification;
+use App\Mail\PlanInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -71,30 +72,11 @@ class AgencyController extends Controller
         \DB::beginTransaction();
 
         try {
-            // Create the person
-            $person = $this->personRepository->create([
-                'first_name' => $request->input('firstName'),
-                'last_name' => $request->input('lastName'),
-                'address' => $request->input('address'),
-                'postal_code' => $request->input('postalCode'),
-                'tax_number' => $request->input('taxNumber'),
-            ]);
-
-            // Create the user
-            $user = $this->userRepository->create([
-                'email' => $request->input('email'),
-                'username' => $request->input('firstName') . $request->input('lastName'),
-                'role' => 'external_user',
-                'password' => bcrypt('default_password'),
-                'person_id' => $person->id,
-                'is_new' => 1,
-            ]);
-
-            // Create the invoice
+            // Create the invoice without linking a person yet
             $invoice = $this->invoicesRepository->create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
-                'person_id' => $person->id,
+                'person_id' => null,
                 'agency_id' => auth()->user()->person->agency_id,
             ]);
 
@@ -102,51 +84,37 @@ class AgencyController extends Controller
             if ($request->has('file')) {
                 $fileData = $request->input('file');
                 $file = new \App\Models\File([
-                    'file_name' => $fileData['original_file_name'], // Save the original file name
-                    'mime_type' => $fileData['mime_type'], // Save the MIME type
-                    'file_path' => $fileData['stored_file_name'], // Save the stored file path
+                    'file_name' => $fileData['original_file_name'],
+                    'mime_type' => $fileData['mime_type'],
+                    'file_path' => $fileData['stored_file_name'],
                 ]);
-                $invoice->file()->save($file); // Associate the file with the invoice
+                $invoice->file()->save($file);
             }
 
-            // Create the plan
+            // Create the plan invitation
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
 
             $plan = $this->planRepository->create([
-                'user_id' => $user->id,
                 'email' => $request->input('email'),
                 'token' => Str::random(64),
+                'active' => false,
                 'starting_date' => $startDate,
                 'ending_date' => $endDate,
                 'invoice_id' => $invoice->id,
                 'city_id' => $request->input('destiny.id'),
             ]);
 
+            Mail::to($plan->email)->send(new PlanInvitationMail($plan));
+
             \DB::commit();
 
             return response()->json([
                 'sale_id' => $invoice->id,
                 'message' => 'Sale created successfully.',
-                'person' => $person,
-                'user' => $user,
                 'invoice' => $invoice,
                 'plan' => $plan,
             ], 201);
-        } catch (\Illuminate\Database\QueryException $e) {
-            \DB::rollBack();
-
-            // Check if the error is a duplicate entry for the email
-            if ($e->getCode() === '23000' && str_contains($e->getMessage(), 'users_email_unique')) {
-                return response()->json([
-                    'message' => 'The email already exists in the database.',
-                ], 422);
-            }
-
-            return response()->json([
-                'message' => 'Failed to create sale.',
-                'error' => $e->getMessage(),
-            ], 500);
         } catch (\Exception $e) {
             \DB::rollBack();
 
