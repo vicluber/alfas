@@ -102,7 +102,7 @@ class AgencyController extends Controller
                 'starting_date' => $startDate,
                 'ending_date' => $endDate,
                 'invoice_id' => $invoice->id,
-                'city_id' => $request->input('destiny.id'),
+                'city_id' => $request->input('destination.id'),
             ]);
 
             Mail::to($plan->email)->send(new PlanInvitationMail($plan));
