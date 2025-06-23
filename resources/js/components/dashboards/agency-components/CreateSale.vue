@@ -2,20 +2,13 @@
   <div class="p-3 component-main">
     <BaseForm @submit="onFormSubmit" autocomplete="off" >
 
-      <div class="r">
-        <h5>Datos del Cliente</h5>
-      </div>
       <div class="row">
-        <FirstNameField className="col-6"/>
-        <LastNameField className="col-6"/>
+        <h5 class="col-12">Datos de Contacto</h5>
       </div>
       <div class="row">
         <EmailField className="col-12"/>
       </div>
-      <div class="row">
-        <TaxNumberField className="col-12"/>
-      </div>
-      <Location />
+      <DestinationSelect />
 
       <hr>
       <div class="row">
@@ -58,8 +51,7 @@ import BaseForm from '../../common/BaseForm.vue';
 
 import {
   FileUploadField, InvoiceNumberField, PriceField, DateRangeField,
-  FirstNameField, LastNameField, EmailField, TaxNumberField,
-  Location
+  EmailField, DestinationSelect
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';
 
