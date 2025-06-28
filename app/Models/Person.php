@@ -9,7 +9,12 @@ class Person extends Model
     use HasFactory;
 
     protected $fillable = [
-        'first_name', 'last_name', 'address', 'tax_number'
+        'first_name',
+        'last_name',
+        'address',
+        'tax_number',
+        'city_id',
+        'state_id',
     ];
 
     public function business()
@@ -35,5 +40,15 @@ class Person extends Model
     public function ownedAgencies()
     {
         return $this->hasMany(Agency::class, 'owner_id');
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 }

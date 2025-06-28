@@ -11,6 +11,8 @@ return new class extends Migration {
             $table->string('first_name');
             $table->string('last_name');
             $table->string('address')->nullable();
+            $table->unsignedBigInteger('city_id')->nullable();
+            $table->unsignedTinyInteger('state_id')->nullable();
             $table->string('tax_number')->nullable();
             $table->unsignedBigInteger('business_id')->nullable();
             $table->unsignedBigInteger('agency_id')->nullable();
@@ -18,6 +20,8 @@ return new class extends Migration {
     
             $table->foreign('business_id')->references('id')->on('businesses')->onDelete('set null');
             $table->foreign('agency_id')->references('id')->on('agencies')->onDelete('set null');
+            $table->foreign('city_id')->references('id')->on('cities')->onDelete('set null');
+            $table->foreign('state_id')->references('id')->on('states')->onDelete('set null');
         });
     }
 
