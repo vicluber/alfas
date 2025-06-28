@@ -5,7 +5,7 @@
       :resolver="yupResolver(resolver)"
       :validateOnSubmit="true"
       :initialValues="initialValues"
-      :autocomplete="off"
+      :autocomplete="autocomplete"
       @submit="handleSubmit"
       ref="formRef"
       :class="['w-100', className]"
