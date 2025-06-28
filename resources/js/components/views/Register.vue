@@ -8,6 +8,7 @@
 
         <div>
           <BaseForm @submit="onFormSubmit" autocomplete="off">
+            <TextField name='username' label="Usuario" />
             <FirstNameField className="col-12"/>
             <LastNameField className="col-12"/>
             <Location className="col-12"/>
@@ -32,6 +33,7 @@ import { Button } from 'primevue';
 import {
   Location, PasswordField,  FirstNameField, 
   LastNameField, EmailField, TaxNumberField,
+  TextField,
 } from '@/js/components/common/form-fields';
 
 import logo from '@/assets/logo.png';
@@ -50,6 +52,7 @@ const onFormSubmit = async (formValues) => {
       detail: 'Usuario creado exitosamente! Redirigiendo...',
       life: 3000,
     });
+    // redirect
   }
   catch (err) {
     toast.add({
