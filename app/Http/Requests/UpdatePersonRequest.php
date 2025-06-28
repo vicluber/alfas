@@ -17,7 +17,9 @@ class UpdatePersonRequest extends FormRequest
             'first_name' => 'sometimes|string|max:255',
             'last_name' => 'sometimes|string|max:255',
             'address' => 'sometimes|string',
-            'tax_number' => 'sometimes|string|max:20'
+            'tax_number' => 'sometimes|string|max:20',
+            'city_id' => 'sometimes|exists:cities,id',
+            'state_id' => 'sometimes|exists:states,id'
         ];
     }
 }
