@@ -34,6 +34,8 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/reset-password', [UserController::class, 'resetPassword']);
 Route::get('/session-check', [AuthController::class, 'checkSession']);
+Route::get('states', [StateController::class, 'index']);
+Route::get('cities', [CityController::class, 'index']);
 
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')
@@ -46,8 +48,6 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
     Route::apiResource('purchases', PurchaseController::class);
-    Route::apiResource('states', StateController::class);
-    Route::apiResource('cities', CityController::class);
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
@@ -62,9 +62,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     Route::get('/agreements/{agency}', [AgreementController::class, 'getByAgency']);
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
-    Route::get('/cities', [CityController::class, 'index']); // Allow agency_user to access getCities
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
-    Route::get('/states', [StateController::class, 'index']);
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
     Route::post('/createAgreement', [AgencyController::class, 'createAgreement']);
@@ -92,8 +90,6 @@ Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::get('/user', [UserController::class, 'me']);
 
     // Shared lookup data
-    Route::get('/states', [StateController::class, 'index']);
-    Route::get('/cities', [CityController::class, 'index']);
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     // File upload accessible by any authenticated user
     Route::post('/upload', [FileUploadController::class, 'upload']);
