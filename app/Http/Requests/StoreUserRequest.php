@@ -11,7 +11,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -30,13 +30,13 @@ class StoreUserRequest extends FormRequest
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             
-            'state_id' => 'sometimes|integer|exists:states,id',
-            'city_id' => 'sometimes|integer|exists:cities,id',
+            'state_id' => 'nullable|integer|exists:states,id',
+            'city_id' => 'nullable|integer|exists:cities,id',
 
-            'postal_code' => 'sometimes|string|max:255',
-            'address' => 'sometimes|string|max:255',
+            'postal_code' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
 
-            'tax_number' => 'required|string|max:20',
+            'tax_number' => 'required|integer',
             
             'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user',
 

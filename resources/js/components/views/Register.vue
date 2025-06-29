@@ -50,8 +50,8 @@ const onFormSubmit = async (formValues) => {
       username: formValues.username,
       email: formValues.email,
       password: formValues.password,
-      first_name: formValues.first_name,
-      last_name: formValues.last_name,
+      first_name: formValues.firstName,
+      last_name: formValues.lastName,
       tax_number: formValues.tax_number,
       state_id: formValues.state ? formValues.state.id : null,
       city_id: formValues.city ? formValues.city.id : null,
@@ -61,7 +61,7 @@ const onFormSubmit = async (formValues) => {
 
     console.log("request values:", requestValues)
 
-    const response = await api.register(formValues);
+    const response = await api.register(requestValues);
     console.log(response)
 
     toast.add({
