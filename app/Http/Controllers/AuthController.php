@@ -12,12 +12,15 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
+            'username' => 'required|string|max:255|unique:users',
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
+            'country' => 'required|string|max:255',
+            'state' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
-            'tax_number' => 'nullable|string|max:20',
-
-            'username' => 'required|string|max:255|unique:users',
+            'postal_code' => 'nullable|string|max:255',
+            'tax_number' => 'required|string|max:20',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
             'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user'
