@@ -53,9 +53,8 @@ const onFormSubmit = async (formValues) => {
       first_name: formValues.first_name,
       last_name: formValues.last_name,
       tax_number: formValues.tax_number,
-      country: formValues.country.id,
-      state: formValues.state ? formValues.state.id : null,
-      city: formValues.city,
+      state_id: formValues.state ? formValues.state.id : null,
+      city_id: formValues.city ? formValues.city.id : null,
       address: formValues.address,
       postal_code: formValues.postal_code,
     }
@@ -71,7 +70,6 @@ const onFormSubmit = async (formValues) => {
       detail: 'Usuario creado exitosamente! Redirigiendo...',
       life: 3000,
     });
-    // redirect
   }
   catch (err) {
     console.log(err)
