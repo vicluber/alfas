@@ -7,7 +7,7 @@
             <div class="row g-0">
               <div class="col-md-8">
                 <div class="card-body">
-                  <h5 class="card-title">Cargar Agencia</h5>
+                  <h5 class="card-title">Cargar Agencia.</h5>
                   <p class="card-text">Estas por crear una nueva agencia para que figure en el sistema, para darles un usuario y para definir su zona.</p>
                   <p class="card-text"><small class="text-muted">Pequeña descripcion o tip</small></p>
                 </div>
