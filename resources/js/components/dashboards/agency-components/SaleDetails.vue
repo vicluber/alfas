@@ -20,10 +20,20 @@
     />
 
     <div class="row">
+      <InvoiceNumberField
+        name="invoiceNumber"
+        label="Número de Factura"
+        :initialValue="sale?.invoiceNumber"
+        className="col-12 mb-3"
+        :disabled="true"
+      />
+    </div>
+
+    <div class="row">
       <TextField
-        name="destiny"
+        name="destination"
         label="Destino"
-        :initialValue="sale?.destiny"
+        :initialValue="sale?.destination"
         :disabled="true"
         class="w-100"
       />
@@ -55,24 +65,7 @@
     
     <hr>
     <div class="row my-3">
-      <h5 class="col-12">Datos del cliente</h5>
-    </div>
-
-    <div class="row">
-      <TextField
-        name="firstName"
-        label="Nombre"
-        :initialValue="sale?.firstName"
-        className="col-6"
-        :disabled="true"
-      />
-      <TextField
-        name="lastName"
-        label="Apellido"
-        :initialValue="sale?.lastName"
-        className="col-6"
-        :disabled="true"
-      />
+      <h5 class="col-12">Datos de Contacto</h5>
     </div>
 
     <div class="row">
@@ -107,10 +100,10 @@
 
 <script setup>
 import router from "@/js/router"
-import { onMounted, ref } from 'vue';
-import { Button, useToast, ProgressSpinner } from 'primevue';
+import { ref } from 'vue';
+import { Button, useToast } from 'primevue';
 import { useRoute } from 'vue-router';
-import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
+import { NumberField, EmailField, DateRangeField, PriceField, InvoiceNumberField, TextField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 
 import { useInvoiceStore } from '@/js/stores/invoice';
@@ -142,10 +135,9 @@ const fetchInvoice = async () => {
   // Map the nested structure into flat sale fields
   sale.value = {
     id: invoice.id,
-    firstName: invoice.person.first_name,
-    lastName: invoice.person.last_name,
-    email: invoice.person.user?.email || '',
-    destiny: invoice.plan.city?.name || 'N/A', // fallback if not present
+    invoiceNumber: invoice.invoice_id,
+    email: invoice.plan.email ?? '',
+    destination: invoice.plan.city?.name || 'N/A', // fallback if not present
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
