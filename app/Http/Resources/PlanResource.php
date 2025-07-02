@@ -11,9 +11,8 @@ class PlanResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
+            'user_email' => $this->user_email,
             'invoice_id' => $this->invoice_id,
-            'email' => $this->email,
             'token' => $this->token,
             'active' => $this->active,
             'starting_date' => $this->starting_date,

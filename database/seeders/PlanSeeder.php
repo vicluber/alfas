@@ -12,45 +12,40 @@ class PlanSeeder extends Seeder
     {
         $plans = [
             [
-                'user_id' => 1,
+                'user_email' => 'hostuser@alfas.com',
                 'invoice_id' => 1,
-                'email' => 'hostuser@alfas.com',
                 'token' => Str::random(64),
                 'active' => true,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-10-01'
             ],
             [
-                'user_id' => 2,
+                'user_email' => 'bjohnson@example.com',
                 'invoice_id' => 2,
-                'email' => 'bjohnson@example.com',
                 'token' => Str::random(64),
                 'active' => true,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-07-01'
             ],
             [
-                'user_id' => null,
+                'user_email' => 'pending1@example.com',
                 'invoice_id' => null,
-                'email' => 'pending1@example.com',
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-12-31'
             ],
             [
-                'user_id' => null,
+                'user_email' => 'pending2@example.com',
                 'invoice_id' => null,
-                'email' => 'pending2@example.com',
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-03-15',
                 'ending_date' => '2025-09-15'
             ],
             [
-                'user_id' => 5,
+                'user_email' => 'business@alfas.com',
                 'invoice_id' => 5,
-                'email' => 'business@alfas.com',
                 'token' => Str::random(64),
                 'active' => true,
                 'starting_date' => '2025-05-01',

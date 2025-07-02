@@ -14,9 +14,9 @@ class UpdatePlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'sometimes|nullable|exists:users,id',
+            // user_email is an email address
+            'user_email' => 'sometimes|required|email',
             'invoice_id' => 'sometimes|nullable|exists:invoices,id',
-            'email' => 'sometimes|required|email',
             'starting_date' => 'sometimes|required|date',
             'ending_date' => 'sometimes|required|date|after_or_equal:starting_date',
             'city_id' => 'sometimes|nullable|exists:cities,id',

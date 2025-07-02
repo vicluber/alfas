@@ -96,7 +96,7 @@ class AgencyController extends Controller
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
 
             $plan = $this->planRepository->create([
-                'email' => $request->input('email'),
+                'user_email' => $request->input('email'),
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => $startDate,
@@ -105,7 +105,7 @@ class AgencyController extends Controller
                 'city_id' => $request->input('destination.id'),
             ]);
 
-            Mail::to($plan->email)->send(new PlanInvitationMail($plan));
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
 
             \DB::commit();
 

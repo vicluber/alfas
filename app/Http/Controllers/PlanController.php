@@ -31,7 +31,7 @@ class PlanController extends Controller
         $data['active'] = $data['active'] ?? false;
         $plan = Plan::create($data);
 
-        Mail::to($plan->email)->send(new PlanInvitationMail($plan));
+        Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
 
         return new PlanResource($plan);
     }
@@ -67,8 +67,8 @@ class PlanController extends Controller
         ]);
 
         $plan = Plan::where('token', $data['token'])
-            ->where('email', $data['email'])
-            ->whereNull('user_id')
+            ->where('user_email', $data['email'])
+            ->where('active', false)
             ->firstOrFail();
 
         \DB::beginTransaction();
@@ -90,7 +90,7 @@ class PlanController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            $plan->user_id = $user->id;
+            // Mark the plan as active once the user has registered
             $plan->active = true;
             $plan->save();
 

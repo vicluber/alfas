@@ -14,9 +14,9 @@ class StorePlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'nullable|exists:users,id',
+            // user_email represents the invited email address
+            'user_email' => 'required|email',
             'invoice_id' => 'nullable|exists:invoices,id',
-            'email' => 'required|email',
             'starting_date' => 'required|date',
             'ending_date' => 'required|date|after_or_equal:starting_date',
             'city_id' => 'nullable|exists:cities,id',

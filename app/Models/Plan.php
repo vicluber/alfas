@@ -10,9 +10,9 @@ class Plan extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
+        // user_email stores the invited user's email
+        'user_email',
         'invoice_id',
-        'email',
         'token',
         'active',
         'starting_date',
@@ -26,7 +26,9 @@ class Plan extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        // The local key is the email stored in user_email and the owner key is
+        // the user's email column. The user record may not exist yet.
+        return $this->belongsTo(User::class, 'user_email', 'email');
     }
 
     public function invoice()
