@@ -59,9 +59,9 @@ const userStore = useUserStore();
 const login = async () => {
         error.value = '';
         try {
-                await api.login({ email: email.value, password: password.value });
-                const userResponse = await api.getUser();
-                userStore.setUser(userResponse.data.data);
+                const res = await api.login({ email: email.value, password: password.value });
+				console.log(res.data)
+                userStore.setUser(res.data.user);
                 await hydrateStores();
                 router.push('/');
         } catch (err) {

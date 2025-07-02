@@ -8,14 +8,15 @@ export const useUserStore = defineStore('user', () => {
 
     const firstName = ref('');
     const lastName = ref('');
+    const email = ref('');
     const businessId = ref(null);
     const agencyId = ref(null);
 
     function setUser(data) {
-        user.value = data;
+        user.value = data.username;
         role.value = data.role;
         isLoggedIn.value = true;
-
+        email.value = data.email
         firstName.value = data.person?.first_name || '';
         lastName.value = data.person?.last_name || '';
         businessId.value = data.person?.business_id || null;
@@ -41,6 +42,7 @@ export const useUserStore = defineStore('user', () => {
         lastName,
         businessId,
         agencyId,
+        email,
         setUser,
         clearUser,
     };
