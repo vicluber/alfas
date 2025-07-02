@@ -76,7 +76,6 @@ class AgencyController extends Controller
             $invoice = $this->invoicesRepository->create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
-                'person_id' => null,
                 'agency_id' => auth()->user()->person->agency_id,
             ]);
 

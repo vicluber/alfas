@@ -11,25 +11,25 @@ class InvoiceController extends Controller
 {
     public function index()
     {
-        $invoices = Invoice::with(['person', 'agency'])->get();
+        $invoices = Invoice::with(['agency'])->get();
         return InvoiceResource::collection($invoices);
     }
 
     public function store(StoreInvoiceRequest $request)
     { 
         $invoice = Invoice::create($request->validated());
-        return new InvoiceResource($invoice->load(['person', 'agency']));
+        return new InvoiceResource($invoice->load(['agency']));
     }
 
     public function show(Invoice $invoice)
     {
-        return new InvoiceResource($invoice->load(['person', 'agency']));
+        return new InvoiceResource($invoice->load(['agency']));
     }
 
     public function update(UpdateInvoiceRequest $request, Invoice $invoice)
     {
         $invoice->update($request->validated());
-        return new InvoiceResource($invoice->load(['person', 'agency']));
+        return new InvoiceResource($invoice->load(['agency']));
     }
 
     public function destroy(Invoice $invoice)
@@ -41,7 +41,7 @@ class InvoiceController extends Controller
     public function getByAgency($agencyId)
     {
         $invoices = Invoice::where('agency_id', $agencyId)
-            ->with(['person', 'agency', 'plan'])
+            ->with(['agency', 'plan'])
             ->get();
         return InvoiceResource::collection($invoices);
     }

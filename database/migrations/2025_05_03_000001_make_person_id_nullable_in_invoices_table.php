@@ -8,14 +8,18 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('invoices', function (Blueprint $table) {
-            $table->unsignedBigInteger('person_id')->nullable()->change();
+            if (Schema::hasColumn('invoices', 'person_id')) {
+                $table->unsignedBigInteger('person_id')->nullable()->change();
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('invoices', function (Blueprint $table) {
-            $table->unsignedBigInteger('person_id')->nullable(false)->change();
+            if (Schema::hasColumn('invoices', 'person_id')) {
+                $table->unsignedBigInteger('person_id')->nullable(false)->change();
+            }
         });
     }
 };

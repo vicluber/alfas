@@ -1,7 +1,7 @@
 <template>
-  <SearchBar 
-    placeholder="Buscar venta por id o por apellido..."
-    :optionLabel="option => `${option.invoice_id} - ${option.person.last_name} ${option.person.first_name}`"
+  <SearchBar
+    placeholder="Buscar venta por ID"
+    :optionLabel="option => `${option.invoice_id}`"
     :initialData="invoices"
     :onItemSelect="onInvoiceSelect"
   />

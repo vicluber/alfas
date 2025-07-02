@@ -25,7 +25,7 @@
                     <h5 class="card-title">Buscar venta</h5>
                     <SearchBar 
                       placeholder="Buscar venta por id o por apellido..."
-                      :optionLabel="option => `${option.invoice_id} - ${option.person.last_name} ${option.person.first_name}`"
+                      :optionLabel="option => `${option.invoice_id}`"
                       :initialData="sales"
                       :onItemSelect="onSaleSelect"
                     />
