@@ -6,31 +6,21 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\Person;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\StoreUserRequest;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    public function register(StoreUserRequest $request)
     {
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'address' => 'nullable|string|max:255',
-            'tax_number' => 'nullable|string|max:20',
-
-            'username' => 'required|string|max:255|unique:users',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6',
-            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user'
-        ]);
-
         \DB::beginTransaction();
-
         try {
             $person = Person::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'address' => $request->address,
                 'tax_number' => $request->tax_number,
+                'city_id' => $request->city_id,
+                'state_id' => $request->state_id,
             ]);
 
             $user = User::create([

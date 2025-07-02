@@ -25,7 +25,7 @@
     </transition>
 
     <transition name="slide-down">
-      <FormField v-if="showCity" v-slot="cityField" name="destiny" :class="`${cityClassName} mb-3`">
+      <FormField v-if="showCity" v-slot="cityField" name="city" :class="`${cityClassName} mb-3`">
         <FloatLabel variant="in">
           <AutoComplete
             v-bind="cityField"

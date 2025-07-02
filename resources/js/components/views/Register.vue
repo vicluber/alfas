@@ -3,119 +3,81 @@
     <div class="d-flex justify-content-center align-items-center h-100">
       <div>
         <div class="text-center py-5">
-          <img
-            :src="logo"
-            alt="Logo"
-            class="logo"
-          />
+          <img :src="logo" alt="Logo" class="logo"/>
         </div>
-        <!-- Register Form -->
+
         <div>
-          <div class="container d-flex flex-column justify-content-center">
-            <form @submit.prevent="register">
-              <div class="form-floating mb-3">
-                <InputText v-model="username" type="text" class="form-control bg-white" id="floatingUsername"
-                  placeholder="Nombre de usuario" />
-                <label for="floatingUsername">Nombre de usuario</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="firstName" type="text" class="form-control bg-white" id="floatingFirstName"
-                  placeholder="Nombre" />
-                <label for="floatingFirstName">Nombre</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="lastName" type="text" class="form-control bg-white" id="floatingLastName"
-                  placeholder="Apellido" />
-                <label for="floatingLastName">Apellido</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="address" type="text" class="form-control bg-white" id="floatingAddress"
-                  placeholder="Dirección" />
-                <label for="floatingAddress">Dirección</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="taxNumber" type="text" class="form-control bg-white" id="floatingTaxNumber"
-                  placeholder="Número de identificación fiscal" />
-                <label for="floatingTaxNumber">Número de identificación fiscal</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="email" type="email" class="form-control bg-white" id="floatingInput"
-                  placeholder="name@example.com" />
-                <label for="floatingInput">Email address</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="password" type="password" class="form-control bg-white" id="floatingPassword"
-                  placeholder="Password" />
-                <label for="floatingPassword">Password</label>
-              </div>
-
-              <div class="form-floating mb-3">
-                <InputText v-model="password_confirmation" type="password" class="form-control bg-white" id="floatingPasswordConfirm"
-                  placeholder="Confirmar contraseña" />
-                <label for="floatingPasswordConfirm">Confirmar contraseña</label>
-              </div>
-
-              <button class="w-100 btn btn-lg btn-primary fw-bolder" type="submit">Registrarse</button>
-              
-              <div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
-              <div v-if="success" class="text-success mt-3 text-center">{{ success }}</div>
-            </form>
-                                                <div class="mt-3">
-                                                                <router-link to="/" class="btn btn-link text-white w-100 fw-bolder decoration-none" role="button">Atrás</router-link>
-                                                        </div>
-          </div>
+          <BaseForm @submit="onFormSubmit" autocomplete="off">
+            <TextField name='username' label="Usuario" />
+            <EmailField className="col-12"/>
+            <div class="row">
+              <PasswordField className="col-6"/>
+            </div>
+            <div class="row">
+              <FirstNameField className="col-6"/>
+              <LastNameField className="col-6"/>
+            </div>
+            <TaxNumberField className="col-12"/>
+            <Location className="col-12"/>
+            <Button type="submit" label="Registrar" class="mt-4 col-12" />
+          </BaseForm>
         </div>
       </div>
     </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import axios from 'axios';
-import { useRouter } from 'vue-router';
-import InputText from 'primevue/inputtext';
-import Password from 'primevue/password';
-import Button from 'primevue/button';
-import logo from '@/assets/logo.png';
-const email = ref('');
-const password = ref('');
-const username = ref('');
-const firstName = ref('');
-const lastName = ref('');
-const taxNumber = ref('');
-const password_confirmation = ref('');
-const address = ref('');
-const error = ref('');
-const success = ref('');
-const router = useRouter();
-const register = async () => {
-  error.value = '';
-  success.value = '';
 
+import { useToast } from 'primevue/usetoast';
+import api from '@/js/services/api';
+
+import BaseForm from '../common/BaseForm.vue';
+import { Button } from 'primevue';
+
+import {
+  Location, PasswordField,  FirstNameField, 
+  LastNameField, EmailField, TaxNumberField,
+  TextField,
+} from '@/js/components/common/form-fields';
+
+import logo from '@/assets/logo.png';
+
+const toast = useToast();
+
+const onFormSubmit = async (formValues) => {
   try {
-    await axios.post('/api/register', {
-      email: email.value,
-      password: password.value,
-      username: username.value,
-      first_name: firstName.value,
-      last_name: lastName.value,
-      tax_number: taxNumber.value,
-      password_confirmation: password_confirmation.value,
-      address: address.value,
+    const requestValues = {
+      username: formValues.username,
+      email: formValues.email,
+      password: formValues.password,
+      first_name: formValues.firstName,
+      last_name: formValues.lastName,
+      tax_number: formValues.taxNumber,
+      state_id: formValues.state ? formValues.state.id : null,
+      city_id: formValues.city ? formValues.city.id : null,
+      address: formValues.address,
+      postal_code: formValues.postal_code,
+    }
+
+    const response = await api.register(requestValues);
+
+    toast.add({
+      severity: 'success',
+      summary: 'Éxito',
+      detail: 'Usuario creado exitosamente! Redirigiendo...',
+      life: 3000,
     });
-    success.value = 'Registro exitoso. Redirigiendo...';
-    setTimeout(() => {
-      router.push('/login');
-    }, 1500);
-  } catch (err) {
-    error.value = err.response?.data?.message || 'Error en el registro.';
   }
+  catch (err) {
+    console.log(err)
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Error al crear usuario: ' + err,
+      life: 3000,
+    });
+  }
+
 };
 </script>
 

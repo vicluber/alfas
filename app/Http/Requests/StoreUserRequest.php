@@ -11,7 +11,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,11 +22,24 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'person_id' => 'required|exists:people,id|unique:users,person_id',
-            'username' => 'required|string|unique:users,username|max:50',
-            'email' => 'required|email|unique:users,email|max:255',
-            'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,tourist,agency_user,host_user,business_user',
+            'username' => 'required|string|max:255|unique:users',
+            
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:6',
+            
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            
+            'state_id' => 'nullable|integer|exists:states,id',
+            'city_id' => 'nullable|integer|exists:cities,id',
+
+            'postal_code' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+
+            'tax_number' => 'required|integer',
+            
+            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user',
+
             'is_new' => 'sometimes|boolean',
         ];
     }

@@ -1,6 +1,6 @@
 <template>
   <NumberField
-    name="tax_number"
+    name="taxNumber"
     label="CUIL"
     :className="className"
     :disabled="disabled"
