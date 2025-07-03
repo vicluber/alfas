@@ -9,10 +9,10 @@ class File extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['invoice_id', 'file_path', 'file_name', 'mime_type'];
+    protected $fillable = ['file_path', 'file_name', 'mime_type'];
 
     public function invoice()
     {
-        return $this->belongsTo(Invoice::class);
+        return $this->hasOne(Invoice::class);
     }
 }

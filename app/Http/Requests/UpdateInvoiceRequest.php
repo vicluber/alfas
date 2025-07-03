@@ -17,6 +17,7 @@ class UpdateInvoiceRequest extends FormRequest
             'agency_id' => 'sometimes|exists:agencies,id',
             'total_price' => 'sometimes|numeric|min:0',
             'invoice_id' => 'sometimes|string|max:255|unique:invoices,invoice_id,' . $this->invoice->id,
+            'file_id' => 'sometimes|exists:files,id|unique:invoices,file_id,' . $this->invoice->id,
         ];
     }
 }
