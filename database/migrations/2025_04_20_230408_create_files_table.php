@@ -21,6 +21,10 @@ return new class extends Migration {
         Schema::table('invoices', function (Blueprint $table) {
             $table->foreign('file_id')->references('id')->on('files')->onDelete('cascade');
         });
+
+        Schema::table('products', function (Blueprint $table) {
+            $table->foreign('file_id')->references('id')->on('files')->onDelete('cascade');
+        });
     }
 
     /**
@@ -29,6 +33,10 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('invoices', function (Blueprint $table) {
+            $table->dropForeign(['file_id']);
+        });
+
+        Schema::table('products', function (Blueprint $table) {
             $table->dropForeign(['file_id']);
         });
         Schema::dropIfExists('files');

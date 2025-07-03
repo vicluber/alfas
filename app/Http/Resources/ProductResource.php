@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\FileResource;
 
 class ProductResource extends JsonResource
 {
@@ -17,6 +18,7 @@ class ProductResource extends JsonResource
             'price' => $this->price,
             'discount_price' => $this->discount_price,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'file' => new FileResource($this->whenLoaded('file')),
             'business' => $this->business ? [
                 'id' => $this->business->id,
                 'name' => $this->business->name
