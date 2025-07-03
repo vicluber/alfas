@@ -43,12 +43,25 @@ class BusinessController extends Controller
       try{
 
         \Log::info('Datos recibidos:', $request->all());
+
+        $fileId = null;
+        if ($request->has('file')) {
+            $fileData = $request->input('file');
+            $file = \App\Models\File::create([
+                'file_name' => $fileData['original_file_name'],
+                'mime_type' => $fileData['mime_type'],
+                'file_path' => $fileData['stored_file_name'],
+            ]);
+            $fileId = $file->id;
+        }
+
         $product = $this->productRepo->create([
           'business_id' => $request->input('business_id'),
           'name' => $request->input('name'),
           'description' => $request->input('description'),
           'price' => $request->input('price'),
           'discount_price' => $request->input('discount_price'),
+          'file_id' => $fileId,
         ]);
 
 
@@ -62,6 +75,7 @@ class BusinessController extends Controller
           'description' => $product->description,
           'price' => $product->price,
           'discount_price' => $product->discount_price,
+          'file_id' => $product->file_id,
         ], 201);
       } catch (\Exception $e) {
           \DB::rollBack();

@@ -18,7 +18,8 @@ class StoreProductRequest extends FormRequest
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'discount_price' => 'required|numeric|min:0|lt:price'
+            'discount_price' => 'required|numeric|min:0|lt:price',
+            'file_id' => 'required|exists:files,id|unique:products,file_id'
         ];
     }
 }
