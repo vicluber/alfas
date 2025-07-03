@@ -108,6 +108,8 @@ class AgencyController extends Controller
 
             \DB::commit();
 
+            $invoice->load('file');
+
             return response()->json([
                 'sale_id' => $invoice->id,
                 'message' => 'Sale created successfully.',
