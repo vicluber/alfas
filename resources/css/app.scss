@@ -142,5 +142,11 @@ body {
 }
 
 .logo {
-  width: 40%;
+  width: 15%;
+}
+
+@media (max-width: 991.98px) { /* Large (lg) breakpoint and below */
+  .logo {
+    width: 50%;
+  }
 }
