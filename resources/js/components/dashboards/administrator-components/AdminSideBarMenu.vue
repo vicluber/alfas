@@ -47,6 +47,17 @@
                   <Button label="Persona nueva" value="Nueva" severity="secondary" @click="navigate" icon="pi pi-plus" class="w-75" />
                 </router-link>
               </div>
+              <div class="col-md-8">
+                <div class="card-body">
+                  <h5 class="card-title">Buscar Persona</h5>
+                  <SearchBar
+                    placeholder="Buscar persona por id o por nombre..."
+                    :optionLabel="option => `${option.id} - ${option.last_name} ${option.first_name}`"
+                    :initialData="people"
+                    :onItemSelect="onPersonSelect"
+                  />
+                </div>
+              </div>
             </div>
           <div class="row justify-content-center align-items-center my-3"></div>
         </div>
@@ -65,6 +76,17 @@
                 <Button label="Usuario nuevo" value="Nuevo" severity="secondary" @click="navigate" icon="pi pi-plus" class="w-75" />
               </router-link>
             </div>
+            <div class="col-md-8">
+              <div class="card-body">
+                <h5 class="card-title">Buscar Usuario</h5>
+                <SearchBar
+                  placeholder="Buscar usuario por id o por nombre..."
+                  :optionLabel="option => `${option.id} - ${option.username}`"
+                  :initialData="users"
+                  :onItemSelect="onUserSelect"
+                />
+              </div>
+            </div>
           </div>
           <div class="row justify-content-center align-items-center my-3"></div>
         </div>
@@ -78,15 +100,32 @@ import { Button } from 'primevue';
 import SearchBar from '../../common/SearchBar.vue';
 import { onMounted, computed } from 'vue';
 import { useAgencyStore } from '@/js/stores/agency';
+import { usePeopleStore } from '@/js/stores/people';
+import { useUsersStore } from '@/js/stores/users';
 
 const agencyStore = useAgencyStore();
+const peopleStore = usePeopleStore();
+const usersStore = useUsersStore();
+
 const agencies = computed(() => agencyStore.agencies);
+const people = computed(() => peopleStore.people);
+const users = computed(() => usersStore.users);
 
 onMounted(() => {
   agencyStore.loadAgencies();
+  peopleStore.loadPeople();
+  usersStore.loadUsers();
 });
 
 const onAgencySelect = (e) => {
+  e.value = null;
+};
+
+const onPersonSelect = (e) => {
+  e.value = null;
+};
+
+const onUserSelect = (e) => {
   e.value = null;
 };
 </script>
