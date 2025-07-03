@@ -1,5 +1,5 @@
 <template>
-  <BaseForm @submit="onFormSubmit" :initialValues="sale">
+  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="sale">
     <div class="row my-3">
       <h5 class="col-12">Datos de la venta</h5>
     </div>
@@ -100,7 +100,7 @@
 
 <script setup>
 import router from "@/js/router"
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Button, useToast } from 'primevue';
 import { useRoute } from 'vue-router';
 import { NumberField, EmailField, DateRangeField, PriceField, InvoiceNumberField, TextField } from '@/js/components/common/form-fields';
@@ -116,12 +116,11 @@ const invoiceStore = useInvoiceStore();
 const userStore = useUserStore();
 
 const sale = ref(null);
+const isLoading = ref(true);
 
 const fetchInvoice = async () => {
   const invoiceId = route.params.id;
   let invoice = invoiceStore.getInvoiceById(invoiceId);
-  console.log(invoiceId)
-  console.log('now?')
   if (!invoice) {
     await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
     invoice = invoiceStore.getInvoiceById(invoiceId);
@@ -135,6 +134,7 @@ const fetchInvoice = async () => {
       life: 3000,
     });
     router.push('/');
+    isLoading.value = false;
     return;
   }
   // Map the nested structure into flat sale fields
@@ -147,13 +147,15 @@ const fetchInvoice = async () => {
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
   };
+  isLoading.value = false;
 };
+
+onMounted(fetchInvoice);
 
 const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)
   try{
     // const saleResponse = api.createPlanSale(formValues);
-    console.log('Venta creada:', saleResponse);
   }
   catch (err){
     console.error(err.respose?.data?.message);
