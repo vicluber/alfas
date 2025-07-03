@@ -4,16 +4,19 @@ import { useAgreementStore } from '@/js/stores/agreement';
 import { useProductStore } from '@/js/stores/product';
 import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
+import { useAgencyStore } from '@/js/stores/agency';
 
 export async function hydrateStores() {
   const userStore = useUserStore();
   const cityStore = useCityStore();
   const stateStore = useStateStore();
+  const agencyStore = useAgencyStore();
 
   if (userStore.role === 'admin') {
     await Promise.all([
       cityStore.loadCities(),
       stateStore.loadStates(),
+      agencyStore.loadAgencies(),
     ]);
     return;
   }

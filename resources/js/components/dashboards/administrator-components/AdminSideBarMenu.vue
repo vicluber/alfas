@@ -21,11 +21,11 @@
               <div class="col-md-8">
                 <div class="card-body">
                     <h5 class="card-title">Buscar Agencia</h5>
-                    <SearchBar 
-                      placeholder="Buscar agencia por nombre"
-                      :optionLabel="option => `${option.invoice_id}`"
-                      :initialData="sales"
-                      :onItemSelect="onSaleSelect"
+                    <SearchBar
+                      placeholder="Buscar agencia por id o por nombre..."
+                      :optionLabel="option => `${option.id} - ${option.name}`"
+                      :initialData="agencies"
+                      :onItemSelect="onAgencySelect"
                     />
                 </div>
               </div>
@@ -76,4 +76,17 @@
 <script setup>
 import { Button } from 'primevue';
 import SearchBar from '../../common/SearchBar.vue';
+import { onMounted, computed } from 'vue';
+import { useAgencyStore } from '@/js/stores/agency';
+
+const agencyStore = useAgencyStore();
+const agencies = computed(() => agencyStore.agencies);
+
+onMounted(() => {
+  agencyStore.loadAgencies();
+});
+
+const onAgencySelect = (e) => {
+  e.value = null;
+};
 </script>
