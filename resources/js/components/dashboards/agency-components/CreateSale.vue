@@ -27,7 +27,7 @@
         <h5 class="col-12">Adjuntar Factura</h5>
       </div>
       <div class="row">
-        <FileUploadField name="file"/>
+        <FileUploadField name="file" @upload-success="onFileUpload"/>
       </div>
 
       <div class="row">
@@ -58,6 +58,10 @@ import { useInvoiceStore } from '@/js/stores/invoice';
 
 const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
+const uploadedFileData = ref(null);
+const onFileUpload = (data) => {
+  uploadedFileData.value = data;
+};
 const toast = useToast();
 const router = useRouter();
 const invoiceStore = useInvoiceStore();
@@ -65,7 +69,10 @@ const invoiceStore = useInvoiceStore();
 
 const onFormSubmit = async (formValues) => {
   try {
-    const saleResponse = await api.createPlanSale(formValues);
+    const saleResponse = await api.createPlanSale({
+      ...formValues,
+      file: uploadedFileData.value,
+    });
 
     const invoiceData = {
       ...saleResponse.data.invoice,
