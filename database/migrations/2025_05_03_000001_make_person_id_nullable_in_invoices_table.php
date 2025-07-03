@@ -9,7 +9,8 @@ return new class extends Migration {
     {
         Schema::table('invoices', function (Blueprint $table) {
             if (Schema::hasColumn('invoices', 'person_id')) {
-                $table->unsignedBigInteger('person_id')->nullable()->change();
+                $table->dropForeign(['person_id']);
+                $table->dropColumn('person_id');
             }
         });
     }
@@ -17,8 +18,9 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('invoices', function (Blueprint $table) {
-            if (Schema::hasColumn('invoices', 'person_id')) {
-                $table->unsignedBigInteger('person_id')->nullable(false)->change();
+            if (!Schema::hasColumn('invoices', 'person_id')) {
+                $table->unsignedBigInteger('person_id')->nullable();
+                $table->foreign('person_id')->references('id')->on('people')->onDelete('cascade');
             }
         });
     }
