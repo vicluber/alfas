@@ -54,19 +54,28 @@ import {
   EmailField, DestinationSelect
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';
+import { useInvoiceStore } from '@/js/stores/invoice';
 
 const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
 const toast = useToast();
 const router = useRouter();
+const invoiceStore = useInvoiceStore();
 
 
 const onFormSubmit = async (formValues) => {
   try {
     console.log(formValues)
     const saleResponse = await api.createPlanSale(formValues);
-    
-    // Assuming the sale ID is in saleResponse.data.id
+
+    const invoiceData = {
+      ...saleResponse.data.invoice,
+      plan: saleResponse.data.plan,
+    };
+
+    invoiceStore.addInvoice(invoiceData);
+    invoiceStore.selectInvoice(invoiceData);
+
     const saleId = saleResponse.data?.sale_id;
     if (saleId) {
       toast.add({
@@ -78,7 +87,7 @@ const onFormSubmit = async (formValues) => {
 
       setTimeout(() => {
         router.push(`/sale/details/${saleId}`);
-      }, 1000); 
+      }, 1000);
     }
   } catch (err) {
     if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
