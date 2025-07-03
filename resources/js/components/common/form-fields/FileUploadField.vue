@@ -14,6 +14,8 @@ import { ref, inject } from 'vue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 
+const emit = defineEmits(['upload-success']);
+
 const fileInput = ref(null);
 const selectedFile = ref(null);
 const toast = useToast();
@@ -43,7 +45,7 @@ const uploadFile = async () => {
   formData.append('file', selectedFile.value);
 
   try {
-    await axios.post('/api/upload', formData, {
+    const { data } = await axios.post('/api/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
 
@@ -53,6 +55,9 @@ const uploadFile = async () => {
       detail: 'File uploaded successfully!',
       life: 3000,
     });
+
+    // Let parent component know the upload succeeded and pass file data
+    emit('upload-success', data);
 
     // ✅ Tell parent the upload succeeded
     if (fileUploadedSuccessfully) {
