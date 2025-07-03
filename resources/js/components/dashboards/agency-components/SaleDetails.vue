@@ -47,21 +47,14 @@
       />
     </div>
 
-    <!-- ACA DEBERIA IR EL ARCHIVO DE LA FACTURA ADJUNTO -->
-    <!-- <div class="row">
-      <FormField v-slot="$field" name="invoice" :initialValue="sale?.invoice" class="col-12 mb-3">
-        <FloatLabel variant="in">
-          <InputText  
-            name="invoice" 
-            inputId="inLabel" 
-            class="w-100"
-            :disabled="true"
-          />
-          <label for="inLabel">Factura</label>
-        </FloatLabel>
-        <Message v-if="$form.invoice?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.id.error?.message }}</Message>
-      </FormField>
-    </div> -->
+    <!-- Archivo de factura -->
+    <div class="row" v-if="sale?.fileUrl">
+      <div class="col-12 mb-3">
+        <a :href="sale.fileUrl" class="btn btn-primary" target="_blank" rel="noopener">
+          Descargar Factura
+        </a>
+      </div>
+    </div>
     
     <hr>
     <div class="row my-3">
@@ -146,6 +139,7 @@ const fetchInvoice = async () => {
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
+    fileUrl: invoice.file ? `/storage/${invoice.file.file_path}` : null,
   };
   isLoading.value = false;
 };
