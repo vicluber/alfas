@@ -72,23 +72,23 @@ class AgencyController extends Controller
         \DB::beginTransaction();
 
         try {
-            // Create the invoice without linking a person yet
-            $invoice = $this->invoicesRepository->create([
-                'total_price' => $request->input('price'),
-                'invoice_id' => $request->input('invoiceNumber'),
-                'agency_id' => auth()->user()->person->agency_id,
-            ]);
-
-            // Handle the file data
+            $fileId = null;
             if ($request->has('file')) {
                 $fileData = $request->input('file');
-                $file = new \App\Models\File([
+                $file = \App\Models\File::create([
                     'file_name' => $fileData['original_file_name'],
                     'mime_type' => $fileData['mime_type'],
                     'file_path' => $fileData['stored_file_name'],
                 ]);
-                $invoice->file()->save($file);
+                $fileId = $file->id;
             }
+
+            $invoice = $this->invoicesRepository->create([
+                'total_price' => $request->input('price'),
+                'invoice_id' => $request->input('invoiceNumber'),
+                'agency_id' => auth()->user()->person->agency_id,
+                'file_id' => $fileId,
+            ]);
 
             // Create the plan invitation
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');

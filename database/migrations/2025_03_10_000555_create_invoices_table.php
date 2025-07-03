@@ -11,11 +11,13 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('agency_id');
+            $table->unsignedBigInteger('file_id')->nullable()->unique();
             $table->decimal('total_price', 10, 2);
             $table->string('invoice_id');
             $table->timestamps();
 
             $table->foreign('agency_id')->references('id')->on('agencies')->onDelete('cascade');
+            // file_id foreign key added after files table creation
         });
     }
 

@@ -13,6 +13,7 @@ class Invoice extends Model
         'agency_id',
         'total_price',
         'invoice_id',
+        'file_id',
     ];
 
     public function agency()
@@ -22,7 +23,7 @@ class Invoice extends Model
 
     public function file()
     {
-        return $this->hasOne(File::class);
+        return $this->belongsTo(File::class);
     }
 
     public function plan()
