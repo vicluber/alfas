@@ -87,8 +87,9 @@ class PlanController extends Controller
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'role' => 'external_user',
-                'email_verified_at' => now(),
             ]);
+
+            $user->sendEmailVerificationNotification();
 
             // Mark the plan as active once the user has registered
             $plan->active = true;
