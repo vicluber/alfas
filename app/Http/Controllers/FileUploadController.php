@@ -16,6 +16,7 @@ class FileUploadController extends Controller
                 'message' => 'File uploaded successfully',
                 'stored_file_name' => $storedFileName, // Path with the hashed name
                 'original_file_name' => $originalFileName, // Original file name
+                'mime_type' => $file->getMimeType(),
             ], 200);
         }
 
