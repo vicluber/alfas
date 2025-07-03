@@ -29,12 +29,20 @@ export const useInvoiceStore = defineStore('invoice', () => {
         }
     };
 
+    const addInvoice = (invoice) => {
+        if (!Array.isArray(invoices.value)) {
+            invoices.value = [];
+        }
+        invoices.value.push(invoice);
+    };
+
     // --- Computed Getters ---
     const invoiceCount = computed(() => invoices.value.length);
 
     const selectedAgency = computed(() => selectedInvoice.value?.agency ?? null);
-    const selectedPerson = computed(() => selectedInvoice.value?.plan?.user?.person ?? null);
-    const selectedUser = computed(() => selectedInvoice.value?.plan?.user ?? null);
+    const selectedPlan = computed(() => selectedInvoice.value?.plan ?? null);
+    const selectedPerson = computed(() => selectedPlan.value?.user?.person ?? null);
+    const selectedUser = computed(() => selectedPlan.value?.user ?? null);
 
     return {
         // state
@@ -46,10 +54,12 @@ export const useInvoiceStore = defineStore('invoice', () => {
         selectInvoice,
         getInvoiceById,
         loadInvoicesForAgency,
+        addInvoice,
 
         // getters
         invoiceCount,
         selectedAgency,
+        selectedPlan,
         selectedPerson,
         selectedUser,
     };

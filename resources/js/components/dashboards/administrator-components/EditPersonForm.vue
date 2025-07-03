@@ -76,7 +76,6 @@ const formInitialValues = computed(() => {
 });
 
 const onFormSubmit = (form) => {
-  console.log('Formulario enviado:', form)
   if(!form.valid){
     return;
   }
@@ -84,14 +83,6 @@ const onFormSubmit = (form) => {
   const formValues = {};
   for (const [key, state] of Object.entries(form.states)) {
     formValues[key] = state.value;
-  }
-  console.log('Valores formulario:', formValues)
-  try{
-    // const saleResponse = api.createPlanSale(formValues);
-    console.log('Venta creada:', saleResponse);
-  }
-  catch (err){
-    console.error(err.respose?.data?.message);
   }
 }
 

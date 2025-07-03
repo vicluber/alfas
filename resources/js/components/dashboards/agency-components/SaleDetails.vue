@@ -118,9 +118,14 @@ const userStore = useUserStore();
 const sale = ref(null);
 
 const fetchInvoice = async () => {
-  await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
   const invoiceId = route.params.id;
-  const invoice = invoiceStore.getInvoiceById(invoiceId);
+  let invoice = invoiceStore.getInvoiceById(invoiceId);
+  console.log(invoiceId)
+  console.log('now?')
+  if (!invoice) {
+    await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
+    invoice = invoiceStore.getInvoiceById(invoiceId);
+  }
 
   if (!invoice) {
     toast.add({

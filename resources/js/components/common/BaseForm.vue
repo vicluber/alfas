@@ -39,7 +39,6 @@ function handleSubmit(form) {
     formValues[key] = state.value;
   }
 
-  console.log(formValues)
   emit('submit', formValues);
 }
 </script>

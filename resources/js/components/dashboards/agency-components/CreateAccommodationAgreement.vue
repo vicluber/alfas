@@ -73,7 +73,6 @@ const onFormSubmit = async (formValues) => {
   try {
     formValues.profitable = true; // This field defines the aggrement as profitable in the db. Is the only difference with the componentNonProfitableAgreement
     const response = await api.createAgreement(formValues);
-    console.log(response)
     // Show success toast
     toast.add({
       severity: 'success',
