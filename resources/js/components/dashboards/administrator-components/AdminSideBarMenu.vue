@@ -23,7 +23,7 @@
                     <h5 class="card-title">Buscar Agencia</h5>
                     <SearchBar 
                       placeholder="Buscar agencia por nombre"
-                      :optionLabel="option => `${option.invoice_id} - ${option.person.last_name} ${option.person.first_name}`"
+                      :optionLabel="option => `${option.invoice_id}`"
                       :initialData="sales"
                       :onItemSelect="onSaleSelect"
                     />

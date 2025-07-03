@@ -136,7 +136,7 @@ const fetchInvoice = async () => {
   sale.value = {
     id: invoice.id,
     invoiceNumber: invoice.invoice_id,
-    email: invoice.plan.email ?? '',
+    email: invoice.plan.user_email ?? '',
     destination: invoice.plan.city?.name || 'N/A', // fallback if not present
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),

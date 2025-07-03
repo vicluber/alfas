@@ -13,7 +13,6 @@ class InvoiceResource extends JsonResource
             'id' => $this->id,
             'invoice_id' => $this->invoice_id,
             'total_price' => $this->total_price,
-            'person' => new PersonResource($this->whenLoaded('person')),
             'agency' => new AgencyResource($this->whenLoaded('agency')),
             'plan' => new PlanResource($this->whenLoaded('plan')),
             'created_at' => $this->created_at,
