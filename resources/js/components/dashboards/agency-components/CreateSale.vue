@@ -65,7 +65,6 @@ const invoiceStore = useInvoiceStore();
 
 const onFormSubmit = async (formValues) => {
   try {
-    console.log(formValues)
     const saleResponse = await api.createPlanSale(formValues);
 
     const invoiceData = {

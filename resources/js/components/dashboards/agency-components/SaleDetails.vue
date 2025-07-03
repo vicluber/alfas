@@ -120,6 +120,8 @@ const sale = ref(null);
 const fetchInvoice = async () => {
   const invoiceId = route.params.id;
   let invoice = invoiceStore.getInvoiceById(invoiceId);
+  console.log(invoiceId)
+  console.log('now?')
   if (!invoice) {
     await invoiceStore.loadInvoicesForAgency(userStore.agencyId);
     invoice = invoiceStore.getInvoiceById(invoiceId);

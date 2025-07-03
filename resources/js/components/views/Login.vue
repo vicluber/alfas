@@ -60,7 +60,6 @@ const login = async () => {
         error.value = '';
         try {
                 const res = await api.login({ email: email.value, password: password.value });
-				console.log(res.data)
                 userStore.setUser(res.data.user);
                 await hydrateStores();
                 router.push('/');

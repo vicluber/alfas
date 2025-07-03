@@ -120,7 +120,6 @@ const fetchAgreement = async () => {
     router.push('/');
     return;
   }
-  console.log(agreementReponse)
   agreement.value = {
     id: agreementReponse.id,
     startDate: new Date(agreementReponse.start_date),
