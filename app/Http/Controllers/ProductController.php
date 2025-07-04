@@ -19,13 +19,45 @@ class ProductController extends Controller
 
     public function index()
     {
-        return ProductResource::collection($this->productRepo->getAll());
+        $user = auth()->user();
+
+        if ($user->hasRole('admin')) {
+            $products = $this->productRepo->getAll();
+        } 
+        elseif ($user->hasRole('business_user')) {
+            $businessId = $user->person->business_id;
+            if (!$businessId) {
+              return response()->json(['message' => 'No se encontro el negocio asociado al usuario.'], 403);
+            }
+            $products = $this->productRepo->getByBusiness($businessId);
+        } 
+        else {
+            return response()->json(['message' => 'Acceso no autorizado.'], 403);
+        }
+
+        return ProductResource::collection($products);
     }
 
     public function store(StoreProductRequest $request)
     {
-        $product = $this->productRepo->create($request->validated());
-        return new ProductResource($product);
+        \DB::beginTransaction();
+        try {
+            $validatedData = $request->validated();
+
+            $user = auth()->user();
+            if ($user->hasRole('business_user')) {
+              $validatedData['business_id'] = $user->person->business_id;
+            }
+
+            $product = $this->productRepo->create($validatedData);
+            \DB::commit();
+
+            return (new ProductResource($product))->response()->setStatusCode(201);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Fallo al crear el producto: ' . $e->getMessage());
+            return response()->json(['message' => 'Fallo al crear el producto.', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function show($id)
@@ -43,12 +75,5 @@ class ProductController extends Controller
     {
         $this->productRepo->delete($id);
         return response()->json(['message' => 'Product deleted successfully'], 200);
-    }
-
-    public function getByBusiness()
-    {
-        $businessId = auth()->user()->person->business_id;
-        $products = $this->productRepo->getByBusiness($businessId);
-        return ProductResource::collection($products);
     }
 }
