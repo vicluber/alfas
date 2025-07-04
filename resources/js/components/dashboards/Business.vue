@@ -61,7 +61,7 @@
             <div class="d-flex justify-content-between">
               <Button icon="pi pi-pencil" class="p-button-text p-button-sm" />
               <Button icon="pi pi-eye" class="p-button-text p-button-sm" />
-              <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" />
+              <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" :onClick="() => handleDelete(product.id)" />
               <Button label="Quick Sale" icon="pi pi-shopping-cart" class="p-button-sm" />
             </div>
           </template>
@@ -88,6 +88,12 @@ onMounted(() => {
     productStore.loadProductsForBusiness(userStore.businessId);
   }
 });
+
+const handleDelete = (productId) => {
+  console.log('Deleting product with ID:', productId);
+  productStore.deleteProduct(productId);
+}
+
 </script>
 
 <style scoped>

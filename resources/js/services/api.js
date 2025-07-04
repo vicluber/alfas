@@ -142,6 +142,10 @@ export default {
       });
     },
 
+    deleteProduct(productId) {
+        return apiClient.delete(`${BUSINESS_PREFIX}/products/${productId}`);
+    },
+
     getProductsByBusiness() {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
     },
