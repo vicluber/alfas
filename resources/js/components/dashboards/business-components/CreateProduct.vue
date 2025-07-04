@@ -21,10 +21,20 @@
       </div>
     </div>
 
-    <!-- <hr class="my-4" /> -->
+    <div class="row mt-3" v-if="uploadedFileData">
+        <div class="col-12">
+            <h6>Imagen actual</h6>
+            <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Imagen del producto">
+            <a :href="`/storage/${uploadedFileData.stored_file_name}`" class="btn btn-sm btn-info ms-2" target="_blank" rel="noopener">
+                Ver archivo
+            </a>
+        </div>
+    </div>
 
-    <!-- <h5>Imagen</h5>
-    <FileUploadField /> -->
+    <div class="row">
+      <FileUploadField name="file" @upload-success="onFileUpload"/>
+    </div>
+  
     <div class="">
       <Button type="submit" label="Enviar" class="mt-4 col-12" />
     </div>
@@ -33,32 +43,38 @@
 </template>
 
 <script setup>
+import api from '@/js/services/api';
 import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { ref, reactive } from 'vue';
-import api from '@/js/services/api';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user.js'
 import { useProductStore } from '@/js/stores/product.js'
-const toast = useToast()
-const userStore = useUserStore()
-const productStore = useProductStore()
+import { useRouter, useRoute } from 'vue-router';
 
 import {
   FileUploadField, NameProductField, DescriptionField, PriceField, DiscountPriceField
 } from '@/js/components/common/form-fields';
 
+const productStore = useProductStore()
+const userStore = useUserStore()
+const toast = useToast()
 const formValues = reactive({});
-// const toast = useToast();
+const uploadedFileData = ref(null);
+const router = useRouter();
+
+const onFileUpload = (data) => {
+  uploadedFileData.value = data;
+  console.log(uploadedFileData.value)
+};
 
 const onFormSubmit = async (form) => {
   if (!form.valid) {
     return;
   }
 
-  // the idea of keymap is matches camelCase field names with BDD field naming. 
   const keyMap = {
     nameProduct: 'name',
     priceDiscount: 'discount_price',
@@ -69,16 +85,18 @@ const onFormSubmit = async (form) => {
     formValues[newKey] = state.value;
   }
   formValues['business_id'] = userStore.businessId
+  formValues['file'] = uploadedFileData.value
 
   try {
-    const productResponse = await api.createProduct(formValues);
-    productStore.addProduct(productResponse.data)
+    await api.createProduct(formValues);
     toast.add({
       severity: 'success',
       summary: 'Success',
       detail: 'Sale created successfully!',
       life: 3000,
     });
+    router.push('/business');
+
   } catch (err) {
     // Handle duplicate email error
     toast.add({

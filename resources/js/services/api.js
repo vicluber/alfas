@@ -142,6 +142,13 @@ export default {
       });
     },
 
+    updateProduct(productId, productData){
+      console.log()
+      return getCsrfCookie().then( () => {
+        return apiClient.put(`${BUSINESS_PREFIX}/products/${productId}`, productData);
+      });
+    },
+
     deleteProduct(productId) {
         return apiClient.delete(`${BUSINESS_PREFIX}/products/${productId}`);
     },

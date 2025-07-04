@@ -37,7 +37,8 @@ class ProductController extends Controller
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
         }
 
-        return ProductResource::collection($products);
+        // Carga la relación 'file' para asegurar que se incluya en la respuesta.
+        return ProductResource::collection($products->load('file'));
     }
 
     public function store(StoreProductRequest $request)
@@ -45,16 +46,16 @@ class ProductController extends Controller
         \DB::beginTransaction();
         try {
             $validatedData = $request->validated();
-            
+
             $file = $this->fileService->createFromFileData($validatedData['file']);
-            unset($validatedData['file']);
             $validatedData['file_id'] = $file->id;
+            unset($validatedData['file']);
 
             $product = $this->productRepo->create($validatedData);
 
             \DB::commit();
 
-            return (new ProductResource($product))->response()->setStatusCode(201);
+            return (new ProductResource($product->load('file')))->response()->setStatusCode(201);
         } catch (\Exception $e) {
             \DB::rollBack();
             \Log::error('Fallo al crear el producto: ' . $e->getMessage());
@@ -64,18 +65,48 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        return new ProductResource($this->productRepo->find($id));
+        $product = $this->productRepo->find($id);
+        return new ProductResource($product->load('file'));
     }
 
     public function update(UpdateProductRequest $request, $id)
     {
-        $product = $this->productRepo->update($id, $request->validated());
-        return new ProductResource($product);
+        \DB::beginTransaction();
+        try {
+            $validatedData = $request->validated();
+            $product = $this->productRepo->find($id);
+
+            if (isset($validatedData['file'])) {
+                if ($product->file_id) {
+                    $this->fileService->delete($product->file_id);
+                }
+
+                $file = $this->fileService->createFromFileData($validatedData['file']);
+                $validatedData['file_id'] = $file->id;
+                unset($validatedData['file']);
+            }
+
+            $updatedProduct = $this->productRepo->update($id, $validatedData);
+            \DB::commit();
+            return new ProductResource($updatedProduct->load('file'));
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Fallo al actualizar el producto: ' . $e->getMessage());
+            return response()->json(['message' => 'Fallo al actualizar el producto.', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function destroy($id)
     {
-        $this->productRepo->delete($id);
-        return response()->json(['message' => 'Product deleted successfully'], 200);
+        \DB::beginTransaction();
+        try {
+            $this->productRepo->delete($id);
+            \DB::commit();
+            return response()->json(['message' => 'Product deleted successfully'], 200);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Fallo al eliminar el producto: ' . $e->getMessage());
+            return response()->json(['message' => 'Fallo al eliminar el producto.', 'error' => $e->getMessage()], 500);
+        }
     }
 }

@@ -8,17 +8,27 @@ class UpdateProductRequest extends FormRequest
 {
     public function authorize()
     {
-        return true; // Modify for authorization rules
+        return true;
     }
 
-    public function rules()
+    protected function prepareForValidation()
+    {
+        $user = auth()->user();
+        if ($user && $user->hasRole('business_user')) {
+            $this->merge([
+                'business_id' => $user->person->business_id,
+            ]);
+        }
+    }
+    
+    public function rules(): array
     {
         return [
-            'name' => 'sometimes|string|max:255',
-            'description' => 'sometimes|string',
-            'price' => 'sometimes|numeric|min:0',
-            'discount_price' => 'sometimes|numeric|min:0|lt:price',
-            'file_id' => 'sometimes|exists:files,id|unique:products,file_id'
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string',
+            'price' => 'sometimes|required|numeric|min:0',
+            'discount_price' => 'sometimes|nullable|numeric|min:0|lt:price',
+            'file' => 'sometimes|nullable|array',
         ];
     }
 }

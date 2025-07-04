@@ -8,14 +8,9 @@ class StoreProductRequest extends FormRequest
 {
     public function authorize()
     {
-        return true; // Modify for authorization rules
+        return true;
     }
 
-    /**
-     * Prepare the data for validation.
-     *
-     * @return void
-     */
     protected function prepareForValidation()
     {
         $user = auth()->user();
@@ -34,7 +29,7 @@ class StoreProductRequest extends FormRequest
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'discount_price' => 'required|numeric|min:0|lt:price',
-            'file' => 'required|array',
+            'file' => 'required|array'
         ];
     }
 }
