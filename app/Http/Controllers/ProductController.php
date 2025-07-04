@@ -7,14 +7,16 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Repositories\ProductRepository;
 use Illuminate\Http\Request;
+use App\Services\FileService;
 
 class ProductController extends Controller
 {
     protected $productRepo;
 
-    public function __construct(ProductRepository $productRepo)
+    public function __construct(ProductRepository $productRepo, FileService $fileService)
     {
         $this->productRepo = $productRepo;
+        $this->fileService = $fileService;
     }
 
     public function index()
@@ -43,13 +45,13 @@ class ProductController extends Controller
         \DB::beginTransaction();
         try {
             $validatedData = $request->validated();
-
-            $user = auth()->user();
-            if ($user->hasRole('business_user')) {
-              $validatedData['business_id'] = $user->person->business_id;
-            }
+            
+            $file = $this->fileService->createFromFileData($validatedData['file']);
+            unset($validatedData['file']);
+            $validatedData['file_id'] = $file->id;
 
             $product = $this->productRepo->create($validatedData);
+
             \DB::commit();
 
             return (new ProductResource($product))->response()->setStatusCode(201);

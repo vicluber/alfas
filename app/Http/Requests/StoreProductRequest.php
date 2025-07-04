@@ -11,6 +11,21 @@ class StoreProductRequest extends FormRequest
         return true; // Modify for authorization rules
     }
 
+    /**
+     * Prepare the data for validation.
+     *
+     * @return void
+     */
+    protected function prepareForValidation()
+    {
+        $user = auth()->user();
+        if ($user && $user->hasRole('business_user')) {
+            $this->merge([
+                'business_id' => $user->person->business_id,
+            ]);
+        }
+    }
+
     public function rules()
     {
         return [
@@ -19,7 +34,7 @@ class StoreProductRequest extends FormRequest
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'discount_price' => 'required|numeric|min:0|lt:price',
-            'file_id' => 'required|exists:files,id|unique:products,file_id'
+            'file' => 'required|array',
         ];
     }
 }
