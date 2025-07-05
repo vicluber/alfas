@@ -17,7 +17,7 @@ class PlanInvitationMail extends Mailable
     public function __construct(Plan $plan)
     {
         $this->plan = $plan;
-        $this->url = config('app.frontend_url') . '/plan-invitation?token=' . $plan->token . '&email=' . urlencode($plan->user_email);
+        $this->url = config('app.url') . '/plan-invitation?token=' . $plan->token . '&email=' . urlencode($plan->user_email);
     }
 
     public function build()
