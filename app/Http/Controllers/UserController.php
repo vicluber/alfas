@@ -78,11 +78,11 @@ class UserController extends Controller
         }
 
         if ($user->hasVerifiedEmail()) {
-            return redirect(config('app.frontend_url') . '/login?verified=1');
+            return redirect(config('app.url') . '/login?verified=1');
         }
         if(!$user->isNew){
             $user->markEmailAsVerified();
-            return redirect(config('app.frontend_url') . '/login?verified=1');
+            return redirect(config('app.url') . '/login?verified=1');
         }
 
         $user->markEmailAsVerified();
@@ -99,7 +99,7 @@ class UserController extends Controller
             ]
         );
 
-        return redirect(config('app.frontend_url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
+        return redirect(config('app.url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
     }
 
     public function resetPassword(Request $request)
