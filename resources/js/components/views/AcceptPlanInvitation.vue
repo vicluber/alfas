@@ -70,10 +70,10 @@ const onFormSubmit = async (formValues) => {
     toast.add({
       severity: 'success',
       summary: 'Éxito',
-      detail: 'Plan activado. Redirigiendo...',
+      detail: 'Plan activado. Te enviamos un correo de confirmación.',
       life: 3000,
     })
-    setTimeout(() => router.push('/login'), 1500)
+    setTimeout(() => router.push({ path: '/login', query: { confirmation: '1' } }), 1500)
   } catch (err) {
     toast.add({
       severity: 'error',
