@@ -155,7 +155,7 @@ class AgencyController extends Controller
             // Create user account for the person
             $user = $this->userRepository->create([
                 'email' => $request->input('email'),
-                'username' => $request->input('firstName') . $request->input('lastName'),
+                'username' => $request->input('email'),
                 'role' => 'host_user',
                 'password' => bcrypt('default_password'),
                 'person_id' => $person->id,

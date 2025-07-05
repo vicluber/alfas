@@ -8,7 +8,6 @@
 
         <div>
           <BaseForm @submit="onFormSubmit" autocomplete="off">
-            <TextField name='username' label="Usuario" />
             <EmailField className="col-12"/>
             <div class="row">
               <PasswordField className="col-6"/>
@@ -36,9 +35,8 @@ import BaseForm from '../common/BaseForm.vue';
 import { Button } from 'primevue';
 
 import {
-  Location, PasswordField,  FirstNameField, 
+  Location, PasswordField,  FirstNameField,
   LastNameField, EmailField, TaxNumberField,
-  TextField,
 } from '@/js/components/common/form-fields';
 
 import logo from '@/assets/logo.png';
@@ -49,7 +47,6 @@ const router = useRouter();
 const onFormSubmit = async (formValues) => {
   try {
     const requestValues = {
-      username: formValues.username,
       email: formValues.email,
       password: formValues.password,
       first_name: formValues.firstName,

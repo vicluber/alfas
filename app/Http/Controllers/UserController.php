@@ -23,7 +23,6 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'username' => 'required|string',
             'email' => 'required|email|unique:users',
             'password' => 'required|string|confirmed',
             'role' => 'required|string',
@@ -32,6 +31,7 @@ class UserController extends Controller
         ]);
 
         $data['password'] = bcrypt($data['password']);
+        $data['username'] = $data['email'];
 
         $user = User::create($data);
 
@@ -41,7 +41,6 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $data = $request->validate([
-            'username' => 'sometimes|string',
             'email' => 'sometimes|email|unique:users,email,' . $user->id,
             'password' => 'sometimes|string|confirmed',
             'role' => 'sometimes|string',
@@ -50,6 +49,10 @@ class UserController extends Controller
 
         if (isset($data['password'])) {
             $data['password'] = bcrypt($data['password']);
+        }
+
+        if (isset($data['email'])) {
+            $data['username'] = $data['email'];
         }
 
         $user->update($data);

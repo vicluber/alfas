@@ -7,7 +7,6 @@
       </div>
       <div>
         <BaseForm @submit="onFormSubmit" autocomplete="off" :initial-values="{ email }">
-          <TextField name="username" label="Usuario" />
           <EmailField className="col-12" disabled />
           <div class="row">
             <PasswordField className="col-6" />
@@ -34,7 +33,6 @@ import BaseForm from '../common/BaseForm.vue'
 import { Button } from 'primevue'
 
 import {
-  TextField,
   EmailField,
   PasswordField,
   FirstNameField,
@@ -58,7 +56,6 @@ const onFormSubmit = async (formValues) => {
     await api.acceptPlanInvitation({
       token,
       email,
-      username: formValues.username,
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
