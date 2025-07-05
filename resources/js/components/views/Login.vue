@@ -1,11 +1,17 @@
 <template>
 	<div class="h-100" v-if="!userStore.isLoggedIn">
-		<div class="d-flex justify-content-center align-items-center h-100">
+		<div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
 			<div>
-				<div class="text-center pb-5">
-					<img :src="logo" alt="Logo" :class="['logo']" />
-				</div>
-				<!-- Login Form -->
+                                <div class="text-center pb-3">
+                                        <img :src="logo" alt="Logo" :class="['logo']" />
+                                </div>
+                                <div v-if="emailVerified" class="alert alert-success text-center">
+                                        ¡Correo verificado exitosamente! Ahora puedes iniciar sesión.
+                                </div>
+                                <div v-if="confirmationSent" class="alert alert-info text-center">
+                                        Te enviamos un correo de confirmación. Revisa tu bandeja de entrada.
+                                </div>
+                                <!-- Login Form -->
 				<div>
 					<div class="container">
 						<div class="row justify-content-center">
@@ -42,8 +48,8 @@
 
 
 <script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import InputText from 'primevue/inputtext';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
@@ -54,6 +60,9 @@ const password = ref('');
 const error = ref('');
 
 const router = useRouter();
+const route = useRoute();
+const emailVerified = computed(() => route.query.verified === '1');
+const confirmationSent = computed(() => route.query.confirmation === '1');
 const userStore = useUserStore();
 
 const login = async () => {
