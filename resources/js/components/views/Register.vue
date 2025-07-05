@@ -1,6 +1,6 @@
 <template>
 
-    <div class="d-flex justify-content-center align-items-center h-100">
+    <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
       <div>
         <div class="text-center py-5">
           <img :src="logo" alt="Logo" class="logo"/>

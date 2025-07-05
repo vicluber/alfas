@@ -1,5 +1,5 @@
 <template>
-<div class="d-flex justify-content-center align-items-center h-100">
+<div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
     <div>
     <form @submit.prevent="onSave">
       <FirstNameField name="first_name" label="First Name" :initialValue="firstName" />
