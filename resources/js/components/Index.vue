@@ -1,6 +1,6 @@
 <template>
     <div class="index-container h-100" v-if="!userStore.isLoggedIn">
-        <div class="d-flex justify-content-center align-items-center h-100">
+        <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
             <div class="w-75">
                 <div class="text-center pb-5">
                     <img :src="logo" alt="Logo" :class="['logo']" />

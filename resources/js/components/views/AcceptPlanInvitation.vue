@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex justify-content-center align-items-center h-100">
+  <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
     <div class="container col-8">
       <h2 class="mb-4">Aceptar Invitación</h2>
       <form @submit.prevent="submit">

@@ -4,8 +4,8 @@
       <ProgressSpinner />
     </div>
     <TopNavbar v-if="userStore.isLoggedIn" />
-    <div class="app-sections d-flex flex-column h-100 align-items-center justify-content-center">
-      <div :class="userStore.role ? `h-100 w-100` : ''">
+    <div class="app-sections d-flex flex-column align-items-center justify-content-center">
+      <div :class="userStore.role ? `w-100` : ''">
           <div class="router-container">
             <router-view v-slot="{ Component }">
               <transition :name="transitionName" mode="out-in">
