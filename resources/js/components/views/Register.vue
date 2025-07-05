@@ -29,6 +29,7 @@
 <script setup>
 
 import { useToast } from 'primevue/usetoast';
+import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 
 import BaseForm from '../common/BaseForm.vue';
@@ -43,6 +44,7 @@ import {
 import logo from '@/assets/logo.png';
 
 const toast = useToast();
+const router = useRouter();
 
 const onFormSubmit = async (formValues) => {
   try {
@@ -64,9 +66,10 @@ const onFormSubmit = async (formValues) => {
     toast.add({
       severity: 'success',
       summary: 'Éxito',
-      detail: 'Usuario creado exitosamente! Redirigiendo...',
+      detail: 'Te enviamos un correo de confirmación.',
       life: 3000,
     });
+    setTimeout(() => router.push({ path: '/login', query: { confirmation: '1' } }), 1500);
   }
   catch (err) {
     console.log(err)
