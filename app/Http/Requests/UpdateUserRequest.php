@@ -23,7 +23,7 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'person_id' => 'required|exists:people,id|unique:users,person_id',
-            'username' => 'required|string|unique:users,username|max:50',
+            'username' => 'sometimes|nullable|string|unique:users,username|max:50',
             'email' => 'required|email|unique:users,email|max:255',
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,tourist,agency_user,host_user,business_user',

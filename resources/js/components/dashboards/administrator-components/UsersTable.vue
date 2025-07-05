@@ -42,7 +42,6 @@
 
     <Dialog v-model:visible="visibleDetails" header="Detalles Usuario" :draggable="false" :modal="true" :style="{ width: '30rem' }">
       <p><strong>ID:</strong> {{ selectedUser?.id }}</p>
-      <p><strong>Usuario:</strong> {{ selectedUser?.username }}</p>
       <p><strong>Email:</strong> {{ selectedUser?.email }}</p>
       <p><strong>Rol:</strong> {{ getRoleLabel(selectedUser?.role) }}</p>
       <p><strong>Persona:</strong> {{ selectedUser?.person?.last_name }} {{ selectedUser?.person?.first_name }}</p>
@@ -51,9 +50,6 @@
     <div class="container-fluid mt-5">
       <h5 class="mb-3">Crear nuevo usuario</h5>
       <BaseForm @submit="onFormSubmit" autocomplete="off">
-        <div class="row">
-          <TextField name="username" label="Nombre de Usuario" className="col-12" />
-        </div>
         <div class="row">
           <EmailField name="email" label="Email" className="col-12" />
         </div>
@@ -170,7 +166,6 @@ const rowClass = (data) => {
 
 const onFormSubmit = async (values) => {
   const payload = {
-    username: values.username,
     email: values.email,
     password: values.password,
     password_confirmation: values.password_confirmation,

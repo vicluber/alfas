@@ -21,7 +21,7 @@ class AdminUserSeeder extends Seeder
         // Step 2: Create the Admin User linked to the Admin Person
         User::create([
             'person_id' => $adminPerson->id,
-            'username' => 'administrator',
+            'username' => 'admin@alfas.com.ar',
             'email' => 'admin@alfas.com.ar',
             'password' => Hash::make('c9XfeWal4W47"SHo%UU3ir%D$'),
             'email_verified_at' => '2025-03-27 19:10:52',

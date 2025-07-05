@@ -14,6 +14,10 @@ class UserRepository
      */
     public function create(array $data): User
     {
+        if (!isset($data['username']) && isset($data['email'])) {
+            $data['username'] = $data['email'];
+        }
+
         return User::create($data);
     }
 

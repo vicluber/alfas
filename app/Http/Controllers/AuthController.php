@@ -25,7 +25,7 @@ class AuthController extends Controller
 
             $user = User::create([
                 'person_id' => $person->id,
-                'username' => $request->username,
+                'username' => $request->email,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'role' => $request->role ?? 'external_user',

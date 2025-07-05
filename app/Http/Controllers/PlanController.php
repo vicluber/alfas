@@ -58,7 +58,6 @@ class PlanController extends Controller
         $data = $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
-            'username' => 'required|string',
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'password' => 'required|confirmed',
@@ -83,7 +82,7 @@ class PlanController extends Controller
 
             $user = User::create([
                 'person_id' => $person->id,
-                'username' => $data['username'],
+                'username' => $data['email'],
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'role' => 'external_user',
