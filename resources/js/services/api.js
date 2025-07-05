@@ -138,8 +138,19 @@ export default {
 
     createProduct(productData){
       return getCsrfCookie().then( () => {
-        return apiClient.post(`${BUSINESS_PREFIX}/createProduct`, productData);
+        return apiClient.post(`${BUSINESS_PREFIX}/products`, productData);
       });
+    },
+
+    updateProduct(productId, productData){
+      console.log()
+      return getCsrfCookie().then( () => {
+        return apiClient.put(`${BUSINESS_PREFIX}/products/${productId}`, productData);
+      });
+    },
+
+    deleteProduct(productId) {
+        return apiClient.delete(`${BUSINESS_PREFIX}/products/${productId}`);
     },
 
     getProductsByBusiness() {

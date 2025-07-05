@@ -51,4 +51,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsTo(Person::class);
     }
+
+    public function hasRole(string $role): bool
+    {
+      return $this->role == $role;
+    }
 }

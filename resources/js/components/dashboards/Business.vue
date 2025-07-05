@@ -42,7 +42,8 @@
       <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
         <Card class="product-card h-100">
           <template #header>
-            <img src="https://via.placeholder.com/300x200" :alt="product.name" class="product-image" />
+            <img :src="`/storage/${product.file.file_path}`" :alt="product.name" class="product-image" />
+
           </template>
           
           <template #title>
@@ -59,10 +60,10 @@
           
           <template #footer>
             <div class="d-flex justify-content-between">
-              <Button icon="pi pi-pencil" class="p-button-text p-button-sm" />
-              <Button icon="pi pi-eye" class="p-button-text p-button-sm" />
-              <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" />
-              <Button label="Quick Sale" icon="pi pi-shopping-cart" class="p-button-sm" />
+              <Button icon="pi pi-pencil" class="p-button-text p-button-sm" :onClick="() => handleEdit(product.id)" />
+              <!-- <Button icon="pi pi-eye" class="p-button-text p-button-sm" /> -->
+              <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" :onClick="() => handleDelete(product.id)" />
+              <!-- <Button label="Quick Sale" icon="pi pi-shopping-cart" class="p-button-sm" /> -->
             </div>
           </template>
         </Card>
@@ -77,17 +78,32 @@ import { Button, Card } from 'primevue';
 import { onMounted, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
+import { useRouter, useRoute } from 'vue-router';
 
 const productStore = useProductStore();
 const userStore = useUserStore();
 
 const products = computed(() => productStore.products);
+const router = useRouter();
+
 
 onMounted(() => {
   if (userStore.businessId) {
     productStore.loadProductsForBusiness(userStore.businessId);
+    console.log('Products:', products.value)
   }
 });
+
+const handleDelete = (productId) => {
+  console.log('Deleting product with ID:', productId);
+  productStore.deleteProduct(productId);
+}
+
+const handleEdit = (productId) => {
+  console.log('Redirect to edit product with ID:', productId);
+  router.push({ name: 'edit-product-business', params: { id: productId } });
+}
+
 </script>
 
 <style scoped>

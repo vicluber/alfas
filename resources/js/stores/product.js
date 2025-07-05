@@ -9,6 +9,15 @@ export const useProductStore = defineStore('product', () => {
     products.value = data.data;
   };
 
+  const deleteProduct = async (productId) => {
+    try {
+      await api.deleteProduct(productId);
+      products.value = products.value.filter(product => product.id !== productId);
+    } catch (err) {
+      console.error('Failed to delete product', err);
+    }
+  };
+
   const loadProductsForBusiness = async (businessId) => {
     try {
       const res = await api.getProductsByBusiness(businessId);
@@ -32,6 +41,7 @@ export const useProductStore = defineStore('product', () => {
 
   return {
     products,
+    deleteProduct,
     setProducts,
     loadProductsForBusiness,
     addProduct,

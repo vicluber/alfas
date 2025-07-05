@@ -1,5 +1,5 @@
 <template>
-  <FormInputField name="nameProduct" label="Nombre" initialValue="" :className="className">
+  <FormInputField name="nameProduct" label="Nombre" :className="className">
     <template #input="{ field }">
       <InputText v-bind="field" inputId="nameProduct" class="w-100" />
     </template>

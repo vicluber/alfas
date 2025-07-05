@@ -23,6 +23,7 @@ import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import AgreementDetails from '@/js/components/dashboards/agency-components/AgreementDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
+import EditProduct from '@/js/components/dashboards/business-components/EditProduct.vue'
 import UserSettings from '@/js/components/views/UserSettings.vue'
 import { useUserStore } from '@/js/stores/user'
 
@@ -113,6 +114,12 @@ const routes = [
     path: '/business/create-product',
     meta: { requiresAuth: true, roles: ['business_user'] },
     component: CreateProduct
+  },
+  {
+    path: '/business/edit-product/:id',
+    meta: { requiresAuth: true, roles: ['business_user'] },
+    name: 'edit-product-business',
+    component: EditProduct
   },
 
   // Add the user settings route here - accessible to all authenticated users
