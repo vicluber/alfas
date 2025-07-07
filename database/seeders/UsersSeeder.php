@@ -26,6 +26,9 @@ class UsersSeeder extends Seeder
             ['email' => 'jlopez@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[10]->id, 'role' => 'host_user'],
             ['email' => 'rlee@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[11]->id, 'role' => 'host_user'],
             ['email' => 'kwhite@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[12]->id, 'role' => 'host_user'],
+            // additional tourist users for testing plan expirations
+            ['email' => 'tjackson@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[13]->id, 'role' => 'tourist'],
+            ['email' => 'wtorres@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[14]->id, 'role' => 'tourist'],
         ];
 
         foreach ($users as $user) {
