@@ -13,6 +13,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
+
+        // Downgrade tourist users whose plans have expired every day at midnight
+        $schedule->command('plans:expire')->dailyAt('00:00');
     }
 
     /**
