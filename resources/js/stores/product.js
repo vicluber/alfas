@@ -27,6 +27,15 @@ export const useProductStore = defineStore('product', () => {
     }
   };
 
+  const loadProductsForCity = async () => {
+    try {
+      const res = await api.getTouristProducts();
+      products.value = res.data.data;
+    } catch (err) {
+      console.error('Failed to load products for city', err);
+    }
+  };
+
   const addProduct = (product) => {
     if (!Array.isArray(products.value)) {
       products.value = [];
@@ -44,6 +53,7 @@ export const useProductStore = defineStore('product', () => {
     deleteProduct,
     setProducts,
     loadProductsForBusiness,
+    loadProductsForCity,
     addProduct,
     getProductById,
   };
