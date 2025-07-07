@@ -42,6 +42,7 @@ const ADMIN_PREFIX = '/admin';
 const AGENCY_PREFIX = '/agency';
 const BUSINESS_PREFIX = '/business';
 const HOST_PREFIX = '/host';
+const TOURIST_PREFIX = '/tourist';
 
 export default {
     // Auth
@@ -155,6 +156,10 @@ export default {
 
     getProductsByBusiness() {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
+    },
+
+    getTouristProducts() {
+        return apiClient.get(`${TOURIST_PREFIX}/products`);
     },
 
     createAgreement(agreementData) {

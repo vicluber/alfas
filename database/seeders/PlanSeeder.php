@@ -19,6 +19,7 @@ class PlanSeeder extends Seeder
                 'active' => true,
                 'starting_date' => '2025-01-01',
                 'ending_date' => '2025-06-01',
+                'city_id' => 1,
             ],
             // Accepted plan for a tourist that is still valid
             [
@@ -28,6 +29,7 @@ class PlanSeeder extends Seeder
                 'active' => true,
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
+                'city_id' => 1,
             ],
             // Plans that haven't been accepted yet
             [

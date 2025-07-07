@@ -109,4 +109,27 @@ class ProductController extends Controller
             return response()->json(['message' => 'Fallo al eliminar el producto.', 'error' => $e->getMessage()], 500);
         }
     }
+
+    public function productsForTourist()
+    {
+        $user = auth()->user();
+
+        if (! $user->hasRole('tourist')) {
+            return response()->json(['message' => 'Acceso no autorizado.'], 403);
+        }
+
+        $plan = \App\Models\Plan::where('user_email', $user->email)
+            ->where('active', true)
+            ->whereDate('starting_date', '<=', now())
+            ->whereDate('ending_date', '>=', now())
+            ->first();
+
+        if (! $plan) {
+            return response()->json(['message' => 'Plan activo no encontrado.'], 404);
+        }
+
+        $products = $this->productRepo->getByCity($plan->city_id);
+
+        return ProductResource::collection($products->load('file'));
+    }
 }

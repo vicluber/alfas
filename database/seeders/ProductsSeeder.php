@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\Product;
 use App\Models\Business;
+use App\Models\File;
 
 class ProductsSeeder extends Seeder
 {
@@ -51,6 +52,13 @@ class ProductsSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
+            $file = File::create([
+                'file_path' => 'logo.png',
+                'file_name' => 'logo.png',
+                'mime_type' => 'image/png',
+            ]);
+
+            $product['file_id'] = $file->id;
             Product::create($product);
         }
     }

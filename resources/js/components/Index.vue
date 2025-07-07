@@ -46,6 +46,8 @@ onMounted(() => {
         router.push('/host')
     } else if (userStore.role === roles.business_user.value) {
         router.push('/business')
+    } else if (userStore.role === roles.tourist.value) {
+        router.push('/tourist')
     }
 })
 </script>

@@ -9,6 +9,7 @@ import HostDashboard from '@/js/components/dashboards/Host.vue'
 import CheckAgreementStatus from '@/js/components/dashboards/host-components/CheckAgreementStatus.vue'
 import CreatePlanInvitation from '@/js/components/dashboards/host-components/CreatePlanInvitation.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
+import TouristDashboard from '@/js/components/dashboards/Tourist.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
@@ -120,6 +121,11 @@ const routes = [
     meta: { requiresAuth: true, roles: ['business_user'] },
     name: 'edit-product-business',
     component: EditProduct
+  },
+  {
+    path: '/tourist',
+    component: TouristDashboard,
+    meta: { requiresAuth: true, roles: ['tourist'] },
   },
 
   // Add the user settings route here - accessible to all authenticated users

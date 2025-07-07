@@ -37,4 +37,11 @@ class ProductRepository
     {
         return Product::where('business_id', $businessId)->get();
     }
+
+    public function getByCity($cityId)
+    {
+        return Product::whereHas('business', function ($query) use ($cityId) {
+            $query->where('city_id', $cityId);
+        })->get();
+    }
 }
