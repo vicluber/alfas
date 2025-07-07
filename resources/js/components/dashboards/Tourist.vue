@@ -1,9 +1,11 @@
 <template>
+  <div class="col-12 mb-3 text-center d-flex flex-row">
+        <div class="w-50 bg-primary text-white h3">Plan</div>
+        <div class="w-50 bg-secondary text-white h3">Global</div>
+      </div>
   <div class="p-3 component-main">
     <div class="row">
-      <div class="col-12 mb-3 text-center">
-        <h3>Available Products</h3>
-      </div>
+      
       <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
         <Card class="product-card h-100">
           <template #header>
