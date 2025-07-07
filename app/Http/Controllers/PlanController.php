@@ -85,7 +85,7 @@ class PlanController extends Controller
                 'username' => $data['email'],
                 'email' => $data['email'],
                 'password' => $data['password'],
-                'role' => 'external_user',
+                'role' => 'tourist',
             ]);
 
             $user->sendEmailVerificationNotification();
