@@ -4,7 +4,7 @@
       <input type="file" ref="fileInput" @change="onFileSelected" accept="image/*" class="form-control" />
     </div>
     <div class="col-4">
-      <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Upload</button>
+      <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Subir</button>
     </div>
   </div>
 </template>
@@ -34,8 +34,8 @@ const uploadFile = async () => {
   if (!selectedFile.value) {
     toast.add({
       severity: 'warn',
-      summary: 'Warning',
-      detail: 'Please select a file first.',
+      summary: 'Advertencia',
+      detail: 'Por favor selecciona un archivo primero.',
       life: 3000,
     });
     return;
@@ -51,8 +51,8 @@ const uploadFile = async () => {
 
     toast.add({
       severity: 'success',
-      summary: 'Success',
-      detail: 'File uploaded successfully!',
+      summary: 'Éxito',
+      detail: '¡Archivo subido exitosamente!',
       life: 3000,
     });
 
@@ -68,7 +68,7 @@ const uploadFile = async () => {
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'File upload failed.',
+      detail: 'Error al subir el archivo.',
       life: 3000,
     });
   }

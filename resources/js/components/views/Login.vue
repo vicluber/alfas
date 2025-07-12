@@ -21,14 +21,14 @@
 
 									<div class="form-floating mb-3">
 										<InputText v-model="email" type="email" class="form-control bg-white"
-											id="floatingInput" placeholder="name@example.com" />
-										<label for="floatingInput">Email address</label>
+                                                                               id="floatingInput" placeholder="nombre@example.com" />
+                                                                               <label for="floatingInput">Correo electrónico</label>
 									</div>
 
 									<div class="form-floating mb-3">
 										<InputText v-model="password" type="password" class="form-control bg-white"
-											id="floatingPassword" placeholder="Password" />
-										<label for="floatingPassword">Password</label>
+                                                                               id="floatingPassword" placeholder="Contraseña" />
+                                                                               <label for="floatingPassword">Contraseña</label>
 									</div>
 									<button class="w-100 btn btn-lg btn-primary fw-bolder"
 										type="submit">Ingresar</button>
@@ -73,15 +73,15 @@ const login = async () => {
                 await hydrateStores();
                 router.push('/');
         } catch (err) {
-                error.value = err.response?.data?.message || 'Login failed';
+                error.value = err.response?.data?.message || 'Error al iniciar sesión';
         }
 };
 const register = () => {
 	error.value = '';
-	if (password.value !== confirmPassword.value) {
-		error.value = 'Passwords do not match';
-		return;
-	}
+        if (password.value !== confirmPassword.value) {
+                error.value = 'Las contraseñas no coinciden';
+                return;
+        }
 };
 </script>
 

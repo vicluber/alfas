@@ -91,8 +91,8 @@ const onFormSubmit = async (form) => {
     await api.createProduct(formValues);
     toast.add({
       severity: 'success',
-      summary: 'Success',
-      detail: 'Sale created successfully!',
+      summary: 'Éxito',
+      detail: '¡Producto creado exitosamente!',
       life: 3000,
     });
     router.push('/business');
@@ -102,7 +102,7 @@ const onFormSubmit = async (form) => {
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Failed to create product. Please try again.',
+      detail: 'Error al crear el producto. Por favor, intenta de nuevo.',
       life: 3000,
     });
   }
