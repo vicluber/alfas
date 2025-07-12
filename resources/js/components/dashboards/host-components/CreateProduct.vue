@@ -176,10 +176,10 @@
                 />
               </div>
               <div class="col-4">
-                <Button 
-                  label="Upload" 
-                  @click="upload" 
-                  severity="secondary" 
+                <Button
+                  label="Subir"
+                  @click="upload"
+                  severity="secondary"
                 />
               </div>
             </div>
@@ -208,7 +208,7 @@ import { PostalCodeField } from '@/js/components/common/form-fields';
   };
   
   const onUpload = () => {
-    toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
+    toast.add({ severity: 'info', summary: 'Éxito', detail: 'Archivo subido', life: 3000 });
   };
   const onFormSubmit = (form) => {
     console.log('Formulario enviado:', form)

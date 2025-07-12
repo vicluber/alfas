@@ -1,16 +1,16 @@
 <template>
     <div class="container mt-5">
-        <h1>Set Your Password</h1>
+        <h1>Establecer Contraseña</h1>
         <form @submit.prevent="setPassword">
             <div class="form-group">
-                <label for="password">New Password</label>
+                <label for="password">Nueva Contraseña</label>
                 <input type="password" v-model="password" class="form-control" required />
             </div>
             <div class="form-group">
-                <label for="password_confirmation">Confirm Password</label>
+                <label for="password_confirmation">Confirmar Contraseña</label>
                 <input type="password" v-model="password_confirmation" class="form-control" required />
             </div>
-            <button type="submit" class="btn btn-primary">Set Password</button>
+            <button type="submit" class="btn btn-primary">Establecer Contraseña</button>
         </form>
     </div>
 </template>
@@ -34,10 +34,10 @@ const setPassword = async () => {
             password: password.value,
             password_confirmation: password_confirmation.value,
         });
-        alert('Password set successfully! You can now log in.');
+        alert('¡Contraseña establecida con éxito! Ahora puedes iniciar sesión.');
         router.push('/login');
     } catch (error) {
-        alert('Failed to set password. Please try again.');
+        alert('No se pudo establecer la contraseña. Por favor, intenta de nuevo.');
     }
 };
 </script>

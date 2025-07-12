@@ -2,20 +2,20 @@
 <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
     <div>
     <form @submit.prevent="onSave">
-      <FirstNameField name="first_name" label="First Name" :initialValue="firstName" />
-      <EmailField name="email" label="Email" :initialValue="user.email" />
+      <FirstNameField name="first_name" label="Nombre" :initialValue="firstName" />
+      <EmailField name="email" label="Correo electrónico" :initialValue="user.email" />
     </form>
 
 
     <!-- New password input -->
-    <FormInputField name="newPassword" label="New Password" initialValue="" :className="className">
+    <FormInputField name="newPassword" label="Nueva Contraseña" initialValue="" :className="className">
       <template #input="{ field }">
         <InputText v-bind="field" inputId="newPassword" type="password" class="w-100" />
       </template>
     </FormInputField>
 
     <!-- Confirm password input -->
-    <FormInputField name="confirmPassword" label="Confirm Password" initialValue="" :className="className">
+    <FormInputField name="confirmPassword" label="Confirmar Contraseña" initialValue="" :className="className">
       <template #input="{ field }">
         <InputText v-bind="field" inputId="confirmPassword" type="password" class="w-100" />
       </template>

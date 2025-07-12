@@ -82,7 +82,7 @@ const reloadTableData = () => {
 
         <template #footer>
           <div class="flex justify-start">
-            <Button icon="pi pi-refresh" label="Reload" severity="warn" @click="reloadTableData" />
+            <Button icon="pi pi-refresh" label="Recargar" severity="warn" @click="reloadTableData" />
           </div>
         </template>
       </TreeTable>

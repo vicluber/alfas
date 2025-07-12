@@ -5,7 +5,7 @@
       <div class="col-12">
         <div class="text-center">
           <router-link to="/business/create-product" custom v-slot="{ navigate }">
-            <Button label="Create Product" severity="secondary" @click="navigate" icon="pi pi-plus"
+            <Button label="Crear Producto" severity="secondary" @click="navigate" icon="pi pi-plus"
               class="p-button-primary" />
           </router-link>
         </div>
@@ -17,19 +17,19 @@
       <div class="col-md-6 mb-2 mb-md-0">
         <span class="p-input-icon-left w-100">
           <i class="pi pi-search" />
-          <InputText placeholder="Search products" class="w-100" />
+          <InputText placeholder="Buscar productos" class="w-100" />
         </span>
       </div>
       <div class="col-md-6">
         <div class="d-flex gap-2">
-          <Dropdown 
-            placeholder="Status" 
-            :options="['All', 'Active', 'Out of Stock', 'On Sale']"
+          <Dropdown
+            placeholder="Estado"
+            :options="['Todos', 'Activo', 'Sin stock', 'En oferta']"
             class="flex-grow-1"
           />
-          <Dropdown 
-            placeholder="Sort by" 
-            :options="['Newest', 'Price: Low to High', 'Price: High to Low', 'Best Selling']"
+          <Dropdown
+            placeholder="Ordenar por"
+            :options="['Más nuevo', 'Precio: menor a mayor', 'Precio: mayor a menor', 'Más vendido']"
             class="flex-grow-1"
           />
         </div>

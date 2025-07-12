@@ -10,18 +10,18 @@
                     <div class="container">
                         <div class="row justify-content-center">
                             <div class="col-9">
-                                <h1 v-if="username">Welcome, {{ username }}!</h1>
-                                <p>You can now log in with your account. But first you need a password for it.</p>
+                                <h1 v-if="username">¡Bienvenido/a, {{ username }}!</h1>
+                                <p>Ahora puedes iniciar sesión con tu cuenta, pero primero necesitas establecer una contraseña.</p>
                                 <form @submit.prevent="setPassword">
                                     <div class="form-group">
-                                        <label for="password">New Password</label>
+                                        <label for="password">Nueva Contraseña</label>
                                         <input type="password" v-model="password" class="form-control" required />
                                     </div>
                                     <div class="form-group">
-                                        <label for="password_confirmation">Confirm Password</label>
+                                        <label for="password_confirmation">Confirmar Contraseña</label>
                                         <input type="password" v-model="password_confirmation" class="form-control" required />
                                     </div>
-                                    <button type="submit" class="btn btn-primary">Set Password</button>
+                                    <button type="submit" class="btn btn-primary">Establecer Contraseña</button>
                                 </form>
                             </div>
                         </div>
@@ -56,10 +56,10 @@ const setPassword = async () => {
             password: password.value,
             password_confirmation: password_confirmation.value,
         });
-        alert('Password set successfully! You can now log in.');
+        alert('¡Contraseña establecida con éxito! Ahora puedes iniciar sesión.');
         router.push('/login');
     } catch (error) {
-        alert('Failed to set password. Please try again.');
+        alert('No se pudo establecer la contraseña. Por favor, intenta de nuevo.');
     }
 };
 </script>

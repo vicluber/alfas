@@ -81,8 +81,8 @@ const onFormSubmit = async (formValues) => {
     // Show success toast
     toast.add({
       severity: 'success',
-      summary: 'Success',
-      detail: 'Convenio creado satisfactoriamente!',
+      summary: 'Éxito',
+      detail: '¡Convenio creado satisfactoriamente!',
       life: 3000,
     });
   } catch (err) {
@@ -91,7 +91,7 @@ const onFormSubmit = async (formValues) => {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'The email already exists in the database.',
+        detail: 'El correo electrónico ya existe en la base de datos.',
         life: 3000,
       });
     } else {
@@ -99,7 +99,7 @@ const onFormSubmit = async (formValues) => {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Failed to create sale. Please try again.',
+        detail: 'Error al crear la venta. Por favor, intenta de nuevo.',
         life: 3000,
       });
     }
