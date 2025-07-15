@@ -14,6 +14,10 @@ class City extends Model
         'nomenclature'
     ];
 
+    protected $casts = [
+        'alfa_zone' => 'boolean',
+    ];
+
     public function plans()
     {
         return $this->hasMany(Plan::class);

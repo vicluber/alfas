@@ -20,7 +20,7 @@ class UpdateCityRequest extends FormRequest
             'name' => 'required|unique:cities,name,' . $cityId . '|max:255',
             'state_id' => 'sometimes|required|exists:states,id',
             'postal_code' => 'sometimes|required|integer',
-            'alfa_zone' => 'sometimes|string|max:50',
+            'alfa_zone' => 'sometimes|boolean',
             'nomenclature' => 'sometimes|integer'
         ];
     }
