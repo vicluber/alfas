@@ -69039,7 +69039,7 @@ class CitySeeder extends Seeder {
                 'id' => 11502,
                 'state_id' => 12,
                 'name' => 'MERLO',
-                'postal_code' => 5881
+                'postal_code' => 5881,
             ],
             [
                 'id' => 11503,
@@ -75530,7 +75530,8 @@ class CitySeeder extends Seeder {
                 'id' => 12583,
                 'state_id' => 2,
                 'name' => 'MERLO',
-                'postal_code' => 1722
+                'postal_code' => 1722,
+                'alfa_zone' => 1
             ],
             [
                 'id' => 12584,
