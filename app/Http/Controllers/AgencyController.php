@@ -12,6 +12,8 @@ use App\Mail\AlfasPlanNotification;
 use App\Mail\PlanInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use App\Http\Resources\InvoiceResource;
+use App\Http\Resources\PlanResource;
 
 class AgencyController extends Controller
 {
@@ -108,13 +110,14 @@ class AgencyController extends Controller
 
             \DB::commit();
 
-            $invoice->load('file');
+            $invoice->load(['file', 'plan.city']);
+            $plan->load('city');
 
             return response()->json([
                 'sale_id' => $invoice->id,
                 'message' => 'Sale created successfully.',
-                'invoice' => $invoice,
-                'plan' => $plan,
+                'invoice' => new InvoiceResource($invoice),
+                'plan' => new PlanResource($plan),
             ], 201);
         } catch (\Exception $e) {
             \DB::rollBack();
