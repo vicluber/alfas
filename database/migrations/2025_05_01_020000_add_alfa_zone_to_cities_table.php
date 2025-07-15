@@ -8,13 +8,14 @@ return new class extends Migration {
     {
         Schema::table('cities', function (Blueprint $table) {
             $table->string('alfa_zone')->nullable();
+            $table->integer('nomenclature')->default(1);
         });
     }
 
     public function down(): void
     {
         Schema::table('cities', function (Blueprint $table) {
-            $table->dropColumn('alfa_zone');
+            $table->dropColumn(['alfa_zone', 'nomenclature']);
         });
     }
 };
