@@ -4,3 +4,4 @@ node_modules
 vendor
 /public
 alfas.code-workspace
+.phpunit.result.cache
