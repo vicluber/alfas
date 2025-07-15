@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Plan;
 
 class File extends Model
 {
@@ -11,8 +12,8 @@ class File extends Model
 
     protected $fillable = ['file_path', 'file_name', 'mime_type'];
 
-    public function invoice()
+    public function plan()
     {
-        return $this->hasOne(Invoice::class);
+        return $this->hasOne(Plan::class);
     }
 }

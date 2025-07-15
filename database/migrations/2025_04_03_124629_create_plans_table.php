@@ -17,6 +17,7 @@ return new class extends Migration
             // and can exist even if the user record does not.
             $table->string('user_email');
             $table->unsignedBigInteger('invoice_id')->nullable();
+            $table->unsignedBigInteger('file_id')->nullable()->unique();
             $table->unsignedBigInteger('city_id')->nullable();
             $table->string('token', 64)->unique();
             $table->boolean('active')->default(false);

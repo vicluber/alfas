@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\File;
 
 class Plan extends Model
 {
@@ -13,6 +14,7 @@ class Plan extends Model
         // user_email stores the invited user's email
         'user_email',
         'invoice_id',
+        'file_id',
         'token',
         'active',
         'starting_date',
@@ -34,6 +36,11 @@ class Plan extends Model
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function file()
+    {
+        return $this->belongsTo(File::class);
     }
 
     public function city()

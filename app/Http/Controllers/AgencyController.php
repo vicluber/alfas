@@ -89,7 +89,6 @@ class AgencyController extends Controller
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
                 'agency_id' => auth()->user()->person->agency_id,
-                'file_id' => $fileId,
             ]);
 
             // Create the plan invitation
@@ -103,6 +102,7 @@ class AgencyController extends Controller
                 'starting_date' => $startDate,
                 'ending_date' => $endDate,
                 'invoice_id' => $invoice->id,
+                'file_id' => $fileId,
                 'city_id' => $request->input('destination.id'),
             ]);
 
@@ -110,8 +110,8 @@ class AgencyController extends Controller
 
             \DB::commit();
 
-            $invoice->load(['file', 'plan.city']);
-            $plan->load('city');
+            $invoice->load(['plan.city']);
+            $plan->load(['city', 'file']);
 
             return response()->json([
                 'sale_id' => $invoice->id,
