@@ -7,7 +7,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('cities', function (Blueprint $table) {
-            $table->string('alfa_zone')->nullable();
+            $table->boolean('alfa_zone')->default(false);
             $table->integer('nomenclature')->default(1);
         });
     }
