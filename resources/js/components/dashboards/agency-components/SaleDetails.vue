@@ -139,7 +139,7 @@ const fetchInvoice = async () => {
     price: Number(invoice.total_price),
     startDate: new Date(invoice.plan.starting_date),
     finishDate: new Date(invoice.plan.ending_date),
-    fileUrl: invoice.file ? `/storage/${invoice.file.file_path}` : null,
+    fileUrl: invoice.plan?.file ? `/storage/${invoice.plan.file.file_path}` : null,
   };
   isLoading.value = false;
 };
