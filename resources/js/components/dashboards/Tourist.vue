@@ -20,15 +20,11 @@
 
 <script setup>
 import { Card } from 'primevue';
-import { onMounted, computed } from 'vue';
+import { computed } from 'vue';
 import { useBusinessStore } from '@/js/stores/business';
 
 const businessStore = useBusinessStore();
 const businesses = computed(() => businessStore.businesses);
-
-onMounted(() => {
-  businessStore.loadBusinessesForCity();
-});
 </script>
 
 <style scoped>
