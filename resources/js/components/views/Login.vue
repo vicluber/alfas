@@ -66,16 +66,19 @@ const confirmationSent = computed(() => route.query.confirmation === '1');
 const userStore = useUserStore();
 
 const login = async () => {
-        error.value = '';
-        try {
-          await api.login({ email: email.value, password: password.value });
-          const response = await api.checkSession();
-          
-          if (response.data.authenticated !== false) {
-                console.log('CHECK SESSION')
-                userStore.setUser(response.data.data);
-                await hydrateStores();
-          }
+    error.value = '';
+    try {
+        const response = await api.login({
+            email: email.value,
+            password: password.value,
+        });
+
+        if (response.data.user) {
+            userStore.setUser(response.data.user);
+            await hydrateStores();
+        } else {
+            throw new Error('User data not found in login response');
+        }
           router.push('/');
         } catch (err) {
           error.value = err.response?.data?.message || 'Error al iniciar sesión';
