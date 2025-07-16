@@ -15,6 +15,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'dmartinez@example.com',
                 'invoice_id' => 1,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => true,
                 'starting_date' => '2025-01-01',
@@ -25,6 +26,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'tjackson@example.com',
                 'invoice_id' => 2,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => true,
                 'starting_date' => '2025-07-01',
@@ -35,6 +37,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'hostuser@alfas.com',
                 'invoice_id' => null,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-04-01',
@@ -43,6 +46,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'bjohnson@example.com',
                 'invoice_id' => null,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-04-01',
@@ -51,6 +55,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'pending1@example.com',
                 'invoice_id' => null,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-04-01',
@@ -59,6 +64,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'pending2@example.com',
                 'invoice_id' => null,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-03-15',
@@ -67,6 +73,7 @@ class PlanSeeder extends Seeder
             [
                 'user_email' => 'pending3@example.com',
                 'invoice_id' => null,
+                'file_id' => null,
                 'token' => Str::random(64),
                 'active' => false,
                 'starting_date' => '2025-05-01',

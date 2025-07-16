@@ -17,6 +17,7 @@ class StorePlanRequest extends FormRequest
             // user_email represents the invited email address
             'user_email' => 'required|email',
             'invoice_id' => 'nullable|exists:invoices,id',
+            'file_id' => 'nullable|exists:files,id|unique:plans,file_id',
             'starting_date' => 'required|date',
             'ending_date' => 'required|date|after_or_equal:starting_date',
             'city_id' => 'nullable|exists:cities,id',

@@ -13,17 +13,11 @@ class Invoice extends Model
         'agency_id',
         'total_price',
         'invoice_id',
-        'file_id',
     ];
 
     public function agency()
     {
         return $this->belongsTo(Agency::class);
-    }
-
-    public function file()
-    {
-        return $this->belongsTo(File::class);
     }
 
     public function plan()
