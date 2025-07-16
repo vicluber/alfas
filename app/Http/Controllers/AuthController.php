@@ -74,7 +74,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => $user,
+            'user' => $user->load('person'),
             'role' => $role
         ]);
     }
@@ -115,7 +115,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => $user->load('person'),
+            'user' => $user,
         ]);
     }
     public function tokenLogout(Request $request)
