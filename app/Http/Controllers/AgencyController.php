@@ -6,9 +6,14 @@ use App\Http\Requests\StoreAgencyRequest;
 use App\Http\Requests\UpdateAgencyRequest;
 use App\Http\Resources\AgencyResource;
 use App\Models\Agency;
-use App\Repositories\AgencyRepository;
+use App\Models\Agreement;
+use App\Models\Business;
+use App\Models\File;
+use App\Models\Invoice;
+use App\Models\Person;
+use App\Models\Plan;
+use App\Models\User;
 use Illuminate\Http\Request;
-use App\Mail\AlfasPlanNotification;
 use App\Mail\PlanInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -17,55 +22,33 @@ use App\Http\Resources\PlanResource;
 
 class AgencyController extends Controller
 {
-    protected $repository;
-    protected $personRepository;
-    protected $userRepository;
-    protected $invoicesRepository;
-    protected $planRepository;
-    protected $agreementRepository;
-
-    public function __construct(
-        AgencyRepository $repository,
-        \App\Repositories\PersonRepository $personRepository,
-        \App\Repositories\UserRepository $userRepository,
-        \App\Repositories\InvoicesRepository $invoicesRepository,
-        \App\Repositories\PlanRepository $planRepository,
-        \App\Repositories\AgreementRepository $agreementRepository
-    ) {
-        $this->repository = $repository;
-        $this->personRepository = $personRepository;
-        $this->userRepository = $userRepository;
-        $this->invoicesRepository = $invoicesRepository;
-        $this->planRepository = $planRepository;
-        $this->agreementRepository = $agreementRepository;
-    }
 
     public function index()
     {
-        return AgencyResource::collection($this->repository->all());
+        return AgencyResource::collection(Agency::all());
     }
 
     public function store(StoreAgencyRequest $request)
     {
-        $agency = $this->repository->create($request->validated());
+        $agency = Agency::create($request->validated());
         return new AgencyResource($agency);
     }
 
     public function show($id)
     {
-        $agency = $this->repository->find($id);
+        $agency = Agency::findOrFail($id);
         return new AgencyResource($agency);
     }
 
     public function update(UpdateAgencyRequest $request, Agency $agency)
     {
-        $agency = $this->repository->update($agency, $request->validated());
+        $agency->update($request->validated());
         return new AgencyResource($agency);
     }
 
     public function destroy(Agency $agency)
     {
-        $this->repository->delete($agency);
+        $agency->delete();
         return response()->json(['message' => 'Agency deleted successfully']);
     }
 
@@ -85,7 +68,7 @@ class AgencyController extends Controller
                 $fileId = $file->id;
             }
 
-            $invoice = $this->invoicesRepository->create([
+            $invoice = Invoice::create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
                 'agency_id' => auth()->user()->person->agency_id,
@@ -95,7 +78,7 @@ class AgencyController extends Controller
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
 
-            $plan = $this->planRepository->create([
+            $plan = Plan::create([
                 'user_email' => $request->input('email'),
                 'token' => Str::random(64),
                 'active' => false,
@@ -146,7 +129,7 @@ class AgencyController extends Controller
             ]);
 
             // Create the person responsible for the business
-            $person = $this->personRepository->create([
+            $person = Person::create([
                 'first_name' => $request->input('firstName'),
                 'last_name' => $request->input('lastName'),
                 'address' => $request->input('address'),
@@ -156,7 +139,7 @@ class AgencyController extends Controller
             ]);
 
             // Create user account for the person
-            $user = $this->userRepository->create([
+            $user = User::create([
                 'email' => $request->input('email'),
                 'username' => $request->input('email'),
                 'role' => 'host_user',
@@ -166,7 +149,7 @@ class AgencyController extends Controller
             ]);
             
             // Create the agreement between agency and business
-            $agreement = $this->agreementRepository->create([
+            $agreement = Agreement::create([
                 'agency_id' => $agencyId,
                 'business_id' => $business->id,
                 'start_date' => \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d'),

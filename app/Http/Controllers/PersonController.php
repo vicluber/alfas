@@ -5,43 +5,37 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePersonRequest;
 use App\Http\Requests\UpdatePersonRequest;
 use App\Http\Resources\PersonResource;
-use App\Repositories\PersonRepository;
-use Illuminate\Http\Request;
+use App\Models\Person;
 
 class PersonController extends Controller
 {
-    protected $personRepo;
-
-    public function __construct(PersonRepository $personRepo)
-    {
-        $this->personRepo = $personRepo;
-    }
-
     public function index()
     {
-        return PersonResource::collection($this->personRepo->getAll());
+        return PersonResource::collection(Person::all());
     }
 
     public function store(StorePersonRequest $request)
     {
-        $person = $this->personRepo->create($request->validated());
+        $person = Person::create($request->validated());
         return new PersonResource($person);
     }
 
     public function show($id)
     {
-        return new PersonResource($this->personRepo->find($id));
+        return new PersonResource(Person::findOrFail($id));
     }
 
     public function update(UpdatePersonRequest $request, $id)
     {
-        $person = $this->personRepo->update($id, $request->validated());
+        $person = Person::findOrFail($id);
+        $person->update($request->validated());
         return new PersonResource($person);
     }
 
     public function destroy($id)
     {
-        $this->personRepo->delete($id);
+        $person = Person::findOrFail($id);
+        $person->delete();
         return response()->json(['message' => 'Person deleted successfully'], 200);
     }
 }
