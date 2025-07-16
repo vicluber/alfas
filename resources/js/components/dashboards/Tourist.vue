@@ -5,23 +5,12 @@
       </div>
   <div class="p-3 component-main">
     <div class="row">
-      
-      <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
-        <Card class="product-card h-100">
-          <template #header>
-            <img :src="`/storage/${product.file.file_path}`" :alt="product.name" class="product-image" />
-          </template>
-
+      <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
+        <Card class="product-card h-100 d-flex align-items-center justify-content-center">
           <template #title>
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">{{ product.name }}</h5>
-              <span class="product-price">${{ Number(product.price).toFixed(2) }}</span>
+            <div class="d-flex justify-content-center align-items-center h-100">
+              <h5 class="mb-0">{{ business.name }}</h5>
             </div>
-          </template>
-
-          <template #content>
-            <p class="mb-2">{{ product.description }}</p>
-            <small class="text-muted">Added: {{ product.created_at }}</small>
           </template>
         </Card>
       </div>
@@ -32,39 +21,17 @@
 <script setup>
 import { Card } from 'primevue';
 import { onMounted, computed } from 'vue';
-import { useProductStore } from '@/js/stores/product';
-import api from '@/js/services/api';
+import { useBusinessStore } from '@/js/stores/business';
 
-const productStore = useProductStore();
-const products = computed(() => productStore.products);
-
-const loadProducts = async () => {
-  try {
-    const response = await api.getTouristProducts();
-    productStore.setProducts(response.data);
-  } catch (err) {
-    console.error('Failed to load products for tourist', err);
-  }
-};
+const businessStore = useBusinessStore();
+const businesses = computed(() => businessStore.businesses);
 
 onMounted(() => {
-  loadProducts();
+  businessStore.loadBusinessesForCity();
 });
 </script>
 
 <style scoped>
-.product-image {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-}
-
-.product-price {
-  font-weight: bold;
-  font-size: 1.2rem;
-  color: #30455B;
-}
-
 .product-card {
   position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
