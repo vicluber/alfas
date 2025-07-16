@@ -38,4 +38,27 @@ class BusinessController extends Controller
         $business->delete();
         return response()->json(['message' => 'Business deleted successfully'], 200);
     }
+
+    public function businessesForTourist()
+    {
+        $user = auth()->user();
+
+        if (! $user->hasRole('tourist')) {
+            return response()->json(['message' => 'Acceso no autorizado.'], 403);
+        }
+
+        $plan = \App\Models\Plan::where('user_email', $user->email)
+            ->where('active', true)
+            ->whereDate('starting_date', '<=', now())
+            ->whereDate('ending_date', '>=', now())
+            ->first();
+
+        if (! $plan) {
+            return response()->json(['message' => 'Plan activo no encontrado.'], 404);
+        }
+
+        $businesses = Business::where('city_id', $plan->city_id)->get();
+
+        return BusinessResource::collection($businesses);
+    }
 }

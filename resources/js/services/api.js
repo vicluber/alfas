@@ -162,6 +162,10 @@ export default {
         return apiClient.get(`${TOURIST_PREFIX}/products`);
     },
 
+    getTouristBusinesses() {
+        return apiClient.get(`${TOURIST_PREFIX}/businesses`);
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);
