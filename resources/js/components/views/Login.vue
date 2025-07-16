@@ -68,19 +68,17 @@ const userStore = useUserStore();
 const login = async () => {
         error.value = '';
         try {
-                const res = await api.login({ email: email.value, password: password.value });
-                userStore.setUser(res.data.user);
+          await api.login({ email: email.value, password: password.value });
+          const response = await api.checkSession();
+          
+          if (response.data.authenticated !== false) {
+                console.log('CHECK SESSION')
+                userStore.setUser(response.data.data);
                 await hydrateStores();
-                router.push('/');
+          }
+          router.push('/');
         } catch (err) {
-                error.value = err.response?.data?.message || 'Error al iniciar sesión';
-        }
-};
-const register = () => {
-	error.value = '';
-        if (password.value !== confirmPassword.value) {
-                error.value = 'Las contraseñas no coinciden';
-                return;
+          error.value = err.response?.data?.message || 'Error al iniciar sesión';
         }
 };
 </script>
