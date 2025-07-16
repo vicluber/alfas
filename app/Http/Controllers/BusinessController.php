@@ -11,25 +11,25 @@ class BusinessController extends Controller
 {
     public function index()
     {
-        return BusinessResource::collection(Business::all());
+        return BusinessResource::collection(Business::with('logo')->get());
     }
 
     public function store(StoreBusinessRequest $request)
     {
         $business = Business::create($request->validated());
-        return new BusinessResource($business);
+        return new BusinessResource($business->load('logo'));
     }
 
     public function show($id)
     {
-        return new BusinessResource(Business::findOrFail($id));
+        return new BusinessResource(Business::with('logo')->findOrFail($id));
     }
 
     public function update(UpdateBusinessRequest $request, $id)
     {
         $business = Business::findOrFail($id);
         $business->update($request->validated());
-        return new BusinessResource($business);
+        return new BusinessResource($business->load('logo'));
     }
 
     public function destroy($id)
@@ -57,7 +57,7 @@ class BusinessController extends Controller
             return response()->json(['message' => 'Plan activo no encontrado.'], 404);
         }
 
-        $businesses = Business::where('city_id', $plan->city_id)->get();
+        $businesses = Business::where('city_id', $plan->city_id)->with('logo')->get();
 
         return BusinessResource::collection($businesses);
     }

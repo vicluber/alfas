@@ -18,6 +18,7 @@ class StoreBusinessRequest extends FormRequest
             'name' => 'required|string|max:255',
             'location' => 'nullable|string|max:255',
             'role' => 'required|in:service,retail,restaurant,host',
+            'logo_id' => 'nullable|exists:files,id',
         ];
     }
 }
