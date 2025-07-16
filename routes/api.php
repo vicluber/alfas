@@ -14,6 +14,7 @@ use App\Http\Controllers\CityController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\InvitationController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -51,6 +52,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
+    Route::post('/invitations', [InvitationController::class, 'send']);
 });
 
 // Agency user routes (requires 'agency_user' role)
@@ -90,6 +92,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
 });
 
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
+Route::post('/invitations/accept', [InvitationController::class, 'accept']);
 
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
