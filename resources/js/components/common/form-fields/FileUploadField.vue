@@ -8,7 +8,7 @@
         accept="application/pdf,image/jpeg,image/png"
         class="form-control"
       />
-      <small class="text-muted">Formatos permitidos: PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
+      <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
     </div>
     <div class="col-4">
       <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Subir</button>
