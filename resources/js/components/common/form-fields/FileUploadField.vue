@@ -1,7 +1,14 @@
 <template>
   <div class="row">
     <div class="col-8">
-      <input type="file" ref="fileInput" @change="onFileSelected" accept="image/*" class="form-control" />
+      <input
+        type="file"
+        ref="fileInput"
+        @change="onFileSelected"
+        accept="application/pdf,image/jpeg,image/png"
+        class="form-control"
+      />
+      <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
     </div>
     <div class="col-4">
       <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Subir</button>
@@ -65,10 +72,14 @@ const uploadFile = async () => {
     }
 
   } catch (error) {
+    const message =
+      error.response?.data?.errors?.file?.[0] ||
+      error.response?.data?.message ||
+      'Error al subir el archivo.';
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al subir el archivo.',
+      detail: message,
       life: 3000,
     });
   }

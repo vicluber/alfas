@@ -7,8 +7,13 @@ class FileUploadController extends Controller
 {
     public function upload(Request $request)
     {
+        // Validate the uploaded file before storing
+        $validated = $request->validate([
+            'file' => 'required|file|mimes:pdf,jpg,png|max:2048',
+        ]);
+
         if ($request->hasFile('file')) {
-            $file = $request->file('file');
+            $file = $validated['file'];
             $storedFileName = $file->store('invoices', 'public'); // Save the file and get the path
             $originalFileName = $file->getClientOriginalName(); // Get the original file name
 
