@@ -204,5 +204,15 @@ export default {
 
     acceptPlanInvitation(data) {
         return apiClient.post('/plans/accept', data);
+    },
+
+    sendInvitation(invitationData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/invitations`, invitationData);
+        });
+    },
+
+    acceptInvitation(data) {
+        return apiClient.post('/invitations/accept', data);
     }
 };

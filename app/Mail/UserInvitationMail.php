@@ -21,7 +21,12 @@ class UserInvitationMail extends Mailable
     public function __construct(Invitation $invitation)
     {
         $this->invitation = $invitation;
-        $this->url = config('app.url') . '/register-invited?token=' . $invitation->token . '&email=' . urlencode($invitation->email);
+        $path = match ($invitation->role) {
+            'agency_user' => '/register-agency',
+            'business_user' => '/register-business',
+            default => '/register-invited',
+        };
+        $this->url = config('app.url') . $path . '?token=' . $invitation->token . '&email=' . urlencode($invitation->email);
     }
 
     /**

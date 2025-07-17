@@ -14,11 +14,14 @@ import PeopleTable from '@/js/components/dashboards/administrator-components/Peo
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
+import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
+import RegisterAgencyInvitation from '@/js/components/views/RegisterAgencyInvitation.vue'
+import RegisterBusinessInvitation from '@/js/components/views/RegisterBusinessInvitation.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
@@ -35,6 +38,8 @@ const routes = [
   { path: '/email-confirmation', component: EmailConfirmation, meta: { requiresAuth: false } },
   { path: '/set-password', component: SetPassword, meta: { requiresAuth: false } },
   { path: '/plan-invitation', component: AcceptPlanInvitation, meta: { requiresAuth: false } },
+  { path: '/register-agency', component: RegisterAgencyInvitation, meta: { requiresAuth: false } },
+  { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,
@@ -58,6 +63,11 @@ const routes = [
   {
     path: '/admin/users-table',
     component: UsersTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/user-invitations',
+    component: InviteUsers,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {
