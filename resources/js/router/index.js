@@ -28,7 +28,11 @@ import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetail
 import AgreementDetails from '@/js/components/dashboards/agency-components/AgreementDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
 import EditProduct from '@/js/components/dashboards/business-components/EditProduct.vue'
-import UserSettings from '@/js/components/views/UserSettings.vue'
+import AdminUserSettings from '@/js/components/dashboards/administrator-components/AdminUserSettings.vue'
+import AgencyUserSettings from '@/js/components/dashboards/agency-components/AgencyUserSettings.vue'
+import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
+import HostUserSettings from '@/js/components/dashboards/host-components/HostUserSettings.vue'
+import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -138,11 +142,31 @@ const routes = [
     meta: { requiresAuth: true, roles: ['tourist'] },
   },
 
-  // Add the user settings route here - accessible to all authenticated users
-  { 
-    path: '/user-settings', 
-    component: UserSettings, 
-    meta: { requiresAuth: true } 
+  // User settings per role
+  {
+    path: '/admin/user-settings',
+    component: AdminUserSettings,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/sales/user-settings',
+    component: AgencyUserSettings,
+    meta: { requiresAuth: true, roles: ['agency_user'] }
+  },
+  {
+    path: '/host/user-settings',
+    component: HostUserSettings,
+    meta: { requiresAuth: true, roles: ['host_user'] }
+  },
+  {
+    path: '/business/user-settings',
+    component: BusinessUserSettings,
+    meta: { requiresAuth: true, roles: ['business_user'] }
+  },
+  {
+    path: '/tourist/user-settings',
+    component: TouristUserSettings,
+    meta: { requiresAuth: true, roles: ['tourist'] }
   },
   
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },
