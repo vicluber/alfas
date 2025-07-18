@@ -90,6 +90,24 @@
           </div>
           <div class="row justify-content-center align-items-center my-3"></div>
         </div>
+
+        <div class="card mb-3">
+          <div class="row g-0">
+            <div class="col-md-8">
+              <div class="card-body">
+                <h5 class="card-title">Invitar Usuarios</h5>
+                <p class="card-text">Envía invitaciones para agencias o negocios.</p>
+                <p class="card-text"><small class="text-muted">Se enviará un enlace de registro por correo</small></p>
+              </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-center justify-content-center">
+              <router-link class="nav-link" to="/admin/user-invitations" custom v-slot="{ navigate }">
+                <Button label="Invitar" severity="secondary" @click="navigate" icon="pi pi-envelope" class="w-75" />
+              </router-link>
+            </div>
+          </div>
+          <div class="row justify-content-center align-items-center my-3"></div>
+        </div>
       </div>
     </div>
   </div>
