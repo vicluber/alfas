@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->prefix('business')
     ->group(function () {
       Route::apiResource('products', ProductController::class);
+      Route::post('/logo', [BusinessController::class, 'uploadLogo']);
     }
 );
 

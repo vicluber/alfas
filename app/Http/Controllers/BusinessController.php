@@ -6,9 +6,17 @@ use App\Http\Requests\StoreBusinessRequest;
 use App\Http\Requests\UpdateBusinessRequest;
 use App\Http\Resources\BusinessResource;
 use App\Models\Business;
+use Illuminate\Http\Request;
+use App\Services\FileService;
 
 class BusinessController extends Controller
 {
+    protected $fileService;
+
+    public function __construct(FileService $fileService)
+    {
+        $this->fileService = $fileService;
+    }
     public function index()
     {
         return BusinessResource::collection(Business::with('logo')->get());
@@ -60,5 +68,33 @@ class BusinessController extends Controller
         $businesses = Business::where('city_id', $plan->city_id)->with('logo')->get();
 
         return BusinessResource::collection($businesses);
+    }
+
+    public function uploadLogo(Request $request)
+    {
+        \DB::beginTransaction();
+        try {
+            $request->validate([
+                'file' => 'required|array'
+            ]);
+
+            $business = auth()->user()->person->business;
+
+            if (! $business) {
+                return response()->json(['message' => 'Business not found'], 404);
+            }
+
+            $file = $this->fileService->createFromFileData($request->input('file'));
+            $business->logo_id = $file->id;
+            $business->save();
+
+            \DB::commit();
+
+            return new BusinessResource($business->load('logo'));
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Failed to upload logo: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to upload logo.', 'error' => $e->getMessage()], 500);
+        }
     }
 }

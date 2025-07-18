@@ -7,6 +7,14 @@
     <div class="row">
       <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
         <Card class="product-card h-100 d-flex align-items-center justify-content-center">
+          <template #header>
+            <img
+              v-if="business.logo"
+              :src="`/storage/${business.logo.file_path}`"
+              :alt="`${business.name} logo`"
+              class="business-logo"
+            />
+          </template>
           <template #title>
             <div class="d-flex justify-content-center align-items-center h-100">
               <h5 class="mb-0">{{ business.name }}</h5>
@@ -31,6 +39,12 @@ const businesses = computed(() => businessStore.businesses);
 .product-card {
   position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.business-logo {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
 }
 
 .product-card:hover {
