@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
+    Route::post('/invitation-business', [BusinessController::class, 'sendBusinessInvitation']);
 });
 
 // Agency user routes (requires 'agency_user' role)

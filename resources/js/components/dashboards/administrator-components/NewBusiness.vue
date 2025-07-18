@@ -1,4 +1,5 @@
 <template>
+  <Toast />
   <BaseForm @submit="onFormSubmit" :initialValues="formInitialValues" className="container">
     <div class="row my-3">
       <div class="row">
@@ -16,13 +17,14 @@
 </template>
 
 <script setup>
-import { Button } from 'primevue';
+import { Button, Toast, useToast } from 'primevue';
 import { EmailField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { useBusinessStore } from '@/js/stores/business';
 import { useRouter } from 'vue-router';
 import api from '../../../services/api';
 
+const toast = useToast();
 const businessStore = useBusinessStore();
 const router = useRouter();
 
@@ -31,22 +33,23 @@ const formInitialValues = {
 };
 
 const onFormSubmit = async (form) => {
-  if (!form.valid) {
-    return;
-  }
-  const formValues = {};
-  for (const [key, state] of Object.entries(form.states)) {
-    formValues[key] = state.value;
-  }
-  
+
   try {
-    await api.createBusiness(formValues)
-    .then(response => {
-      console.log('Business created successfully:', response.data )
-      router.push('/admin/businesses-table');
-    })
-    .catch(error => console.error('Error creating business:', error.catch) )
+    await api.createBusiness(form);
+    toast.add({ 
+      severity: 'success', 
+      summary: 'Éxito', 
+      detail: 'Mail de creación de negocio enviado correctamente.', 
+      life: 3000 
+    });
+    setTimeout(() => router.push('/admin'), 1500);
   } catch (error) {
+    toast.add({ 
+      severity: 'error', 
+      summary: 'Error', 
+      detail: error.response?.data?.message || 'No se pudo enviar el mail.', 
+      life: 3000 
+    });
     console.error('Error creating business:', error);
   }
 };

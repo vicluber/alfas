@@ -35,7 +35,7 @@ api.checkSession()
   .then(async response => {
     if (response.data.authenticated !== false) {
       userStore.setUser(response.data.data);
-      await hydrateStores();
+      // await hydrateStores();
     } else {
       userStore.clearUser();
     }

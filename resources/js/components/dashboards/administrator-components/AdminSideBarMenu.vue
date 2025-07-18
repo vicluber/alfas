@@ -38,7 +38,7 @@
               <div class="col-md-8">
                 <div class="card-body">
                   <h5 class="card-title">Cargar Negocio.</h5>
-                  <p class="card-text">Enviale una peticion de creacion de negocio a un usuario del sistema</p>
+                  <p class="card-text">Envía una invitación por correo para que un nuevo usuario registre su negocio en la plataforma.</p>
                   <p class="card-text"><small class="text-muted">Pequeña descripcion o tip</small></p>
                 </div>
               </div>
@@ -145,10 +145,10 @@ const people = computed(() => peopleStore.people);
 const users = computed(() => usersStore.users);
 
 onMounted(() => {
-  agencyStore.loadAgencies();
+  // agencyStore.loadAgencies();
   // businesses.loadBusinesses();
-  peopleStore.loadPeople();
-  usersStore.loadUsers();
+  // peopleStore.loadPeople();
+  // usersStore.loadUsers();
 });
 
 const onAgencySelect = (e) => {

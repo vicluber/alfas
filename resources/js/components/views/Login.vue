@@ -68,10 +68,10 @@ const userStore = useUserStore();
 const login = async () => {
         error.value = '';
         try {
-                const res = await api.login({ email: email.value, password: password.value });
-                userStore.setUser(res.data.user);
-                await hydrateStores();
-                router.push('/');
+          const res = await api.login({ email: email.value, password: password.value });
+          userStore.setUser(res.data.user);
+          await hydrateStores();
+          router.push('/');
         } catch (err) {
                 error.value = err.response?.data?.message || 'Error al iniciar sesión';
         }
