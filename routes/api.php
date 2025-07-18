@@ -72,6 +72,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
 Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->prefix('business')
     ->group(function () {
+      Route::post('/register-details', [BusinessController::class, 'store']);
       Route::apiResource('products', ProductController::class);
     }
 );

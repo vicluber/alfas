@@ -17,7 +17,8 @@ class BusinessInvitationMail extends Mailable
     public function __construct(BusinessInvitation $invitation)
     {
         $this->invitation = $invitation;
-        $this->url = config('app.url') . '/register?invitation_token=' . $invitation->token;
+        $encodedEmail = urlencode($invitation->email);
+        $this->url = config('app.url') . '/business/register?invitation_token=' . $invitation->token . '&email=' . $encodedEmail;
     }
 
     public function build()

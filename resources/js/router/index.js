@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Index from '@/js/components/Index.vue'
 import Login from '@/js/components/views/Login.vue'
-import Register from '@/js/components/views/Register.vue'
+import Register from '@/js/components/views/Register.vue' 
+import RegisterBusiness from '@/js/components/views/RegisterBusiness.vue'
 import EmailConfirmation from '@/js/components/views/EmailConfirmation.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
 import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
@@ -116,6 +117,15 @@ const routes = [
     path: '/business',
     component: BusinessDashboard,
     meta: { requiresAuth: true, roles: ['business_user'] },
+  },
+  {
+    path: '/business/register',
+    component: RegisterBusiness,
+  },
+  {
+    path: '/business/register-details',
+    component: RegisterBusiness,
+    meta: { requiresAuth: true, roles: ['business_user'] }
   },
   {
     path: '/business/create-product',

@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBusinessRequest;
 use App\Http\Requests\UpdateBusinessRequest;
 use App\Http\Requests\SendBusinessInvitationRequest;
 use App\Http\Resources\BusinessResource;
+use App\Services\FileService;
 use App\Models\Business;
 use App\Models\BusinessInvitation;
 use App\Mail\BusinessInvitationMail;
@@ -15,6 +16,13 @@ use Illuminate\Support\Str;
 
 class BusinessController extends Controller
 {
+    protected $fileService;
+
+    public function __construct(FileService $fileService)
+    {
+        $this->fileService = $fileService;
+    }
+
     public function index()
     {
         return BusinessResource::collection(Business::with('logo')->get());
@@ -22,8 +30,34 @@ class BusinessController extends Controller
 
     public function store(StoreBusinessRequest $request)
     {
-        $business = Business::create($request->validated());
-        return new BusinessResource($business->load('logo'));
+        \DB::beginTransaction();
+        try {
+            $validatedData = $request->validated();
+            $user = auth()->user();
+
+            if (isset($validatedData['logo'])) {
+                $file = $this->fileService->createFromFileData($validatedData['logo']);
+                $validatedData['logo_id'] = $file->id;
+                unset($validatedData['logo']);
+            }
+
+            $business = Business::create($validatedData);
+
+            if ($user && $user->person) {
+                $user->person->business_id = $business->id;
+                $user->person->save();
+            }
+
+            $user->is_new = false;
+            $user->save();
+
+            \DB::commit();
+            return (new BusinessResource($business->load('logo')))->response()->setStatusCode(201);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Fallo al registrar detalles del negocio: ' . $e->getMessage());
+            return response()->json(['message' => 'Fallo al registrar los detalles del negocio.', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function show($id)

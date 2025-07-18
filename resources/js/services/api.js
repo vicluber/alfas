@@ -109,6 +109,11 @@ export default {
       return apiClient.post(`${ADMIN_PREFIX}/invitation-business`, businessData);
     },
 
+    async registerBusinessDetails(businessData) {
+        await getCsrfCookie();
+        return apiClient.post(`${BUSINESS_PREFIX}/register-details`, businessData);
+    },
+
     createPerson(personData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${ADMIN_PREFIX}/people`, personData);
