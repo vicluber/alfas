@@ -154,6 +154,12 @@ export default {
         return apiClient.delete(`${BUSINESS_PREFIX}/products/${productId}`);
     },
 
+    updateBusinessLogo(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${BUSINESS_PREFIX}/logo`, data);
+        });
+    },
+
     getProductsByBusiness() {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
     },

@@ -12,9 +12,13 @@ class FileUploadController extends Controller
             'file' => 'required|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
+        // Folder where the file should be stored. Defaults to 'invoices'
+        $folder = $request->input('folder', 'invoices');
+
         if ($request->hasFile('file')) {
             $file = $validated['file'];
-            $storedFileName = $file->store('invoices', 'public'); // Save the file and get the path
+            // Save the file in the specified folder inside the public disk
+            $storedFileName = $file->store($folder, 'public');
             $originalFileName = $file->getClientOriginalName(); // Get the original file name
 
             return response()->json([

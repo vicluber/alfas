@@ -23,6 +23,10 @@ import { useToast } from 'primevue/usetoast';
 
 const emit = defineEmits(['upload-success']);
 
+const props = defineProps({
+  folder: { type: String, default: 'invoices' },
+});
+
 const fileInput = ref(null);
 const selectedFile = ref(null);
 const toast = useToast();
@@ -50,6 +54,7 @@ const uploadFile = async () => {
 
   const formData = new FormData();
   formData.append('file', selectedFile.value);
+  formData.append('folder', props.folder);
 
   try {
     const { data } = await axios.post('/api/upload', formData, {
