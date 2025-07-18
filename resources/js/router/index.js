@@ -27,6 +27,7 @@ import CreateProduct from '@/js/components/dashboards/business-components/Create
 import EditProduct from '@/js/components/dashboards/business-components/EditProduct.vue'
 import UserSettings from '@/js/components/views/UserSettings.vue'
 import { useUserStore } from '@/js/stores/user'
+import CreateBusiness from '../components/dashboards/administrator-components/NewBusiness.vue'
 
 const routes = [
   { path: '/', component: Index, meta: { requiresAuth: false } },
@@ -38,6 +39,11 @@ const routes = [
   {
     path: '/admin',
     component: AdministratorDashboard,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  { 
+    path: '/admin/create-business', 
+    component: CreateBusiness, 
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   { 
