@@ -20,7 +20,7 @@ class PlanSeeder extends Seeder
                 'active' => true,
                 'starting_date' => '2025-01-01',
                 'ending_date' => '2025-06-01',
-                'city_id' => 1,
+                'city_id' => 2,
             ],
             // Accepted plan for a tourist that is still valid
             [
@@ -31,7 +31,7 @@ class PlanSeeder extends Seeder
                 'active' => true,
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
-                'city_id' => 1,
+                'city_id' => 3,
             ],
             // Plans that haven't been accepted yet
             [
@@ -42,6 +42,7 @@ class PlanSeeder extends Seeder
                 'active' => false,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-10-01',
+                'city_id' => 4,
             ],
             [
                 'user_email' => 'bjohnson@example.com',
@@ -51,6 +52,7 @@ class PlanSeeder extends Seeder
                 'active' => false,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-07-01',
+                'city_id' => 5,
             ],
             [
                 'user_email' => 'pending1@example.com',
@@ -60,6 +62,7 @@ class PlanSeeder extends Seeder
                 'active' => false,
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-12-31',
+                'city_id' => 6,
             ],
             [
                 'user_email' => 'pending2@example.com',
@@ -69,6 +72,7 @@ class PlanSeeder extends Seeder
                 'active' => false,
                 'starting_date' => '2025-03-15',
                 'ending_date' => '2025-09-15',
+                'city_id' => 7,
             ],
             [
                 'user_email' => 'pending3@example.com',
@@ -78,6 +82,27 @@ class PlanSeeder extends Seeder
                 'active' => false,
                 'starting_date' => '2025-05-01',
                 'ending_date' => '2025-10-31',
+                'city_id' => 8,
+            ],
+            [
+                'user_email' => 'wtorres@example.com',
+                'invoice_id' => 3,
+                'file_id' => null,
+                'token' => Str::random(64),
+                'active' => true,
+                'starting_date' => '2024-08-01',
+                'ending_date' => '2025-02-01',
+                'city_id' => 9,
+            ],
+            [
+                'user_email' => 'jlopez@example.com',
+                'invoice_id' => 4,
+                'file_id' => null,
+                'token' => Str::random(64),
+                'active' => true,
+                'starting_date' => '2024-01-01',
+                'ending_date' => '2024-03-01',
+                'city_id' => 10,
             ],
         ];
 
