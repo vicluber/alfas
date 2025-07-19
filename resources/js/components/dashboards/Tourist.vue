@@ -6,7 +6,7 @@
   <div class="p-3 component-main">
     <div class="row">
       <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
-        <Card class="product-card h-100 d-flex align-items-center justify-content-center">
+        <Card class="product-card h-100 d-flex align-items-center justify-content-center" @click="goToBusiness(business.id)" style="cursor: pointer;">
           <template #header>
             <img
               v-if="business.logo"
@@ -29,10 +29,16 @@
 <script setup>
 import { Card } from 'primevue';
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useBusinessStore } from '@/js/stores/business';
 
 const businessStore = useBusinessStore();
 const businesses = computed(() => businessStore.businesses);
+const router = useRouter();
+
+const goToBusiness = (id) => {
+  router.push({ name: 'tourist-business-products', params: { id } });
+};
 </script>
 
 <style scoped>
