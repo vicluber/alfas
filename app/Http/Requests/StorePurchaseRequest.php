@@ -11,7 +11,14 @@ class StorePurchaseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        if (!$this->has('user_id')) {
+            $this->merge(['user_id' => auth()->id()]);
+        }
     }
 
     /**

@@ -91,6 +91,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     Route::get('/products', [ProductController::class, 'productsForTourist']);
     Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
+    Route::post('/purchases', [PurchaseController::class, 'store']);
 });
 
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
