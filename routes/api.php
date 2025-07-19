@@ -15,6 +15,7 @@ use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\MarketProductController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -92,7 +93,11 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
+    Route::post('/market-products', [MarketProductController::class, 'store']);
 });
+
+// Public marketplace routes
+Route::get('/market-products', [MarketProductController::class, 'index']);
 
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
 Route::post('/invitations/accept', [InvitationController::class, 'accept']);

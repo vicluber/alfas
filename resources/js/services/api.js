@@ -182,6 +182,16 @@ export default {
         });
     },
 
+    publishMarketProduct(productId) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/market-products`, { product_id: productId });
+        });
+    },
+
+    getMarketProducts() {
+        return apiClient.get('/market-products');
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);
