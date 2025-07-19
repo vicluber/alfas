@@ -182,9 +182,9 @@ export default {
         });
     },
 
-    publishMarketProduct(purchaseId) {
+    publishMarketProduct(productId) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${TOURIST_PREFIX}/market-products`, { purchase_id: purchaseId });
+            return apiClient.post(`${TOURIST_PREFIX}/market-products`, { product_id: productId });
         });
     },
 
