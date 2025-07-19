@@ -33,6 +33,7 @@ import AgencyUserSettings from '@/js/components/dashboards/agency-components/Age
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import HostUserSettings from '@/js/components/dashboards/host-components/HostUserSettings.vue'
 import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
+import ProductsList from '@/js/components/common/ProductsList.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -139,6 +140,12 @@ const routes = [
   {
     path: '/tourist',
     component: TouristDashboard,
+    meta: { requiresAuth: true, roles: ['tourist'] },
+  },
+  {
+    path: '/tourist/business/:id/products',
+    name: 'tourist-business-products',
+    component: ProductsList,
     meta: { requiresAuth: true, roles: ['tourist'] },
   },
 
