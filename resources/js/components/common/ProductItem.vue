@@ -12,11 +12,19 @@
     <template #content>
       <p class="mb-2">{{ product.description }}</p>
     </template>
+    <template #footer>
+      <div class="d-flex justify-content-between">
+        <Button label="Comprar" icon="pi pi-shopping-cart" size="small" />
+        <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" />
+      </div>
+    </template>
   </Card>
 </template>
 
 <script setup>
-import { Card } from 'primevue';
+import { Card, Button } from 'primevue';
+import { computed } from 'vue';
+import { useUserStore } from '@/js/stores/user';
 
 const props = defineProps({
   product: {
@@ -24,6 +32,9 @@ const props = defineProps({
     required: true,
   },
 });
+
+const userStore = useUserStore();
+const isTourist = computed(() => userStore.role === 'tourist');
 </script>
 
 <style scoped>
