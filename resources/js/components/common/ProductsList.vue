@@ -4,7 +4,7 @@
       <Button label="Volver" icon="pi pi-arrow-left" class="p-button-text" @click="goBack" />
     </div>
     <div class="row">
-      <div class="col-md-6 col-lg-4 mb-4" v-for="product in businessProducts" :key="product.id">
+      <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
         <ProductItem :product="product" />
       </div>
     </div>
@@ -13,23 +13,22 @@
 
 <script setup>
 import { Button } from 'primevue';
-import { computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ProductItem from './ProductItem.vue';
-import { useProductStore } from '@/js/stores/product';
-
+import api from '@/js/services/api';
 const route = useRoute();
 const router = useRouter();
-const productStore = useProductStore();
 
-const businessId = computed(() => Number(route.params.id));
-const products = computed(() => productStore.products);
-
-const businessProducts = computed(() => products.value.filter(p => p.business_id === businessId.value));
+const businessId = Number(route.params.id);
+const products = ref([]);
 
 onMounted(async () => {
-  if (!productStore.products.length) {
-    await productStore.loadProductsForCity();
+  try {
+    const res = await api.getTouristProductsByBusiness(businessId);
+    products.value = res.data.data;
+  } catch (err) {
+    console.error('Failed to load products', err);
   }
 });
 

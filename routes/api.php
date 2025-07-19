@@ -89,6 +89,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     ->prefix('tourist')
     ->group(function () {
     Route::get('/products', [ProductController::class, 'productsForTourist']);
+    Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
 });
 

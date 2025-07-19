@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Models\Business;
 use App\Services\FileService;
 
 class ProductController extends Controller
@@ -130,6 +131,33 @@ class ProductController extends Controller
         $products = Product::whereHas('business', function ($query) use ($plan) {
             $query->where('city_id', $plan->city_id);
         })->get();
+
+        return ProductResource::collection($products->load('file'));
+    }
+
+    public function productsForTouristBusiness(Business $business)
+    {
+        $user = auth()->user();
+
+        if (!$user->hasRole('tourist')) {
+            return response()->json(['message' => 'Acceso no autorizado.'], 403);
+        }
+
+        $plan = \App\Models\Plan::where('user_email', $user->email)
+            ->where('active', true)
+            ->whereDate('starting_date', '<=', now())
+            ->whereDate('ending_date', '>=', now())
+            ->first();
+
+        if (! $plan) {
+            return response()->json(['message' => 'Plan activo no encontrado.'], 404);
+        }
+
+        if ($business->city_id !== $plan->city_id) {
+            return response()->json(['message' => 'Negocio no pertenece a la ciudad del plan.'], 404);
+        }
+
+        $products = Product::where('business_id', $business->id)->get();
 
         return ProductResource::collection($products->load('file'));
     }

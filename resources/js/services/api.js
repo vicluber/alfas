@@ -168,6 +168,10 @@ export default {
         return apiClient.get(`${TOURIST_PREFIX}/products`);
     },
 
+    getTouristProductsByBusiness(businessId) {
+        return apiClient.get(`${TOURIST_PREFIX}/business/${businessId}/products`);
+    },
+
     getTouristBusinesses() {
         return apiClient.get(`${TOURIST_PREFIX}/businesses`);
     },
