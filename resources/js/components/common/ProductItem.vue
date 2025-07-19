@@ -15,7 +15,7 @@
     <template #footer>
       <div class="d-flex justify-content-between">
         <Button label="Comprar" icon="pi pi-shopping-cart" size="small" @click="buyProduct" />
-        <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" />
+        <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" @click="sellProduct" />
       </div>
     </template>
   </Card>
@@ -58,6 +58,26 @@ const buyProduct = async () => {
       severity: 'error',
       summary: 'Error',
       detail: 'No se pudo registrar la compra.',
+      life: 3000,
+    });
+  }
+};
+
+const sellProduct = async () => {
+  try {
+    await api.publishMarketProduct(props.product.id);
+    toast.add({
+      severity: 'success',
+      summary: 'Producto publicado',
+      detail: 'El producto se puso a la venta para usuarios externos.',
+      life: 3000,
+    });
+  } catch (err) {
+    console.error('Failed to publish product', err);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudo publicar el producto.',
       life: 3000,
     });
   }
