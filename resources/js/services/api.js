@@ -176,6 +176,12 @@ export default {
         return apiClient.get(`${TOURIST_PREFIX}/businesses`);
     },
 
+    createPurchase(purchaseData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/purchases`, purchaseData);
+        });
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);

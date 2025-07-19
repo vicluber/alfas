@@ -14,7 +14,7 @@
     </template>
     <template #footer>
       <div class="d-flex justify-content-between">
-        <Button label="Comprar" icon="pi pi-shopping-cart" size="small" />
+        <Button label="Comprar" icon="pi pi-shopping-cart" size="small" @click="buyProduct" />
         <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" />
       </div>
     </template>
@@ -24,6 +24,8 @@
 <script setup>
 import { Card, Button } from 'primevue';
 import { computed } from 'vue';
+import { useToast } from 'primevue/usetoast';
+import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
 
 const props = defineProps({
@@ -35,6 +37,31 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const isTourist = computed(() => userStore.role === 'tourist');
+const toast = useToast();
+
+const buyProduct = async () => {
+  try {
+    await api.createPurchase({
+      product_id: props.product.id,
+      quantity: 1,
+      total_price: props.product.price,
+    });
+    toast.add({
+      severity: 'success',
+      summary: 'Compra exitosa',
+      detail: 'La compra ha sido registrada.',
+      life: 3000,
+    });
+  } catch (err) {
+    console.error('Failed to create purchase', err);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudo registrar la compra.',
+      life: 3000,
+    });
+  }
+};
 </script>
 
 <style scoped>

@@ -18,7 +18,11 @@ class PurchaseController extends Controller
 
     public function store(StorePurchaseRequest $request)
     {
-        $purchase = Purchase::create($request->validated());
+        $data = $request->validated();
+        if (empty($data['user_id'])) {
+            $data['user_id'] = auth()->id();
+        }
+        $purchase = Purchase::create($data);
         return new PurchaseResource($purchase->load(['user', 'product']));
     }
 
