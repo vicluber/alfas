@@ -93,6 +93,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
+    Route::post('/purchases/mercadopago', [PurchaseController::class, 'storeWithMercadoPago']);
     Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 
