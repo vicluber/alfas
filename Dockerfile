@@ -41,6 +41,5 @@ RUN echo 'server { \
 }' > /etc/nginx/sites-available/default
 
 EXPOSE 80
-CMD php artisan storage:link
-CMD php artisan migrate:fresh --seed --force && service nginx restart && php-fpm
+CMD ["sh", "-c", "php artisan storage:link && php artisan migrate:fresh --seed --force && service nginx restart && php-fpm"]
 
