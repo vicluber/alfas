@@ -55,7 +55,7 @@ class PurchaseInvoiceTest extends TestCase
             'name' => 'Prod',
             'description' => 'desc',
             'price' => 10,
-            'discount_price' => 10,
+            'discount' => 10,
         ]);
 
         Sanctum::actingAs($user);

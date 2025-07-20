@@ -10,7 +10,7 @@ class Product extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['business_id', 'name', 'description', 'price', 'discount_price', 'file_id'];
+    protected $fillable = ['business_id', 'name', 'description', 'price', 'discount', 'file_id'];
 
     public function business()
     {

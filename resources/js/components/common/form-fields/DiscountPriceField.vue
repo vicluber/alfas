@@ -1,5 +1,5 @@
 <template>
-  <DecimalInputField name="priceDiscount" label="Descuento" inputId="price-discount" v-bind="$props" />
+  <DecimalInputField name="priceDiscount" label="Descuento (%)" inputId="price-discount" v-bind="$props" />
 </template>
 
 <script setup>

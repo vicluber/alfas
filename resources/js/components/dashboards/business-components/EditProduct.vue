@@ -95,7 +95,7 @@ const fetchProduct = async () => {
         nameProduct: fetchedProduct.name,
         description: fetchedProduct.description,
         price: Number(fetchedProduct.price),
-        priceDiscount: Number(fetchedProduct.discount_price),
+        priceDiscount: Number(fetchedProduct.discount),
         filePath: fetchedProduct.file ? `/storage/${fetchedProduct.file.file_path}` : null,
     };
     isLoading.value = false;
@@ -112,7 +112,7 @@ const onFormSubmit = async (values) => {
 
   const keyMap = {
       nameProduct: 'name',
-      priceDiscount: 'discount_price',
+      priceDiscount: 'discount',
   };
 
   // Transforma los valores del formulario para que coincidan con lo que espera la API.
