@@ -22,7 +22,7 @@ const formatBusinessNodes = (businesses) => {
       key: `${index}-${pIndex}`,
       data: {
         name: product.name,
-        size: `${product.price} USD`,
+        size: `<span class="text-decoration-line-through me-1">${product.price} USD</span> <span>${product.discount} USD</span>`,
         type: 'Product',
       }
     }))

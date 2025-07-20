@@ -49,7 +49,10 @@
           <template #title>
             <div class="d-flex justify-content-between align-items-center">
               <h5 class="mb-0">{{ product.name }}</h5>
-              <span class="product-price">${{ Number(product.price).toFixed(2) }}</span>
+              <div class="d-flex flex-column align-items-end">
+                <span class="original-price">${{ Number(product.price).toFixed(2) }}</span>
+                <span class="discounted-price">${{ Number(product.discount).toFixed(2) }}</span>
+              </div>
           </div>
           </template>
           
@@ -113,7 +116,13 @@ const handleEdit = (productId) => {
   object-fit: cover;
 }
 
-.product-price {
+.original-price {
+  font-size: 0.9rem;
+  text-decoration: line-through;
+  color: #6c757d;
+}
+
+.discounted-price {
   font-weight: bold;
   font-size: 1.2rem;
   color: #30455B;
