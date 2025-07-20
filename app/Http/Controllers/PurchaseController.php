@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Purchase;
+use App\Models\Invoice;
+use Illuminate\Support\Str;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
 use App\Http\Resources\PurchaseResource;
@@ -12,7 +14,7 @@ class PurchaseController extends Controller
     public function index()
     {
         return PurchaseResource::collection(
-            Purchase::with(['user', 'product'])->get()
+            Purchase::with(['user', 'product', 'invoice'])->get()
         );
     }
 
@@ -22,19 +24,30 @@ class PurchaseController extends Controller
         if (empty($data['user_id'])) {
             $data['user_id'] = auth()->id();
         }
+
+        if (empty($data['invoice_id'])) {
+            $agencyId = auth()->user()?->person?->agency_id;
+            $invoice = Invoice::create([
+                'agency_id' => $agencyId,
+                'total_price' => $data['total_price'],
+                'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
+            ]);
+            $data['invoice_id'] = $invoice->id;
+        }
+
         $purchase = Purchase::create($data);
-        return new PurchaseResource($purchase->load(['user', 'product']));
+        return new PurchaseResource($purchase->load(['user', 'product', 'invoice']));
     }
 
     public function show(Purchase $purchase)
     {
-        return new PurchaseResource($purchase->load(['user', 'product']));
+        return new PurchaseResource($purchase->load(['user', 'product', 'invoice']));
     }
 
     public function update(UpdatePurchaseRequest $request, Purchase $purchase)
     {
         $purchase->update($request->validated());
-        return new PurchaseResource($purchase->load(['user', 'product']));
+        return new PurchaseResource($purchase->load(['user', 'product', 'invoice']));
     }
 
     public function destroy(Purchase $purchase)

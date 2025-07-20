@@ -14,13 +14,14 @@ class PurchaseResource extends JsonResource
      */
     public function toArray($request): array
 		{
-				return [
-						'id' => $this->id,
-						'quantity' => $this->quantity,
-						'total_price' => $this->total_price,
-						'user' => new UserResource($this->whenLoaded('user')),
-						'product' => new ProductResource($this->whenLoaded('product')),
-				];
+        return [
+            'id' => $this->id,
+            'invoice_id' => $this->invoice_id,
+            'quantity' => $this->quantity,
+            'total_price' => $this->total_price,
+            'user' => new UserResource($this->whenLoaded('user')),
+            'product' => new ProductResource($this->whenLoaded('product')),
+        ];
 		}
 
 }
