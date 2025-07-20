@@ -1,5 +1,14 @@
 <template>
   <div class="p-3 component-main">
+    <!-- Discount Info Row -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <Message :severity="messageSeverity" class="w-100">
+          {{ discountMessage }} - ${{ totalDiscount.toFixed(2) }}
+        </Message>
+      </div>
+    </div>
+
     <!-- Actions Row -->
     <div class="row mb-4">
       <div class="col-12">
@@ -79,7 +88,7 @@
 </template>
   
 <script setup>
-import { Button, Card } from 'primevue';
+import { Button, Card, Message } from 'primevue';
 import { onMounted, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
@@ -90,6 +99,25 @@ const userStore = useUserStore();
 
 const products = computed(() => productStore.products);
 const router = useRouter();
+
+const totalDiscount = computed(() => {
+  if (!Array.isArray(products.value)) return 0;
+  return products.value.reduce((sum, product) => {
+    const price = Number(product.price) || 0;
+    const discountPercent = Number(product.discount) || 0;
+    return sum + price * discountPercent / 100;
+  }, 0);
+});
+
+const discountMessage = computed(() => {
+  return totalDiscount.value >= 20000
+    ? 'Ya estás cumpliendo con el minimo solicitado'
+    : 'Sus ofertas no serán publicadas hasta que el total en descuentos sea de $20.000';
+});
+
+const messageSeverity = computed(() =>
+  totalDiscount.value >= 20000 ? 'success' : 'warn'
+);
 
 
 onMounted(() => {
