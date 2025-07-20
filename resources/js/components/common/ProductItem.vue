@@ -8,7 +8,7 @@
         <h5 class="mb-0">{{ product.name }}</h5>
         <div class="d-flex flex-column align-items-end">
           <span class="original-price">${{ Number(product.price).toFixed(2) }}</span>
-          <span class="discounted-price">${{ Number(product.discount).toFixed(2) }}</span>
+          <span class="discounted-price">${{ discountedPrice }}</span>
         </div>
       </div>
     </template>
@@ -40,6 +40,12 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const isTourist = computed(() => userStore.role === 'tourist');
+const discountedPrice = computed(() => {
+  const price = Number(props.product.price);
+  const discountPercent = Number(props.product.discount) || 0;
+  const finalPrice = price - price * discountPercent / 100;
+  return finalPrice.toFixed(2);
+});
 const toast = useToast();
 
 const buyProduct = async () => {

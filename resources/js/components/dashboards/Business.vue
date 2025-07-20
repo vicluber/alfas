@@ -51,7 +51,9 @@
               <h5 class="mb-0">{{ product.name }}</h5>
               <div class="d-flex flex-column align-items-end">
                 <span class="original-price">${{ Number(product.price).toFixed(2) }}</span>
-                <span class="discounted-price">${{ Number(product.discount).toFixed(2) }}</span>
+                <span class="discounted-price">
+                  ${{ (product.price - product.price * product.discount / 100).toFixed(2) }}
+                </span>
               </div>
           </div>
           </template>
