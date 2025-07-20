@@ -28,7 +28,7 @@ class StoreProductRequest extends FormRequest
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'discount_price' => 'required|numeric|min:0|lt:price',
+            'discount' => 'required|numeric|min:0|max:100',
             'file' => 'required|array'
         ];
     }

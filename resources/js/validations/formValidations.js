@@ -51,9 +51,10 @@ export const resolver = yup.object({
 
   priceDiscount: yup
     .number()
-    .positive()
-    .typeError('El precio de descuento es obligatorio')
-    .required('El precio de descuento es obligatorio'),
+    .min(0)
+    .max(100)
+    .typeError('El descuento es obligatorio')
+    .required('El descuento es obligatorio'),
 
   address: yup
     .string()

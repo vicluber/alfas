@@ -77,7 +77,7 @@ const onFormSubmit = async (form) => {
 
   const keyMap = {
     nameProduct: 'name',
-    priceDiscount: 'discount_price',
+    priceDiscount: 'discount',
   };
 
   for (const [key, state] of Object.entries(form.states)) {

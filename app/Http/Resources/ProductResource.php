@@ -16,7 +16,7 @@ class ProductResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'price' => $this->price,
-            'discount_price' => $this->discount_price,
+            'discount' => $this->discount,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'file' => new FileResource($this->whenLoaded('file')),
             'business' => $this->business ? [
