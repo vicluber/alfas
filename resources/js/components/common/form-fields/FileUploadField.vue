@@ -11,7 +11,7 @@
       <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
     </div>
     <div class="col-4">
-      <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Subir</button>
+      <button @click="uploadFile" class="btn btn-primary w-100" type="button">Subir</button>
     </div>
   </div>
 </template>
