@@ -27,7 +27,7 @@ export async function hydrateStores() {
     const agreementStore = useAgreementStore();
 
     await Promise.all([
-      invoiceStore.loadInvoicesForAgency(userStore.agencyId),
+      invoiceStore.loadInvoices(),
       agreementStore.loadAgreementsForAgency(userStore.agencyId),
       cityStore.loadCities(),
       stateStore.loadStates(),

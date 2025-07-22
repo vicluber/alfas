@@ -71,7 +71,6 @@ class AgencyController extends Controller
             $invoice = Invoice::create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
-                'agency_id' => auth()->user()->person->agency_id,
             ]);
 
             // Create the plan invitation

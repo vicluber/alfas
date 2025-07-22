@@ -20,9 +20,9 @@ export const useInvoiceStore = defineStore('invoice', () => {
         return invoices.value.find(inv => inv.id === Number(id)) || null;
     };
 
-    const loadInvoicesForAgency = async (agencyId) => {
+    const loadInvoices = async () => {
         try {
-            const res = await api.getInvoicesByAgency(agencyId);
+            const res = await api.getInvoices();
             invoices.value = res.data.data;
         } catch (err) {
             console.error('Failed to load invoices', err);
@@ -39,7 +39,6 @@ export const useInvoiceStore = defineStore('invoice', () => {
     // --- Computed Getters ---
     const invoiceCount = computed(() => invoices.value.length);
 
-    const selectedAgency = computed(() => selectedInvoice.value?.agency ?? null);
     const selectedPlan = computed(() => selectedInvoice.value?.plan ?? null);
     const selectedPerson = computed(() => selectedPlan.value?.user?.person ?? null);
     const selectedUser = computed(() => selectedPlan.value?.user ?? null);
@@ -53,12 +52,11 @@ export const useInvoiceStore = defineStore('invoice', () => {
         setInvoices,
         selectInvoice,
         getInvoiceById,
-        loadInvoicesForAgency,
+        loadInvoices,
         addInvoice,
 
         // getters
         invoiceCount,
-        selectedAgency,
         selectedPlan,
         selectedPerson,
         selectedUser,

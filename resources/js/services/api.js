@@ -204,8 +204,8 @@ export default {
         });
     },
 
-    getInvoicesByAgency(agencyId) {
-        return apiClient.get(`${AGENCY_PREFIX}/invoices/${agencyId}`);
+    getInvoices() {
+        return apiClient.get(`${AGENCY_PREFIX}/invoices`);
     },
 
     getAgreementsByAgency(agencyId) {

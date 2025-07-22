@@ -14,7 +14,6 @@ class UpdateInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'agency_id' => 'sometimes|exists:agencies,id',
             'total_price' => 'sometimes|numeric|min:0',
             'invoice_id' => 'sometimes|string|max:255|unique:invoices,invoice_id,' . $this->invoice->id,
         ];

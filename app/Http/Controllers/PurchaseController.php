@@ -35,9 +35,7 @@ class PurchaseController extends Controller
         }
 
         if (empty($data['invoice_id'])) {
-            $agencyId = auth()->user()?->person?->agency_id;
             $invoice = Invoice::create([
-                'agency_id' => $agencyId,
                 'total_price' => $data['total_price'],
                 'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
             ]);
@@ -87,7 +85,6 @@ class PurchaseController extends Controller
         }
 
         $invoice = Invoice::create([
-            'agency_id' => auth()->user()?->person?->agency_id ?? $reference['agency_id'] ?? null,
             'total_price' => $reference['total_price'],
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
         ]);

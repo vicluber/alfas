@@ -10,15 +10,9 @@ class Invoice extends Model
     use HasFactory;
 
     protected $fillable = [
-        'agency_id',
         'total_price',
         'invoice_id',
     ];
-
-    public function agency()
-    {
-        return $this->belongsTo(Agency::class);
-    }
 
     public function plan()
     {
