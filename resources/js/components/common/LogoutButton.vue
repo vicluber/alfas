@@ -11,10 +11,11 @@ const logout = async () => {
         await axios.post('/logout', {}, {
             headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         });
-        localStorage.removeItem('token');
-        window.location.href = '/login'; // Redirect user to login page
     } catch (error) {
         console.error("Logout failed:", error);
+    } finally {
+        localStorage.removeItem('token');
+        window.location.href = '/login'; // Redirect user to login page
     }
 };
 </script>

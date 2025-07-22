@@ -12,7 +12,7 @@
         <router-link class="nav-link px-3" :to="settingsPath" custom v-slot="{ navigate }">
           <i class="pi pi-user text-white" @click="navigate" style="font-size: 1.5rem;"></i>
         </router-link>
-        <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click="logout">
+        <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click.prevent="logout">
           <i class="pi pi-sign-out text-white" style="font-size: 1.5rem"></i>
         </a>
       </div>
@@ -49,11 +49,12 @@ const settingsPath = computed(() => {
 const logout = async () => {
   try {
     await api.logout();
+  } catch (error) {
+    console.log(error);
+  } finally {
     userStore.clearUser();
     document.cookie = "laravel_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     router.push('/login');
-  } catch (error) {
-    console.log(error);
   }
 };
 
