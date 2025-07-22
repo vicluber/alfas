@@ -182,6 +182,12 @@ export default {
         });
     },
 
+    createMercadoPagoPurchase(purchaseData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/purchases/mercadopago`, purchaseData);
+        });
+    },
+
     publishMarketProduct(productId) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${TOURIST_PREFIX}/market-products`, { product_id: productId });
