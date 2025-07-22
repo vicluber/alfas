@@ -33,6 +33,7 @@ use App\Http\Controllers\FileUploadController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout']);
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/reset-password', [UserController::class, 'resetPassword']);
 Route::get('/session-check', [AuthController::class, 'checkSession']);
@@ -104,9 +105,7 @@ Route::post('/invitations/accept', [InvitationController::class, 'accept']);
 
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [UserController::class, 'me']);
-
     // Shared lookup data
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     // File upload accessible by any authenticated user
