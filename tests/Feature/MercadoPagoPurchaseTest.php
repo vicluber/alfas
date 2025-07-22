@@ -12,15 +12,25 @@ class MercadoPagoPurchaseTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_purchase_creates_preference_and_returns_url(): void
+    public function test_purchase_flow_creates_records_after_callback(): void
     {
-        $this->instance(MercadoPagoService::class, new class extends MercadoPagoService {
+        $fakeService = new class extends MercadoPagoService {
+            public array $paymentData = [];
             public function __construct() {}
-            public function createPreference($purchase, $product)
+            public function createPreference(array $data, $product)
             {
+                $this->paymentData = $data;
                 return (object) ['init_point' => 'https://example.com/pay'];
             }
-        });
+            public function getPayment($id)
+            {
+                return (object) [
+                    'status' => 'approved',
+                    'external_reference' => json_encode($this->paymentData),
+                ];
+            }
+        };
+        $this->instance(MercadoPagoService::class, $fakeService);
         $state = State::create(['name' => 'Test', 'iso31662_code' => 'TST']);
         $city = City::create(['name' => 'TestCity', 'state_id' => $state->id, 'postal_code' => 12345, 'alfa_zone' => false, 'nomenclature' => 1]);
         $agency = Agency::create([
@@ -74,7 +84,12 @@ class MercadoPagoPurchaseTest extends TestCase
         ]);
 
         $response->assertSuccessful();
-        $response->assertJsonStructure(['purchase', 'payment_url']);
+        $response->assertJsonStructure(['payment_url']);
+
+        $this->assertDatabaseCount('purchases', 0);
+
+        $callback = $this->getJson('/api/mercadopago/callback?payment_id=123');
+        $callback->assertSuccessful();
 
         $this->assertDatabaseCount('purchases', 1);
         $this->assertDatabaseCount('invoices', 1);

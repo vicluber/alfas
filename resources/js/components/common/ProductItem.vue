@@ -18,7 +18,6 @@
     <template #footer>
       <div class="d-flex justify-content-between">
         <Button label="Comprar" icon="pi pi-shopping-cart" size="small" @click="buyProduct" />
-        <Button label="MercadoPago" icon="pi pi-credit-card" size="small" severity="success" @click="buyWithMercadoPago" />
         <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" @click="sellProduct" />
       </div>
     </template>
@@ -50,30 +49,6 @@ const discountedPrice = computed(() => {
 const toast = useToast();
 
 const buyProduct = async () => {
-  try {
-    await api.createPurchase({
-      product_id: props.product.id,
-      quantity: 1,
-      total_price: props.product.price,
-    });
-    toast.add({
-      severity: 'success',
-      summary: 'Compra exitosa',
-      detail: 'La compra ha sido registrada.',
-      life: 3000,
-    });
-  } catch (err) {
-    console.error('Failed to create purchase', err);
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'No se pudo registrar la compra.',
-      life: 3000,
-    });
-  }
-};
-
-const buyWithMercadoPago = async () => {
   try {
     const response = await api.createMercadoPagoPurchase({
       product_id: props.product.id,

@@ -93,9 +93,11 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
-    Route::post('/purchases/mercadopago', [PurchaseController::class, 'storeWithMercadoPago']);
+    Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
     Route::post('/market-products', [MarketProductController::class, 'store']);
 });
+
+Route::get('/mercadopago/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.callback');
 
 // Public marketplace routes
 Route::get('/market-products', [MarketProductController::class, 'index']);
