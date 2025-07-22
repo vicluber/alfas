@@ -66,9 +66,15 @@ class PurchaseController extends Controller
         $purchase = Purchase::create($data);
         $preference = $this->mercadoPago->createPreference($purchase, $purchase->product);
 
+        $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        if (!$request->expectsJson()) {
+            return redirect()->away($paymentUrl);
+        }
+
         return response()->json([
             'purchase' => new PurchaseResource($purchase->load(['user', 'product', 'invoice'])),
-            'payment_url' => $preference?->init_point ?? null,
+            'payment_url' => $paymentUrl,
         ]);
     }
 
