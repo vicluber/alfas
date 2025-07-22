@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\{State, City, Agency, Business, Person, User, Product, Purchase, Invoice};
+use App\Models\{State, City, Agency, Business, Person, User, Product, Purchase, Invoice, MercadoPagoInvoice};
 use App\Services\MercadoPagoService;
 use Laravel\Sanctum\Sanctum;
 
@@ -25,7 +25,12 @@ class MercadoPagoPurchaseTest extends TestCase
             public function getPayment($id)
             {
                 return (object) [
+                    'id' => 456,
                     'status' => 'approved',
+                    'status_detail' => 'accredited',
+                    'payment_type_id' => 'credit_card',
+                    'payment_method_id' => 'visa',
+                    'order' => (object) ['id' => 'pref_123'],
                     'external_reference' => json_encode($this->paymentData),
                 ];
             }
@@ -93,8 +98,11 @@ class MercadoPagoPurchaseTest extends TestCase
 
         $this->assertDatabaseCount('purchases', 1);
         $this->assertDatabaseCount('invoices', 1);
+        $this->assertDatabaseCount('mercado_pago_invoices', 1);
         $purchase = Purchase::first();
         $invoice = Invoice::first();
+        $mpInvoice = MercadoPagoInvoice::first();
         $this->assertEquals($invoice->id, $purchase->invoice_id);
+        $this->assertEquals($invoice->id, $mpInvoice->invoice_id);
     }
 }

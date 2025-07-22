@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Purchase;
 use App\Models\Invoice;
+use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
 use Illuminate\Support\Str;
 use App\Http\Requests\StorePurchaseRequest;
@@ -89,6 +90,17 @@ class PurchaseController extends Controller
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
         ]);
 
+        MercadoPagoInvoice::create([
+            'invoice_id' => $invoice->id,
+            'payment_id' => $payment->id,
+            'status' => $payment->status,
+            'status_detail' => $payment->status_detail ?? null,
+            'payment_type_id' => $payment->payment_type_id ?? null,
+            'payment_method_id' => $payment->payment_method_id ?? null,
+            'preference_id' => $payment->order->id ?? null,
+            'external_reference' => $payment->external_reference ?? null,
+        ]);
+
         $reference['invoice_id'] = $invoice->id;
 
         $purchase = Purchase::create($reference);
@@ -98,7 +110,9 @@ class PurchaseController extends Controller
         }
 
         return response()->json([
-            'purchase' => new PurchaseResource($purchase->load(['user', 'product', 'invoice'])),
+            'purchase' => new PurchaseResource(
+                $purchase->load(['user', 'product', 'invoice.mercadoPagoInvoice'])
+            ),
         ]);
     }
 
