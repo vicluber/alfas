@@ -50,23 +50,23 @@ const toast = useToast();
 
 const buyProduct = async () => {
   try {
-    await api.createPurchase({
+    const response = await api.createMercadoPagoPurchase({
       product_id: props.product.id,
       quantity: 1,
       total_price: props.product.price,
     });
-    toast.add({
-      severity: 'success',
-      summary: 'Compra exitosa',
-      detail: 'La compra ha sido registrada.',
-      life: 3000,
-    });
+    const url = response.data.payment_url;
+    if (url) {
+      window.location.href = url;
+    } else {
+      throw new Error('URL de pago no recibida');
+    }
   } catch (err) {
-    console.error('Failed to create purchase', err);
+    console.error('Failed to start MercadoPago checkout', err);
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'No se pudo registrar la compra.',
+      detail: 'No se pudo iniciar el pago.',
       life: 3000,
     });
   }
