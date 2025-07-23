@@ -17,6 +17,7 @@ class UpdateBusinessRequest extends FormRequest
             'name' => 'sometimes|string|max:255',
             'location' => 'sometimes|string|max:255',
             'role' => 'required|in:service,retail,restaurant,host',
+            'logo_id' => 'nullable|exists:files,id',
         ];
     }
 }

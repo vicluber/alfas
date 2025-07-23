@@ -1,5 +1,14 @@
 <template>
   <div class="p-3 component-main">
+    <!-- Discount Info Row -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <Message :severity="messageSeverity" class="w-100">
+          {{ discountMessage }} - ${{ totalDiscount.toFixed(2) }}
+        </Message>
+      </div>
+    </div>
+
     <!-- Actions Row -->
     <div class="row mb-4">
       <div class="col-12">
@@ -49,7 +58,12 @@
           <template #title>
             <div class="d-flex justify-content-between align-items-center">
               <h5 class="mb-0">{{ product.name }}</h5>
-              <span class="product-price">${{ Number(product.price).toFixed(2) }}</span>
+              <div class="d-flex flex-column align-items-end">
+                <span class="original-price">${{ Number(product.price).toFixed(2) }}</span>
+                <span class="discounted-price">
+                  ${{ (product.price - product.price * product.discount / 100).toFixed(2) }}
+                </span>
+              </div>
           </div>
           </template>
           
@@ -74,7 +88,7 @@
 </template>
   
 <script setup>
-import { Button, Card } from 'primevue';
+import { Button, Card, Message } from 'primevue';
 import { onMounted, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
@@ -85,6 +99,25 @@ const userStore = useUserStore();
 
 const products = computed(() => productStore.products);
 const router = useRouter();
+
+const totalDiscount = computed(() => {
+  if (!Array.isArray(products.value)) return 0;
+  return products.value.reduce((sum, product) => {
+    const price = Number(product.price) || 0;
+    const discountPercent = Number(product.discount) || 0;
+    return sum + price * discountPercent / 100;
+  }, 0);
+});
+
+const discountMessage = computed(() => {
+  return totalDiscount.value >= 20000
+    ? 'Ya estás cumpliendo con el minimo solicitado'
+    : 'Sus ofertas no serán publicadas hasta que el total en descuentos sea de $20.000';
+});
+
+const messageSeverity = computed(() =>
+  totalDiscount.value >= 20000 ? 'success' : 'warn'
+);
 
 
 onMounted(() => {
@@ -113,7 +146,13 @@ const handleEdit = (productId) => {
   object-fit: cover;
 }
 
-.product-price {
+.original-price {
+  font-size: 0.9rem;
+  text-decoration: line-through;
+  color: #6c757d;
+}
+
+.discounted-price {
   font-weight: bold;
   font-size: 1.2rem;
   color: #30455B;

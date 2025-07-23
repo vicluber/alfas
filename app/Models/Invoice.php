@@ -4,26 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\MercadoPagoInvoice;
 
 class Invoice extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'agency_id',
         'total_price',
         'invoice_id',
-        'file_id',
     ];
 
-    public function agency()
+    public function mercadoPagoInvoice()
     {
-        return $this->belongsTo(Agency::class);
-    }
-
-    public function file()
-    {
-        return $this->belongsTo(File::class);
+        return $this->hasOne(MercadoPagoInvoice::class);
     }
 
     public function plan()

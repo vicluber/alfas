@@ -14,6 +14,8 @@ use App\Http\Controllers\CityController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\MarketProductController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -31,6 +33,7 @@ use App\Http\Controllers\FileUploadController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout']);
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/reset-password', [UserController::class, 'resetPassword']);
 Route::get('/session-check', [AuthController::class, 'checkSession']);
@@ -51,6 +54,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
+    Route::post('/invitations', [InvitationController::class, 'send']);
 });
 
 // Agency user routes (requires 'agency_user' role)
@@ -58,7 +62,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     ->prefix('agency')
     ->group(function () {
     Route::post('/createSale', [AgencyController::class, 'createSale']);
-    Route::get('/invoices/{agency}', [InvoiceController::class, 'getByAgency']);
+    Route::get('/invoices', [InvoiceController::class, 'index']);
     Route::get('/agreements/{agency}', [AgreementController::class, 'getByAgency']);
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);
 
@@ -72,6 +76,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->prefix('business')
     ->group(function () {
       Route::apiResource('products', ProductController::class);
+      Route::post('/logo', [BusinessController::class, 'uploadLogo']);
     }
 );
 
@@ -86,15 +91,24 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist')
     ->prefix('tourist')
     ->group(function () {
     Route::get('/products', [ProductController::class, 'productsForTourist']);
+    Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
+    Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
+    Route::post('/purchases', [PurchaseController::class, 'store']);
+    Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
+    Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 
+Route::get('/mercadopago/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.callback');
+
+// Public marketplace routes
+Route::get('/market-products', [MarketProductController::class, 'index']);
+
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
+Route::post('/invitations/accept', [InvitationController::class, 'accept']);
 
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [UserController::class, 'me']);
-
     // Shared lookup data
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     // File upload accessible by any authenticated user

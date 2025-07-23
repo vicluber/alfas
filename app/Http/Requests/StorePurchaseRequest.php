@@ -11,7 +11,14 @@ class StorePurchaseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        if (!$this->has('user_id')) {
+            $this->merge(['user_id' => auth()->id()]);
+        }
     }
 
     /**
@@ -21,12 +28,13 @@ class StorePurchaseRequest extends FormRequest
      */
     public function rules(): array
 		{
-				return [
-						'user_id' => ['required', 'exists:users,id'],
-						'product_id' => ['required', 'exists:products,id'],
-						'quantity' => ['required', 'integer', 'min:1'],
-						'total_price' => ['required', 'numeric', 'min:0'],
-				];
+        return [
+            'user_id' => ['required', 'exists:users,id'],
+            'product_id' => ['required', 'exists:products,id'],
+            'invoice_id' => ['sometimes', 'nullable', 'exists:invoices,id'],
+            'quantity' => ['required', 'integer', 'min:1'],
+            'total_price' => ['required', 'numeric', 'min:0'],
+        ];
 		}
 
 }

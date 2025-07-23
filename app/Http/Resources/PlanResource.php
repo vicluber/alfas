@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\FileResource;
 
 class PlanResource extends JsonResource
 {
@@ -13,6 +14,7 @@ class PlanResource extends JsonResource
             'id' => $this->id,
             'user_email' => $this->user_email,
             'invoice_id' => $this->invoice_id,
+            'file' => new FileResource($this->whenLoaded('file')),
             'token' => $this->token,
             'active' => $this->active,
             'starting_date' => $this->starting_date,

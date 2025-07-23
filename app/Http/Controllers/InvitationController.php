@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\Invitation;
+use App\Models\Person;
+use App\Models\User;
+use App\Models\Agency;
+use App\Models\Business;
+use App\Mail\UserInvitationMail;
+
+class InvitationController extends Controller
+{
+    public function send(Request $request)
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'role' => 'required|in:agency_user,business_user,host_user',
+        ]);
+
+        $invitation = Invitation::create([
+            'email' => $data['email'],
+            'role' => $data['role'],
+            'token' => Str::random(64),
+            'used' => false,
+        ]);
+
+        Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
+
+        return response()->json(['message' => 'Invitation sent']);
+    }
+
+    public function accept(Request $request)
+    {
+        $data = $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'password' => 'required|confirmed',
+            'address' => 'nullable|string',
+            'tax_number' => 'nullable|string',
+            'city_id' => 'nullable|integer',
+            'state_id' => 'nullable|integer',
+            'agency_name' => 'sometimes|string',
+            'agency_email' => 'sometimes|email',
+            'business_name' => 'sometimes|string',
+            'business_role' => 'sometimes|in:service,retail,restaurant,host',
+            'business_location' => 'sometimes|nullable|string',
+        ]);
+
+        $invitation = Invitation::where('token', $data['token'])
+            ->where('email', $data['email'])
+            ->where('used', false)
+            ->firstOrFail();
+
+        if ($invitation->role === 'agency_user') {
+            $request->validate([
+                'agency_name' => 'required|string',
+                'agency_email' => 'required|email',
+            ]);
+        }
+
+        if ($invitation->role === 'business_user') {
+            $request->validate([
+                'business_name' => 'required|string',
+                'business_role' => 'required|in:service,retail,restaurant,host',
+            ]);
+        }
+
+        \DB::beginTransaction();
+        try {
+            $person = Person::create([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'address' => $data['address'] ?? null,
+                'tax_number' => $data['tax_number'] ?? null,
+                'city_id' => $data['city_id'] ?? null,
+                'state_id' => $data['state_id'] ?? null,
+            ]);
+
+            if ($invitation->role === 'agency_user') {
+                $agency = Agency::create([
+                    'name' => $data['agency_name'],
+                    'street' => $data['address'] ?? '',
+                    'postal_code' => $data['tax_number'] ?? '',
+                    'city_id' => $data['city_id'] ?? null,
+                    'state_id' => $data['state_id'] ?? null,
+                    'company_email' => $data['agency_email'],
+                    'owner_id' => $person->id,
+                ]);
+                $person->agency_id = $agency->id;
+                $person->save();
+            }
+
+            if ($invitation->role === 'business_user') {
+                $business = Business::create([
+                    'name' => $data['business_name'],
+                    'location' => $data['business_location'] ?? null,
+                    'role' => $data['business_role'],
+                    'city_id' => $data['city_id'] ?? null,
+                ]);
+                $person->business_id = $business->id;
+                $person->save();
+            }
+
+            $user = User::create([
+                'person_id' => $person->id,
+                'username' => $data['email'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'role' => $invitation->role,
+            ]);
+
+            $user->sendEmailVerificationNotification();
+
+            $invitation->used = true;
+            $invitation->save();
+
+            \DB::commit();
+
+            return response()->json(['message' => 'User registered']);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
+        }
+    }
+}

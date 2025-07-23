@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\File;
 
 class Business extends Model
 {
@@ -14,6 +15,7 @@ class Business extends Model
         'location',
         'role',
         'city_id',
+        'logo_id',
     ];
 
     public function people()
@@ -34,5 +36,10 @@ class Business extends Model
     public function agreements()
     {
         return $this->hasMany(Agreement::class);
+    }
+
+    public function logo()
+    {
+        return $this->belongsTo(File::class, 'logo_id');
     }
 }

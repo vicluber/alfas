@@ -5,23 +5,20 @@
       </div>
   <div class="p-3 component-main">
     <div class="row">
-      
-      <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
-        <Card class="product-card h-100">
+      <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
+        <Card class="product-card h-100 d-flex align-items-center justify-content-center" @click="goToBusiness(business.id)" style="cursor: pointer;">
           <template #header>
-            <img :src="`/storage/${product.file.file_path}`" :alt="product.name" class="product-image" />
+            <img
+              v-if="business.logo"
+              :src="`/storage/${business.logo.file_path}`"
+              :alt="`${business.name} logo`"
+              class="business-logo"
+            />
           </template>
-
           <template #title>
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">{{ product.name }}</h5>
-              <span class="product-price">${{ Number(product.price).toFixed(2) }}</span>
+            <div class="d-flex justify-content-center align-items-center h-100">
+              <h5 class="mb-0">{{ business.name }}</h5>
             </div>
-          </template>
-
-          <template #content>
-            <p class="mb-2">{{ product.description }}</p>
-            <small class="text-muted">Added: {{ product.created_at }}</small>
           </template>
         </Card>
       </div>
@@ -31,43 +28,29 @@
 
 <script setup>
 import { Card } from 'primevue';
-import { onMounted, computed } from 'vue';
-import { useProductStore } from '@/js/stores/product';
-import api from '@/js/services/api';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { useBusinessStore } from '@/js/stores/business';
 
-const productStore = useProductStore();
-const products = computed(() => productStore.products);
+const businessStore = useBusinessStore();
+const businesses = computed(() => businessStore.businesses);
+const router = useRouter();
 
-const loadProducts = async () => {
-  try {
-    const response = await api.getTouristProducts();
-    productStore.setProducts(response.data);
-  } catch (err) {
-    console.error('Failed to load products for tourist', err);
-  }
+const goToBusiness = (id) => {
+  router.push({ name: 'tourist-business-products', params: { id } });
 };
-
-onMounted(() => {
-  loadProducts();
-});
 </script>
 
 <style scoped>
-.product-image {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-}
-
-.product-price {
-  font-weight: bold;
-  font-size: 1.2rem;
-  color: #30455B;
-}
-
 .product-card {
   position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.business-logo {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
 }
 
 .product-card:hover {

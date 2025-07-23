@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Agency;
+use App\Models\City;
 
 class AgenciesSeeder extends Seeder
 {
@@ -33,13 +34,18 @@ class AgenciesSeeder extends Seeder
             ['name' => 'Italy Travel Group'],
         ];
 
+        $cityIds = range(5, 15);
+
         foreach ($agencies as $index => $agency) {
+            $cityId = $cityIds[$index % count($cityIds)];
+            $city = City::find($cityId);
+
             Agency::create([
                 'name' => $agency['name'],
                 'street' => 'Main St ' . ($index + 1),
-                'postal_code' => '1000',
-                'city_id' => 1,
-                'state_id' => 13,
+                'postal_code' => $city->postal_code,
+                'city_id' => $cityId,
+                'state_id' => $city->state_id,
                 'company_email' => 'agency' . ($index + 1) . '@example.com',
                 'owner_id' => null,
             ]);

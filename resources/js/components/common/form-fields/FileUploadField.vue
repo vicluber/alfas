@@ -1,10 +1,17 @@
 <template>
   <div class="row">
     <div class="col-8">
-      <input type="file" ref="fileInput" @change="onFileSelected" accept="image/*" class="form-control" />
+      <input
+        type="file"
+        ref="fileInput"
+        @change="onFileSelected"
+        accept="application/pdf,image/jpeg,image/png"
+        class="form-control"
+      />
+      <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
     </div>
     <div class="col-4">
-      <button @click="uploadFile" class="btn btn-secondary w-100" type="button">Subir</button>
+      <button @click="uploadFile" class="btn btn-primary w-100" type="button">Subir</button>
     </div>
   </div>
 </template>
@@ -15,6 +22,10 @@ import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 
 const emit = defineEmits(['upload-success']);
+
+const props = defineProps({
+  folder: { type: String, default: 'invoices' },
+});
 
 const fileInput = ref(null);
 const selectedFile = ref(null);
@@ -43,6 +54,7 @@ const uploadFile = async () => {
 
   const formData = new FormData();
   formData.append('file', selectedFile.value);
+  formData.append('folder', props.folder);
 
   try {
     const { data } = await axios.post('/api/upload', formData, {
@@ -65,10 +77,14 @@ const uploadFile = async () => {
     }
 
   } catch (error) {
+    const message =
+      error.response?.data?.errors?.file?.[0] ||
+      error.response?.data?.message ||
+      'Error al subir el archivo.';
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al subir el archivo.',
+      detail: message,
       life: 3000,
     });
   }

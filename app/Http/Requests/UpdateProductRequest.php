@@ -27,7 +27,7 @@ class UpdateProductRequest extends FormRequest
             'name' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|nullable|string',
             'price' => 'sometimes|required|numeric|min:0',
-            'discount_price' => 'sometimes|nullable|numeric|min:0|lt:price',
+            'discount' => 'sometimes|nullable|numeric|min:0|max:100',
             'file' => 'sometimes|nullable|array',
         ];
     }

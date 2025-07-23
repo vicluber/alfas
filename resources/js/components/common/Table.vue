@@ -69,7 +69,11 @@ const reloadTableData = () => {
         </template>
 
         <Column field="name" header="Name" expander />
-        <Column field="size" header="Price/Info" />
+        <Column field="size" header="Price/Info">
+          <template #body="{ node }">
+            <span v-html="node.data.size" />
+          </template>
+        </Column>
         <Column field="type" header="Type" />
         <Column>
           <template #body="{ node }">

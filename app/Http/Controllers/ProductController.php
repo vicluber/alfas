@@ -5,17 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
-use App\Repositories\ProductRepository;
-use Illuminate\Http\Request;
+use App\Models\Product;
+use App\Models\Business;
 use App\Services\FileService;
 
 class ProductController extends Controller
 {
-    protected $productRepo;
+    protected $fileService;
 
-    public function __construct(ProductRepository $productRepo, FileService $fileService)
+    public function __construct(FileService $fileService)
     {
-        $this->productRepo = $productRepo;
         $this->fileService = $fileService;
     }
 
@@ -24,14 +23,14 @@ class ProductController extends Controller
         $user = auth()->user();
 
         if ($user->hasRole('admin')) {
-            $products = $this->productRepo->getAll();
+            $products = Product::all();
         } 
         elseif ($user->hasRole('business_user')) {
             $businessId = $user->person->business_id;
             if (!$businessId) {
               return response()->json(['message' => 'No se encontro el negocio asociado al usuario.'], 403);
             }
-            $products = $this->productRepo->getByBusiness($businessId);
+            $products = Product::where('business_id', $businessId)->get();
         } 
         else {
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
@@ -51,7 +50,7 @@ class ProductController extends Controller
             $validatedData['file_id'] = $file->id;
             unset($validatedData['file']);
 
-            $product = $this->productRepo->create($validatedData);
+            $product = Product::create($validatedData);
 
             \DB::commit();
 
@@ -65,7 +64,7 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = $this->productRepo->find($id);
+        $product = Product::findOrFail($id);
         return new ProductResource($product->load('file'));
     }
 
@@ -74,7 +73,7 @@ class ProductController extends Controller
         \DB::beginTransaction();
         try {
             $validatedData = $request->validated();
-            $product = $this->productRepo->find($id);
+            $product = Product::findOrFail($id);
 
             if (isset($validatedData['file'])) {
                 if ($product->file_id) {
@@ -86,9 +85,9 @@ class ProductController extends Controller
                 unset($validatedData['file']);
             }
 
-            $updatedProduct = $this->productRepo->update($id, $validatedData);
+            $product->update($validatedData);
             \DB::commit();
-            return new ProductResource($updatedProduct->load('file'));
+            return new ProductResource($product->load('file'));
         } catch (\Exception $e) {
             \DB::rollBack();
             \Log::error('Fallo al actualizar el producto: ' . $e->getMessage());
@@ -100,7 +99,8 @@ class ProductController extends Controller
     {
         \DB::beginTransaction();
         try {
-            $this->productRepo->delete($id);
+            $product = Product::findOrFail($id);
+            $product->delete();
             \DB::commit();
             return response()->json(['message' => 'Product deleted successfully'], 200);
         } catch (\Exception $e) {
@@ -128,7 +128,36 @@ class ProductController extends Controller
             return response()->json(['message' => 'Plan activo no encontrado.'], 404);
         }
 
-        $products = $this->productRepo->getByCity($plan->city_id);
+        $products = Product::whereHas('business', function ($query) use ($plan) {
+            $query->where('city_id', $plan->city_id);
+        })->get();
+
+        return ProductResource::collection($products->load('file'));
+    }
+
+    public function productsForTouristBusiness(Business $business)
+    {
+        $user = auth()->user();
+
+        if (!$user->hasRole('tourist')) {
+            return response()->json(['message' => 'Acceso no autorizado.'], 403);
+        }
+
+        $plan = \App\Models\Plan::where('user_email', $user->email)
+            ->where('active', true)
+            ->whereDate('starting_date', '<=', now())
+            ->whereDate('ending_date', '>=', now())
+            ->first();
+
+        if (! $plan) {
+            return response()->json(['message' => 'Plan activo no encontrado.'], 404);
+        }
+
+        if ($business->city_id !== $plan->city_id) {
+            return response()->json(['message' => 'Negocio no pertenece a la ciudad del plan.'], 404);
+        }
+
+        $products = Product::where('business_id', $business->id)->get();
 
         return ProductResource::collection($products->load('file'));
     }

@@ -154,6 +154,12 @@ export default {
         return apiClient.delete(`${BUSINESS_PREFIX}/products/${productId}`);
     },
 
+    updateBusinessLogo(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${BUSINESS_PREFIX}/logo`, data);
+        });
+    },
+
     getProductsByBusiness() {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
     },
@@ -162,14 +168,44 @@ export default {
         return apiClient.get(`${TOURIST_PREFIX}/products`);
     },
 
+    getTouristProductsByBusiness(businessId) {
+        return apiClient.get(`${TOURIST_PREFIX}/business/${businessId}/products`);
+    },
+
+    getTouristBusinesses() {
+        return apiClient.get(`${TOURIST_PREFIX}/businesses`);
+    },
+
+    createPurchase(purchaseData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/purchases`, purchaseData);
+        });
+    },
+
+    createMercadoPagoPurchase(purchaseData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/purchases/mercadopago`, purchaseData);
+        });
+    },
+
+    publishMarketProduct(productId) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${TOURIST_PREFIX}/market-products`, { product_id: productId });
+        });
+    },
+
+    getMarketProducts() {
+        return apiClient.get('/market-products');
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);
         });
     },
 
-    getInvoicesByAgency(agencyId) {
-        return apiClient.get(`${AGENCY_PREFIX}/invoices/${agencyId}`);
+    getInvoices() {
+        return apiClient.get(`${AGENCY_PREFIX}/invoices`);
     },
 
     getAgreementsByAgency(agencyId) {
@@ -200,5 +236,15 @@ export default {
 
     acceptPlanInvitation(data) {
         return apiClient.post('/plans/accept', data);
+    },
+
+    sendInvitation(invitationData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/invitations`, invitationData);
+        });
+    },
+
+    acceptInvitation(data) {
+        return apiClient.post('/invitations/accept', data);
     }
 };

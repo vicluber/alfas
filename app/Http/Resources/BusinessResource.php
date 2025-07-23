@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\FileResource;
 
 class BusinessResource extends JsonResource
 {
@@ -14,7 +15,8 @@ class BusinessResource extends JsonResource
             'name' => $this->name,
             'location' => $this->location,
             'role' => $this->role,
-            'products' => ProductResource::collection($this->products)
+            'products' => ProductResource::collection($this->products),
+            'logo' => new FileResource($this->whenLoaded('logo'))
         ];
     }
 }
