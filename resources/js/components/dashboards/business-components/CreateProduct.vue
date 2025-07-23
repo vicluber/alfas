@@ -1,44 +1,44 @@
 <template>
   <div class="p-3 component-main">
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
-    
-    <h5>Datos del producto</h5>
+    <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
+      
+      <h5>Datos del producto</h5>
 
-    <div class="row">
-      <NameProductField/> 
-    </div>
-
-    <div class="row">
-      <DescriptionField />
-    </div>
-
-    <div class="row">
-      <div class="col-6">
-        <PriceField />
+      <div class="row">
+        <NameProductField/> 
       </div>
-      <div class="col-6">
-        <DiscountPriceField />
-      </div>
-    </div>
 
-    <div class="row mt-3" v-if="uploadedFileData">
-        <div class="col-12">
-            <h6>Imagen actual</h6>
-            <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Imagen del producto">
-            <a :href="`/storage/${uploadedFileData.stored_file_name}`" class="btn btn-sm btn-info ms-2" target="_blank" rel="noopener">
-                Ver archivo
-            </a>
+      <div class="row">
+        <DescriptionField />
+      </div>
+
+      <div class="row">
+        <div class="col-6">
+          <PriceField />
         </div>
-    </div>
+        <div class="col-6">
+          <DiscountPriceField />
+        </div>
+      </div>
 
-    <div class="row">
-      <FileUploadField name="file" @upload-success="onFileUpload"/>
-    </div>
-  
-    <div class="">
-      <Button type="submit" label="Enviar" class="mt-4 col-12" />
-    </div>
-  </Form>
+      <div class="row mt-3" v-if="uploadedFileData">
+          <div class="col-12">
+              <h6>Imagen actual</h6>
+              <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Imagen del producto">
+              <a :href="`/storage/${uploadedFileData.stored_file_name}`" class="btn btn-sm btn-info ms-2" target="_blank" rel="noopener">
+                  Ver archivo
+              </a>
+          </div>
+      </div>
+
+      <div class="row">
+        <FileUploadField name="file" @upload-success="onFileUpload"/>
+      </div>
+    
+      <div class="">
+        <Button type="submit" label="Enviar" class="mt-4 col-12" />
+      </div>
+    </Form>
   </div>
 </template>
 

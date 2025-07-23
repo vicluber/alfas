@@ -1,15 +1,17 @@
 <template>
-  <div class="col-12 mb-3 text-center d-flex flex-row">
-        <div class="w-50 bg-primary text-white h3">Plan</div>
-        <div class="w-50 bg-secondary text-white h3">Global</div>
-      </div>
-  <div class="p-3 component-main">
+  <div>
+    <div class="col-12 mb-3 text-center d-flex flex-row">
+      
+      <div class="w-50 bg-primary text-white h3">Plan</div>
+      <div class="w-50 bg-secondary text-white h3">Global</div>
+    </div>
+    <div class="p-3 component-main">
     <div class="row">
       <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
         <Card class="product-card h-100 d-flex align-items-center justify-content-center" @click="goToBusiness(business.id)" style="cursor: pointer;">
           <template #header>
             <img
-              v-if="business.logo"
+            v-if="business.logo"
               :src="`/storage/${business.logo.file_path}`"
               :alt="`${business.name} logo`"
               class="business-logo"
@@ -24,6 +26,7 @@
       </div>
     </div>
   </div>
+</div>
 </template>
 
 <script setup>
