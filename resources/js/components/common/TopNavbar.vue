@@ -24,7 +24,7 @@
 import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
-import { computed } from 'vue';
+import { computed, nextTick } from 'vue';
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -53,7 +53,7 @@ const logout = async () => {
     console.log(error);
   } finally {
     userStore.clearUser();
-    document.cookie = "laravel_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    await nextTick()
     router.push('/login');
   }
 };

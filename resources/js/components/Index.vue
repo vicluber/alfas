@@ -23,14 +23,13 @@
 
 <script setup>
 import { useUserStore } from '@/js/stores/user'
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import logo from '@/assets/logo.png';
 import { roles } from '@/js/enums/roles.js'
 
 const userStore = useUserStore()
 const router = useRouter()
-const loading = ref(true)
 function showLogin() {
     router.push('/login')
 }
