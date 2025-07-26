@@ -7,7 +7,7 @@
     <div class="row">
       <div class="col-md-6 col-lg-4 mb-4" v-for="business in businesses" :key="business.id">
         <router-link
-          :to="{ name: 'tourist-business-products', params: { id: business.id } }"
+          :to="`/tourist/business/${business.id}/products`"
           custom
           v-slot="{ navigate }"
         >
