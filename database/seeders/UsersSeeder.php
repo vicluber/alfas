@@ -29,6 +29,14 @@ class UsersSeeder extends Seeder
             // additional tourist users for testing plan expirations
             ['email' => 'tjackson@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[13]->id, 'role' => 'tourist'],
             ['email' => 'wtorres@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => null, 'person_id' => $people[14]->id, 'role' => 'tourist'],
+            // additional verified external users
+            ['email' => 'exuser1@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[15]->id, 'role' => 'external_user'],
+            ['email' => 'exuser2@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[16]->id, 'role' => 'external_user'],
+            ['email' => 'exuser3@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[17]->id, 'role' => 'external_user'],
+            // additional verified tourist users
+            ['email' => 'tourist1@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[18]->id, 'role' => 'tourist'],
+            ['email' => 'tourist2@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[19]->id, 'role' => 'tourist'],
+            ['email' => 'tourist3@example.com', 'password' => Hash::make('password123'), 'email_verified_at' => now(), 'person_id' => $people[20]->id, 'role' => 'tourist'],
         ];
 
         foreach ($users as $user) {

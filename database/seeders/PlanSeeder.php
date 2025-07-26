@@ -104,6 +104,36 @@ class PlanSeeder extends Seeder
                 'ending_date' => '2024-03-01',
                 'city_id' => 10,
             ],
+            [
+                'user_email' => 'tourist1@example.com',
+                'invoice_id' => 5,
+                'file_id' => null,
+                'token' => Str::random(64),
+                'active' => true,
+                'starting_date' => '2025-07-01',
+                'ending_date' => '2025-12-31',
+                'city_id' => 11,
+            ],
+            [
+                'user_email' => 'tourist2@example.com',
+                'invoice_id' => 6,
+                'file_id' => null,
+                'token' => Str::random(64),
+                'active' => true,
+                'starting_date' => '2025-07-01',
+                'ending_date' => '2025-12-31',
+                'city_id' => 12,
+            ],
+            [
+                'user_email' => 'tourist3@example.com',
+                'invoice_id' => 7,
+                'file_id' => null,
+                'token' => Str::random(64),
+                'active' => true,
+                'starting_date' => '2025-07-01',
+                'ending_date' => '2025-12-31',
+                'city_id' => 13,
+            ],
         ];
 
         foreach ($plans as $plan) {
