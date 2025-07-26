@@ -53,7 +53,7 @@ const buyProduct = async () => {
     const response = await api.createMercadoPagoPurchase({
       product_id: props.product.id,
       quantity: 1,
-      total_price: props.product.price,
+      total_price: discountedPrice.value,
     });
     const url = response.data.payment_url;
     if (url) {
