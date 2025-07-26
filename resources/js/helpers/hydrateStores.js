@@ -58,5 +58,10 @@ export async function hydrateStores() {
       cityStore.loadCities(),
       stateStore.loadStates(),
     ]);
+  } else if (userStore.role === 'external_user') {
+    await Promise.all([
+      cityStore.loadCities(),
+      stateStore.loadStates(),
+    ]);
   }
 }

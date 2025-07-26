@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\File;
+use App\Models\MarketProduct;
 
 class Product extends Model
 {
@@ -20,5 +21,10 @@ class Product extends Model
     public function file()
     {
         return $this->belongsTo(File::class);
+    }
+
+    public function marketProduct()
+    {
+        return $this->hasOne(MarketProduct::class);
     }
 }

@@ -157,7 +157,9 @@ class ProductController extends Controller
             return response()->json(['message' => 'Negocio no pertenece a la ciudad del plan.'], 404);
         }
 
-        $products = Product::where('business_id', $business->id)->get();
+        $products = Product::where('business_id', $business->id)
+            ->whereDoesntHave('marketProduct')
+            ->get();
 
         return ProductResource::collection($products->load('file'));
     }
