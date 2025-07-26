@@ -37,7 +37,7 @@ class MercadoPagoService
             ],
             'external_reference' => json_encode($data),
             'back_urls' => [
-                'success' => route('mercadopago.callback', absolute: false),
+                'success' => route('mercadopago.callback', absolute: true),
             ],
             'auto_return' => 'approved',
         ];
