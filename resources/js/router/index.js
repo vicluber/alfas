@@ -10,6 +10,7 @@ import CheckAgreementStatus from '@/js/components/dashboards/host-components/Che
 import CreatePlanInvitation from '@/js/components/dashboards/host-components/CreatePlanInvitation.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import TouristDashboard from '@/js/components/dashboards/Tourist.vue'
+import ExternalDashboard from '@/js/components/dashboards/External.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
@@ -33,6 +34,7 @@ import AgencyUserSettings from '@/js/components/dashboards/agency-components/Age
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import HostUserSettings from '@/js/components/dashboards/host-components/HostUserSettings.vue'
 import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
+import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
 import { useUserStore } from '@/js/stores/user'
@@ -144,6 +146,11 @@ const routes = [
     meta: { requiresAuth: true, roles: ['tourist'] },
   },
   {
+    path: '/external',
+    component: ExternalDashboard,
+    meta: { requiresAuth: true, roles: ['external_user'] },
+  },
+  {
     path: '/tourist/business/:id/products',
     name: 'tourist-business-products',
     component: ProductsList,
@@ -180,6 +187,11 @@ const routes = [
     path: '/tourist/user-settings',
     component: TouristUserSettings,
     meta: { requiresAuth: true, roles: ['tourist'] }
+  },
+  {
+    path: '/external/user-settings',
+    component: ExternalUserSettings,
+    meta: { requiresAuth: true, roles: ['external_user'] }
   },
   
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },
