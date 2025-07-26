@@ -54,5 +54,20 @@ class BusinessesSeeder extends Seeder
                 'logo_id' => null,
             ]);
         }
+
+        $activePlanCities = [2, 3, 9, 10, 11, 12, 13];
+
+        foreach ($activePlanCities as $cityId) {
+            $existing = Business::where('city_id', $cityId)->count();
+            for ($i = $existing + 1; $i <= 7; $i++) {
+                Business::create([
+                    'name' => "City {$cityId} Business {$i}",
+                    'location' => "City {$cityId}",
+                    'city_id' => $cityId,
+                    'role' => $roles[($i + $cityId) % count($roles)],
+                    'logo_id' => null,
+                ]);
+            }
+        }
     }
 }
