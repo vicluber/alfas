@@ -7,10 +7,13 @@
       </div>
       <div>
         <BaseForm @submit="onSubmit" :initial-values="{ email }">
+          <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
             <PasswordField className="col-6" />
           </div>
+
+          <h3 class="mt-4">Datos personales</h3>
           <div class="row">
             <FirstNameField className="col-6" />
             <LastNameField className="col-6" />
@@ -18,6 +21,8 @@
           <AddressField className="col-12" />
           <TaxNumberField className="col-12" />
           <Location className="col-12" />
+
+          <h3 class="mt-4">Datos de la agencia</h3>
           <div class="row">
             <TextField name="agency_name" label="Nombre de la Agencia" className="col-12" />
           </div>
