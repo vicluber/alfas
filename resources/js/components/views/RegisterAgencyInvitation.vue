@@ -24,6 +24,9 @@
           <div class="row">
             <EmailField name="agency_email" label="Email de la Agencia" className="col-12" />
           </div>
+          <CheckboxField name="terms" className="col-12">
+            Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
+          </CheckboxField>
           <div class="row">
             <Button type="submit" label="Registrar" class="mt-4 col-12" />
           </div>
@@ -48,6 +51,7 @@ import {
   TaxNumberField,
   Location,
   TextField,
+  CheckboxField,
 } from '@/js/components/common/form-fields'
 import logo from '@/assets/logo.png'
 

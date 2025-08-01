@@ -23,3 +23,4 @@ export { default as TextField } from './TextField.vue'
 export { default as StatesSelect } from './StatesSelect.vue';
 export { default as CountrySelect } from './CountrySelect.vue';
 export { default as DestinationSelect } from './DestinationSelect.vue';
+export { default as CheckboxField } from './CheckboxField.vue';

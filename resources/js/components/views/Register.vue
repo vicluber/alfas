@@ -18,6 +18,9 @@
             </div>
             <TaxNumberField className="col-12"/>
             <Location className="col-12"/>
+            <CheckboxField name="terms" className="col-12">
+              Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
+            </CheckboxField>
             <Button type="submit" label="Registrar" class="mt-4 col-12" />
           </BaseForm>
         </div>
@@ -37,6 +40,7 @@ import { Button } from 'primevue';
 import {
   Location, PasswordField,  FirstNameField,
   LastNameField, EmailField, TaxNumberField,
+  CheckboxField,
 } from '@/js/components/common/form-fields';
 
 import logo from '@/assets/logo.png';

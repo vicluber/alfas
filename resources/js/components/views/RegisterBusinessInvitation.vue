@@ -27,6 +27,9 @@
           <div class="row">
             <TextField name="business_location" label="Ubicación" className="col-12" />
           </div>
+          <CheckboxField name="terms" className="col-12">
+            Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
+          </CheckboxField>
           <div class="row">
             <Button type="submit" label="Registrar" class="mt-4 col-12" />
           </div>
@@ -52,6 +55,7 @@ import {
   Location,
   TextField,
   SelectField,
+  CheckboxField,
 } from '@/js/components/common/form-fields'
 import { businessRoles } from '@/js/enums/businessRoles'
 import logo from '@/assets/logo.png'
