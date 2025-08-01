@@ -40,5 +40,6 @@ function handleSubmit(form) {
   }
 
   emit('submit', formValues);
+  form.reset();
 }
 </script>
