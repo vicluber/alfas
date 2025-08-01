@@ -76,4 +76,9 @@ export const resolver = yup.object({
     .string()
     .max(20, 'Máximo 20 caracteres')
     .required('El Numero de Factura es obligatorio'),
+
+  terms: yup
+    .boolean()
+    .oneOf([true], 'Debes aceptar los términos y condiciones')
+    .required('Debes aceptar los términos y condiciones'),
 })
