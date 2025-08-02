@@ -39,7 +39,7 @@
             :disabled="!selectedState"
             @item-select="onCitySelect"
           />
-          <label for="city_in_label">Lugar</label>
+          <label for="city_in_label">Ciudad</label>
         </FloatLabel>
         <Message v-if="cityField?.invalid" class="mt-3" severity="error" size="small" variant="simple">
           {{ cityField?.error?.message }}

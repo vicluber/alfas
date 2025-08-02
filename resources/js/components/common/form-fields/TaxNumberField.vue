@@ -1,7 +1,7 @@
 <template>
   <NumberField
     name="taxNumber"
-    label="CUIL"
+    label="CUIT"
     :className="className"
     :disabled="disabled"
     :min="0"

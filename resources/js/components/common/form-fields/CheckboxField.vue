@@ -1,11 +1,9 @@
 <template>
   <FormField v-slot="$field" :name="name" :class="['mb-3', className]">
-    <div class="form-check">
-      <Checkbox v-bind="$field" :binary="true" :inputId="name" />
-      <label class="form-check-label ms-2" :for="name">
-        <slot>{{ label }}</slot>
-      </label>
-    </div>
+    <Checkbox v-bind="$field" :binary="true" :inputId="name" />
+    <label class="form-check-label ms-2" :for="name">
+      <slot>{{ label }}</slot>
+    </label>
     <Message v-if="$field?.invalid" class="mt-3" severity="error" size="small" variant="simple">
       {{ $field?.error?.message }}
     </Message>

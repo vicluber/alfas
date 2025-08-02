@@ -63,9 +63,9 @@ export const resolver = yup.object({
 
   taxNumber: yup
     .string()
-    .typeError('El CUIL es obligatorio')
+    .typeError('El CUIT es obligatorio')
     .max(20, 'Máximo 20 caracteres')
-    .required('El CUIL es obligatorio'),
+    .required('El CUIT es obligatorio'),
 
   postalCode: yup
     .string()

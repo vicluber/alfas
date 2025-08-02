@@ -39,7 +39,7 @@
               :min="0"
               class="w-100"
             />
-            <label for="in_label">CUIL</label>
+            <label for="in_label">CUIT</label>
           </FloatLabel>
           <Message v-if="$form.taxNumber?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.taxNumber.error?.message }}</Message>
         </FormField>

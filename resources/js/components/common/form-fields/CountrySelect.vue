@@ -13,7 +13,7 @@
           dropdown
           @item-select="onSelect"
         />
-        <label :for="`${name}_in_label`">País</label>
+        <label :for="`${name}_in_label`">Nacionalidad</label>
       </FloatLabel>
       <Message v-if="$field?.invalid" class="mt-3" severity="error" size="small" variant="simple">
         {{ $field?.error?.message }}

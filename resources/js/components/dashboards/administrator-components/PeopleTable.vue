@@ -45,7 +45,7 @@
         <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
         <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
         <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
-        <p><strong>CUIL:</strong> {{ selectedPerson?.taxNumber }}</p>
+        <p><strong>CUIT:</strong> {{ selectedPerson?.taxNumber }}</p>
         <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
 
         <div v-if="selectedPerson?.user">
