@@ -45,7 +45,6 @@
         <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
         <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
         <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
-        <p><strong>CUIT:</strong> {{ selectedPerson?.taxNumber }}</p>
         <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
 
         <div v-if="selectedPerson?.user">
@@ -72,9 +71,6 @@
             <AddressField className="col-12" />
           </div>
           <div class="row">
-            <TaxNumberField className="col-12" />
-          </div>
-          <div class="row">
             <Button type="submit" label="Crear" class="mt-4 col-12" />
           </div>
         </BaseForm>
@@ -91,7 +87,7 @@ import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { FirstNameField, LastNameField, AddressField, TaxNumberField } from '@/js/components/common/form-fields';
+import { FirstNameField, LastNameField, AddressField } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 
@@ -147,7 +143,6 @@ const onFormSubmit = async (values) => {
     first_name: values.firstName,
     last_name: values.lastName,
     address: values.address,
-    taxNumber: values.taxNumber,
   };
   try {
     await api.createPerson(payload);

@@ -16,9 +16,6 @@
         <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
       </div>
       <div class="row">
-        <TaxNumberField className="col-12"/>
-      </div>
-      <div class="row">
         <AddressField className="col-12" />
       </div>
     </div>
@@ -54,7 +51,7 @@
 import { Button } from 'primevue';
 import { computed } from 'vue';
 import { roles } from '@/js/enums/roles';
-import { SelectField, DateField, AddressField, TaxNumberField, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
+import { SelectField, DateField, AddressField, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue'
 
 const {person} = defineProps({
@@ -66,7 +63,6 @@ const formInitialValues = computed(() => {
     'personId': person.id,
     firstName: person.first_name,
     lastName: person.last_name,
-    taxNumber: person.tax_number,
     createdAt: person.created_at,
     address: person.address,
     'userId': person.user?.id,

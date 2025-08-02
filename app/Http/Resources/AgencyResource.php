@@ -15,6 +15,7 @@ class AgencyResource extends JsonResource
             'street' => $this->street,
             'postal_code' => $this->postal_code,
             'company_email' => $this->company_email,
+            'tax_number' => $this->tax_number,
             'city' => $this->city ? [
                 'id' => $this->city->id,
                 'name' => $this->city->name,

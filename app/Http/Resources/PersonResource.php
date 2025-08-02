@@ -17,7 +17,6 @@ class PersonResource extends JsonResource
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'address' => $this->address,
-            'tax_number' => $this->tax_number,
             'city' => new CityResource($this->whenLoaded('city')),
             'state' => new StateResource($this->whenLoaded('state')),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),

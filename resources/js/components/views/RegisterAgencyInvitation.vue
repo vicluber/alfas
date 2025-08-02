@@ -19,7 +19,6 @@
             <LastNameField className="col-6" />
           </div>
           <AddressField className="col-12" />
-          <TaxNumberField className="col-12" />
           <Location className="col-12" />
 
           <h3 class="mt-4">Datos de la agencia</h3>
@@ -53,7 +52,6 @@ import {
   FirstNameField,
   LastNameField,
   AddressField,
-  TaxNumberField,
   Location,
   TextField,
   CheckboxField,
@@ -76,7 +74,6 @@ const onSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
-      tax_number: String(formValues.taxNumber ?? ''),
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       agency_name: formValues.agency_name,

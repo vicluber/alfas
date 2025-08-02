@@ -19,7 +19,6 @@
               <FirstNameField className="col-6"/>
               <LastNameField className="col-6"/>
             </div>
-            <TaxNumberField className="col-12"/>
             <Location className="col-12"/>
             <CheckboxField name="terms" className="col-12">
               Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
@@ -42,7 +41,7 @@ import { Button } from 'primevue';
 
 import {
   Location, PasswordField,  FirstNameField,
-  LastNameField, EmailField, TaxNumberField,
+  LastNameField, EmailField,
   CheckboxField,
 } from '@/js/components/common/form-fields';
 
@@ -58,7 +57,6 @@ const onFormSubmit = async (formValues) => {
       password: formValues.password,
       first_name: formValues.firstName,
       last_name: formValues.lastName,
-      tax_number: formValues.taxNumber,
       state_id: formValues.state ? formValues.state.id : null,
       city_id: formValues.city ? formValues.city.id : null,
       address: formValues.address,

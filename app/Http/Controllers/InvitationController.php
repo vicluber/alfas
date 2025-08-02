@@ -78,7 +78,6 @@ class InvitationController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'address' => $data['address'] ?? null,
-                'tax_number' => $data['tax_number'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
             ]);
@@ -91,6 +90,7 @@ class InvitationController extends Controller
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'company_email' => $data['agency_email'],
+                    'tax_number' => $data['tax_number'] ?? null,
                     'owner_id' => $person->id,
                 ]);
                 $person->agency_id = $agency->id;
@@ -103,6 +103,7 @@ class InvitationController extends Controller
                     'location' => $data['business_location'] ?? null,
                     'role' => $data['business_role'],
                     'city_id' => $data['city_id'] ?? null,
+                    'tax_number' => $data['tax_number'] ?? null,
                 ]);
                 $person->business_id = $business->id;
                 $person->save();

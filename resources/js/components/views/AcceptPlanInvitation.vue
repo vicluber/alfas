@@ -19,7 +19,6 @@
             <LastNameField className="col-6" />
           </div>
           <AddressField className="col-12" />
-          <TaxNumberField className="col-12" />
           <Button type="submit" label="Aceptar" class="mt-4 col-12" />
         </BaseForm>
       </div>
@@ -41,7 +40,6 @@ import {
   FirstNameField,
   LastNameField,
   AddressField,
-  TaxNumberField,
 } from '@/js/components/common/form-fields'
 
 import logo from '@/assets/logo.png'
@@ -62,7 +60,6 @@ const onFormSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
-      tax_number: String(formValues.taxNumber ?? ''),
       password: formValues.password,
       password_confirmation: formValues.password_confirmation,
     })
