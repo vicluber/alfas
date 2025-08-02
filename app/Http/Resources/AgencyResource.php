@@ -12,7 +12,7 @@ class AgencyResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'street' => $this->street,
+            'address' => $this->address,
             'postal_code' => $this->postal_code,
             'company_email' => $this->company_email,
             'tax_number' => $this->tax_number,

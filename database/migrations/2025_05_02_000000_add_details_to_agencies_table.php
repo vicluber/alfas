@@ -7,8 +7,8 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('agencies', function (Blueprint $table) {
-            $table->string('street')->after('name');
-            $table->string('postal_code')->after('street');
+            $table->string('address')->after('name');
+            $table->string('postal_code')->after('address');
             $table->unsignedBigInteger('city_id')->nullable()->after('postal_code');
             $table->unsignedTinyInteger('state_id')->nullable()->after('city_id');
             $table->string('company_email');
@@ -26,7 +26,7 @@ return new class extends Migration {
             $table->dropForeign(['city_id']);
             $table->dropForeign(['state_id']);
             $table->dropForeign(['owner_id']);
-            $table->dropColumn(['street', 'postal_code', 'city_id', 'state_id', 'company_email', 'owner_id']);
+            $table->dropColumn(['address', 'postal_code', 'city_id', 'state_id', 'company_email', 'owner_id']);
         });
     }
 };
