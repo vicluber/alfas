@@ -78,6 +78,7 @@ class InvitationController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'address' => $data['address'] ?? null,
+                'postal_code' => $data['postal_code'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
             ]);

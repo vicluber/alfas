@@ -18,6 +18,7 @@ class StorePersonRequest extends FormRequest
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'address' => 'nullable|string',
+            'postal_code' => 'nullable|string|max:20',
             'city_id' => 'nullable|exists:cities,id',
             'state_id' => 'nullable|exists:states,id'
         ];

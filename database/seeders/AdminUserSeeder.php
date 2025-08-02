@@ -15,7 +15,8 @@ class AdminUserSeeder extends Seeder
         $adminPerson = Person::create([
             'first_name' => 'Macho',
             'last_name' => 'Alfa',
-            'address' => 'Headquarters'
+            'address' => 'Headquarters',
+            'postal_code' => '1000'
         ]);
 
         // Step 2: Create the Admin User linked to the Admin Person

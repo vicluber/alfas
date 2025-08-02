@@ -36,6 +36,7 @@ class PurchaseInvoiceTest extends TestCase
             'first_name' => 'John',
             'last_name' => 'Doe',
             'address' => 'Addr',
+            'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,
         ]);

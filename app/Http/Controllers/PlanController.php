@@ -76,6 +76,7 @@ class PlanController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'address' => $data['address'] ?? null,
+                'postal_code' => $data['postal_code'] ?? null,
             ]);
 
             $user = User::create([
