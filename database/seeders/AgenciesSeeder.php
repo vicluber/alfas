@@ -42,7 +42,7 @@ class AgenciesSeeder extends Seeder
 
             Agency::create([
                 'name' => $agency['name'],
-                'street' => 'Main St ' . ($index + 1),
+                'address' => 'Main St ' . ($index + 1),
                 'postal_code' => $city->postal_code,
                 'city_id' => $cityId,
                 'state_id' => $city->state_id,

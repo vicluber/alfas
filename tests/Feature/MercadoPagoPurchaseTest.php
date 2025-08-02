@@ -40,7 +40,7 @@ class MercadoPagoPurchaseTest extends TestCase
         $city = City::create(['name' => 'TestCity', 'state_id' => $state->id, 'postal_code' => 12345, 'alfa_zone' => false, 'nomenclature' => 1]);
         $agency = Agency::create([
             'name' => 'Agency',
-            'street' => 'Street',
+            'address' => 'Street',
             'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,

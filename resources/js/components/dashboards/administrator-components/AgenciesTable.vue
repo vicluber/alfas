@@ -136,7 +136,7 @@ const searchOwner = (event) => {
 const onFormSubmit = async (values) => {
   const payload = {
     name: values.name,
-    street: values.address,
+    address: values.address,
     postal_code: values.postalCode,
     company_email: values.companyEmail,
     owner_id: values.owner_id?.id ?? values.owner_id,

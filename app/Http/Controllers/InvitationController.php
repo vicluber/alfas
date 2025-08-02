@@ -85,7 +85,7 @@ class InvitationController extends Controller
             if ($invitation->role === 'agency_user') {
                 $agency = Agency::create([
                     'name' => $data['agency_name'],
-                    'street' => $data['address'] ?? '',
+                    'address' => $data['address'] ?? '',
                     'postal_code' => $data['tax_number'] ?? '',
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
