@@ -10,12 +10,9 @@ return new class extends Migration
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('agency_id');
             $table->decimal('total_price', 10, 2);
             $table->string('invoice_id');
             $table->timestamps();
-
-            $table->foreign('agency_id')->references('id')->on('agencies')->onDelete('cascade');
         });
     }
 

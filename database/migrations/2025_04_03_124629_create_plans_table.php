@@ -28,6 +28,7 @@ return new class extends Migration
             // Keep invoice and city relations. No foreign key for user_email
             // since the referenced user may not exist yet.
             $table->foreign('invoice_id')->references('id')->on('invoices')->onDelete('cascade');
+            $table->foreign('file_id')->references('id')->on('files')->onDelete('cascade');
             $table->foreign('city_id')->references('id')->on('cities')->onDelete('cascade');
         });
     }

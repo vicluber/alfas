@@ -11,16 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('businesses', function (Blueprint $table) {
+        Schema::create('agencies', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('address')->nullable();
-            $table->string('postal_code')->nullable();
-            $table->enum('role', ['service', 'retail', 'restaurant', 'host'])->default('retail');
+            $table->string('address');
+            $table->string('postal_code');
             $table->unsignedBigInteger('city_id')->nullable();
-            $table->unsignedBigInteger('state_id')->nullable();
+            $table->unsignedTinyInteger('state_id')->nullable();
+            $table->string('company_email');
+            $table->unsignedBigInteger('owner_id')->nullable();
+            $table->string('tax_number')->nullable();
             $table->timestamps();
-            $table->foreign('city_id')->references('id')->on('cities')->onDelete('cascade');
+
+            $table->foreign('city_id')->references('id')->on('cities')->onDelete('set null');
             $table->foreign('state_id')->references('id')->on('states')->onDelete('set null');
         });
     }
@@ -30,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('businesses');
+        Schema::dropIfExists('agencies');
     }
 };
