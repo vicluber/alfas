@@ -19,7 +19,6 @@
             <LastNameField className="col-6" />
           </div>
           <AddressField className="col-12" />
-          <TaxNumberField className="col-12" />
           <Location className="col-12" />
 
           <h3 class="mt-4">Datos de la agencia</h3>
@@ -53,7 +52,6 @@ import {
   FirstNameField,
   LastNameField,
   AddressField,
-  TaxNumberField,
   Location,
   TextField,
   CheckboxField,

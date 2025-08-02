@@ -71,9 +71,6 @@
             <AddressField className="col-12" />
           </div>
           <div class="row">
-            <TaxNumberField className="col-12" />
-          </div>
-          <div class="row">
             <Button type="submit" label="Crear" class="mt-4 col-12" />
           </div>
         </BaseForm>
@@ -90,7 +87,7 @@ import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { FirstNameField, LastNameField, AddressField, TaxNumberField } from '@/js/components/common/form-fields';
+import { FirstNameField, LastNameField, AddressField } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 
