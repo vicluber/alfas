@@ -49,14 +49,17 @@ class MercadoPagoPurchaseTest extends TestCase
         ]);
         $business = Business::create([
             'name' => 'Biz',
-            'location' => 'Loc',
-            'role' => 'host',
+            'address' => 'Loc',
+            'postal_code' => '1000',
             'city_id' => $city->id,
+            'state_id' => $state->id,
+            'role' => 'host',
         ]);
         $person = Person::create([
             'first_name' => 'John',
             'last_name' => 'Doe',
             'address' => 'Addr',
+            'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,
         ]);

@@ -11,6 +11,7 @@ return new class extends Migration {
             $table->string('first_name');
             $table->string('last_name');
             $table->string('address')->nullable();
+            $table->string('postal_code')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
             $table->unsignedTinyInteger('state_id')->nullable();
             $table->string('tax_number')->nullable();

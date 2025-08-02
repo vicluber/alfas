@@ -18,6 +18,7 @@ class AuthController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'address' => $request->address,
+                'postal_code' => $request->postal_code,
                 'city_id' => $request->city_id,
                 'state_id' => $request->state_id,
             ]);

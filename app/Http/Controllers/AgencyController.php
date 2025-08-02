@@ -122,8 +122,10 @@ class AgencyController extends Controller
             // First create the business with role 'host'
             $business = \App\Models\Business::create([
                 'name' => $request->input('name'),
-                'location' => $request->input('location'),
+                'address' => $request->input('address'),
+                'postal_code' => $request->input('business_postal_code'),
                 'city_id' => $request->input('city_id'),
+                'state_id' => $request->input('state_id'),
                 'role' => 'host', // Fixed role for accommodation agreements
                 'tax_number' => $request->input('taxNumber'),
             ]);

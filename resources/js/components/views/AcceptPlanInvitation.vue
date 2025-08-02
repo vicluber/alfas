@@ -18,7 +18,7 @@
             <FirstNameField className="col-6" />
             <LastNameField className="col-6" />
           </div>
-          <AddressField className="col-12" />
+          <Location className="col-12" />
           <Button type="submit" label="Aceptar" class="mt-4 col-12" />
         </BaseForm>
       </div>
@@ -39,7 +39,7 @@ import {
   PasswordField,
   FirstNameField,
   LastNameField,
-  AddressField,
+  Location,
 } from '@/js/components/common/form-fields'
 
 import logo from '@/assets/logo.png'

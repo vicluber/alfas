@@ -12,10 +12,12 @@ class Business extends Model
 
     protected $fillable = [
         'name',
-        'location',
+        'address',
+        'postal_code',
+        'city_id',
+        'state_id',
         'role',
         'tax_number',
-        'city_id',
         'logo_id',
     ];
 
@@ -32,6 +34,11 @@ class Business extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 
     public function agreements()

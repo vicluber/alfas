@@ -50,7 +50,7 @@ class InvitationController extends Controller
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
             'business_role' => 'sometimes|in:service,retail,restaurant,host',
-            'business_location' => 'sometimes|nullable|string',
+            'postal_code' => 'sometimes|nullable|string',
         ]);
 
         $invitation = Invitation::where('token', $data['token'])
@@ -78,6 +78,7 @@ class InvitationController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'address' => $data['address'] ?? null,
+                'postal_code' => $data['postal_code'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
             ]);
@@ -100,9 +101,11 @@ class InvitationController extends Controller
             if ($invitation->role === 'business_user') {
                 $business = Business::create([
                     'name' => $data['business_name'],
-                    'location' => $data['business_location'] ?? null,
-                    'role' => $data['business_role'],
+                    'address' => $data['address'] ?? null,
+                    'postal_code' => $data['postal_code'] ?? null,
                     'city_id' => $data['city_id'] ?? null,
+                    'state_id' => $data['state_id'] ?? null,
+                    'role' => $data['business_role'],
                     'tax_number' => $data['tax_number'] ?? null,
                 ]);
                 $person->business_id = $business->id;

@@ -45,9 +45,18 @@
 
     <div class="row">
       <TextField
-        name="Localidad"
-        :initialValue="agreement?.business.location"
-        label="Localidad"
+        name="address"
+        :initialValue="agreement?.business.address"
+        label="Dirección"
+        :disabled="true"
+        class="w-100"
+      />
+    </div>
+    <div class="row">
+      <TextField
+        name="postalCode"
+        :initialValue="agreement?.business.postal_code"
+        label="Código Postal"
         :disabled="true"
         class="w-100"
       />

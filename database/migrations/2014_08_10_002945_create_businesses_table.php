@@ -14,11 +14,14 @@ return new class extends Migration
         Schema::create('businesses', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('location')->nullable();
+            $table->string('address')->nullable();
+            $table->string('postal_code')->nullable();
             $table->enum('role', ['service', 'retail', 'restaurant', 'host'])->default('retail');
             $table->unsignedBigInteger('city_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
             $table->timestamps();
             $table->foreign('city_id')->references('id')->on('cities')->onDelete('cascade');
+            $table->foreign('state_id')->references('id')->on('states')->onDelete('set null');
         });
     }
 

@@ -15,9 +15,7 @@
       <div class="row">
         <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
       </div>
-      <div class="row">
-        <AddressField className="col-12" />
-      </div>
+      <Location />
     </div>
 
     <div v-if="person?.user">
@@ -51,7 +49,7 @@
 import { Button } from 'primevue';
 import { computed } from 'vue';
 import { roles } from '@/js/enums/roles';
-import { SelectField, DateField, AddressField, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
+import { SelectField, DateField, Location, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue'
 
 const {person} = defineProps({
