@@ -66,7 +66,6 @@ const formInitialValues = computed(() => {
     'personId': person.id,
     firstName: person.first_name,
     lastName: person.last_name,
-    taxNumber: person.tax_number,
     createdAt: person.created_at,
     address: person.address,
     'userId': person.user?.id,

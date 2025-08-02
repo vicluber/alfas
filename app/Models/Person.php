@@ -12,7 +12,6 @@ class Person extends Model
         'first_name',
         'last_name',
         'address',
-        'tax_number',
         'city_id',
         'state_id',
     ];

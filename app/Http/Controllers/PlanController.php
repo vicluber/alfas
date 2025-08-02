@@ -62,7 +62,6 @@ class PlanController extends Controller
             'last_name' => 'required|string',
             'password' => 'required|confirmed',
             'address' => 'nullable|string',
-            'tax_number' => 'nullable|string',
         ]);
 
         $plan = Plan::where('token', $data['token'])
@@ -77,7 +76,6 @@ class PlanController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'address' => $data['address'] ?? null,
-                'tax_number' => $data['tax_number'] ?? null,
             ]);
 
             $user = User::create([

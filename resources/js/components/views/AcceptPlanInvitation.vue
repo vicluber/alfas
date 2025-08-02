@@ -62,7 +62,6 @@ const onFormSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
-      tax_number: String(formValues.taxNumber ?? ''),
       password: formValues.password,
       password_confirmation: formValues.password_confirmation,
     })

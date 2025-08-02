@@ -15,6 +15,7 @@ class BusinessResource extends JsonResource
             'name' => $this->name,
             'location' => $this->location,
             'role' => $this->role,
+            'tax_number' => $this->tax_number,
             'products' => ProductResource::collection($this->products),
             'logo' => new FileResource($this->whenLoaded('logo'))
         ];

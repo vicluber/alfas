@@ -36,7 +36,6 @@ class PurchaseInvoiceTest extends TestCase
             'address' => 'Addr',
             'city_id' => $city->id,
             'state_id' => $state->id,
-            'tax_number' => null,
         ]);
         $person->business()->associate($business);
         $person->agency()->associate($agency);

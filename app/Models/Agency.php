@@ -16,6 +16,7 @@ class Agency extends Model
         'city_id',
         'state_id',
         'company_email',
+        'tax_number',
         'owner_id',
     ];
 

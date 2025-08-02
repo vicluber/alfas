@@ -125,6 +125,7 @@ class AgencyController extends Controller
                 'location' => $request->input('location'),
                 'city_id' => $request->input('city_id'),
                 'role' => 'host', // Fixed role for accommodation agreements
+                'tax_number' => $request->input('taxNumber'),
             ]);
 
             // Create the person responsible for the business
@@ -133,7 +134,6 @@ class AgencyController extends Controller
                 'last_name' => $request->input('lastName'),
                 'address' => $request->input('address'),
                 'postal_code' => $request->input('postalCode'),
-                'tax_number' => $request->input('taxNumber'),
                 'business_id' => $business->id, // Associate with the business
             ]);
 

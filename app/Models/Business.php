@@ -14,6 +14,7 @@ class Business extends Model
         'name',
         'location',
         'role',
+        'tax_number',
         'city_id',
         'logo_id',
     ];
