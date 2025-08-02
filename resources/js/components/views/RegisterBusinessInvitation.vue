@@ -28,9 +28,6 @@
           <div class="row">
             <SelectField name="business_role" label="Tipo de Negocio" :options="roleOptions" className="col-12" />
           </div>
-          <div class="row">
-            <TextField name="business_location" label="Ubicación" className="col-12" />
-          </div>
           <CheckboxField name="terms" className="col-12">
             Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
           </CheckboxField>
@@ -80,11 +77,11 @@ const onSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
+      postal_code: formValues.postalCode,
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       business_name: formValues.business_name,
       business_role: formValues.business_role?.value ?? formValues.business_role,
-      business_location: formValues.business_location,
     })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/login'), 1500)

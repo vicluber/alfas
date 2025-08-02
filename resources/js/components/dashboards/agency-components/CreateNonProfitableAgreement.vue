@@ -32,15 +32,7 @@
         <TextField name="name" label="Nombre del alojamiento" className="col-12" />
       </div>
 
-      <div class="row">
-        <AddressField name='location' className="col-12"/>
-      </div>
-
       <Location />
-
-      <div class="row">
-        <PostalCodeField name='business_postal_code' className="col-12"/>
-      </div>
 
       <hr>
       <div class="row">
@@ -64,7 +56,6 @@ import { useToast } from 'primevue/usetoast';
 import {
   DateRangeField, TextField,
   FirstNameField, LastNameField, EmailField, TaxNumberField,
-  AddressField, PostalCodeField,
   Location
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
@@ -75,8 +66,22 @@ const toast = useToast();
 
 const onFormSubmit = async (formValues) => {
   try {
-    formValues.profitable = false; // This field defines the aggrement as non profitable in the db. Is the only difference with the componentAccommodationAgreement
-    const response = await api.createAgreement(formValues);
+    const payload = {
+      firstName: formValues.firstName,
+      lastName: formValues.lastName,
+      email: formValues.email,
+      taxNumber: formValues.taxNumber,
+      name: formValues.name,
+      address: formValues.address,
+      business_postal_code: formValues.postalCode,
+      postalCode: formValues.postalCode,
+      city_id: formValues.city?.id,
+      state_id: formValues.state?.id,
+      startDate: formValues.startDate,
+      finishDate: formValues.finishDate,
+      profitable: false,
+    };
+    const response = await api.createAgreement(payload);
 
     // Show success toast
     toast.add({
