@@ -8,9 +8,6 @@
                                 <div v-if="emailVerified" class="alert alert-success text-center">
                                         ¡Correo verificado exitosamente! Ahora puedes iniciar sesión.
                                 </div>
-                                <div v-if="confirmationSent" class="alert alert-info text-center">
-                                        Te enviamos un correo de confirmación. Revisa tu bandeja de entrada.
-                                </div>
                                 <!-- Login Form -->
 				<div>
 					<div class="container">
@@ -63,7 +60,6 @@ const error = ref('');
 const router = useRouter();
 const route = useRoute();
 const emailVerified = computed(() => route.query.verified === '1');
-const confirmationSent = computed(() => route.query.confirmation === '1');
 const userStore = useUserStore();
 
 const login = async () => {
