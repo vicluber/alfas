@@ -51,6 +51,7 @@
 import { ref, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import InputText from 'primevue/inputtext';
+import { validatePassword, passwordRequirementsMessage } from '@/js/validations/password';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
 import { hydrateStores } from '@/js/helpers/hydrateStores';
@@ -67,6 +68,10 @@ const userStore = useUserStore();
 
 const login = async () => {
         error.value = '';
+        if (!validatePassword(password.value)) {
+                error.value = passwordRequirementsMessage;
+                return;
+        }
         try {
                 const res = await api.login({ email: email.value, password: password.value });
                 userStore.setUser(res.data.user);

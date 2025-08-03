@@ -38,6 +38,7 @@
 import { ref } from 'vue';
 import axios from 'axios';
 import { useRoute, useRouter } from 'vue-router';
+import { validatePassword, passwordRequirementsMessage } from '@/js/validations/password';
 import logo from '@/assets/logo.png';
 
 const route = useRoute();
@@ -52,6 +53,16 @@ const password_confirmation = ref('');
 const errors = ref({});
 
 const setPassword = async () => {
+    errors.value = {};
+    if (!validatePassword(password.value)) {
+        errors.value.password = [passwordRequirementsMessage];
+    }
+    if (password.value !== password_confirmation.value) {
+        errors.value.password_confirmation = ['Las contraseñas no coinciden'];
+    }
+    if (Object.keys(errors.value).length > 0) {
+        return;
+    }
     try {
         await axios.post('/api/reset-password', {
             email: email,
