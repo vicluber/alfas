@@ -8,7 +8,13 @@ return new class extends Migration {
         Schema::create('cities', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->unsignedTinyInteger('state_id');
+            $table->smallInteger('postal_code');
+            $table->boolean('alfa_zone')->default(false);
+            $table->integer('nomenclature')->default(1);
             $table->timestamps();
+
+            $table->foreign('state_id')->references('id')->on('states')->onDelete('cascade');
         });
     }
 

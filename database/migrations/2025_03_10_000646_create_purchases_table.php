@@ -15,12 +15,14 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id'); // The person who made the purchase
             $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('invoice_id')->nullable();
             $table->integer('quantity');
             $table->decimal('total_price', 10, 2);
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
+            $table->foreign('invoice_id')->references('id')->on('invoices')->onDelete('cascade');
         });
     }
 

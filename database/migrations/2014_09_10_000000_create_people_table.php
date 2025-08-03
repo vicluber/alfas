@@ -14,7 +14,6 @@ return new class extends Migration {
             $table->string('postal_code')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
             $table->unsignedTinyInteger('state_id')->nullable();
-            $table->string('tax_number')->nullable();
             $table->unsignedBigInteger('business_id')->nullable();
             $table->unsignedBigInteger('agency_id')->nullable();
             $table->timestamps();
@@ -24,10 +23,18 @@ return new class extends Migration {
             $table->foreign('city_id')->references('id')->on('cities')->onDelete('set null');
             $table->foreign('state_id')->references('id')->on('states')->onDelete('set null');
         });
+
+        Schema::table('agencies', function (Blueprint $table) {
+            $table->foreign('owner_id')->references('id')->on('people')->onDelete('cascade');
+        });
     }
 
     public function down()
     {
+        Schema::table('agencies', function (Blueprint $table) {
+            $table->dropForeign(['owner_id']);
+        });
+
         Schema::dropIfExists('people');
     }
 };

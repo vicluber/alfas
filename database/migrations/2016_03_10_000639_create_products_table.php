@@ -18,10 +18,11 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
             $table->decimal('discount', 5, 2);
-            $table->unsignedBigInteger('file_id')->nullable()->unique(); // file_id foreign key added after files table creation
+            $table->unsignedBigInteger('file_id')->nullable()->unique();
             $table->timestamps();
 
             $table->foreign('business_id')->references('id')->on('businesses')->onDelete('cascade');
+            $table->foreign('file_id')->references('id')->on('files')->onDelete('cascade');
         });
     }
 
