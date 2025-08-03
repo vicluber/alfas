@@ -1,12 +1,13 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
-use App\Models\Person;
-use Illuminate\Support\Facades\Auth;
+
 use App\Http\Requests\StoreUserRequest;
+use App\Models\Person;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -40,32 +41,37 @@ class AuthController extends Controller
             return response()->json([
                 'message' => 'User registered successfully!',
                 'token' => $token,
-                'user' => $user
+                'user' => $user,
             ], 201);
         } catch (\Exception $e) {
             \DB::rollBack();
 
             return response()->json([
                 'message' => 'Registration failed. Please try again.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
+
     public function login(Request $request)
     {
         $request->validate([
             'email' => 'required|string|email',
-            'password' => 'required|string'
+            'password' => 'required|string',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        $user = Auth::user();
-
-        if (!$user->hasVerifiedEmail()) {
+        if (! $user->hasVerifiedEmail()) {
             return response()->json(['message' => 'Please verify your email.'], 403);
+        }
+
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
         $user->update(['is_new' => false]);
@@ -75,7 +81,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'user' => $user,
-            'role' => $role
+            'role' => $role,
         ]);
     }
 
@@ -85,11 +91,9 @@ class AuthController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-    
+
         return response()->json(['message' => 'Logged out successfully']);
     }
-
-    
 
     // ESTE LOGIN EXISTE SOLO PARA RECORDAR QUE ASI SE HACE EL LOGIN EN SAFE/CLOSED ENVIROMENTS (LIKE SMARTPHONES)
     // login() es para browsers porque usa Auth::attempt que envia XCSRF y cookie session pero no funciona en smartphones/API.
@@ -101,14 +105,18 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        $user = Auth::user();
-
-        if (!$user->hasVerifiedEmail()) {
+        if (! $user->hasVerifiedEmail()) {
             return response()->json(['message' => 'Please verify your email.'], 403);
+        }
+
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -118,6 +126,7 @@ class AuthController extends Controller
             'user' => $user,
         ]);
     }
+
     public function tokenLogout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
@@ -130,12 +139,12 @@ class AuthController extends Controller
         if (Auth::check()) {
             return response()->json([
                 'authenticated' => true,
-                'data' => Auth::user()->load('person')
+                'data' => Auth::user()->load('person'),
             ], 200);
         }
-        
+
         return response()->json([
-            'authenticated' => false
+            'authenticated' => false,
         ], 200);
     }
 }
