@@ -1,5 +1,6 @@
 import * as yup from 'yup';
 import { roles } from '../enums/roles';
+import { passwordRegex, passwordRequirementsMessage } from './password';
 
 export const resolver = yup.object({
 
@@ -13,6 +14,16 @@ export const resolver = yup.object({
     .email('Email no es valido')
     .matches(/\.[a-zA-Z]{2,}$/, 'Email no es valido')
     .required('El email es obligatorio'),
+  password: yup
+    .string()
+    .matches(passwordRegex, passwordRequirementsMessage)
+    .required('La contraseña es obligatoria'),
+
+  password_confirmation: yup
+    .string()
+    .oneOf([yup.ref('password')], 'Las contraseñas no coinciden')
+    .required('Debes confirmar la contraseña'),
+
   
   startDate: yup
     .date()

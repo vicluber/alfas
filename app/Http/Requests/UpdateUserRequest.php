@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class UpdateUserRequest extends FormRequest
             'person_id' => 'required|exists:people,id|unique:users,person_id',
             'username' => 'sometimes|nullable|string|unique:users,username|max:50',
             'email' => 'required|email|unique:users,email|max:255',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols()],
             'role' => 'required|in:admin,tourist,agency_user,host_user,business_user',
             'is_new' => 'sometimes|boolean',
         ];
