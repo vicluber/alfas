@@ -18,9 +18,9 @@
             <FirstNameField className="col-6" />
             <LastNameField className="col-6" />
           </div>
-          <Location className="col-12" />
 
           <h3 class="mt-4">Datos de la agencia</h3>
+          <Location className="col-12" />
           <div class="row">
             <TextField name="agency_name" label="Nombre de la Agencia" className="col-12" />
           </div>
