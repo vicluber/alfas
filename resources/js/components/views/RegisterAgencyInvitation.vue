@@ -18,9 +18,9 @@
             <FirstNameField className="col-6" />
             <LastNameField className="col-6" />
           </div>
-          <Location className="col-12" />
 
           <h3 class="mt-4">Datos de la agencia</h3>
+          <Location className="col-12" />
           <div class="row">
             <TextField name="agency_name" label="Nombre de la Agencia" className="col-12" />
           </div>
@@ -72,6 +72,7 @@ const onSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
+      postal_code: formValues.postalCode,
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       agency_name: formValues.agency_name,
