@@ -3,6 +3,7 @@ import Index from '@/js/components/Index.vue'
 import Login from '@/js/components/views/Login.vue'
 import Register from '@/js/components/views/Register.vue'
 import EmailConfirmation from '@/js/components/views/EmailConfirmation.vue'
+import VerifyEmail from '@/js/components/views/VerifyEmail.vue'
 import AdministratorDashboard from '@/js/components/dashboards/Administrator.vue'
 import AgencyDashboard from '@/js/components/dashboards/Agency.vue'
 import HostDashboard from '@/js/components/dashboards/Host.vue'
@@ -43,6 +44,7 @@ const routes = [
   { path: '/', component: Index, meta: { requiresAuth: false } },
   { path: '/login', component: Login, meta: { requiresAuth: false } },
   { path: '/register', component: Register, meta: { requiresAuth: false } },
+  { path: '/verify-email', component: VerifyEmail, meta: { requiresAuth: false } },
   { path: '/email-confirmation', component: EmailConfirmation, meta: { requiresAuth: false } },
   { path: '/set-password', component: SetPassword, meta: { requiresAuth: false } },
   { path: '/plan-invitation', component: AcceptPlanInvitation, meta: { requiresAuth: false } },

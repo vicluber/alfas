@@ -71,7 +71,7 @@ const onFormSubmit = async (formValues) => {
       detail: 'Te enviamos un correo de confirmación.',
       life: 3000,
     });
-    setTimeout(() => router.push({ path: '/login', query: { confirmation: '1' } }), 1500);
+    setTimeout(() => router.push('/verify-email'), 1500);
   }
   catch (err) {
     console.log(err)
