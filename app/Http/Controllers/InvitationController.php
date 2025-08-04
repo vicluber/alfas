@@ -87,7 +87,7 @@ class InvitationController extends Controller
                 $agency = Agency::create([
                     'name' => $data['agency_name'],
                     'address' => $data['address'] ?? '',
-                    'postal_code' => $data['tax_number'] ?? '',
+                    'postal_code' => $data['postal_code'] ?? '',
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'company_email' => $data['agency_email'],
