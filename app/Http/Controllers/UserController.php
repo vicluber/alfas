@@ -105,6 +105,27 @@ class UserController extends Controller
         return redirect(config('app.url') . '/email-confirmation?name=' . urlencode($user->username) . '&token=' . $plainToken . '&email=' . urlencode($user->email));
     }
 
+    public function forgotPassword(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return response()->json(['message' => 'Password reset link sent to your email']);
+        }
+
+        $message = match($status) {
+            Password::INVALID_USER => 'No user found with that email address',
+            Password::THROTTLED => 'Too many password reset attempts. Please wait before trying again',
+            default => 'Unable to send password reset link'
+        };
+
+        return response()->json(['message' => $message], 400);
+    }
+
     public function resetPassword(Request $request)
     {
         $request->validate([

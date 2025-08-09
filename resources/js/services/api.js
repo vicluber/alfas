@@ -63,6 +63,18 @@ export default {
         });
     },
 
+    forgotPassword(email) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/forgot-password', email);
+        });
+    },
+
+    resetPassword(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/reset-password', data);
+        });
+    },
+
     // Admin endpoints
     getUser() {
         return apiClient.get('/user');

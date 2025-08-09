@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('/password/reset/{token}', function ($token) {
+    return redirect('/reset-password?token=' . $token . '&email=' . request('email'));
+})->name('password.reset');
+
 Route::get('/{any}', function () {
     return view('app'); // or the blade file where Vue is mounted
 })->where('any', '.*');

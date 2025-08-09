@@ -32,6 +32,9 @@
 									<div v-if="error" class="text-danger mt-3 text-center">{{ error }}</div>
 								</form>
 								<div class="mt-3">
+									<div class="text-center mb-2">
+										<router-link to="/forgot-password" class="btn btn-link text-white fw-bolder decoration-none">¿Olvidaste tu contraseña?</router-link>
+									</div>
                                                                         <router-link to="/" class="btn btn-link text-white w-100 fw-bolder decoration-none" role="button">Atrás</router-link>
 								</div>
 							</div>
