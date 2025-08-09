@@ -36,15 +36,24 @@
         </BaseForm>
       </div>
     </div>
+
+    <!-- Error Dialog -->
+    <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '450px' }">
+      <p>{{ errorMessage }}</p>
+      <template #footer>
+        <Button label="Cerrar" @click="showErrorDialog = false" />
+      </template>
+    </Dialog>
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import api from '@/js/services/api'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { Button } from 'primevue'
+import { Button, Dialog } from 'primevue'
 import {
   EmailField,
   PasswordField,
@@ -64,6 +73,8 @@ const router = useRouter()
 const token = route.query.token || ''
 const email = route.query.email || ''
 const toast = useToast()
+const showErrorDialog = ref(false)
+const errorMessage = ref('')
 
 const onSubmit = async (formValues) => {
   try {
@@ -84,7 +95,13 @@ const onSubmit = async (formValues) => {
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)
   } catch (err) {
-    toast.add({ severity: 'error', summary: 'Error', detail: err.response?.data?.message || 'Error al registrar', life: 3000 })
+    const errorData = err.response?.data
+    if (errorData?.error_type === 'duplicate_email') {
+      errorMessage.value = errorData.error
+      showErrorDialog.value = true
+    } else {
+      toast.add({ severity: 'error', summary: 'Error', detail: errorData?.message || 'Error al registrar', life: 3000 })
+    }
   }
 }
 </script>

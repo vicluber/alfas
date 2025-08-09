@@ -128,6 +128,17 @@ class InvitationController extends Controller
             \DB::commit();
 
             return response()->json(['message' => 'User registered']);
+        } catch (\Illuminate\Database\QueryException $e) {
+            \DB::rollBack();
+            // Check if it's a duplicate email error
+            if ($e->getCode() == 23000 && str_contains($e->getMessage(), 'users_email_unique')) {
+                return response()->json([
+                    'message' => 'Email already registered', 
+                    'error' => 'The email address is already registered in the system. Please use a different email address or contact support if you believe this is an error.',
+                    'error_type' => 'duplicate_email'
+                ], 422);
+            }
+            return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         } catch (\Exception $e) {
             \DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
