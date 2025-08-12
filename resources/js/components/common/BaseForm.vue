@@ -25,6 +25,7 @@ const props = defineProps({
   className: { type: String, default: '' },
   initialValues: { type: Object, default: () => ({}) },
   autocomplete: { type: String, default: 'off' },
+  resetOnSubmit: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['submit']);
@@ -40,6 +41,8 @@ function handleSubmit(form) {
   }
 
   emit('submit', formValues);
-  form.reset();
+  if (props.resetOnSubmit) {
+    form.reset();
+  }
 }
 </script>

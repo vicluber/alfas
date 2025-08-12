@@ -7,7 +7,7 @@
         </div>
 
         <div>
-          <BaseForm @submit="showConfirmationDialog" autocomplete="off">
+          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :reset-on-submit="false">
             <h3 class="mt-3">Datos de usuario</h3>
             <EmailField className="col-12"/>
             <div class="row">

@@ -6,7 +6,7 @@
         <h2 class="mt-3">Registro Negocio</h2>
       </div>
       <div>
-        <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }">
+        <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false">
           <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
