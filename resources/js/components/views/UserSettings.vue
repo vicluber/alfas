@@ -77,28 +77,11 @@
 import FormInputField from '../../../js/components/common/form-fields/FormInputField.vue'
 import InputText from 'primevue/inputtext'
 import { useUserStore } from '../../stores/user'
-import { useStateStore } from '../../stores/state'
-import { useCityStore } from '../../stores/city'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
 
 const userStore = useUserStore();
-const stateStore = useStateStore();
-const cityStore = useCityStore();
 
-const { firstName, lastName, email, address, postalCode, cityId, stateId, user } = storeToRefs(userStore);
-
-const stateName = computed(() => {
-  if (!stateId.value) return null;
-  const state = stateStore.getStateById(stateId.value);
-  return state?.name || null;
-});
-
-const cityName = computed(() => {
-  if (!cityId.value) return null;
-  const city = cityStore.getCityById(cityId.value);
-  return city?.name || null;
-});
+const { firstName, lastName, email, address, postalCode, cityName, stateName } = storeToRefs(userStore);
 
 
 // Optional className if passed as a prop or fixed default

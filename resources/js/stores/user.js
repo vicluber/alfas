@@ -13,6 +13,8 @@ export const useUserStore = defineStore('user', () => {
     const postalCode = ref('');
     const cityId = ref(null);
     const stateId = ref(null);
+    const cityName = ref('');
+    const stateName = ref('');
     const businessId = ref(null);
     const agencyId = ref(null);
 
@@ -27,6 +29,8 @@ export const useUserStore = defineStore('user', () => {
         postalCode.value = data.person?.postal_code || '';
         cityId.value = data.person?.city_id || null;
         stateId.value = data.person?.state_id || null;
+        cityName.value = data.person?.city?.name || '';
+        stateName.value = data.person?.state?.name || '';
         businessId.value = data.person?.business_id || null;
         agencyId.value = data.person?.agency_id || null;
     }
@@ -42,6 +46,8 @@ export const useUserStore = defineStore('user', () => {
         postalCode.value = '';
         cityId.value = null;
         stateId.value = null;
+        cityName.value = '';
+        stateName.value = '';
         businessId.value = null;
         agencyId.value = null;
     }
@@ -56,6 +62,8 @@ export const useUserStore = defineStore('user', () => {
         postalCode,
         cityId,
         stateId,
+        cityName,
+        stateName,
         businessId,
         agencyId,
         email,
