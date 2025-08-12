@@ -18,23 +18,23 @@ const loadTableData = async () => {
     const rawData = response.data.data;
 
     if (!Array.isArray(rawData)) {
-      throw new Error("Invalid API response format");
+      throw new Error("Formato de respuesta de API inválido");
     }
 
     nodes.value = nodeFormatter(rawData);
   } catch (error) {
-    console.error("Error loading table data:", error);
+    console.error("Error cargando datos de tabla:", error);
   }
 };
 
 onMounted(loadTableData);
 
 const viewRowDetails = (node) => {
-  console.log("Viewing details for:", node.data);
+  console.log("Viendo detalles de:", node.data);
 };
 
 const editRow = (node) => {
-  console.log("Editing row:", node.data);
+  console.log("Editando fila:", node.data);
 };
 
 const reloadTableData = () => {
@@ -47,8 +47,8 @@ const reloadTableData = () => {
     <div class="p-3">
       <div class="btn-toolbar">
         <div class="btn-group me-2">
-          <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary">Compartir</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary">Exportar</button>
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar">
@@ -57,7 +57,7 @@ const reloadTableData = () => {
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
-          This week
+          Esta semana
         </button>
       </div>
     </div>
@@ -68,13 +68,13 @@ const reloadTableData = () => {
           <div class="text-xl font-bold">{{ tableName }}</div>
         </template>
 
-        <Column field="name" header="Name" expander />
-        <Column field="size" header="Price/Info">
+        <Column field="name" header="Nombre" expander />
+        <Column field="size" header="Precio/Info">
           <template #body="{ node }">
             <span v-html="node.data.size" />
           </template>
         </Column>
-        <Column field="type" header="Type" />
+        <Column field="type" header="Tipo" />
         <Column>
           <template #body="{ node }">
             <div class="flex flex-wrap gap-2">

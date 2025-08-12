@@ -124,7 +124,7 @@ const loadTableData = async () => {
       users.value = rawData;
     }
   } catch (error) {
-    console.error('Error loading users:', error);
+    console.error('Error cargando usuarios:', error);
   }
 };
 
@@ -136,7 +136,7 @@ const loadPeople = async () => {
       people.value = rawData;
     }
   } catch (error) {
-    console.error('Error loading people:', error);
+    console.error('Error cargando personas:', error);
   }
 };
 

@@ -9,6 +9,10 @@ export const useUserStore = defineStore('user', () => {
     const firstName = ref('');
     const lastName = ref('');
     const email = ref('');
+    const address = ref('');
+    const postalCode = ref('');
+    const cityId = ref(null);
+    const stateId = ref(null);
     const businessId = ref(null);
     const agencyId = ref(null);
 
@@ -19,6 +23,10 @@ export const useUserStore = defineStore('user', () => {
         email.value = data.email
         firstName.value = data.person?.first_name || '';
         lastName.value = data.person?.last_name || '';
+        address.value = data.person?.address || '';
+        postalCode.value = data.person?.postal_code || '';
+        cityId.value = data.person?.city_id || null;
+        stateId.value = data.person?.state_id || null;
         businessId.value = data.person?.business_id || null;
         agencyId.value = data.person?.agency_id || null;
     }
@@ -30,6 +38,10 @@ export const useUserStore = defineStore('user', () => {
 
         firstName.value = '';
         lastName.value = '';
+        address.value = '';
+        postalCode.value = '';
+        cityId.value = null;
+        stateId.value = null;
         businessId.value = null;
         agencyId.value = null;
     }
@@ -40,6 +52,10 @@ export const useUserStore = defineStore('user', () => {
         isLoggedIn,
         firstName,
         lastName,
+        address,
+        postalCode,
+        cityId,
+        stateId,
         businessId,
         agencyId,
         email,

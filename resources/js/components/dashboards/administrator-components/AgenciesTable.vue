@@ -104,12 +104,12 @@ const loadTableData = async () => {
     const rawData = response.data.data;
 
     if (!Array.isArray(rawData)) {
-      throw new Error("Invalid API response format");
+      throw new Error("Formato de respuesta de API inválido");
     }
 
     agencies.value = rawData;
   } catch (error) {
-    console.error("Error loading table data:", error);
+    console.error("Error cargando datos de tabla:", error);
   }
 };
 
@@ -121,7 +121,7 @@ const loadPeople = async () => {
       people.value = rawData;
     }
   } catch (error) {
-    console.error('Error loading people:', error);
+    console.error('Error cargando personas:', error);
   }
 };
 

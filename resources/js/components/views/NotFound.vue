@@ -1,8 +1,8 @@
 <template>
   <div class="text-center">
-    <h1>404 - Page Not Found</h1>
-    <p>The page you are looking for does not exist.</p>
-    <router-link to="/">Go to Home</router-link>
+    <h1>404 - Página No Encontrada</h1>
+    <p>La página que estás buscando no existe.</p>
+    <router-link to="/">Ir al Inicio</router-link>
   </div>
 </template>
 
