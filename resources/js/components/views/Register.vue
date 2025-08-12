@@ -31,13 +31,13 @@
 
     <!-- Confirmation Dialog -->
     <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
-      <p>Algunos de estos datos no pueden ser modificados, revise la información antes de confirmar</p>
+      <p>¿Continuar? Algunos datos no pueden editarse. Verifique la información cuidadosamente antes de registrarse.</p>
       <template #footer>
         <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
         <Button label="Confirmar" @click="confirmRegistration" />
       </template>
     </Dialog>
-</template>
+  </template>
 
 <script setup>
 
@@ -59,6 +59,19 @@ import logo from '@/assets/logo.png';
 
 const toast = useToast();
 const router = useRouter();
+
+const showConfirmDialog = ref(false);
+const pendingFormValues = ref(null);
+
+const showConfirmationDialog = (formValues) => {
+  pendingFormValues.value = formValues;
+  showConfirmDialog.value = true;
+};
+
+const confirmRegistration = () => {
+  showConfirmDialog.value = false;
+  onFormSubmit(pendingFormValues.value);
+};
 
 const onFormSubmit = async (formValues) => {
   try {
