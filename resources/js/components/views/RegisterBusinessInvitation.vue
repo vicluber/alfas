@@ -6,7 +6,12 @@
         <h2 class="mt-3">Registro Negocio</h2>
       </div>
       <div>
-        <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false">
+        <BaseForm
+          ref="formRef"
+          @submit="showConfirmationDialog"
+          :initial-values="{ email }"
+          :reset-on-submit="false"
+        >
           <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
@@ -85,6 +90,7 @@ const showErrorDialog = ref(false)
 const errorMessage = ref('')
 const showConfirmDialog = ref(false)
 const pendingFormValues = ref(null)
+const formRef = ref(null)
 
 const showConfirmationDialog = (formValues) => {
   pendingFormValues.value = formValues
@@ -112,6 +118,7 @@ const onSubmit = async (formValues) => {
       business_name: formValues.business_name,
       business_role: formValues.business_role?.value ?? formValues.business_role,
     })
+    formRef.value?.resetForm()
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)
   } catch (err) {

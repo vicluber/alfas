@@ -6,7 +6,13 @@
         <h2 class="mt-3">Aceptar Invitación</h2>
       </div>
       <div>
-        <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :reset-on-submit="false">
+        <BaseForm
+          ref="formRef"
+          @submit="showConfirmationDialog"
+          autocomplete="off"
+          :initial-values="{ email }"
+          :reset-on-submit="false"
+        >
           <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
@@ -61,6 +67,7 @@ const email = route.query.email || ''
 const toast = useToast()
 const showConfirmDialog = ref(false)
 const pendingFormValues = ref(null)
+const formRef = ref(null)
 
 const showConfirmationDialog = (formValues) => {
   pendingFormValues.value = formValues
@@ -86,6 +93,8 @@ const onFormSubmit = async (formValues) => {
       password: formValues.password,
       password_confirmation: formValues.password_confirmation,
     })
+
+    formRef.value?.resetForm()
 
     toast.add({
       severity: 'success',

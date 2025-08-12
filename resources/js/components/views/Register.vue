@@ -7,7 +7,12 @@
         </div>
 
         <div>
-          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :reset-on-submit="false">
+          <BaseForm
+            ref="formRef"
+            @submit="showConfirmationDialog"
+            autocomplete="off"
+            :reset-on-submit="false"
+          >
             <h3 class="mt-3">Datos de usuario</h3>
             <EmailField className="col-12"/>
             <div class="row">
@@ -62,6 +67,7 @@ const router = useRouter();
 
 const showConfirmDialog = ref(false);
 const pendingFormValues = ref(null);
+const formRef = ref(null);
 
 const showConfirmationDialog = (formValues) => {
   pendingFormValues.value = formValues;
@@ -86,7 +92,8 @@ const onFormSubmit = async (formValues) => {
       postal_code: formValues.postalCode,
     }
 
-    const response = await api.register(requestValues);
+    await api.register(requestValues);
+    formRef.value?.resetForm();
 
     toast.add({
       severity: 'success',
