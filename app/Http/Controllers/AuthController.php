@@ -39,7 +39,7 @@ class AuthController extends Controller
             \DB::commit();
 
             return response()->json([
-                'message' => 'User registered successfully!',
+                'message' => 'Usuario registrado exitosamente!',
                 'token' => $token,
                 'user' => $user,
             ], 201);
@@ -47,7 +47,7 @@ class AuthController extends Controller
             \DB::rollBack();
 
             return response()->json([
-                'message' => 'Registration failed. Please try again.',
+                'message' => 'Error en el registro. Por favor, intenta de nuevo.',
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -63,15 +63,15 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (! $user) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
         if (! $user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Please verify your email.'], 403);
+            return response()->json(['message' => 'Por favor verifica tu email.'], 403);
         }
 
         if (! Auth::attempt($request->only('email', 'password'))) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
         $user->update(['is_new' => false]);
@@ -92,7 +92,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Logged out successfully']);
+        return response()->json(['message' => 'Sesión cerrada exitosamente']);
     }
 
     // ESTE LOGIN EXISTE SOLO PARA RECORDAR QUE ASI SE HACE EL LOGIN EN SAFE/CLOSED ENVIROMENTS (LIKE SMARTPHONES)
@@ -108,15 +108,15 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (! $user) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
         if (! $user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Please verify your email.'], 403);
+            return response()->json(['message' => 'Por favor verifica tu email.'], 403);
         }
 
         if (! Auth::attempt($request->only('email', 'password'))) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -131,7 +131,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Token revoked']);
+        return response()->json(['message' => 'Token revocado']);
     }
 
     public function checkSession()

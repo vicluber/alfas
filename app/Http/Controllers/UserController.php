@@ -77,7 +77,7 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return response()->json(['message' => 'Invalid verification link'], 403);
+            return response()->json(['message' => 'Enlace de verificación inválido'], 403);
         }
 
         if ($user->hasVerifiedEmail()) {
@@ -114,13 +114,13 @@ class UserController extends Controller
         );
 
         if ($status === Password::RESET_LINK_SENT) {
-            return response()->json(['message' => 'Password reset link sent to your email']);
+            return response()->json(['message' => 'Enlace de restablecimiento de contraseña enviado a tu email']);
         }
 
         $message = match($status) {
-            Password::INVALID_USER => 'No user found with that email address',
-            Password::THROTTLED => 'Too many password reset attempts. Please wait before trying again',
-            default => 'Unable to send password reset link'
+            Password::INVALID_USER => 'No se encontró usuario con esa dirección de email',
+            Password::THROTTLED => 'Demasiados intentos de restablecimiento de contraseña. Por favor espera antes de intentar de nuevo',
+            default => 'No se pudo enviar el enlace de restablecimiento de contraseña'
         };
 
         return response()->json(['message' => $message], 400);
@@ -144,9 +144,9 @@ class UserController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return response()->json(['message' => 'Password reset successfully']);
+            return response()->json(['message' => 'Contraseña restablecida exitosamente']);
         }
 
-        return response()->json(['message' => 'Invalid or expired token'], 403);
+        return response()->json(['message' => 'Token inválido o expirado'], 403);
     }
 }
