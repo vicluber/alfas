@@ -98,21 +98,29 @@ const onCountrySelect = (country) => {
   emit('country-selected', country)
 }
 
+// Function to normalize text by removing accents and converting to lowercase
+const normalizeText = (text) => {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+}
+
 const searchState = (event) => {
-  const query = event.query.toLowerCase()
+  const query = normalizeText(event.query)
   filteredStates.value = states.value.filter(state =>
-    state.name.toLowerCase().includes(query)
+    normalizeText(state.name).includes(query)
   )
 }
 
 const searchCity = (event) => {
-  const query = event.query.toLowerCase()
+  const query = normalizeText(event.query)
   let result = cities.value
   if (selectedState.value) {
     result = result.filter(city => city.state_id === selectedState.value.id)
   }
   filteredCities.value = result.filter(city =>
-    city.name.toLowerCase().includes(query)
+    normalizeText(city.name).includes(query)
   )
 }
 
