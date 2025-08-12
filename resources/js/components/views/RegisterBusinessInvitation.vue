@@ -6,7 +6,7 @@
         <h2 class="mt-3">Registro Negocio</h2>
       </div>
       <div>
-        <BaseForm @submit="onSubmit" :initial-values="{ email }">
+        <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false">
           <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
@@ -36,6 +36,14 @@
         </BaseForm>
       </div>
     </div>
+
+    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
+      <p>¿Continuar? Algunos datos no pueden editarse. Verifique la información cuidadosamente antes de registrarse.</p>
+      <template #footer>
+        <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
+        <Button label="Confirmar" @click="confirmRegistration" />
+      </template>
+    </Dialog>
 
     <!-- Error Dialog -->
     <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '450px' }">
@@ -75,6 +83,18 @@ const email = route.query.email || ''
 const toast = useToast()
 const showErrorDialog = ref(false)
 const errorMessage = ref('')
+const showConfirmDialog = ref(false)
+const pendingFormValues = ref(null)
+
+const showConfirmationDialog = (formValues) => {
+  pendingFormValues.value = formValues
+  showConfirmDialog.value = true
+}
+
+const confirmRegistration = () => {
+  showConfirmDialog.value = false
+  onSubmit(pendingFormValues.value)
+}
 
 const onSubmit = async (formValues) => {
   try {

@@ -19,15 +19,22 @@
 import { Form } from '@primevue/forms';
 import { resolver } from '@/js/validations/formValidations.js';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
+import { ref } from 'vue';
 
 const props = defineProps({
   showSubmit: { type: Boolean, default: true },
   className: { type: String, default: '' },
   initialValues: { type: Object, default: () => ({}) },
   autocomplete: { type: String, default: 'off' },
+  resetOnSubmit: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['submit']);
+const formRef = ref(null);
+
+defineExpose({
+  resetForm: () => formRef.value?.reset(),
+});
 
 function handleSubmit(form) {
   if (!form.valid) {
@@ -40,6 +47,8 @@ function handleSubmit(form) {
   }
 
   emit('submit', formValues);
-  form.reset();
+  if (props.resetOnSubmit) {
+    form.reset();
+  }
 }
 </script>

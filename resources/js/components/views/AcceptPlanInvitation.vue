@@ -6,7 +6,7 @@
         <h2 class="mt-3">Aceptar Invitación</h2>
       </div>
       <div>
-        <BaseForm @submit="onFormSubmit" autocomplete="off" :initial-values="{ email }">
+        <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :reset-on-submit="false">
           <h3 class="mt-3">Datos de usuario</h3>
           <EmailField className="col-12" disabled />
           <div class="row">
@@ -23,6 +23,13 @@
         </BaseForm>
       </div>
     </div>
+    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
+      <p>¿Continuar? Algunos datos no pueden editarse. Verifique la información cuidadosamente antes de registrarse.</p>
+      <template #footer>
+        <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
+        <Button label="Confirmar" @click="confirmRegistration" />
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -32,7 +39,8 @@ import { useToast } from 'primevue/usetoast'
 import api from '@/js/services/api'
 
 import BaseForm from '../common/BaseForm.vue'
-import { Button } from 'primevue'
+import { Button, Dialog } from 'primevue'
+import { ref } from 'vue'
 
 import {
   EmailField,
@@ -51,6 +59,18 @@ const token = route.query.token || ''
 const email = route.query.email || ''
 
 const toast = useToast()
+const showConfirmDialog = ref(false)
+const pendingFormValues = ref(null)
+
+const showConfirmationDialog = (formValues) => {
+  pendingFormValues.value = formValues
+  showConfirmDialog.value = true
+}
+
+const confirmRegistration = () => {
+  showConfirmDialog.value = false
+  onFormSubmit(pendingFormValues.value)
+}
 
 const onFormSubmit = async (formValues) => {
   try {
