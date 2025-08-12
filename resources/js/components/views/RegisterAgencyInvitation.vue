@@ -70,7 +70,7 @@ const router = useRouter()
 const token = route.query.token || ''
 const email = route.query.email || ''
 const toast = useToast()
-const showErrorDialog = ref(false)
+const showErrorDialog = ref(true)
 const errorMessage = ref('')
 
 const onSubmit = async (formValues) => {
@@ -83,6 +83,7 @@ const onSubmit = async (formValues) => {
       first_name: formValues.firstName,
       last_name: formValues.lastName,
       address: formValues.address,
+      postal_code: formValues.postalCode,
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       agency_name: formValues.agency_name,

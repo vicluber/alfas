@@ -18,7 +18,7 @@ class UserResource extends JsonResource
             'is_new' => $this->isNew,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'person' => $this->whenLoaded('person'),
+            'person' => new PersonResource($this->whenLoaded('person')),
         ];
     }
 }

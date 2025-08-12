@@ -12,12 +12,12 @@ class UserController extends Controller
 {
     public function index()
     {
-        return UserResource::collection(User::with('person')->get());
+        return UserResource::collection(User::with('person.city', 'person.state')->get());
     }
 
     public function show(User $user)
     {
-        return new UserResource($user->load('person'));
+        return new UserResource($user->load('person.city', 'person.state'));
     }
 
     public function store(Request $request)
@@ -35,7 +35,7 @@ class UserController extends Controller
 
         $user = User::create($data);
 
-        return new UserResource($user->load('person'));
+        return new UserResource($user->load('person.city', 'person.state'));
     }
 
     public function update(Request $request, User $user)
@@ -57,7 +57,7 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return new UserResource($user->load('person'));
+        return new UserResource($user->load('person.city', 'person.state'));
     }
 
     public function destroy(User $user)
@@ -69,7 +69,7 @@ class UserController extends Controller
 
     public function me(Request $request)
     {
-        return new UserResource($request->user()->load('person'));
+        return new UserResource($request->user()->load('person.city', 'person.state'));
     }
 
     public function verifyEmail($id, $hash, Request $request)

@@ -7,7 +7,7 @@
         </div>
 
         <div>
-          <BaseForm @submit="onFormSubmit" autocomplete="off">
+          <BaseForm @submit="showConfirmationDialog" autocomplete="off">
             <h3 class="mt-3">Datos de usuario</h3>
             <EmailField className="col-12"/>
             <div class="row">
@@ -28,6 +28,15 @@
         </div>
       </div>
     </div>
+
+    <!-- Confirmation Dialog -->
+    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
+      <p>Algunos de estos datos no pueden ser modificados, revise la información antes de confirmar</p>
+      <template #footer>
+        <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
+        <Button label="Confirmar" @click="confirmRegistration" />
+      </template>
+    </Dialog>
 </template>
 
 <script setup>
@@ -37,7 +46,8 @@ import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 
 import BaseForm from '../common/BaseForm.vue';
-import { Button } from 'primevue';
+import { Button, Dialog } from 'primevue';
+import { ref } from 'vue';
 
 import {
   Location, PasswordField,  FirstNameField,
@@ -60,7 +70,7 @@ const onFormSubmit = async (formValues) => {
       state_id: formValues.state ? formValues.state.id : null,
       city_id: formValues.city ? formValues.city.id : null,
       address: formValues.address,
-      postal_code: formValues.postal_code,
+      postal_code: formValues.postalCode,
     }
 
     const response = await api.register(requestValues);
