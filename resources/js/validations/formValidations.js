@@ -78,6 +78,10 @@ export const resolver = yup.object({
     .max(20, 'Máximo 20 caracteres')
     .required('El Codigo Postal es obligatorio'),
 
+  taxNumber: yup
+    .string()
+    .max(20, 'Máximo 20 caracteres'),
+
   invoiceNumber: yup
     .string()
     .max(20, 'Máximo 20 caracteres')

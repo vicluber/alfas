@@ -25,6 +25,9 @@
             <TextField name="business_name" label="Nombre del Negocio" className="col-12" />
           </div>
           <div class="row">
+            <TaxNumberField className="col-12" />
+          </div>
+          <div class="row">
             <SelectField name="business_role" label="Tipo de Negocio" :options="roleOptions" className="col-12" />
           </div>
           <CheckboxField name="terms" className="col-12">
@@ -69,6 +72,7 @@ import {
   LastNameField,
   Location,
   TextField,
+  TaxNumberField,
   SelectField,
   CheckboxField,
 } from '@/js/components/common/form-fields'
@@ -110,6 +114,7 @@ const onSubmit = async (formValues) => {
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       business_name: formValues.business_name,
+      tax_number: formValues.taxNumber,
       business_role: formValues.business_role?.value ?? formValues.business_role,
     })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })

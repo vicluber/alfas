@@ -27,6 +27,9 @@
           <div class="row">
             <EmailField name="agency_email" label="Email de la Agencia" className="col-12" />
           </div>
+          <div class="row">
+            <TaxNumberField className="col-12" />
+          </div>
           <CheckboxField name="terms" className="col-12">
             Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
           </CheckboxField>
@@ -69,6 +72,7 @@ import {
   LastNameField,
   Location,
   TextField,
+  TaxNumberField,
   CheckboxField,
 } from '@/js/components/common/form-fields'
 import logo from '@/assets/logo.png'
@@ -108,6 +112,7 @@ const onSubmit = async (formValues) => {
       state_id: formValues.state?.id,
       agency_name: formValues.agency_name,
       agency_email: formValues.agency_email,
+      tax_number: formValues.taxNumber,
     })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)
