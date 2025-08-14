@@ -41,7 +41,7 @@
     </div>
 
     <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
-      <p>¿Continuar? Algunos datos no pueden editarse. Verifique la información cuidadosamente antes de registrarse.</p>
+      <p>¿Continuar? Algunos datos son permanentes. Verifique la información cuidadosamente antes de registrarse.</p>
       <template #footer>
         <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
         <Button label="Confirmar" @click="confirmRegistration" />

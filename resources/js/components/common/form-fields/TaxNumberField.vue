@@ -1,17 +1,15 @@
 <template>
-  <NumberField
+  <TextField
     name="taxNumber"
     label="CUIT"
     :className="className"
     :disabled="disabled"
-    :min="0"
-    :useGrouping="false"
-    mode="decimal"
+    placeholder="20-12345678-9"
   />
 </template>
 
 <script setup>
-import NumberField from '@/js/components/common/form-fields/NumberField.vue';
+import TextField from '@/js/components/common/form-fields/TextField.vue';
 
 defineProps({
   className: { type: String, default: '' },
