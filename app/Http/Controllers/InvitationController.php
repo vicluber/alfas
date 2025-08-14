@@ -55,8 +55,23 @@ class InvitationController extends Controller
 
         $invitation = Invitation::where('token', $data['token'])
             ->where('email', $data['email'])
-            ->where('used', false)
-            ->firstOrFail();
+            ->first();
+
+        if (!$invitation) {
+            return response()->json([
+                'message' => 'Invalid invitation token or email',
+                'error' => 'La invitación no es válida o el email no coincide.',
+                'error_type' => 'invalid_invitation'
+            ], 422);
+        }
+
+        if ($invitation->used) {
+            return response()->json([
+                'message' => 'Invitation already used',
+                'error' => 'Esta invitación ya ha sido utilizada. Si necesitas ayuda, contacta al administrador.',
+                'error_type' => 'invitation_used'
+            ], 422);
+        }
 
         if ($invitation->role === 'agency_user') {
             $request->validate([

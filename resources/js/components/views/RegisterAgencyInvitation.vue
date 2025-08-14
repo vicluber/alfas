@@ -49,7 +49,7 @@
     </Dialog>
 
     <!-- Error Dialog -->
-    <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '450px' }">
+    <Dialog v-model:visible="showErrorDialog" modal :closable="false" :header="errorTitle" :style="{ width: '450px' }">
       <p>{{ errorMessage }}</p>
       <template #footer>
         <Button label="Cerrar" @click="showErrorDialog = false" />
@@ -82,8 +82,9 @@ const router = useRouter()
 const token = route.query.token || ''
 const email = route.query.email || ''
 const toast = useToast()
-const showErrorDialog = ref(true)
+const showErrorDialog = ref(false)
 const errorMessage = ref('')
+const errorTitle = ref('')
 const showConfirmDialog = ref(false)
 const pendingFormValues = ref(null)
 
@@ -119,6 +120,15 @@ const onSubmit = async (formValues) => {
   } catch (err) {
     const errorData = err.response?.data
     if (errorData?.error_type === 'duplicate_email') {
+      errorTitle.value = 'Ya está registrado'
+      errorMessage.value = errorData.error
+      showErrorDialog.value = true
+    } else if (errorData?.error_type === 'invitation_used') {
+      errorTitle.value = 'Invitación ya utilizada'
+      errorMessage.value = errorData.error
+      showErrorDialog.value = true
+    } else if (errorData?.error_type === 'invalid_invitation') {
+      errorTitle.value = 'Invitación inválida'
       errorMessage.value = errorData.error
       showErrorDialog.value = true
     } else {

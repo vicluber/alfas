@@ -37,6 +37,14 @@
         <Button label="Confirmar" @click="confirmRegistration" />
       </template>
     </Dialog>
+
+    <!-- Error Dialog -->
+    <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '450px' }">
+      <p>{{ errorMessage }}</p>
+      <template #footer>
+        <Button label="Cerrar" @click="showErrorDialog = false" />
+      </template>
+    </Dialog>
   </template>
 
 <script setup>
@@ -61,6 +69,8 @@ const toast = useToast();
 const router = useRouter();
 
 const showConfirmDialog = ref(false);
+const showErrorDialog = ref(false);
+const errorMessage = ref('');
 const pendingFormValues = ref(null);
 
 const showConfirmationDialog = (formValues) => {
@@ -97,13 +107,18 @@ const onFormSubmit = async (formValues) => {
     setTimeout(() => router.push('/verify-email'), 1500);
   }
   catch (err) {
-    console.log(err)
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Error al crear usuario: ' + err,
-      life: 3000,
-    });
+    const errorData = err.response?.data
+    if (errorData?.message && errorData.message.includes('email')) {
+      errorMessage.value = 'El email ya está registrado en el sistema. Por favor usa un email diferente o contacta soporte si crees que es un error.';
+      showErrorDialog.value = true;
+    } else {
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: errorData?.message || 'Error al registrar',
+        life: 3000,
+      });
+    }
   }
 
 };
