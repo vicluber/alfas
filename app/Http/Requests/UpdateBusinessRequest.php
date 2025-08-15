@@ -19,7 +19,6 @@ class UpdateBusinessRequest extends FormRequest
             'postal_code' => 'sometimes|string|max:20',
             'city_id' => 'sometimes|exists:cities,id',
             'state_id' => 'sometimes|exists:states,id',
-            'role' => 'required|in:service,retail,restaurant,host',
             'logo_id' => 'nullable|exists:files,id',
         ];
     }

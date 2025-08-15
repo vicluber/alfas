@@ -27,9 +27,6 @@
           <div class="row">
             <TaxNumberField className="col-12" />
           </div>
-          <div class="row">
-            <SelectField name="business_role" label="Tipo de Negocio" :options="roleOptions" className="col-12" />
-          </div>
           <CheckboxField name="terms" className="col-12">
             Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
           </CheckboxField>
@@ -73,13 +70,9 @@ import {
   Location,
   TextField,
   TaxNumberField,
-  SelectField,
   CheckboxField,
 } from '@/js/components/common/form-fields'
-import { businessRoles } from '@/js/enums/businessRoles'
 import logo from '@/assets/logo.png'
-
-const roleOptions = Object.values(businessRoles)
 const route = useRoute()
 const router = useRouter()
 const token = route.query.token || ''
@@ -116,7 +109,6 @@ const onSubmit = async (formValues) => {
       state_id: formValues.state?.id,
       business_name: formValues.business_name,
       tax_number: formValues.taxNumber,
-      business_role: formValues.business_role?.value ?? formValues.business_role,
     })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)

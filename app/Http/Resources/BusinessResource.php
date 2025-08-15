@@ -19,7 +19,6 @@ class BusinessResource extends JsonResource
             'postal_code' => $this->postal_code,
             'city' => new CityResource($this->whenLoaded('city')),
             'state' => new StateResource($this->whenLoaded('state')),
-            'role' => $this->role,
             'tax_number' => $this->tax_number,
             'products' => ProductResource::collection($this->products),
             'logo' => new FileResource($this->whenLoaded('logo'))

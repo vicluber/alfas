@@ -43,14 +43,12 @@ class BusinessesSeeder extends Seeder
         ];
 
         $cityIds = range(1, 10);
-        $roles = ['restaurant', 'retail', 'service', 'host'];
 
         foreach ($names as $index => $info) {
             Business::create([
                 'name' => $info[0],
                 'address' => $info[1],
                 'city_id' => $cityIds[$index % count($cityIds)],
-                'role' => $roles[$index % count($roles)],
                 'logo_id' => null,
             ]);
         }
@@ -64,7 +62,6 @@ class BusinessesSeeder extends Seeder
                     'name' => "City {$cityId} Business {$i}",
                     'address' => "City {$cityId}",
                     'city_id' => $cityId,
-                    'role' => $roles[($i + $cityId) % count($roles)],
                     'logo_id' => null,
                 ]);
             }

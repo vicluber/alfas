@@ -49,7 +49,6 @@ class InvitationController extends Controller
             'agency_name' => 'sometimes|string',
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
-            'business_role' => 'sometimes|in:service,retail,restaurant,host',
             'postal_code' => 'sometimes|nullable|string',
         ]);
 
@@ -83,7 +82,6 @@ class InvitationController extends Controller
         if ($invitation->role === 'business_user') {
             $request->validate([
                 'business_name' => 'required|string',
-                'business_role' => 'required|in:service,retail,restaurant,host',
             ]);
         }
 
@@ -120,7 +118,6 @@ class InvitationController extends Controller
                     'postal_code' => $data['postal_code'] ?? null,
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
-                    'role' => $data['business_role'],
                     'tax_number' => $data['tax_number'] ?? null,
                 ]);
                 $person->business_id = $business->id;

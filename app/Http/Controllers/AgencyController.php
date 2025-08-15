@@ -119,14 +119,13 @@ class AgencyController extends Controller
             // Get agency_id from the logged-in user
             $agencyId = auth()->user()->person->agency_id;
             
-            // First create the business with role 'host'
+            // Create the business for accommodation agreement
             $business = \App\Models\Business::create([
                 'name' => $request->input('name'),
                 'address' => $request->input('address'),
                 'postal_code' => $request->input('business_postal_code'),
                 'city_id' => $request->input('city_id'),
                 'state_id' => $request->input('state_id'),
-                'role' => 'host', // Fixed role for accommodation agreements
                 'tax_number' => $request->input('taxNumber'),
             ]);
 
