@@ -18,7 +18,7 @@
     <template #footer>
       <div class="d-flex justify-content-between">
         <Button label="Comprar" icon="pi pi-shopping-cart" size="small" @click="buyProduct" />
-        <Button v-if="isTourist" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" @click="sellProduct" />
+        <Button v-if="isExternalUser" label="Vender" icon="pi pi-dollar" size="small" severity="secondary" @click="sellProduct" />
       </div>
     </template>
   </Card>
@@ -39,7 +39,7 @@ const props = defineProps({
 });
 
 const userStore = useUserStore();
-const isTourist = computed(() => userStore.role === 'tourist');
+const isExternalUser = computed(() => userStore.role === 'external_user');
 const discountedPrice = computed(() => {
   const price = Number(props.product.price);
   const discountPercent = Number(props.product.discount) || 0;

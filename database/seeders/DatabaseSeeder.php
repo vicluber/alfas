@@ -16,6 +16,14 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             CitySeeder::class,
             AdminUserSeeder::class,
+            // AgenciesSeeder::class,
+            // BusinessesSeeder::class,
+            // PeopleSeeder::class,
+            // UsersSeeder::class,
+            // ProductsSeeder::class,
+            // InvoiceSeeder::class,
+            // PlanSeeder::class,
+            // AgreementSeeder::class,
         ]);
     }
 }

@@ -6,62 +6,95 @@ import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
 import { useAgencyStore } from '@/js/stores/agency';
 import { useBusinessStore } from '@/js/stores/business';
+import { useLoadingStore } from '@/js/stores/useLoadingStore';
+
+// Shared cache for common data that all roles need
+let commonDataPromise = null;
+
+export function clearAllCaches() {
+  // Clear the shared common data cache
+  commonDataPromise = null;
+  
+  // Clear individual store caches by resetting their loaded state
+  const cityStore = useCityStore();
+  const stateStore = useStateStore();
+  const businessStore = useBusinessStore();
+  const productStore = useProductStore();
+  
+  cityStore.isLoaded = false;
+  stateStore.isLoaded = false;
+  businessStore.isLoaded = false;
+  productStore.isLoaded = false;
+}
+
+async function loadCommonData() {
+  if (commonDataPromise) {
+    return commonDataPromise;
+  }
+
+  const cityStore = useCityStore();
+  const stateStore = useStateStore();
+
+  commonDataPromise = Promise.all([
+    cityStore.loadCities(),
+    stateStore.loadStates(),
+  ]).catch(err => {
+    // Reset the promise on error so it can be retried
+    commonDataPromise = null;
+    throw err;
+  });
+
+  return commonDataPromise;
+}
 
 export async function hydrateStores() {
   const userStore = useUserStore();
-  const cityStore = useCityStore();
-  const stateStore = useStateStore();
-  const agencyStore = useAgencyStore();
+  const loadingStore = useLoadingStore();
 
-  if (userStore.role === 'admin') {
-    await Promise.all([
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-      agencyStore.loadAgencies(),
-    ]);
-    return;
-  }
+  try {
+    loadingStore.start();
 
-  if (userStore.agencyId && userStore.role === 'agency_user') {
-    const invoiceStore = useInvoiceStore();
-    const agreementStore = useAgreementStore();
+    // Load common data that most roles need
+    const commonDataTask = loadCommonData();
 
-    await Promise.all([
-      invoiceStore.loadInvoices(),
-      agreementStore.loadAgreementsForAgency(userStore.agencyId),
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-    ]);
-  } else if (userStore.businessId && userStore.role === 'host_user') {
-    const agreementStore = useAgreementStore();
+    // Load role-specific data in parallel with common data
+    const roleSpecificTasks = [];
 
-    await Promise.all([
-      agreementStore.loadAgreementsForBusiness(userStore.businessId),
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-    ]);
-  }
-  else if (userStore.businessId && userStore.role === 'business_user') {
-    const productStore = useProductStore();
+    if (userStore.role === 'admin') {
+      const agencyStore = useAgencyStore();
+      roleSpecificTasks.push(agencyStore.loadAgencies());
+    } else if (userStore.agencyId && userStore.role === 'agency_user') {
+      const invoiceStore = useInvoiceStore();
+      const agreementStore = useAgreementStore();
+      roleSpecificTasks.push(
+        invoiceStore.loadInvoices(),
+        agreementStore.loadAgreementsForAgency(userStore.agencyId)
+      );
+    } else if (userStore.businessId && userStore.role === 'host_user') {
+      const agreementStore = useAgreementStore();
+      roleSpecificTasks.push(
+        agreementStore.loadAgreementsForBusiness(userStore.businessId)
+      );
+    } else if (userStore.businessId && userStore.role === 'business_user') {
+      const productStore = useProductStore();
+      roleSpecificTasks.push(
+        productStore.loadProductsForBusiness(userStore.businessId)
+      );
+    } else if (userStore.role === 'tourist') {
+      const businessStore = useBusinessStore();
+      roleSpecificTasks.push(
+        businessStore.loadBusinessesForCity()
+      );
+    }
+    // external_user only needs common data
 
-    await Promise.all([
-      productStore.loadProductsForBusiness(userStore.businessId),
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-    ]);
-  }
-  else if (userStore.role === 'tourist') {
-    const businessStore = useBusinessStore();
+    // Wait for all tasks to complete
+    await Promise.all([commonDataTask, ...roleSpecificTasks]);
 
-    await Promise.all([
-      businessStore.loadBusinessesForCity(),
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-    ]);
-  } else if (userStore.role === 'external_user') {
-    await Promise.all([
-      cityStore.loadCities(),
-      stateStore.loadStates(),
-    ]);
+  } catch (error) {
+    console.error('Error during store hydration:', error);
+    throw error;
+  } finally {
+    loadingStore.stop();
   }
 }

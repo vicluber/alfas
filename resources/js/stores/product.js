@@ -4,9 +4,13 @@ import api from '@/js/services/api';
 
 export const useProductStore = defineStore('product', () => {
   const products = ref([]);
+  const isLoaded = ref(false);
+  const isLoading = ref(false);
+  const currentBusinessId = ref(null);
 
   const setProducts = (data) => {
     products.value = data.data;
+    isLoaded.value = true;
   };
 
   const deleteProduct = async (productId) => {
@@ -18,21 +22,51 @@ export const useProductStore = defineStore('product', () => {
     }
   };
 
-  const loadProductsForBusiness = async (businessId) => {
+  const loadProductsForBusiness = async (businessId, force = false) => {
+    if (isLoaded.value && currentBusinessId.value === businessId && !force) {
+      return products.value;
+    }
+    
+    if (isLoading.value) {
+      return products.value;
+    }
+
+    isLoading.value = true;
     try {
       const res = await api.getProductsByBusiness(businessId);
       products.value = res.data.data;
+      currentBusinessId.value = businessId;
+      isLoaded.value = true;
+      return products.value;
     } catch (err) {
       console.error('Failed to load products', err);
+      throw err;
+    } finally {
+      isLoading.value = false;
     }
   };
 
-  const loadProductsForCity = async () => {
+  const loadProductsForCity = async (force = false) => {
+    if (isLoaded.value && currentBusinessId.value === 'city' && !force) {
+      return products.value;
+    }
+    
+    if (isLoading.value) {
+      return products.value;
+    }
+
+    isLoading.value = true;
     try {
       const res = await api.getTouristProducts();
       products.value = res.data.data;
+      currentBusinessId.value = 'city';
+      isLoaded.value = true;
+      return products.value;
     } catch (err) {
       console.error('Failed to load products for city', err);
+      throw err;
+    } finally {
+      isLoading.value = false;
     }
   };
 
@@ -50,6 +84,9 @@ export const useProductStore = defineStore('product', () => {
 
   return {
     products,
+    isLoaded,
+    isLoading,
+    currentBusinessId,
     deleteProduct,
     setProducts,
     loadProductsForBusiness,
