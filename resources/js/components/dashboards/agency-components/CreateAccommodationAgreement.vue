@@ -19,6 +19,11 @@
         <TaxNumberField className="col-12"/>
       </div>
 
+      <hr>
+      <div class="row">
+        <h5>Ubicación (compartida para responsable y alojamiento)</h5>
+      </div>
+
       <Location />
 
       <hr>
@@ -29,8 +34,6 @@
       <div class="row">
         <TextField name="name" label="Nombre del alojamiento" className="col-12" />
       </div>
-
-      <Location />
 
       <hr>
       <div class="row">
@@ -83,7 +86,7 @@ const onFormSubmit = async (formValues) => {
     toast.add({
       severity: 'success',
       summary: 'Éxito',
-      detail: '¡Convenio creado satisfactoriamente!',
+      detail: '¡Convenio creado satisfactoriamente e invitación enviada!',
       life: 3000,
     });
   } catch (err) {

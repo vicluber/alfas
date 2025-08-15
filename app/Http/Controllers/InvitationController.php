@@ -50,6 +50,7 @@ class InvitationController extends Controller
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
             'postal_code' => 'sometimes|nullable|string',
+            'business_id' => 'sometimes|nullable|integer',
         ]);
 
         $invitation = Invitation::where('token', $data['token'])
@@ -121,6 +122,11 @@ class InvitationController extends Controller
                     'tax_number' => $data['tax_number'] ?? null,
                 ]);
                 $person->business_id = $business->id;
+                $person->save();
+            }
+
+            if ($invitation->role === 'host_user' && isset($data['business_id'])) {
+                $person->business_id = $data['business_id'];
                 $person->save();
             }
 

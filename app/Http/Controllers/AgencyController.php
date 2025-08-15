@@ -13,8 +13,10 @@ use App\Models\Invoice;
 use App\Models\Person;
 use App\Models\Plan;
 use App\Models\User;
+use App\Models\Invitation;
 use Illuminate\Http\Request;
 use App\Mail\PlanInvitationMail;
+use App\Mail\UserInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Http\Resources\InvoiceResource;
@@ -129,25 +131,7 @@ class AgencyController extends Controller
                 'tax_number' => $request->input('taxNumber'),
             ]);
 
-            // Create the person responsible for the business
-            $person = Person::create([
-                'first_name' => $request->input('firstName'),
-                'last_name' => $request->input('lastName'),
-                'address' => $request->input('address'),
-                'postal_code' => $request->input('postalCode'),
-                'business_id' => $business->id, // Associate with the business
-            ]);
 
-            // Create user account for the person
-            $user = User::create([
-                'email' => $request->input('email'),
-                'username' => $request->input('email'),
-                'role' => 'host_user',
-                'password' => bcrypt('default_password'),
-                'person_id' => $person->id,
-                'is_new' => 1,
-            ]);
-            
             // Create the agreement between agency and business
             $agreement = Agreement::create([
                 'agency_id' => $agencyId,
@@ -157,24 +141,26 @@ class AgencyController extends Controller
                 'profit' => $request->input('profitable'),
             ]);
 
+            // Send invitation for host_user account creation
+            $invitation = \App\Models\Invitation::create([
+                'email' => $request->input('email'),
+                'role' => 'host_user',
+                'token' => Str::random(64),
+                'used' => false,
+            ]);
+
+            Mail::to($invitation->email)->send(new \App\Mail\UserInvitationMail($invitation, $business->id));
+
             \DB::commit();
 
             return response()->json([
-                'message' => 'Agreement created successfully.',
+                'message' => 'Agreement created successfully and invitation sent.',
                 'business' => $business,
-                'person' => $person,
-                'user' => $user,
                 'agreement' => $agreement,
+                'invitation' => $invitation,
             ], 201);
         } catch (\Illuminate\Database\QueryException $e) {
             \DB::rollBack();
-
-            // Check if the error is a duplicate entry for the email
-            if ($e->getCode() === '23000' && str_contains($e->getMessage(), 'users_email_unique')) {
-                return response()->json([
-                    'message' => 'The email already exists in the database.',
-                ], 422);
-            }
 
             return response()->json([
                 'message' => 'Failed to create agreement.',

@@ -123,23 +123,11 @@ export default {
     },
 
     getCities() {
-        const userStore = useUserStore();
-        const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
-            : userStore.role === 'agency_user' ? AGENCY_PREFIX
-            : userStore.role === 'host_user' ? HOST_PREFIX
-            : userStore.role === 'business_user' ? BUSINESS_PREFIX
-            : '';
-        return apiClient.get(`${prefix}/cities`);
+        return apiClient.get('/cities');
     },
 
     getStates() {
-        const userStore = useUserStore();
-        const prefix = userStore.role === 'admin' ? ADMIN_PREFIX
-            : userStore.role === 'agency_user' ? AGENCY_PREFIX
-            : userStore.role === 'host_user' ? HOST_PREFIX
-            : userStore.role === 'business_user' ? BUSINESS_PREFIX
-            : '';
-        return apiClient.get(`${prefix}/states`);
+        return apiClient.get('/states');
     },
 
     // Agency user role endpoints

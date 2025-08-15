@@ -26,6 +26,7 @@ import SetPassword from '@/js/components/views/SetPassword.vue'
 import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
 import RegisterAgencyInvitation from '@/js/components/views/RegisterAgencyInvitation.vue'
 import RegisterBusinessInvitation from '@/js/components/views/RegisterBusinessInvitation.vue'
+import RegisterHostInvitation from '@/js/components/views/RegisterHostInvitation.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
@@ -54,6 +55,7 @@ const routes = [
   { path: '/plan-invitation', component: AcceptPlanInvitation, meta: { requiresAuth: false } },
   { path: '/register-agency', component: RegisterAgencyInvitation, meta: { requiresAuth: false } },
   { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
+  { path: '/register-invited', component: RegisterHostInvitation, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,
