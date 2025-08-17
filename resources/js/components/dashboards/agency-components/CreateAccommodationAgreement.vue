@@ -3,37 +3,13 @@
     <BaseForm @submit="onFormSubmit" autocomplete="off" >
 
       <div class="row">
-        <h5>Datos del responsable</h5>
-      </div>
-
-      <div class="row">
-        <FirstNameField className="col-6"/>
-        <LastNameField className="col-6"/>
+        <h5>Invitación al Host</h5>
       </div>
 
       <div class="row">
         <EmailField className="col-12"/>
       </div>
 
-      <div class="row">
-        <TaxNumberField className="col-12"/>
-      </div>
-
-      <hr>
-      <div class="row">
-        <h5>Ubicación (compartida para responsable y alojamiento)</h5>
-      </div>
-
-      <Location />
-
-      <hr>
-      <div class="row">
-        <h5>Datos del alojamiento</h5>
-      </div>
-
-      <div class="row">
-        <TextField name="name" label="Nombre del alojamiento" className="col-12" />
-      </div>
 
       <hr>
       <div class="row">
@@ -53,9 +29,8 @@
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
-  DateRangeField, TextField,
-  FirstNameField, LastNameField, EmailField, TaxNumberField,
-  Location
+  DateRangeField,
+  EmailField,
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { Button } from 'primevue';
@@ -67,16 +42,7 @@ const toast = useToast();
 const onFormSubmit = async (formValues) => {
   try {
     const payload = {
-      firstName: formValues.firstName,
-      lastName: formValues.lastName,
       email: formValues.email,
-      taxNumber: formValues.taxNumber,
-      name: formValues.name,
-      address: formValues.address,
-      business_postal_code: formValues.postalCode,
-      postalCode: formValues.postalCode,
-      city_id: formValues.city?.id,
-      state_id: formValues.state?.id,
       startDate: formValues.startDate,
       finishDate: formValues.finishDate,
       profitable: true,

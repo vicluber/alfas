@@ -24,9 +24,9 @@ import CreateAccommodationAgreement from '@/js/components/dashboards/agency-comp
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
+import AcceptAgreementInvitation from '@/js/components/views/AcceptAgreementInvitation.vue'
 import RegisterAgencyInvitation from '@/js/components/views/RegisterAgencyInvitation.vue'
 import RegisterBusinessInvitation from '@/js/components/views/RegisterBusinessInvitation.vue'
-import RegisterHostInvitation from '@/js/components/views/RegisterHostInvitation.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
@@ -53,9 +53,9 @@ const routes = [
   { path: '/email-confirmation', component: EmailConfirmation, meta: { requiresAuth: false } },
   { path: '/set-password', component: SetPassword, meta: { requiresAuth: false } },
   { path: '/plan-invitation', component: AcceptPlanInvitation, meta: { requiresAuth: false } },
+  { path: '/agreement-invitation', component: AcceptAgreementInvitation, meta: { requiresAuth: false } },
   { path: '/register-agency', component: RegisterAgencyInvitation, meta: { requiresAuth: false } },
   { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
-  { path: '/register-invited', component: RegisterHostInvitation, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,

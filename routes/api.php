@@ -106,6 +106,7 @@ Route::get('/market-products', [MarketProductController::class, 'index']);
 
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
 Route::post('/invitations/accept', [InvitationController::class, 'accept']);
+Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation']);
 
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {

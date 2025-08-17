@@ -3,8 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agreement;
+use App\Models\Business;
+use App\Models\Person;
+use App\Models\User;
 use App\Http\Resources\AgreementResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AgreementController extends Controller
 {
@@ -63,5 +68,102 @@ class AgreementController extends Controller
             ->get();
 
         return AgreementResource::collection($agreements);
+    }
+
+    public function acceptInvitation(Request $request)
+    {
+        $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+            'password' => 'required|string|min:8|confirmed',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'postal_code' => 'nullable|string|max:10',
+            'city_id' => 'required|integer|exists:cities,id',
+            'state_id' => 'required|integer|exists:states,id',
+            'business_name' => 'required|string|max:255',
+            'tax_number' => 'required|string|max:255',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Find agreement by token
+            $agreement = Agreement::where('token', $request->token)
+                ->where('host_email', $request->email)
+                ->where('accepted', false)
+                ->first();
+
+            if (!$agreement) {
+                return response()->json([
+                    'error' => 'Invalid token or agreement already accepted.',
+                    'error_type' => 'invalid_token'
+                ], 422);
+            }
+
+            // Check if email already exists
+            if (User::where('email', $request->email)->exists()) {
+                return response()->json([
+                    'error' => 'Email already registered in the system.',
+                    'error_type' => 'duplicate_email'
+                ], 422);
+            }
+
+            // Create business
+            $business = Business::create([
+                'name' => $request->business_name,
+                'address' => $request->address,
+                'postal_code' => $request->postal_code,
+                'city_id' => $request->city_id,
+                'state_id' => $request->state_id,
+                'tax_number' => $request->tax_number,
+            ]);
+
+            // Create person
+            $person = Person::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'address' => $request->address,
+                'postal_code' => $request->postal_code,
+                'city_id' => $request->city_id,
+                'state_id' => $request->state_id,
+                'business_id' => $business->id,
+            ]);
+
+            // Create user
+            $user = User::create([
+                'person_id' => $person->id,
+                'username' => $request->email,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => 'host_user',
+                'is_new' => 1,
+            ]);
+
+            // Send email verification
+            $user->sendEmailVerificationNotification();
+
+            // Update agreement
+            $agreement->update([
+                'business_id' => $business->id,
+                'accepted' => true,
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Agreement accepted successfully',
+                'agreement' => new AgreementResource($agreement->load(['business', 'agency'])),
+                'business' => $business,
+                'user' => $user,
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => 'Failed to accept agreement: ' . $e->getMessage(),
+                'error_type' => 'server_error'
+            ], 500);
+        }
     }
 }

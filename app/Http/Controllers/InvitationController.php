@@ -19,7 +19,7 @@ class InvitationController extends Controller
     {
         $data = $request->validate([
             'email' => 'required|email',
-            'role' => 'required|in:agency_user,business_user,host_user',
+            'role' => 'required|in:agency_user,business_user',
         ]);
 
         $invitation = Invitation::create([
@@ -50,7 +50,6 @@ class InvitationController extends Controller
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
             'postal_code' => 'sometimes|nullable|string',
-            'business_id' => 'sometimes|nullable|integer',
         ]);
 
         $invitation = Invitation::where('token', $data['token'])
@@ -125,10 +124,6 @@ class InvitationController extends Controller
                 $person->save();
             }
 
-            if ($invitation->role === 'host_user' && isset($data['business_id'])) {
-                $person->business_id = $data['business_id'];
-                $person->save();
-            }
 
             $user = User::create([
                 'person_id' => $person->id,

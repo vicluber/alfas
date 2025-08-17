@@ -18,7 +18,7 @@ class UserInvitationMail extends Mailable
     public $invitation;
     public $url;
 
-    public function __construct(Invitation $invitation, $businessId = null)
+    public function __construct(Invitation $invitation)
     {
         $this->invitation = $invitation;
         $path = match ($invitation->role) {
@@ -27,14 +27,7 @@ class UserInvitationMail extends Mailable
             default => '/register-invited',
         };
         
-        $url = config('app.url') . $path . '?token=' . $invitation->token . '&email=' . urlencode($invitation->email);
-        
-        // Add business_id for host_user invitations
-        if ($invitation->role === 'host_user' && $businessId) {
-            $url .= '&business_id=' . $businessId;
-        }
-        
-        $this->url = $url;
+        $this->url = config('app.url') . $path . '?token=' . $invitation->token . '&email=' . urlencode($invitation->email);
     }
 
     /**

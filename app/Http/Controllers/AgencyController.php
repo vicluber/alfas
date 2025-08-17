@@ -13,10 +13,9 @@ use App\Models\Invoice;
 use App\Models\Person;
 use App\Models\Plan;
 use App\Models\User;
-use App\Models\Invitation;
 use Illuminate\Http\Request;
 use App\Mail\PlanInvitationMail;
-use App\Mail\UserInvitationMail;
+use App\Mail\AgreementInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Http\Resources\InvoiceResource;
@@ -121,43 +120,26 @@ class AgencyController extends Controller
             // Get agency_id from the logged-in user
             $agencyId = auth()->user()->person->agency_id;
             
-            // Create the business for accommodation agreement
-            $business = \App\Models\Business::create([
-                'name' => $request->input('name'),
-                'address' => $request->input('address'),
-                'postal_code' => $request->input('business_postal_code'),
-                'city_id' => $request->input('city_id'),
-                'state_id' => $request->input('state_id'),
-                'tax_number' => $request->input('taxNumber'),
-            ]);
-
-
-            // Create the agreement between agency and business
+            // Create the agreement with token (no business yet - will be created by host)
             $agreement = Agreement::create([
                 'agency_id' => $agencyId,
-                'business_id' => $business->id,
+                'business_id' => null, // Will be set when host accepts
                 'start_date' => \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d'),
                 'end_date' => \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d'),
                 'profit' => $request->input('profitable'),
-            ]);
-
-            // Send invitation for host_user account creation
-            $invitation = \App\Models\Invitation::create([
-                'email' => $request->input('email'),
-                'role' => 'host_user',
                 'token' => Str::random(64),
-                'used' => false,
+                'host_email' => $request->input('email'),
+                'accepted' => false,
             ]);
 
-            Mail::to($invitation->email)->send(new \App\Mail\UserInvitationMail($invitation, $business->id));
+            // Send agreement invitation email
+            Mail::to($agreement->host_email)->send(new \App\Mail\AgreementInvitationMail($agreement));
 
             \DB::commit();
 
             return response()->json([
                 'message' => 'Agreement created successfully and invitation sent.',
-                'business' => $business,
                 'agreement' => $agreement,
-                'invitation' => $invitation,
             ], 201);
         } catch (\Illuminate\Database\QueryException $e) {
             \DB::rollBack();

@@ -15,6 +15,9 @@ class Agreement extends Model
         'start_date',
         'end_date',
         'profit',
+        'token',
+        'host_email',
+        'accepted',
     ];
 
     public function business()

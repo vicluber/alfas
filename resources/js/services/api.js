@@ -246,5 +246,9 @@ export default {
 
     acceptInvitation(data) {
         return apiClient.post('/invitations/accept', data);
+    },
+
+    acceptAgreementInvitation(data) {
+        return apiClient.post('/agreements/accept', data);
     }
 };
