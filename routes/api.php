@@ -99,7 +99,10 @@ Route::middleware('auth:sanctum', 'verified', 'role:tourist,external_user')
     Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 
-Route::get('/mercadopago/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.callback');
+Route::get('/mercadopago/purchase/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.purchase.callback');
+Route::post('/plans/mercadopago', [PlanController::class, 'startMercadoPagoPlanPurchase']);
+Route::post('/plans/check-status', [PlanController::class, 'checkStatus']);
+Route::get('/mercadopago/plan/callback', [PlanController::class, 'mercadoPagoPlanCallback'])->name('mercadopago.plan.callback');
 
 // Public marketplace routes
 Route::get('/market-products', [MarketProductController::class, 'index']);

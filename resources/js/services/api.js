@@ -250,5 +250,17 @@ export default {
 
     acceptAgreementInvitation(data) {
         return apiClient.post('/agreements/accept', data);
+    },
+
+    createMercadoPagoPlanPayment(planData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/plans/mercadopago', planData);
+        });
+    },
+
+    checkPlanStatus(email) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/plans/check-status', { email });
+        });
     }
 };

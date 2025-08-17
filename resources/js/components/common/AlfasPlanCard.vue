@@ -42,10 +42,11 @@
         <!-- Date Selection Accordion -->
         <div v-if="showDateSelection" class="date-selection-panel mt-4">
           <div class="panel-header mb-3">
-            <h5>Seleccionar fechas del plan</h5>
-            <p class="text-muted">Elige el período de actividad de tu plan</p>
+            <h5>Configurar tu plan</h5>
+            <p class="text-muted">Elige tu destino y período de actividad</p>
           </div>
           <BaseForm @submit="handlePurchaseWithDates" autocomplete="off">
+            <DestinationSelect />
             <DateRangeField className="mb-3" />
             <div class="purchase-actions mt-4">
               <Button 
@@ -74,8 +75,9 @@ import { Card, Button } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref } from 'vue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import DateRangeField from '@/js/components/common/form-fields/DateRangeField.vue'
+import { DateRangeField, DestinationSelect } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
+import { useUserStore } from '@/js/stores/user'
 
 const props = defineProps({
   price: {
@@ -104,6 +106,7 @@ const props = defineProps({
 const emit = defineEmits(['purchase'])
 
 const toast = useToast()
+const userStore = useUserStore()
 
 // Reactive state
 const showDateSelection = ref(false)
@@ -138,42 +141,54 @@ const handlePurchaseWithDates = async (formValues) => {
   processing.value = true
   
   try {
+    // Validate required fields
+    if (!formValues.destination || !formValues.startDate || !formValues.finishDate) {
+      throw new Error('Por favor completa todos los campos requeridos')
+    }
+
+    // Get user email from store
+    const userEmail = userStore.email
+    if (!userEmail) {
+      throw new Error('Debes estar logueado para comprar un plan')
+    }
+
     const purchaseData = {
+      user_email: userEmail,
       price: props.price,
-      period: props.period,
+      destination: formValues.destination,
       startDate: formValues.startDate,
       finishDate: formValues.finishDate
     }
     
-    // TODO: Replace with actual MercadoPago integration
-    // const response = await api.createMercadoPagoPayment(purchaseData)
-    // window.location.href = response.data.checkout_url
+    // Call MercadoPago API
+    const response = await api.createMercadoPagoPlanPayment(purchaseData)
     
-    emit('purchase', purchaseData)
-    
-    toast.add({
-      severity: 'success',
-      summary: 'Plan Seleccionado',
-      detail: `Plan configurado del ${formValues.startDate} al ${formValues.finishDate}. Integrando MercadoPago...`,
-      life: 5000
-    })
-    
-    // Simulate MercadoPago redirect
-    setTimeout(() => {
+    if (response.data.payment_url) {
+      // Emit purchase data for parent component
+      emit('purchase', purchaseData)
+      
       toast.add({
-        severity: 'info',
-        summary: 'MercadoPago',
-        detail: 'Redirigiendo a MercadoPago para el pago...',
+        severity: 'success',
+        summary: 'Redirigiendo a MercadoPago',
+        detail: `Plan para ${formValues.destination?.name} configurado. Redirigiendo al pago...`,
         life: 3000
       })
-    }, 1000)
+      
+      // Redirect to MercadoPago
+      setTimeout(() => {
+        window.location.href = response.data.payment_url
+      }, 1500)
+    } else {
+      throw new Error('No se pudo generar el enlace de pago')
+    }
     
   } catch (error) {
+    console.error('Payment error:', error)
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al procesar la compra. Intenta nuevamente.',
-      life: 3000
+      detail: error.response?.data?.message || error.message || 'Error al procesar la compra. Intenta nuevamente.',
+      life: 5000
     })
   } finally {
     processing.value = false

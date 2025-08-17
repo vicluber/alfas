@@ -27,17 +27,22 @@ class MercadoPagoService
 
     public function createPreference(array $data, $product)
     {
+        // Determine callback route based on data type
+        $callbackRoute = isset($data['plan_type']) ? 
+            route('mercadopago.plan.callback', absolute: true) : 
+            route('mercadopago.purchase.callback', absolute: true);
+
         $request = [
             'items' => [
                 [
                     'title' => $product->name,
-                    'quantity' => $data['quantity'],
+                    'quantity' => $data['quantity'] ?? 1,
                     'unit_price' => (float) $data['total_price'],
                 ],
             ],
             'external_reference' => json_encode($data),
             'back_urls' => [
-                'success' => route('mercadopago.callback', absolute: true),
+                'success' => $callbackRoute,
             ],
             'auto_return' => 'approved',
         ];

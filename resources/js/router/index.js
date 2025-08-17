@@ -41,6 +41,7 @@ import TouristUserSettings from '@/js/components/dashboards/tourist-components/T
 import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
+import PlanPurchaseSuccess from '@/js/views/PlanPurchaseSuccess.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -56,6 +57,7 @@ const routes = [
   { path: '/agreement-invitation', component: AcceptAgreementInvitation, meta: { requiresAuth: false } },
   { path: '/register-agency', component: RegisterAgencyInvitation, meta: { requiresAuth: false } },
   { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
+  { path: '/plan-purchase-success', component: PlanPurchaseSuccess, meta: { requiresAuth: false } },
   {
     path: '/admin',
     component: AdministratorDashboard,
