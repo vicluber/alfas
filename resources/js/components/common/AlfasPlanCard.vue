@@ -36,8 +36,34 @@
           icon="pi pi-shopping-cart" 
           class="p-button-lg p-button-success w-100"
           :disabled="disabled"
-          @click="handlePurchase"
+          @click="toggleDateSelection"
         />
+        
+        <!-- Date Selection Accordion -->
+        <div v-if="showDateSelection" class="date-selection-panel mt-4">
+          <div class="panel-header mb-3">
+            <h5>Seleccionar fechas del plan</h5>
+            <p class="text-muted">Elige el período de actividad de tu plan</p>
+          </div>
+          <BaseForm @submit="handlePurchaseWithDates" autocomplete="off">
+            <DateRangeField className="mb-3" />
+            <div class="purchase-actions mt-4">
+              <Button 
+                type="submit"
+                label="Comprar con MercadoPago" 
+                icon="pi pi-credit-card"
+                class="p-button-lg p-button-primary w-100 mb-2"
+                :loading="processing"
+              />
+              <Button 
+                label="Cancelar" 
+                icon="pi pi-times"
+                class="p-button-lg p-button-outlined w-100"
+                @click="cancelDateSelection"
+              />
+            </div>
+          </BaseForm>
+        </div>
       </div>
     </template>
   </Card>
@@ -46,7 +72,10 @@
 <script setup>
 import { Card, Button } from 'primevue'
 import { useToast } from 'primevue/usetoast'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import BaseForm from '@/js/components/common/BaseForm.vue'
+import DateRangeField from '@/js/components/common/form-fields/DateRangeField.vue'
+import api from '@/js/services/api'
 
 const props = defineProps({
   price: {
@@ -76,6 +105,10 @@ const emit = defineEmits(['purchase'])
 
 const toast = useToast()
 
+// Reactive state
+const showDateSelection = ref(false)
+const processing = ref(false)
+
 const periodLabel = computed(() => {
   const labels = {
     month: 'mes',
@@ -89,21 +122,61 @@ const formatPrice = (price) => {
   return `$${price.toFixed(2)}`
 }
 
-const handlePurchase = () => {
+const toggleDateSelection = () => {
   if (props.customAction) {
     props.customAction()
   } else {
-    emit('purchase', {
+    showDateSelection.value = !showDateSelection.value
+  }
+}
+
+const cancelDateSelection = () => {
+  showDateSelection.value = false
+}
+
+const handlePurchaseWithDates = async (formValues) => {
+  processing.value = true
+  
+  try {
+    const purchaseData = {
       price: props.price,
-      period: props.period
-    })
+      period: props.period,
+      startDate: formValues.startDate,
+      finishDate: formValues.finishDate
+    }
+    
+    // TODO: Replace with actual MercadoPago integration
+    // const response = await api.createMercadoPagoPayment(purchaseData)
+    // window.location.href = response.data.checkout_url
+    
+    emit('purchase', purchaseData)
     
     toast.add({
-      severity: 'info',
-      summary: 'Plan de Compra',
-      detail: 'Funcionalidad de compra del plan en desarrollo',
+      severity: 'success',
+      summary: 'Plan Seleccionado',
+      detail: `Plan configurado del ${formValues.startDate} al ${formValues.finishDate}. Integrando MercadoPago...`,
+      life: 5000
+    })
+    
+    // Simulate MercadoPago redirect
+    setTimeout(() => {
+      toast.add({
+        severity: 'info',
+        summary: 'MercadoPago',
+        detail: 'Redirigiendo a MercadoPago para el pago...',
+        life: 3000
+      })
+    }, 1000)
+    
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Error al procesar la compra. Intenta nuevamente.',
       life: 3000
     })
+  } finally {
+    processing.value = false
   }
 }
 </script>
@@ -145,6 +218,44 @@ const handlePurchase = () => {
   color: #6c757d;
 }
 
+/* Date Selection Panel */
+.date-selection-panel {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #e9ecef;
+  text-align: left;
+  animation: slideDown 0.3s ease-in-out;
+}
+
+.panel-header h5 {
+  color: #495057;
+  margin-bottom: 0.5rem;
+}
+
+.panel-header p {
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+
+.purchase-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Animation */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .price-amount {
@@ -153,6 +264,10 @@ const handlePurchase = () => {
   
   .plan-features .feature-item {
     justify-content: flex-start;
+  }
+  
+  .date-selection-panel {
+    padding: 1rem;
   }
 }
 </style>
