@@ -1,21 +1,51 @@
 <template>
-  <header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow w-100 topNavbar p-3 bg-primary">
-    <div class="col-md-3 col-lg-2" to="/">
-      <img src="@/assets/logo.png" alt="Logo" class="me-3" width="40" />
-    </div>
-    
-    <div class="navbar-nav">
-      <div class="d-flex flex-row">
-        <router-link class="nav-link px-3" to="/" custom v-slot="{ navigate }">
-          <i class="pi pi-home text-white" @click="navigate" style="font-size: 1.5rem;"></i>
+  <header class="modern-navbar">
+    <div class="navbar-container">
+      <!-- Logo Section -->
+      <div class="navbar-brand">
+        <router-link to="/" class="brand-link">
+          <img src="@/assets/logo.png" alt="Alfas Logo" class="brand-logo" />
+          <span class="brand-text">Alfas</span>
         </router-link>
-        <router-link class="nav-link px-3" :to="settingsPath" custom v-slot="{ navigate }">
-          <i class="pi pi-user text-white" @click="navigate" style="font-size: 1.5rem;"></i>
-        </router-link>
-        <a class="nav-link px-3" v-if="userStore.isLoggedIn" href="#" @click.prevent="logout">
-          <i class="pi pi-sign-out text-white" style="font-size: 1.5rem"></i>
-        </a>
       </div>
+      
+      <!-- Navigation Actions -->
+      <nav class="navbar-nav">
+        <div class="nav-items">
+          <router-link 
+            to="/" 
+            class="nav-item"
+            v-slot="{ isActive }"
+            custom
+          >
+            <button class="nav-button" :class="{ active: isActive }" @click="$router.push('/')">
+              <i class="pi pi-home"></i>
+              <span class="nav-label">Inicio</span>
+            </button>
+          </router-link>
+          
+          <router-link 
+            :to="settingsPath" 
+            class="nav-item"
+            v-slot="{ isActive }"
+            custom
+          >
+            <button class="nav-button" :class="{ active: isActive }" @click="$router.push(settingsPath)">
+              <i class="pi pi-user"></i>
+              <span class="nav-label">Perfil</span>
+            </button>
+          </router-link>
+          
+          <button 
+            v-if="userStore.isLoggedIn" 
+            class="nav-button logout-button"
+            @click="logout"
+          >
+            <i class="pi pi-sign-out"></i>
+            <span class="nav-label">Salir</span>
+          </button>
+        </div>
+      </nav>
     </div>
   </header>
 </template>
@@ -61,3 +91,221 @@ const logout = async () => {
 };
 
 </script>
+
+<style scoped>
+/* Modern Navbar Container */
+.modern-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+}
+
+/* Brand Section */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: white;
+  transition: all 0.3s ease;
+  padding: 0.5rem;
+  border-radius: 12px;
+}
+
+.brand-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+  color: white;
+  text-decoration: none;
+}
+
+.brand-logo {
+  height: 40px;
+  width: auto;
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 4px 15px rgba(255, 255, 255, 0.2));
+}
+
+.brand-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Navigation */
+.navbar-nav {
+  display: flex;
+  align-items: center;
+}
+
+.nav-items {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+}
+
+.nav-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  color: white;
+}
+
+.nav-button.active {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 215, 0, 0.6);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+}
+
+.nav-button i {
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+}
+
+.nav-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Logout Button Special Styling */
+.logout-button {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.logout-button:hover {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .navbar-container {
+    padding: 0 1rem;
+    height: 60px;
+  }
+  
+  .brand-logo {
+    height: 32px;
+  }
+  
+  .brand-text {
+    font-size: 1.25rem;
+  }
+  
+  .nav-items {
+    gap: 0.25rem;
+  }
+  
+  .nav-button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+  
+  .nav-label {
+    display: none;
+  }
+  
+  .nav-button i {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-container {
+    padding: 0 0.75rem;
+    height: 55px;
+  }
+  
+  .brand-link {
+    gap: 0.5rem;
+  }
+  
+  .brand-logo {
+    height: 28px;
+  }
+  
+  .brand-text {
+    font-size: 1.1rem;
+  }
+  
+  .nav-button {
+    padding: 0.5rem;
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+
+/* Enhanced hover animations */
+.brand-link:hover .brand-logo {
+  transform: scale(1.05);
+  filter: drop-shadow(0 6px 20px rgba(255, 215, 0, 0.3));
+}
+
+.nav-button:hover i {
+  transform: scale(1.1);
+}
+
+/* Active state animations */
+.nav-button.active i {
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* Smooth scrolling effect */
+.modern-navbar {
+  animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+</style>
