@@ -147,6 +147,7 @@ const register = () => {
 /* Main Container */
 .login-container {
   min-height: 100vh;
+  width: 100vw;
   display: flex;
   align-items: center;
   justify-content: center;
