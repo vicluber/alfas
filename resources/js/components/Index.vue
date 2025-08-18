@@ -19,29 +19,15 @@
             </div>
             
             <div class="features-grid">
-              <div class="feature-card">
-                <div class="feature-icon">
-                  <i class="pi pi-map"></i>
-                </div>
-                <h3 class="feature-title">Explora el Mundo</h3>
-                <p class="feature-description">Descubre destinos increíbles con ofertas exclusivas</p>
-              </div>
               
               <div class="feature-card">
                 <div class="feature-icon">
                   <i class="pi pi-percentage"></i>
                 </div>
                 <h3 class="feature-title">Descuentos Exclusivos</h3>
-                <p class="feature-description">Accede a ofertas especiales solo para miembros</p>
+                <p class="feature-description">Accede a ofertas especiales con el plan de ahorro infinito</p>
               </div>
               
-              <div class="feature-card">
-                <div class="feature-icon">
-                  <i class="pi pi-users"></i>
-                </div>
-                <h3 class="feature-title">Comunidad Global</h3>
-                <p class="feature-description">Conecta con viajeros de todo el mundo</p>
-              </div>
             </div>
             
             <!-- Action Buttons -->
