@@ -5,9 +5,9 @@
         <!-- Left Side - Hero -->
         <div class="register-hero">
           <div class="hero-content">
-            <div class="hero-icon">
-              <i class="pi pi-user-plus"></i>
-            </div>
+            <div class="logo-container">
+                <img :src="logo" alt="Alfas Logo" class="logo" />
+              </div>
             <h1 class="hero-title">¡Únete a Alfas!</h1>
             <p class="hero-subtitle">
               Crea tu cuenta y descubre un mundo de descuentos exclusivos y experiencias únicas
@@ -32,13 +32,6 @@
         <!-- Right Side - Form -->
         <div class="register-form-section">
           <div class="form-container">
-            <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo" />
-              </div>
-              <h2 class="form-title">Crear Cuenta</h2>
-              <p class="form-subtitle">Completa la información para comenzar tu aventura</p>
-            </div>
 
             <BaseForm @submit="showConfirmationDialog" autocomplete="off" :reset-on-submit="false" class="register-form">
               <!-- User Data Section -->
