@@ -1,4 +1,16 @@
+// Brand Colors
 $primary: #30455B;
 $secondary: rgba(50,145,161,0);
 $primarydark: #232D37;
+$brand-primary: #3291a1;
+$brand-secondary: #2c7d8c;
+
+// Highlight Colors (replacing yellow/gold)
+$highlight-primary: #00ff08;    // Coral
+$highlight-secondary: #ffed4a;  // Light coral
+$highlight-gradient: linear-gradient(45deg, #{$highlight-primary}, #{$highlight-secondary});
+
+// Legacy highlight colors (for reference/migration)
+$accent-gold: #ffd700;
+$accent-gold-secondary: #ffed4a;
 

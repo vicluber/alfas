@@ -92,7 +92,7 @@ const logout = async () => {
 
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* Modern Navbar Container */
 .modern-navbar {
   position: sticky;
@@ -192,8 +192,8 @@ const logout = async () => {
 
 .nav-button.active {
   background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 215, 0, 0.6);
-  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+  border-color: rgba($highlight-primary, 0.6);
+  box-shadow: 0 4px 20px rgba($highlight-primary, 0.2);
 }
 
 .nav-button i {
@@ -280,7 +280,7 @@ const logout = async () => {
 /* Enhanced hover animations */
 .brand-link:hover .brand-logo {
   transform: scale(1.05);
-  filter: drop-shadow(0 6px 20px rgba(255, 215, 0, 0.3));
+  filter: drop-shadow(0 6px 20px rgba($highlight-primary, 0.3));
 }
 
 .nav-button:hover i {
@@ -289,8 +289,8 @@ const logout = async () => {
 
 /* Active state animations */
 .nav-button.active i {
-  color: #ffd700;
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  color: $highlight-primary;
+  text-shadow: 0 0 10px rgba($highlight-primary, 0.5);
 }
 
 /* Smooth scrolling effect */

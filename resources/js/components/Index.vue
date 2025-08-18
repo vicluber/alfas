@@ -106,7 +106,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* Main Container */
 .landing-container {
   min-height: 100vh;
@@ -173,7 +173,7 @@ onMounted(() => {
 }
 
 .title-highlight {
-  background: linear-gradient(45deg, #ffd700, #ffed4a);
+  background: $highlight-gradient;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -219,14 +219,14 @@ onMounted(() => {
 .feature-card:hover {
   transform: translateY(-10px);
   background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 215, 0, 0.5);
+  border-color: rgba($highlight-primary, 0.5);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
 }
 
 .feature-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #ffd700 0%, #ffed4a 100%);
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -234,7 +234,7 @@ onMounted(() => {
   margin: 0 auto 1.5rem;
   font-size: 2rem;
   color: #2c3e50;
-  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+  box-shadow: 0 10px 30px rgba($highlight-primary, 0.3);
 }
 
 .feature-title {
@@ -288,21 +288,21 @@ onMounted(() => {
 
 .login-btn:hover {
   background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 215, 0, 0.6);
+  border-color: rgba($highlight-primary, 0.6);
   transform: translateY(-3px);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
 }
 
 .register-btn {
-  background: linear-gradient(135deg, #ffd700 0%, #ffed4a 100%);
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
   color: #2c3e50;
-  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+  box-shadow: 0 8px 25px rgba($highlight-primary, 0.4);
 }
 
 .register-btn:hover {
-  background: linear-gradient(135deg, #ffed4a 0%, #ffd700 100%);
+  background: linear-gradient(135deg, $highlight-secondary 0%, $highlight-primary 100%);
   transform: translateY(-3px);
-  box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+  box-shadow: 0 15px 40px rgba($highlight-primary, 0.5);
 }
 
 .additional-links {
@@ -323,7 +323,7 @@ onMounted(() => {
 }
 
 .terms-link:hover {
-  color: #ffd700;
+  color: $highlight-primary;
   background: rgba(255, 255, 255, 0.1);
   transform: translateY(-1px);
   text-decoration: none;
@@ -343,13 +343,13 @@ onMounted(() => {
   position: absolute;
   width: 60px;
   height: 60px;
-  background: rgba(255, 215, 0, 0.2);
+  background: rgba($highlight-primary, 0.2);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: rgba(255, 215, 0, 0.6);
+  color: rgba($highlight-primary, 0.6);
   animation: floatAround 20s linear infinite;
 }
 
@@ -394,7 +394,7 @@ onMounted(() => {
     filter: drop-shadow(0 10px 30px rgba(255, 255, 255, 0.3));
   }
   50% {
-    filter: drop-shadow(0 15px 40px rgba(255, 215, 0, 0.4));
+    filter: drop-shadow(0 15px 40px rgba($highlight-primary, 0.4));
   }
 }
 

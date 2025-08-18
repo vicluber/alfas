@@ -16,6 +16,13 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'resources'),
         },
     },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                additionalData: `@import "@/css/variables.scss";`
+            }
+        }
+    },
     build: {
         outDir: 'public/build',
         emptyOutDir: true,

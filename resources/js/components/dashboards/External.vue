@@ -324,7 +324,7 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* Main Container */
 .external-dashboard {
   min-height: 100vh;
@@ -374,7 +374,7 @@ onMounted(async () => {
 }
 
 .hero-icon {
-  color: #ffd700;
+  color: $highlight-primary;
   margin-right: 1rem;
   text-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
 }

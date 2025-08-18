@@ -215,7 +215,7 @@ const onSubmit = async (formValues) => {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* Main Container */
 .agency-invitation-container {
   min-height: 100vh;
@@ -278,9 +278,9 @@ const onSubmit = async (formValues) => {
 
 .hero-icon {
   font-size: 4rem;
-  color: #ffd700;
+  color: $highlight-primary;
   margin-bottom: 1.5rem;
-  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+  text-shadow: 0 4px 20px rgba($highlight-primary, 0.3);
 }
 
 .hero-title {

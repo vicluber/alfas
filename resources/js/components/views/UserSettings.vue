@@ -311,7 +311,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* Main Container */
 .user-settings-container {
   min-height: 100vh;
@@ -343,9 +343,9 @@ onMounted(() => {
 
 .header-icon {
   font-size: 4rem;
-  color: #ffd700;
+  color: $highlight-primary;
   margin-bottom: 1.5rem;
-  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+  text-shadow: 0 4px 20px rgba($highlight-primary, 0.3);
 }
 
 .settings-title {
@@ -412,7 +412,7 @@ onMounted(() => {
 .card-icon {
   font-size: 1.5rem;
   margin-right: 1rem;
-  color: #ffd700;
+  color: $highlight-primary;
 }
 
 .card-title {
