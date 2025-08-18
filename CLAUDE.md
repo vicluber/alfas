@@ -236,3 +236,331 @@ npm run dev
 ---
 
 **Remember**: Always check existing patterns before implementing new features. The hydration and store patterns are fundamental to the application's performance and should be maintained consistently.
+
+## UI Design System & Styling Guidelines
+
+### Brand Identity & Color System
+
+**Primary Brand Color**: `#3291a1`
+- This is the core brand color used throughout the application
+- Use in gradients, buttons, form focus states, and accent elements
+- Gradient variations: `#3291a1` → `#2c7d8c` → `#267078` → `#1f5a64` → `#1a4d56`
+
+**Color Palette**:
+```css
+/* Primary Brand Colors */
+--brand-primary: #3291a1;
+--brand-secondary: #2c7d8c;
+--brand-tertiary: #267078;
+--brand-dark: #1f5a64;
+--brand-darker: #1a4d56;
+
+/* Accent Colors */
+--accent-gold: #ffd700;
+--accent-gold-secondary: #ffed4a;
+
+/* Status Colors */
+--success: #28a745;
+--warning: #ffc107;
+--error: #ef4444;
+--info: #17a2b8;
+
+/* Neutral Colors */
+--text-primary: #2c3e50;
+--text-secondary: #495057;
+--text-muted: #6c757d;
+--border-light: #e9ecef;
+--background-light: #f8f9fa;
+```
+
+### Component Styling Patterns
+
+#### 1. **Card Components**
+```css
+/* Standard Card Pattern */
+.modern-card {
+  background: white;
+  border-radius: 20px; /* Always use 20px+ for modern look */
+  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
+  border: 1px solid rgba(50, 145, 161, 0.1);
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.modern-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(50, 145, 161, 0.2);
+}
+
+/* Card Headers with Brand Gradient */
+.card-header {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Pattern Overlay for Headers */
+.card-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('data:image/svg+xml,<svg...>'); /* Subtle pattern */
+  opacity: 0.3;
+}
+```
+
+#### 2. **Button Styling**
+```css
+/* Primary Button Pattern */
+.btn-primary {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 1rem 2rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(50, 145, 161, 0.4);
+  background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+}
+
+/* Secondary Button Pattern */
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  /* ... rest of styling */
+}
+```
+
+#### 3. **Form Field Styling**
+```css
+/* Modern Input Fields */
+.form-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #3291a1;
+  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Error States */
+.field-error {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  animation: errorSlideIn 0.3s ease-out;
+}
+```
+
+### Layout & Structure Patterns
+
+#### 1. **Full-Screen Backgrounds**
+```css
+/* Consistent Background Pattern */
+.page-background {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.page-background::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('data:image/svg+xml,...'); /* Subtle pattern overlay */
+  opacity: 0.3;
+}
+```
+
+#### 2. **Split-Screen Layouts**
+```css
+/* Hero + Form Pattern */
+.split-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Or 1fr 1.2fr for emphasis */
+  min-height: 600px;
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .split-container {
+    grid-template-columns: 1fr;
+  }
+}
+```
+
+### Animation & Interaction Guidelines
+
+#### 1. **Standard Animations**
+```css
+/* Entrance Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-50px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(50px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Hover Effects */
+.hover-lift {
+  transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: enhanced-shadow;
+}
+```
+
+#### 2. **Pulse & Glow Effects**
+```css
+@keyframes brandPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes brandGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(50, 145, 161, 0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(50, 145, 161, 0); }
+}
+```
+
+### Typography Hierarchy
+
+```css
+/* Title Hierarchy */
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 800;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+/* Special Text Effects */
+.title-highlight {
+  background: linear-gradient(45deg, #ffd700, #ffed4a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+```
+
+### Responsive Design Standards
+
+```css
+/* Breakpoints */
+@media (max-width: 1024px) { /* Tablet */ }
+@media (max-width: 768px) { /* Mobile */ }
+@media (max-width: 480px) { /* Small Mobile */ }
+
+/* Mobile Adaptations */
+@media (max-width: 768px) {
+  .hero-title { font-size: 2.5rem; }
+  .section-title { font-size: 2rem; }
+  .card-padding { padding: 1.5rem; }
+  .button-padding { padding: 0.875rem 1rem; }
+}
+```
+
+### Icon Usage (PrimeIcons)
+
+**Standard Icons by Context**:
+- **User/Profile**: `pi-user`, `pi-id-card`
+- **Authentication**: `pi-sign-in`, `pi-user-plus`, `pi-lock`
+- **Actions**: `pi-pencil`, `pi-trash`, `pi-eye`, `pi-refresh`
+- **Status**: `pi-check-circle`, `pi-times-circle`, `pi-exclamation-triangle`
+- **Navigation**: `pi-arrow-left`, `pi-arrow-right`, `pi-external-link`
+- **Business**: `pi-shop`, `pi-briefcase`, `pi-building`
+
+### Table & Data Display Styling
+
+```css
+/* Modern Table Headers */
+.table-header {
+  background: #f8f9fa;
+  color: #495057;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1.25rem 1rem;
+}
+
+/* Table Row Hover */
+.table-row:hover {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(50, 145, 161, 0.1);
+}
+
+/* Action Buttons in Tables */
+.table-action-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+```
+
+### Implementation Guidelines
+
+1. **Always use the brand color `#3291a1`** in gradients and primary elements
+2. **Consistent border-radius**: Use 12px for small elements, 16px for medium, 20px+ for cards
+3. **Box shadows**: Always include subtle shadows for depth
+4. **Hover effects**: Include `translateY(-2px to -8px)` transforms
+5. **Transitions**: Use `all 0.3s ease` for most interactions
+6. **Gradients**: Primary elements use brand color gradients
+7. **Background patterns**: Subtle SVG patterns in headers/backgrounds
+8. **Mobile-first**: Always include responsive breakpoints
+9. **Accessibility**: Maintain proper contrast and focus states
+10. **Loading states**: Include spinners and disabled states
+
+### Quick Reference for New Components
+
+When creating new components, ensure:
+- [ ] Uses brand color `#3291a1` in primary elements
+- [ ] Includes hover effects with `translateY` transforms
+- [ ] Has proper border-radius (12px+)
+- [ ] Includes box-shadow for depth
+- [ ] Uses gradient backgrounds where appropriate
+- [ ] Has mobile responsive design
+- [ ] Includes smooth transitions (`0.3s ease`)
+- [ ] Follows typography hierarchy
+- [ ] Uses consistent padding/margin scales
+- [ ] Includes proper loading and error states
