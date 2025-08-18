@@ -1,55 +1,134 @@
 <template>
-  <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
-    <div>
-      <div class="text-center py-5">
-        <img :src="logo" alt="Logo" class="logo" />
-        <h2 class="mt-3">Registro Negocio</h2>
-      </div>
-      <div>
-        <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false">
-          <h3 class="mt-3">Datos de usuario</h3>
-          <EmailField className="col-12" disabled />
-          <div class="row">
-            <PasswordField className="col-6" />
+  <div class="business-invitation-container">
+    <div class="invitation-background">
+      <div class="invitation-content">
+        <!-- Left Side - Hero -->
+        <div class="invitation-hero">
+          <div class="hero-content">
+            <div class="hero-icon">
+              <i class="pi pi-shop"></i>
+            </div>
+            <h1 class="hero-title">¡Únete como Negocio!</h1>
+            <p class="hero-subtitle">
+              Registra tu negocio y forma parte de nuestra red de comercios que ofrecen descuentos exclusivos
+            </p>
+            <div class="hero-features">
+              <div class="feature-item">
+                <i class="pi pi-check-circle"></i>
+                <span>Aumenta tu visibilidad</span>
+              </div>
+              <div class="feature-item">
+                <i class="pi pi-check-circle"></i>
+                <span>Atrae nuevos clientes</span>
+              </div>
+              <div class="feature-item">
+                <i class="pi pi-check-circle"></i>
+                <span>Gestión simplificada</span>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <h3 class="mt-4">Datos personales</h3>
-          <div class="row">
-            <FirstNameField className="col-6" />
-            <LastNameField className="col-6" />
-          </div>
+        <!-- Right Side - Form -->
+        <div class="invitation-form-section">
+          <div class="form-container">
+            <div class="form-header">
+              <div class="logo-container">
+                <img :src="logo" alt="Alfas Logo" class="logo" />
+              </div>
+              <h2 class="form-title">Registro de Negocio</h2>
+              <p class="form-subtitle">Completa la información para registrar tu negocio en nuestra plataforma</p>
+            </div>
 
-          <h3 class="mt-4">Datos del negocio</h3>
-          <Location className="col-12" />
-          <div class="row">
-            <TextField name="business_name" label="Nombre del Negocio" className="col-12" />
+            <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+              <!-- User Data Section -->
+              <div class="form-section">
+                <div class="section-header">
+                  <i class="pi pi-user section-icon"></i>
+                  <h3 class="section-title">Datos de Usuario</h3>
+                </div>
+                <div class="form-fields">
+                  <EmailField className="form-field-full" disabled />
+                  <div class="form-row">
+                    <PasswordField className="form-field-full" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Personal Data Section -->
+              <div class="form-section">
+                <div class="section-header">
+                  <i class="pi pi-id-card section-icon"></i>
+                  <h3 class="section-title">Datos Personales</h3>
+                </div>
+                <div class="form-fields">
+                  <div class="form-row">
+                    <FirstNameField className="form-field-half" />
+                    <LastNameField className="form-field-half" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Business Data Section -->
+              <div class="form-section">
+                <div class="section-header">
+                  <i class="pi pi-shop section-icon"></i>
+                  <h3 class="section-title">Datos del Negocio</h3>
+                </div>
+                <div class="form-fields">
+                  <Location className="form-field-full" />
+                  <TextField name="business_name" label="Nombre del Negocio" className="form-field-full" />
+                  <TaxNumberField className="form-field-full" />
+                </div>
+              </div>
+
+              <!-- Terms Section -->
+              <div class="terms-section">
+                <CheckboxField name="terms" className="terms-checkbox">
+                  Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
+                </CheckboxField>
+              </div>
+
+              <button type="submit" class="submit-btn">
+                <i class="pi pi-shop"></i>
+                <span>Registrar Negocio</span>
+              </button>
+            </BaseForm>
           </div>
-          <div class="row">
-            <TaxNumberField className="col-12" />
-          </div>
-          <CheckboxField name="terms" className="col-12">
-            Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank">términos y condiciones</a>
-          </CheckboxField>
-          <div class="row">
-            <Button type="submit" label="Registrar" class="mt-4 col-12" />
-          </div>
-        </BaseForm>
+        </div>
       </div>
     </div>
 
-    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '450px' }">
-      <p>¿Continuar? Algunos datos son permanentes. Verifique la información cuidadosamente antes de registrarse.</p>
+    <!-- Confirmation Dialog -->
+    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '500px' }" class="modern-dialog">
+      <div class="dialog-content">
+        <div class="dialog-icon">
+          <i class="pi pi-question-circle"></i>
+        </div>
+        <p class="dialog-message">
+          ¿Continuar? Algunos datos son permanentes. Verifique la información cuidadosamente antes de registrarse.
+        </p>
+      </div>
       <template #footer>
-        <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" />
-        <Button label="Confirmar" @click="confirmRegistration" />
+        <div class="dialog-actions">
+          <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" class="dialog-btn-secondary" />
+          <Button label="Confirmar" @click="confirmRegistration" class="dialog-btn-primary" />
+        </div>
       </template>
     </Dialog>
 
     <!-- Error Dialog -->
-    <Dialog v-model:visible="showErrorDialog" modal :closable="false" :header="errorTitle" :style="{ width: '450px' }">
-      <p>{{ errorMessage }}</p>
+    <Dialog v-model:visible="showErrorDialog" modal :closable="false" :header="errorTitle" :style="{ width: '500px' }" class="modern-dialog error-dialog">
+      <div class="dialog-content">
+        <div class="dialog-icon error-icon">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <p class="dialog-message">{{ errorMessage }}</p>
+      </div>
       <template #footer>
-        <Button label="Cerrar" @click="showErrorDialog = false" />
+        <div class="dialog-actions">
+          <Button label="Cerrar" @click="showErrorDialog = false" class="dialog-btn-primary" />
+        </div>
       </template>
     </Dialog>
   </div>
@@ -134,7 +213,429 @@ const onSubmit = async (formValues) => {
 </script>
 
 <style scoped>
+/* Main Container */
+.business-invitation-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.invitation-background {
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.invitation-content {
+  max-width: 1400px;
+  width: 100%;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  min-height: 750px;
+}
+
+/* Left Side - Hero */
+.invitation-hero {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.invitation-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="business-pattern" width="25" height="25" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><circle cx="12.5" cy="12.5" r="3" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23business-pattern)"/></svg>');
+  opacity: 0.6;
+}
+
+.hero-content {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: slideInLeft 0.8s ease-out;
+}
+
+.hero-icon {
+  font-size: 4rem;
+  color: #ffd700;
+  margin-bottom: 1.5rem;
+  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+}
+
+.hero-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.hero-features {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1rem;
+  opacity: 0.95;
+}
+
+.feature-item i {
+  color: #4ade80;
+  font-size: 1.2rem;
+}
+
+/* Right Side - Form */
+.invitation-form-section {
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 500px;
+  animation: slideInRight 0.8s ease-out;
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo-container {
+  margin-bottom: 1.5rem;
+}
+
 .logo {
-  width: 20%;
+  height: 60px;
+  width: auto;
+}
+
+.form-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.form-subtitle {
+  color: #6c757d;
+  font-size: 1rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Form Sections */
+.invitation-form {
+  margin-bottom: 2rem;
+}
+
+.form-section {
+  margin-bottom: 2rem;
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(50, 145, 161, 0.1);
+  border: 1px solid rgba(50, 145, 161, 0.1);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f1f3f4;
+}
+
+.section-icon {
+  color: #3291a1;
+  font-size: 1.5rem;
+  margin-right: 1rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Terms Section */
+.terms-section {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e9ecef;
+}
+
+.terms-checkbox {
+  width: 100%;
+}
+
+.terms-link {
+  color: #3291a1;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.terms-link:hover {
+  color: #2c7d8c;
+  text-decoration: underline;
+}
+
+/* Form Field Styling */
+:deep(.form-field-full) {
+  width: 100%;
+}
+
+:deep(.form-field-half) {
+  width: 100%;
+}
+
+:deep(.p-inputtext),
+:deep(.p-dropdown),
+:deep(.p-password input) {
+  border-radius: 12px;
+  border: 2px solid #e5e7eb;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+  padding: 0.875rem 1rem;
+}
+
+:deep(.p-inputtext:focus),
+:deep(.p-dropdown:focus),
+:deep(.p-password input:focus) {
+  border-color: #3291a1;
+  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1);
+}
+
+:deep(.p-field label) {
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+:deep(.p-checkbox) {
+  margin-right: 0.5rem;
+}
+
+:deep(.p-checkbox .p-checkbox-box) {
+  border-radius: 6px;
+  border: 2px solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+:deep(.p-checkbox:not(.p-checkbox-disabled):hover .p-checkbox-box) {
+  border-color: #3291a1;
+}
+
+:deep(.p-checkbox .p-checkbox-box.p-highlight) {
+  background: #3291a1;
+  border-color: #3291a1;
+}
+
+/* Submit Button */
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  padding: 1.25rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 25px rgba(50, 145, 161, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(50, 145, 161, 0.4);
+  background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+}
+
+/* Dialog Styling */
+:deep(.modern-dialog .p-dialog-header) {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+}
+
+:deep(.error-dialog .p-dialog-header) {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+:deep(.modern-dialog .p-dialog-content) {
+  padding: 2rem;
+}
+
+.dialog-content {
+  text-align: center;
+}
+
+.dialog-icon {
+  font-size: 3rem;
+  color: #3291a1;
+  margin-bottom: 1rem;
+}
+
+.dialog-icon.error-icon {
+  color: #ef4444;
+}
+
+.dialog-message {
+  color: #495057;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.dialog-btn-primary {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  border: none;
+  border-radius: 8px;
+}
+
+.dialog-btn-secondary {
+  border-radius: 8px;
+}
+
+/* Animations */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 1024px) {
+  .invitation-content {
+    grid-template-columns: 1fr;
+    margin: 1rem;
+    min-height: auto;
+  }
+  
+  .invitation-hero {
+    padding: 2rem;
+    min-height: 300px;
+  }
+  
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+  
+  .invitation-form-section {
+    padding: 2rem;
+    max-height: none;
+  }
+  
+  .form-title {
+    font-size: 1.5rem;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .invitation-background {
+    padding: 1rem;
+  }
+  
+  .form-section {
+    padding: 1.5rem;
+  }
+  
+  .hero-features {
+    gap: 0.75rem;
+  }
+  
+  .dialog-actions {
+    flex-direction: column;
+  }
+  
+  .invitation-form-section {
+    padding: 1.5rem;
+  }
 }
 </style>
