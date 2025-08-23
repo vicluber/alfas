@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container" :class="userStore.role ? `role-${userStore.role}` : 'bg-secondary'">
+  <div class="app-container general-background">
     <div v-if="loadingStore.loading" class="spinner-overlay">
       <ProgressSpinner />
     </div>
@@ -109,6 +109,6 @@ router.beforeEach((to, from, next) => {
   z-index: 2000;
 }
 .app-container {
-  height: 100vh;
+  /* Height handled by general-background */
 }
 </style>

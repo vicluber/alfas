@@ -1,6 +1,5 @@
 <template>
   <div class="auth-container">
-    <div class="general-background">
       <div class="auth-content auth-content--register">
         <!-- Left Side - Hero -->
         <div class="auth-hero">
@@ -96,7 +95,7 @@
       </div>
     </div>
 
-    <!-- Confirmation Dialog -->
+  <!-- Confirmation Dialog -->
     <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '500px' }" class="modern-dialog">
       <div class="dialog-content">
         <div class="dialog-icon">
@@ -128,7 +127,6 @@
         </div>
       </template>
     </Dialog>
-  </div>
 </template>
 
 <script setup>
