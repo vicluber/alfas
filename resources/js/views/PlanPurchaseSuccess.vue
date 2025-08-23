@@ -142,7 +142,7 @@ onMounted(() => {
   background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .success-icon {

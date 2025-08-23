@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3">
+  <div class="host-dashboard">
     <div class="row">
       <div class="col-12">
         <div>
@@ -52,3 +52,21 @@
 <script setup>
 import { Button } from 'primevue';
 </script>
+
+<style scoped>
+.host-dashboard {
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .host-dashboard {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .host-dashboard {
+    padding: 0.75rem;
+  }
+}
+</style>

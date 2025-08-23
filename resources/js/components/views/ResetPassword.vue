@@ -285,7 +285,7 @@ const resetPassword = async () => {
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -338,7 +338,7 @@ const resetPassword = async () => {
 }
 
 .reset-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .reset-form {
@@ -615,7 +615,7 @@ const resetPassword = async () => {
 }
 
 .success-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .success-illustration {

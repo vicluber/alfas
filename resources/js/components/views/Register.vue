@@ -48,7 +48,7 @@
                 <div class="form-fields">
                   <EmailField className="form-field-full"/>
                   <div class="form-row">
-                    <PasswordField className="form-field-full"/>
+                    <PasswordConfirmationField className="form-field-full"/>
                   </div>
                 </div>
               </div>
@@ -140,7 +140,7 @@ import { Button, Dialog } from 'primevue';
 import { ref } from 'vue';
 
 import {
-  Location, PasswordField,  FirstNameField,
+  Location, PasswordConfirmationField,  FirstNameField,
   LastNameField, EmailField,
   CheckboxField,
 } from '@/js/components/common/form-fields';

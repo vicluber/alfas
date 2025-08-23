@@ -161,7 +161,7 @@ const resendEmail = async () => {
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -215,7 +215,7 @@ const resendEmail = async () => {
 
 /* Email Body */
 .email-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 /* Email Illustration */

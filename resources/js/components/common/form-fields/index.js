@@ -13,6 +13,7 @@ export { default as LastNameField } from './LastNameField.vue';
 export { default as Location } from './Location.vue';
 export { default as NameProductField } from './NameProductField.vue';
 export { default as PasswordField } from './PasswordField.vue';
+export { default as PasswordConfirmationField } from './PasswordConfirmationField.vue';
 export { default as NumberField } from './NumberField.vue';
 export { default as InvoiceNumberField } from './InvoiceNumberField.vue';
 export { default as PostalCodeField } from './PostalCodeField.vue';

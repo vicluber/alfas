@@ -333,7 +333,7 @@ onMounted(async () => {
 
 /* Hero Section */
 .hero-section {
-  padding: 4rem 2rem 6rem;
+  padding: 2rem 2rem 3rem;
   position: relative;
   overflow: hidden;
 }
@@ -412,7 +412,7 @@ onMounted(async () => {
 .marketplace-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 6rem 2rem 4rem;
+  padding: 3rem 2rem 2rem;
   position: relative;
   z-index: 1;
 }
@@ -600,7 +600,7 @@ onMounted(async () => {
 
 @media (max-width: 768px) {
   .hero-section {
-    padding: 3rem 1rem 4rem;
+    padding: 1.5rem 1rem 2rem;
   }
   
   .hero-title {
@@ -612,7 +612,7 @@ onMounted(async () => {
   }
   
   .marketplace-container {
-    padding: 4rem 1rem 2rem;
+    padding: 2rem 1rem 1rem;
   }
   
   .section-title {

@@ -50,7 +50,7 @@
                 <div class="form-fields">
                   <EmailField className="form-field-full" disabled />
                   <div class="form-row">
-                    <PasswordField className="form-field-full" />
+                    <PasswordConfirmationField className="form-field-full" />
                   </div>
                 </div>
               </div>
@@ -144,7 +144,7 @@ import BaseForm from '@/js/components/common/BaseForm.vue'
 import { Button, Dialog } from 'primevue'
 import {
   EmailField,
-  PasswordField,
+  PasswordConfirmationField,
   FirstNameField,
   LastNameField,
   Location,
@@ -253,7 +253,7 @@ const onSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem;
+  padding: 2rem;
   position: relative;
   overflow: hidden;
 }

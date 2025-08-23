@@ -1,6 +1,6 @@
 <template>
   <div class="row">
-    <div class="col-8">
+    <div class="col-12 col-lg-8">
       <input
         type="file"
         ref="fileInput"
@@ -10,7 +10,7 @@
       />
       <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
     </div>
-    <div class="col-4">
+    <div class="col-12 col-lg-4">
       <button @click="uploadFile" class="btn btn-primary w-100" type="button">Subir</button>
     </div>
   </div>

@@ -131,7 +131,7 @@ export default {
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -183,7 +183,7 @@ export default {
 
 /* Error Body */
 .error-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 /* Floating Illustration */

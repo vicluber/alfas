@@ -3,7 +3,7 @@
       <div class="container-fluid">
         <div class="row justify-content-center mb-3">
           <div class="col-12">
-            <PeopleSearch :people="people" @select="viewDetails" class="p-3" />
+            <PeopleSearch :people="people" @select="viewDetails" class="people-search" />
           </div>
         </div>
         <div class="row">
@@ -154,3 +154,21 @@ const onFormSubmit = async (values) => {
 onMounted(loadTableData);
 
 </script>
+
+<style scoped>
+.people-search {
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .people-search {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .people-search {
+    padding: 0.75rem;
+  }
+}
+</style>

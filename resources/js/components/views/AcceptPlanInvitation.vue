@@ -50,7 +50,7 @@
                 <div class="form-fields">
                   <EmailField className="form-field-full" disabled />
                   <div class="form-row">
-                    <PasswordField className="form-field-full" />
+                    <PasswordConfirmationField className="form-field-full" />
                   </div>
                 </div>
               </div>
@@ -109,7 +109,7 @@ import { ref } from 'vue'
 
 import {
   EmailField,
-  PasswordField,
+  PasswordConfirmationField,
   FirstNameField,
   LastNameField,
   Location,
@@ -208,7 +208,7 @@ const onFormSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem;
+  padding: 2rem;
   position: relative;
   overflow: hidden;
 }
@@ -273,7 +273,7 @@ const onFormSubmit = async (formValues) => {
 
 /* Right Side - Form */
 .invitation-form-section {
-  padding: 3rem;
+  padding: 2rem;
   display: flex;
   align-items: center;
   justify-content: center;

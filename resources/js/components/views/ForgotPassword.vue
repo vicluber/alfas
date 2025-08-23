@@ -197,7 +197,7 @@ const forgotPassword = async () => {
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -250,7 +250,7 @@ const forgotPassword = async () => {
 }
 
 .forgot-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .forgot-form {
@@ -401,7 +401,7 @@ const forgotPassword = async () => {
   background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -443,7 +443,7 @@ const forgotPassword = async () => {
 }
 
 .success-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .success-illustration {

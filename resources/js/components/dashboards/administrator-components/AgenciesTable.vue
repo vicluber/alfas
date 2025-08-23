@@ -3,7 +3,7 @@
     <div class="container-fluid">
       <div class="row justify-content-center mb-3">
         <div class="col-12">
-          <AgenciesSearch :agencies="agencies" @select="viewDetails" class="p-3" />
+          <AgenciesSearch :agencies="agencies" @select="viewDetails" class="agencies-search" />
         </div>
       </div>
       <div class="row">
@@ -160,3 +160,21 @@ onMounted(() => {
 
 
 </script>
+
+<style scoped>
+.agencies-search {
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .agencies-search {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .agencies-search {
+    padding: 0.75rem;
+  }
+}
+</style>

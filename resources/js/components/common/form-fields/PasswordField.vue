@@ -6,13 +6,6 @@
     :className="className"
     :disabled="disabled"
   />
-  <TextField
-    name="password_confirmation"
-    label="Confirmar contraseña"
-    type="password"
-    :className="className"
-    :disabled="disabled"
-  />
 </template>
 
 <script setup>

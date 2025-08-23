@@ -473,7 +473,7 @@ onMounted(() => {
 /* Plan Status States */
 .plan-loading, .no-plan-state {
   text-align: center;
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 .loading-content {
@@ -766,6 +766,10 @@ onMounted(() => {
   
   .plan-detail-item {
     padding: 1rem;
+  }
+  
+  .plan-loading, .no-plan-state {
+    padding: 1.5rem 1rem;
   }
 }
 </style>

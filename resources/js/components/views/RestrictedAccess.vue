@@ -165,7 +165,7 @@ export default {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: white;
   text-align: center;
-  padding: 3rem 2rem 2rem;
+  padding: 2rem 2rem 1.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -217,7 +217,7 @@ export default {
 
 /* Error Body */
 .error-body {
-  padding: 3rem 2rem;
+  padding: 2rem 2rem;
 }
 
 /* Security Illustration */

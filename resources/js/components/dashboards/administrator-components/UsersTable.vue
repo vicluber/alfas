@@ -3,7 +3,7 @@
     <div class="container-fluid">
       <div class="row justify-content-center mb-3">
         <div class="col-12">
-          <UsersSearch :users="users" @select="viewDetails" class="p-3" />
+          <UsersSearch :users="users" @select="viewDetails" class="users-search" />
         </div>
       </div>
         <div class="row">
@@ -186,3 +186,21 @@ onMounted(() => {
   loadPeople();
 });
 </script>
+
+<style scoped>
+.users-search {
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .users-search {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .users-search {
+    padding: 0.75rem;
+  }
+}
+</style>

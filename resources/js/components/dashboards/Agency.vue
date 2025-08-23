@@ -173,7 +173,6 @@ const onAgreementsSelect = (e) => {
 /* Main Container */
 .agency-dashboard-container {
   min-height: 100vh;
-  padding: 2rem;
 }
 
 /*.agency-background {
@@ -196,7 +195,7 @@ const onAgreementsSelect = (e) => {
 .agency-content {
   position: relative;
   z-index: 1;
-  padding: 3rem;
+  padding: 2rem;
   height: 100%;
 }
 
@@ -481,12 +480,8 @@ const onAgreementsSelect = (e) => {
 }
 
 @media (max-width: 768px) {
-  .agency-dashboard-container {
-    padding: 1rem;
-  }
-  
   .agency-content {
-    padding: 1.5rem;
+    padding: 1rem;
   }
   
   .agency-title {
