@@ -1,6 +1,6 @@
 <template>
   <div class="auth-container" v-if="!userStore.isLoggedIn">
-    <div class="auth-background">
+    <div class="general-background">
       <div class="auth-content">
         <!-- Left Side - Hero -->
         <div class="auth-hero">

@@ -1,6 +1,6 @@
 <template>
   <div class="auth-container">
-    <div class="auth-background">
+    <div class="general-background">
       <div class="auth-content auth-content--register">
         <!-- Left Side - Hero -->
         <div class="auth-hero">

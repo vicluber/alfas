@@ -13,7 +13,7 @@
   justify-content: center;
 }
 
-.auth-background {
+.general-background {
   min-height: 100vh;
   width: 100%;
   background: $brand-gradient;
@@ -691,7 +691,7 @@
 }
 
 @media (max-width: $breakpoint-md) {
-  .auth-background {
+  .general-background {
     padding: $spacing-lg;
   }
   
