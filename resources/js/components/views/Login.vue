@@ -94,10 +94,22 @@
 
             <!-- Additional Links -->
             <div class="form-footer">
-              <router-link to="/forgot-password" class="link-primary">
-                <i class="pi pi-question-circle"></i>
-                ¿Olvidaste tu contraseña?
-              </router-link>
+              <div class="auth-links">
+                <router-link to="/forgot-password" class="link-primary">
+                  <i class="pi pi-question-circle"></i>
+                  ¿Olvidaste tu contraseña?
+                </router-link>
+                <div class="divider w-100">
+                <span>o</span>
+              </div>
+                <div class="register-section">
+                  <span> <router-link to="/register" class="link-primary">
+                    <i class="pi pi-user-plus"></i>
+                    Registrate. Si no tienes cuenta
+                  </router-link></span>
+                  
+                </div>
+              </div>
               
               <div class="divider">
                 <span>o</span>
@@ -107,14 +119,6 @@
                 <i class="pi pi-arrow-left"></i>
                 Volver al inicio
               </router-link>
-              
-              <div class="register-section">
-                <span>¿No tienes una cuenta?</span>
-                <router-link to="/register" class="link-primary">
-                  <i class="pi pi-user-plus"></i>
-                  Registrarse
-                </router-link>
-              </div>
             </div>
           </div>
         </div>
