@@ -47,6 +47,205 @@ Independent User: Purchases the plan directly and can resell discounts they do n
 - **Routing**: Vue Router with role-based guards
 - **Build Tool**: Vite
 
+## Technical Architecture Deep Dive
+
+### File Structure & Organization
+
+```
+alfas/
+├── app/                        # Laravel backend
+│   ├── Http/
+│   │   ├── Controllers/        # API controllers organized by role
+│   │   │   ├── AdminController.php
+│   │   │   ├── AgencyController.php
+│   │   │   ├── BusinessController.php
+│   │   │   └── TouristController.php
+│   │   └── Middleware/         # Custom authentication/role middleware
+│   ├── Models/                 # Eloquent models
+│   └── Services/               # Business logic services
+├── resources/
+│   ├── css/                    # SCSS styling architecture
+│   │   ├── app.scss           # Main entry point
+│   │   ├── variables.scss     # Brand colors & design tokens
+│   │   ├── components.scss    # Reusable component styles
+│   │   ├── login.scss         # Page-specific styles
+│   │   └── landing.scss       # Landing page styles
+│   └── js/
+│       ├── app.js             # Main Vue application entry
+│       ├── components/        # Vue component organization
+│       │   ├── common/        # Shared components
+│       │   │   └── form-fields/ # Reusable form components
+│       │   ├── dashboards/    # Role-specific dashboards
+│       │   │   ├── admin-components/
+│       │   │   ├── agency-components/
+│       │   │   ├── business-components/
+│       │   │   └── host-components/
+│       │   └── views/         # Public pages (auth, landing)
+│       ├── stores/            # Pinia state management
+│       │   ├── user.js        # User authentication store
+│       │   ├── city.js        # Geographic data store
+│       │   ├── state.js       # State/province data store
+│       │   └── [entity].js    # Entity-specific stores
+│       ├── services/          # API and utility services
+│       │   ├── api.js         # Centralized API service
+│       │   └── hydrateStores.js # Data hydration logic
+│       └── router/            # Vue Router configuration
+├── database/
+│   ├── migrations/            # Database schema migrations
+│   └── seeders/               # Sample data for development
+├── vite.config.js             # Build configuration
+└── package.json               # Frontend dependencies
+```
+
+### Build System & Asset Pipeline
+
+**Vite Configuration** (`vite.config.js`):
+- **Entry Points**: `resources/css/app.scss`, `resources/js/app.js`
+- **Path Aliases**: `@` maps to `resources/` for clean imports
+- **SCSS Processing**: Automatic variables injection for brand colors
+- **Hot Module Replacement**: Instant development feedback
+- **Build Optimization**: Automatic chunking and minification
+
+**SCSS Architecture**:
+```scss
+// variables.scss - Global design tokens
+$brand-primary: #3291a1;
+$brand-gradient: linear-gradient(135deg, #{$brand-primary} 0%, ...);
+
+// components.scss - Reusable component patterns
+.general-background {
+  background: $brand-gradient;
+  position: relative;
+  
+  &::before {
+    // SVG dot pattern overlay
+    background: url('data:image/svg+xml,...');
+    opacity: 0.3;
+    pointer-events: none;
+  }
+}
+
+// Page-specific styles imported as needed
+```
+
+### API Architecture & Authentication
+
+**Laravel Sanctum Integration**:
+- **SPA Authentication**: Stateful authentication for single-page application
+- **CSRF Protection**: Automatic token handling for all requests
+- **Role-based Routes**: Organized by user role (`/admin/*`, `/agency/*`, etc.)
+
+**API Service Pattern** (`resources/js/services/api.js`):
+```javascript
+// Centralized API service with role-based endpoints
+class ApiService {
+  // Admin endpoints
+  async getAgencies() { return this.get('/admin/agencies'); }
+  
+  // Agency endpoints  
+  async createAgreement(data) { return this.post('/agency/agreements', data); }
+  
+  // Business endpoints
+  async createProduct(data) { return this.post('/business/products', data); }
+  
+  // Automatic CSRF and loading state management
+  async request(method, url, data) {
+    this.setLoading(true);
+    try {
+      const response = await axios({ method, url, data });
+      return response;
+    } finally {
+      this.setLoading(false);
+    }
+  }
+}
+```
+
+### State Management Architecture
+
+**Pinia Store Pattern**:
+Every store follows this standardized pattern for consistency and performance:
+
+```javascript
+// Example: resources/js/stores/city.js
+import { defineStore } from 'pinia';
+import { ref, computed } from 'vue';
+import api from '../services/api';
+
+export const useCityStore = defineStore('city', () => {
+  // State
+  const cities = ref([]);
+  const isLoaded = ref(false);
+  const isLoading = ref(false);
+
+  // Getters
+  const citiesByState = computed(() => (stateId) => 
+    cities.value.filter(city => city.state_id === stateId)
+  );
+
+  // Actions
+  const loadCities = async (force = false) => {
+    if (isLoaded.value && !force) return cities.value;
+    if (isLoading.value) return cities.value;
+    
+    isLoading.value = true;
+    try {
+      const response = await api.getCities();
+      cities.value = response.data;
+      isLoaded.value = true;
+      return cities.value;
+    } catch (error) {
+      console.error('Error loading cities:', error);
+      throw error;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  return {
+    cities,
+    isLoaded,
+    isLoading,
+    citiesByState,
+    loadCities
+  };
+});
+```
+
+**Store Hydration System** (`resources/js/services/hydrateStores.js`):
+- **Performance Optimization**: Loads data once on app initialization
+- **Role-based Loading**: Only loads relevant data per user role
+- **Shared Promises**: Prevents duplicate API calls during concurrent access
+- **Cache Management**: Intelligent cache invalidation strategies
+
+### Component Architecture Patterns
+
+**Form Field Components** (`resources/js/components/common/form-fields/`):
+- **Standardized Interface**: All form fields follow same prop/event pattern
+- **Validation Integration**: Built-in Yup validation support
+- **Error Handling**: Consistent error display and styling
+- **Accessibility**: ARIA labels and keyboard navigation
+
+**Dashboard Components**:
+- **Role Isolation**: Components organized by user role for security
+- **Shared Logic**: Common functionality abstracted to mixins/composables
+- **Lazy Loading**: Role-specific components loaded on demand
+
+### Database Design Patterns
+
+**Entity Relationships**:
+```
+Users (authentication) -> Persons (profile data) -> Business/Agency (role data)
+                                                 -> Agreements -> Plans -> Invoices
+Cities <- States (geographic hierarchy)
+Products -> Businesses (discount offerings)
+```
+
+**Migration Strategy**:
+- **Sequential Numbering**: Logical migration ordering for schema evolution
+- **Foreign Key Constraints**: Referential integrity at database level
+- **Index Optimization**: Performance indexes on frequently queried fields
+
 ## Data Management Philosophy
 
 ### Static Data Hydration Strategy
