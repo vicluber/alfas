@@ -65,14 +65,14 @@
             </div>
             <h1 class="forgot-title">Recuperar Contraseña</h1>
             <p class="forgot-subtitle">
-              Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña
+              Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña
             </p>
           </div>
           
           <div class="forgot-body">
             <form @submit.prevent="forgotPassword" class="forgot-form">
               <div class="form-group">
-                <label for="email" class="form-label">Correo Electrónico</label>
+                <label for="email" class="form-label">Email</label>
                 <div class="input-wrapper">
                   <i class="pi pi-envelope input-icon"></i>
                   <InputText 

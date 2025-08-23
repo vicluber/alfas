@@ -10,7 +10,7 @@
             <div class="logo-container">
               <img :src="logo" alt="Alfas Logo" class="logo" />
             </div>
-            <h1 class="email-title">Revisa tu Correo Electrónico</h1>
+            <h1 class="email-title">Revisa tu Email</h1>
             <p class="email-subtitle">
               Te hemos enviado un enlace de verificación para activar tu cuenta
             </p>

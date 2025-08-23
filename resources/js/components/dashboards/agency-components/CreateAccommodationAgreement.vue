@@ -61,7 +61,7 @@ const onFormSubmit = async (formValues) => {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'El correo electrónico ya existe en la base de datos.',
+        detail: 'El email ya existe en la base de datos.',
         life: 3000,
       });
     } else {

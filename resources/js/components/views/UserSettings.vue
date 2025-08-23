@@ -41,7 +41,7 @@
               <div class="info-item full-width">
                 <div class="info-label">
                   <i class="pi pi-envelope"></i>
-                  Correo electrónico
+                  Email
                 </div>
                 <div class="info-value">{{ email || 'No especificado' }}</div>
               </div>

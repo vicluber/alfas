@@ -1,0 +1,341 @@
+// =============================================================================
+// ALFAS LANDING PAGE STYLES
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// LANDING CONTAINERS
+// -----------------------------------------------------------------------------
+.landing-container {
+  min-height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.landing-background {
+  min-height: 100vh;
+  background: $brand-gradient;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-3xl;
+}
+
+.landing-background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="landing-pattern" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="40" cy="15" r="1.5" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23landing-pattern)"/></svg>');
+  opacity: 0.3;
+}
+
+.landing-content {
+  max-width: 1000px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+// -----------------------------------------------------------------------------
+// HERO SECTION
+// -----------------------------------------------------------------------------
+.hero-section {
+  text-align: center;
+  color: $white;
+  animation: fadeInUp 1s ease-out;
+}
+
+.welcome-content {
+  margin-bottom: $spacing-5xl;
+}
+
+.welcome-title {
+  font-size: $font-size-5xl;
+  font-weight: $font-weight-extrabold;
+  margin-bottom: $spacing-2xl;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  line-height: $line-height-tight;
+}
+
+.welcome-subtitle {
+  font-size: 1.4rem;
+  opacity: 0.9;
+  line-height: $line-height-relaxed;
+  max-width: 600px;
+  margin: 0 auto;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+// -----------------------------------------------------------------------------
+// FEATURES GRID
+// -----------------------------------------------------------------------------
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: $spacing-3xl;
+  margin-bottom: $spacing-5xl;
+  padding: 0 $spacing-3xl;
+}
+
+.feature-card {
+  background: $glass-medium;
+  backdrop-filter: $backdrop-blur;
+  border-radius: $radius-xl;
+  padding: $spacing-3xl;
+  border: 1px solid $glass-border;
+  transition: $transition-slow;
+  animation: cardFloat 6s ease-in-out infinite;
+  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
+}
+
+.feature-card:nth-child(2) {
+  animation-delay: 2s;
+}
+
+.feature-card:nth-child(3) {
+  animation-delay: 4s;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  background: $glass-strong;
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.feature-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto $spacing-2xl;
+  font-size: $font-size-3xl;
+  color: $text-primary;
+  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+}
+
+.feature-title {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  margin-bottom: $spacing-lg;
+  color: $white;
+}
+
+.feature-description {
+  font-size: $font-size-md;
+  opacity: 0.9;
+  line-height: $line-height-normal;
+  margin: 0;
+}
+
+// -----------------------------------------------------------------------------
+// ACTION SECTION
+// -----------------------------------------------------------------------------
+.action-section {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-2xl;
+  margin-bottom: $spacing-3xl;
+}
+
+.login-btn, .register-btn {
+  padding: $spacing-xl $spacing-3xl;
+  border: none;
+  border-radius: $radius-lg;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: $transition-all;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+  text-decoration: none;
+  box-shadow: $shadow-sm;
+}
+
+.login-btn {
+  background: $glass-medium;
+  color: $white;
+  border: 2px solid $glass-border;
+  backdrop-filter: $backdrop-blur;
+}
+
+.login-btn:hover {
+  background: $glass-strong;
+  border-color: rgba(255, 215, 0, 0.6);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.register-btn {
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
+  color: $text-primary;
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.register-btn:hover {
+  background: linear-gradient(135deg, $highlight-secondary 0%, $highlight-primary 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+}
+
+.additional-links {
+  text-align: center;
+}
+
+.terms-link {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  transition: $transition-all;
+  padding: $spacing-md $spacing-lg;
+  border-radius: $radius-sm;
+  backdrop-filter: $backdrop-blur;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.terms-link:hover {
+  color: $highlight-primary;
+  background: $glass-medium;
+  transform: translateY(-2px);
+  text-decoration: none;
+  box-shadow: $shadow-md;
+}
+
+// -----------------------------------------------------------------------------
+// FLOATING ELEMENTS
+// -----------------------------------------------------------------------------
+.floating-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.floating-element {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 215, 0, 0.2);
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-2xl;
+  color: rgba(255, 215, 0, 0.6);
+  animation: floatAround 20s linear infinite;
+}
+
+.element-1 {
+  top: 10%;
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.element-2 {
+  top: 20%;
+  right: 15%;
+  animation-delay: 5s;
+}
+
+.element-3 {
+  bottom: 30%;
+  left: 8%;
+  animation-delay: 10s;
+}
+
+.element-4 {
+  bottom: 15%;
+  right: 20%;
+  animation-delay: 15s;
+}
+
+// -----------------------------------------------------------------------------
+// RESPONSIVE DESIGN
+// -----------------------------------------------------------------------------
+@media (max-width: $breakpoint-md) {
+  .landing-background {
+    padding: $spacing-lg;
+  }
+  
+  .welcome-title {
+    font-size: $font-size-4xl;
+  }
+  
+  .welcome-subtitle {
+    font-size: $font-size-xl;
+  }
+  
+  .logo {
+    height: 80px;
+  }
+  
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: $spacing-2xl;
+    padding: 0 $spacing-lg;
+  }
+  
+  .feature-card {
+    padding: $spacing-2xl;
+  }
+  
+  .feature-icon {
+    width: 60px;
+    height: 60px;
+    font-size: $font-size-2xl;
+  }
+  
+  .action-buttons {
+    grid-template-columns: 1fr;
+    gap: $spacing-lg;
+  }
+  
+  .floating-element {
+    width: 40px;
+    height: 40px;
+    font-size: $font-size-lg;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .welcome-title {
+    font-size: $font-size-3xl;
+  }
+  
+  .welcome-subtitle {
+    font-size: $font-size-md;
+  }
+  
+  .logo {
+    height: 60px;
+  }
+  
+  .features-grid {
+    margin-bottom: $spacing-4xl;
+  }
+  
+  .feature-card {
+    padding: $spacing-lg;
+  }
+}
