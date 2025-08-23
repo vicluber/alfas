@@ -1,0 +1,114 @@
+// =============================================================================
+// CREATE SALE COMPONENT STYLES
+// =============================================================================
+
+/* Component-specific styles only */
+.create-sale-container {
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.sale-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Custom header styling */
+.sale-header {
+  text-align: center;
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.header-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.form-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.sale-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Custom section header overrides */
+.section-header {
+  padding: 1.25rem 1.5rem;
+}
+
+.section-header-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Layout grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Custom submit button styling */
+.submit-section {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+:deep(.submit-btn) {
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
+  min-width: 200px;
+}
+
+:deep(.submit-btn:hover:not(.p-disabled)) {
+  background: linear-gradient(135deg, $highlight-secondary 0%, $highlight-primary 100%);
+}
+
+/* Responsive overrides */
+@media (max-width: 1024px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .create-sale-container {
+    padding: 1rem;
+  }
+  
+  .form-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-grid {
+    gap: 0.75rem;
+  }
+  
+  :deep(.submit-btn) {
+    width: 100%;
+    padding: 1rem 2rem;
+  }
+}
