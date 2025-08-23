@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
   <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
     
     <h5>Datos del producto</h5>

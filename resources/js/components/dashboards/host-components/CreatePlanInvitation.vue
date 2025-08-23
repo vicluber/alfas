@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <BaseForm @submit="onSubmit">
       <div class="row">
         <EmailField className="col-12" />

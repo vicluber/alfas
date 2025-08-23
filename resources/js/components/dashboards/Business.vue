@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <!-- Discount Info Row -->
     <div class="row mb-4">
       <div class="col-12">

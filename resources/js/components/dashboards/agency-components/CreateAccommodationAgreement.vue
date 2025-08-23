@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <BaseForm @submit="onFormSubmit" autocomplete="off" >
 
       <div class="row">

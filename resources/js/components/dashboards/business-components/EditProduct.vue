@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="product" class="w-100">
     <div class="row my-3">
         <h5 class="col-12">Editar Producto</h5>

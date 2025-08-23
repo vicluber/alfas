@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <h5 class="mb-3">Invitar Usuario de Agencia</h5>
     <BaseForm @submit="onInviteAgency">
       <div class="row">

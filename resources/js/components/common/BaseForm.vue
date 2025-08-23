@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <Form
       v-slot="$form"
       :resolver="yupResolver(resolver)"

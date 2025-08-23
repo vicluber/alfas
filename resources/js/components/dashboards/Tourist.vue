@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <div class="mb-3 text-center">
       <Button
         label="Negocios"

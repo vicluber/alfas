@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <div class="row">
       <div class="col-md-6 col-lg-4 mb-4" v-for="mp in marketProducts" :key="mp.id">
         <ProductItem :product="mp.product" />

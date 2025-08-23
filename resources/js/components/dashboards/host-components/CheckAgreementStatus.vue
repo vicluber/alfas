@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <BaseForm :initialValues="agreement" :showSubmit="false">
       <div class="row my-3">
         <h5 class="col-12">Datos del convenio</h5>

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <div class="mb-3">
       <Button label="Volver" icon="pi pi-arrow-left" class="p-button-text" @click="goBack" />
     </div>

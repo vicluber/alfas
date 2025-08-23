@@ -168,7 +168,7 @@ const onFormSubmit = async (formValues) => {
   padding: 2rem;
 }
 
-.sale-background {
+/*.sale-background {
   min-height: calc(100vh - 4rem);
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
   position: relative;
@@ -183,12 +183,11 @@ const onFormSubmit = async (formValues) => {
   top: 0; left: 0; right: 0; bottom: 0;
   background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="sale-pattern" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="40" cy="15" r="1.5" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23sale-pattern)"/></svg>');
   opacity: 0.3;
-}
+}*/
 
 .sale-content {
   position: relative;
   z-index: 1;
-  padding: 3rem;
   height: 100%;
 }
 
@@ -506,19 +505,11 @@ const onFormSubmit = async (formValues) => {
   .form-grid {
     grid-template-columns: 1fr;
   }
-  
-  .sale-content {
-    padding: 2rem;
-  }
 }
 
 @media (max-width: 768px) {
   .create-sale-container {
     padding: 1rem;
-  }
-  
-  .sale-content {
-    padding: 1.5rem;
   }
   
   .sale-title {

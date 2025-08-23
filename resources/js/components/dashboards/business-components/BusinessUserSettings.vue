@@ -1,5 +1,5 @@
 <template>
-  <div class="p-3 component-main">
+  <div class="component-main">
     <BaseForm @submit="onSave">
       <div class="row">
         <h5 class="col-12">Logo del negocio</h5>
