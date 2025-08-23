@@ -10,24 +10,6 @@
             <h1 class="hero-title">
               <span class="title-highlight">Bienvenido</span> de nuevo
             </h1>
-            <p class="hero-subtitle">
-              Descubre el mundo con descuentos exclusivos y vive experiencias únicas
-            </p>
-            
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Acceso instantáneo a ofertas</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Experiencias personalizadas</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Comunidad global de viajeros</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -48,7 +30,7 @@
             <!-- Login Form -->
             <form @submit.prevent="login" class="login-form">
               <div class="input-group">
-                <label for="email" class="input-label">Email</label>
+                <label for="email" class="input-label d-none">Email</label>
                 <div class="input-wrapper">
                   <i class="pi pi-envelope input-icon"></i>
                   <InputText 
@@ -63,7 +45,7 @@
               </div>
 
               <div class="input-group">
-                <label for="password" class="input-label">Contraseña</label>
+                <label for="password" class="input-label d-none">Contraseña</label>
                 <div class="input-wrapper">
                   <i class="pi pi-lock input-icon"></i>
                   <InputText 
@@ -109,15 +91,6 @@
                   
                 </div>
               </div>
-              
-              <div class="divider">
-                <span>o</span>
-              </div>
-              
-              <router-link to="/" class="link-primary">
-                <i class="pi pi-arrow-left"></i>
-                Volver al inicio
-              </router-link>
             </div>
           </div>
         </div>

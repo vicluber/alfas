@@ -128,15 +128,20 @@
 .logo {
   height: 120px;
   width: auto;
+  object-fit: contain;
   filter: drop-shadow(0 10px 30px rgba(255, 255, 255, 0.3));
 }
 
 .logo--auth {
   height: 80px;
+  width: auto;
+  object-fit: contain;
 }
 
 .logo--small {
   height: 60px;
+  width: auto;
+  object-fit: contain;
 }
 
 // -----------------------------------------------------------------------------
@@ -717,6 +722,8 @@
   
   .logo--auth {
     height: 60px;
+    width: auto;
+    object-fit: contain;
   }
   
   .form-title {

@@ -150,11 +150,13 @@ body {
 }
 
 .logo {
-  width: 15%;
+  max-width: 200px;
+  height: auto;
+  object-fit: contain;
 }
 
 @media (max-width: 991.98px) { /* Large (lg) breakpoint and below */
   .logo {
-    width: 50%;
+    max-width: 150px;
   }
 }
