@@ -307,16 +307,17 @@
 }
 
 .error-message {
-  background: linear-gradient(135deg, $error 0%, $error-dark 100%);
-  color: $white;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  color: #dc2626;
+  border: 1px solid #fecaca;
   padding: $spacing-lg $spacing-2xl;
   border-radius: $radius-md;
-  margin-bottom: $spacing-2xl;
   display: flex;
   align-items: center;
   gap: $spacing-md;
   font-weight: $font-weight-medium;
   animation: errorSlideIn 0.3s ease-out;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);
 }
 
 .message-icon {

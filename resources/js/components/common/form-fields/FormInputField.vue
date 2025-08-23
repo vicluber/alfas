@@ -110,15 +110,11 @@ defineProps({
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
-  border: 1px solid #fecaca;
-  border-radius: 8px;
   animation: errorSlideIn 0.3s ease-out;
 }
 
 .error-icon {
-  color: #ef4444;
+  color: #dc2626;
   font-size: 0.9rem;
   flex-shrink: 0;
 }

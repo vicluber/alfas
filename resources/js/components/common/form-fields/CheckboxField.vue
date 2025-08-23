@@ -37,7 +37,6 @@ defineProps({
 <style scoped>
 /* Modern Checkbox Field Container */
 .modern-checkbox-field {
-  margin-bottom: 1.5rem;
   position: relative;
 }
 
@@ -47,7 +46,7 @@ defineProps({
 
 .checkbox-wrapper {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.875rem;
   padding: 0.75rem 0;
 }
@@ -139,7 +138,7 @@ defineProps({
 }
 
 .error-icon {
-  color: #ef4444;
+  color: #dc2626;
   font-size: 0.9rem;
   flex-shrink: 0;
 }
@@ -206,9 +205,7 @@ defineProps({
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .modern-checkbox-field {
-    margin-bottom: 1.25rem;
-  }
+
   
   .checkbox-wrapper {
     gap: 0.75rem;
