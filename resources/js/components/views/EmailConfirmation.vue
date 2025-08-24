@@ -1,6 +1,5 @@
 <template>
   <div class="email-confirmation-container">
-    <div class="confirmation-background">
       <div class="confirmation-content">
         <div class="confirmation-card">
           <div class="confirmation-header">
@@ -125,7 +124,7 @@
           </div>
         </div>
       </div>
-    </div>
+
   </div>
 </template>
 
@@ -222,29 +221,6 @@ const setPassword = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.confirmation-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.confirmation-background::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="confirm-pattern" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="12.5" cy="12.5" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="6" cy="6" r="0.8" fill="rgba(255,255,255,0.05)"/><circle cx="19" cy="8" r="1" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23confirm-pattern)"/></svg>');
-  opacity: 0.3;
 }
 
 .confirmation-content {
@@ -625,10 +601,7 @@ const setPassword = async () => {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .confirmation-background {
-    padding: 1rem;
-  }
-  
+
   .confirmation-header {
     padding: 2rem 1.5rem 1.5rem;
   }

@@ -1,6 +1,5 @@
 <template>
   <div class="reset-password-container">
-    <div class="reset-background">
       <div class="reset-content">
         <!-- Success State -->
         <div v-if="successMessage" class="success-card">
@@ -148,7 +147,7 @@
           </div>
         </div>
       </div>
-    </div>
+
   </div>
 </template>
 
@@ -239,29 +238,6 @@ const resetPassword = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.reset-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.reset-background::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="reset-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/><rect x="5" y="5" width="10" height="10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23reset-pattern)"/></svg>');
-  opacity: 0.3;
 }
 
 .reset-content {
@@ -764,10 +740,7 @@ const resetPassword = async () => {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .reset-background {
-    padding: 1rem;
-  }
-  
+
   .reset-header, .success-header {
     padding: 2rem 1.5rem 1.5rem;
   }

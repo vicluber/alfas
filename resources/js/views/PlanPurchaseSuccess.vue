@@ -122,11 +122,9 @@ onMounted(() => {
 <style scoped>
 .plan-success-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
 }
 
 .success-card {
@@ -280,9 +278,6 @@ onMounted(() => {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .plan-success-container {
-    padding: 1rem;
-  }
 
   .success-header {
     padding: 2rem 1.5rem;

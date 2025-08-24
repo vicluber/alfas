@@ -1,81 +1,79 @@
 <template>
   <div class="plan-invitation-container">
-    <div class="invitation-background">
-      <div class="invitation-content">
-        <!-- Left Side - Hero -->
-        <div class="invitation-hero">
-          <div class="hero-content">
-            <div class="hero-icon">
-              <i class="pi pi-star"></i>
+    <div class="invitation-content">
+      <!-- Left Side - Hero -->
+      <div class="invitation-hero">
+        <div class="hero-content">
+          <div class="hero-icon">
+            <i class="pi pi-star"></i>
+          </div>
+          <h1 class="hero-title">¡Tu Plan te Espera!</h1>
+          <p class="hero-subtitle">
+            Completa tu registro para activar tu Plan Infinite Savings y comenzar a disfrutar descuentos exclusivos
+          </p>
+          <div class="hero-features">
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Acceso inmediato a descuentos</span>
             </div>
-            <h1 class="hero-title">¡Tu Plan te Espera!</h1>
-            <p class="hero-subtitle">
-              Completa tu registro para activar tu Plan Infinite Savings y comenzar a disfrutar descuentos exclusivos
-            </p>
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Acceso inmediato a descuentos</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Válido en fechas seleccionadas</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Experiencias únicas</span>
-              </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Válido en fechas seleccionadas</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Experiencias únicas</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Right Side - Form -->
-        <div class="invitation-form-section">
-          <div class="form-container">
-            <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo" />
+      <!-- Right Side - Form -->
+      <div class="invitation-form-section">
+        <div class="form-container">
+          <div class="form-header">
+            <div class="logo-container">
+              <img :src="logo" alt="Alfas Logo" class="logo" />
+            </div>
+            <h2 class="form-title">Aceptar Invitación</h2>
+            <p class="form-subtitle">Completa tu información para activar tu plan</p>
+          </div>
+
+          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+            <!-- User Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-user section-icon"></i>
+                <h3 class="section-title">Datos de Usuario</h3>
               </div>
-              <h2 class="form-title">Aceptar Invitación</h2>
-              <p class="form-subtitle">Completa tu información para activar tu plan</p>
+              <div class="form-fields">
+                <EmailField className="form-field-full" disabled />
+                <div class="form-row">
+                  <PasswordConfirmationField className="form-field-full" />
+                </div>
+              </div>
             </div>
 
-            <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
-              <!-- User Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-user section-icon"></i>
-                  <h3 class="section-title">Datos de Usuario</h3>
-                </div>
-                <div class="form-fields">
-                  <EmailField className="form-field-full" disabled />
-                  <div class="form-row">
-                    <PasswordConfirmationField className="form-field-full" />
-                  </div>
-                </div>
+            <!-- Personal Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-id-card section-icon"></i>
+                <h3 class="section-title">Datos Personales</h3>
               </div>
-
-              <!-- Personal Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-id-card section-icon"></i>
-                  <h3 class="section-title">Datos Personales</h3>
+              <div class="form-fields">
+                <div class="form-row">
+                  <FirstNameField className="form-field-half" />
+                  <LastNameField className="form-field-half" />
                 </div>
-                <div class="form-fields">
-                  <div class="form-row">
-                    <FirstNameField className="form-field-half" />
-                    <LastNameField className="form-field-half" />
-                  </div>
-                  <Location className="form-field-full" />
-                </div>
+                <Location className="form-field-full" />
               </div>
+            </div>
 
-              <button type="submit" class="submit-btn">
-                <i class="pi pi-check"></i>
-                <span>Activar Mi Plan</span>
-              </button>
-            </BaseForm>
-          </div>
+            <button type="submit" class="submit-btn">
+              <i class="pi pi-check"></i>
+              <span>Activar Mi Plan</span>
+            </button>
+          </BaseForm>
         </div>
       </div>
     </div>
@@ -177,16 +175,6 @@ const onFormSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.invitation-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
 }
 
 .invitation-content {
@@ -519,10 +507,7 @@ const onFormSubmit = async (formValues) => {
 }
 
 @media (max-width: 768px) {
-  .invitation-background {
-    padding: 1rem;
-  }
-  
+
   .form-section {
     padding: 1.5rem;
   }

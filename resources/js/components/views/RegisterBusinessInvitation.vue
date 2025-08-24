@@ -1,100 +1,98 @@
 <template>
   <div class="business-invitation-container">
-    <div class="invitation-background">
-      <div class="invitation-content">
-        <!-- Left Side - Hero -->
-        <div class="invitation-hero">
-          <div class="hero-content">
-            <div class="hero-icon">
-              <i class="pi pi-shop"></i>
+    <div class="invitation-content">
+      <!-- Left Side - Hero -->
+      <div class="invitation-hero">
+        <div class="hero-content">
+          <div class="hero-icon">
+            <i class="pi pi-shop"></i>
+          </div>
+          <h1 class="hero-title">¡Únete como Negocio!</h1>
+          <p class="hero-subtitle">
+            Registra tu negocio y forma parte de nuestra red de comercios que ofrecen descuentos exclusivos
+          </p>
+          <div class="hero-features">
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Aumenta tu visibilidad</span>
             </div>
-            <h1 class="hero-title">¡Únete como Negocio!</h1>
-            <p class="hero-subtitle">
-              Registra tu negocio y forma parte de nuestra red de comercios que ofrecen descuentos exclusivos
-            </p>
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Aumenta tu visibilidad</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Atrae nuevos clientes</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Gestión simplificada</span>
-              </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Atrae nuevos clientes</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Gestión simplificada</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Right Side - Form -->
-        <div class="invitation-form-section">
-          <div class="form-container">
-            <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo" />
+      <!-- Right Side - Form -->
+      <div class="invitation-form-section">
+        <div class="form-container">
+          <div class="form-header">
+            <div class="logo-container">
+              <img :src="logo" alt="Alfas Logo" class="logo" />
+            </div>
+            <h2 class="form-title">Registro de Negocio</h2>
+            <p class="form-subtitle">Completa la información para registrar tu negocio en nuestra plataforma</p>
+          </div>
+
+          <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+            <!-- User Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-user section-icon"></i>
+                <h3 class="section-title">Datos de Usuario</h3>
               </div>
-              <h2 class="form-title">Registro de Negocio</h2>
-              <p class="form-subtitle">Completa la información para registrar tu negocio en nuestra plataforma</p>
+              <div class="form-fields">
+                <EmailField className="form-field-full" disabled />
+                <div class="form-row">
+                  <PasswordConfirmationField className="form-field-full" />
+                </div>
+              </div>
             </div>
 
-            <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
-              <!-- User Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-user section-icon"></i>
-                  <h3 class="section-title">Datos de Usuario</h3>
-                </div>
-                <div class="form-fields">
-                  <EmailField className="form-field-full" disabled />
-                  <div class="form-row">
-                    <PasswordConfirmationField className="form-field-full" />
-                  </div>
+            <!-- Personal Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-id-card section-icon"></i>
+                <h3 class="section-title">Datos Personales</h3>
+              </div>
+              <div class="form-fields">
+                <div class="form-row">
+                  <FirstNameField className="form-field-half" />
+                  <LastNameField className="form-field-half" />
                 </div>
               </div>
+            </div>
 
-              <!-- Personal Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-id-card section-icon"></i>
-                  <h3 class="section-title">Datos Personales</h3>
-                </div>
-                <div class="form-fields">
-                  <div class="form-row">
-                    <FirstNameField className="form-field-half" />
-                    <LastNameField className="form-field-half" />
-                  </div>
-                </div>
+            <!-- Business Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-shop section-icon"></i>
+                <h3 class="section-title">Datos del Negocio</h3>
               </div>
-
-              <!-- Business Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-shop section-icon"></i>
-                  <h3 class="section-title">Datos del Negocio</h3>
-                </div>
-                <div class="form-fields">
-                  <Location className="form-field-full" />
-                  <TextField name="business_name" label="Nombre del Negocio" className="form-field-full" />
-                  <TaxNumberField className="form-field-full" />
-                </div>
+              <div class="form-fields">
+                <Location className="form-field-full" />
+                <TextField name="business_name" label="Nombre del Negocio" className="form-field-full" />
+                <TaxNumberField className="form-field-full" />
               </div>
+            </div>
 
-              <!-- Terms Section -->
-              <div class="terms-section">
-                <CheckboxField name="terms" className="terms-checkbox">
-                  Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
-                </CheckboxField>
-              </div>
+            <!-- Terms Section -->
+            <div class="terms-section">
+              <CheckboxField name="terms" className="terms-checkbox">
+                Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
+              </CheckboxField>
+            </div>
 
-              <button type="submit" class="submit-btn">
-                <i class="pi pi-shop"></i>
-                <span>Registrar Negocio</span>
-              </button>
-            </BaseForm>
-          </div>
+            <button type="submit" class="submit-btn">
+              <i class="pi pi-shop"></i>
+              <span>Registrar Negocio</span>
+            </button>
+          </BaseForm>
         </div>
       </div>
     </div>
@@ -219,16 +217,6 @@ const onSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.invitation-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
 }
 
 .invitation-content {
@@ -618,10 +606,7 @@ const onSubmit = async (formValues) => {
 }
 
 @media (max-width: 768px) {
-  .invitation-background {
-    padding: 1rem;
-  }
-  
+
   .form-section {
     padding: 1.5rem;
   }

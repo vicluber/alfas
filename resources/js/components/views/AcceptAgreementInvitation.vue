@@ -1,6 +1,6 @@
 <template>
   <div class="agreement-invitation-container">
-    <div class="invitation-background">
+
       <div class="invitation-content">
         <!-- Left Side - Hero -->
         <div class="invitation-hero">
@@ -97,7 +97,7 @@
           </div>
         </div>
       </div>
-    </div>
+
 
     <!-- Confirmation Dialog -->
     <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Aceptación" :style="{ width: '500px' }" class="modern-dialog">
@@ -230,16 +230,6 @@ const onSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.invitation-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
 }
 
 .invitation-content {
@@ -627,10 +617,7 @@ const onSubmit = async (formValues) => {
 }
 
 @media (max-width: 768px) {
-  .invitation-background {
-    padding: 1rem;
-  }
-  
+
   .form-section {
     padding: 1.5rem;
   }

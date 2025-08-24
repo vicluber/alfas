@@ -1,6 +1,5 @@
 <template>
   <div class="forgot-password-container">
-    <div class="forgot-background">
       <div class="forgot-content">
         <!-- Success State -->
         <div v-if="successMessage" class="success-card">
@@ -111,7 +110,6 @@
           </div>
         </div>
       </div>
-    </div>
   </div>
 </template>
 
@@ -151,29 +149,6 @@ const forgotPassword = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.forgot-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.forgot-background::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="forgot-pattern" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 12.5 0 L 12.5 25 M 0 12.5 L 25 12.5" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23forgot-pattern)"/></svg>');
-  opacity: 0.3;
 }
 
 .forgot-content {
@@ -621,9 +596,6 @@ const forgotPassword = async () => {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .forgot-background {
-    padding: 1rem;
-  }
   
   .forgot-header, .success-header {
     padding: 2rem 1.5rem 1.5rem;

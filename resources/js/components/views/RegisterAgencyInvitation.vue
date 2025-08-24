@@ -1,101 +1,99 @@
 <template>
-  <div class="agency-invitation-container">
-    <div class="invitation-background">
-      <div class="invitation-content">
-        <!-- Left Side - Hero -->
-        <div class="invitation-hero">
-          <div class="hero-content">
-            <div class="hero-icon">
-              <i class="pi pi-briefcase"></i>
+  <div class="agency-invitation-container py-4">
+    <div class="invitation-content">
+      <!-- Left Side - Hero -->
+      <div class="invitation-hero">
+        <div class="hero-content">
+          <div class="hero-icon">
+            <i class="pi pi-briefcase"></i>
+          </div>
+          <h1 class="hero-title">¡Únete como Agencia!</h1>
+          <p class="hero-subtitle">
+            Registra tu agencia de turismo y forma parte de nuestra red global de partners especializados
+          </p>
+          <div class="hero-features">
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Gestión integral de viajes</span>
             </div>
-            <h1 class="hero-title">¡Únete como Agencia!</h1>
-            <p class="hero-subtitle">
-              Registra tu agencia de turismo y forma parte de nuestra red global de partners especializados
-            </p>
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Gestión integral de viajes</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Red global de contactos</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Herramientas profesionales</span>
-              </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Red global de contactos</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check-circle"></i>
+              <span>Herramientas profesionales</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Right Side - Form -->
-        <div class="invitation-form-section">
-          <div class="form-container">
-            <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo" />
+      <!-- Right Side - Form -->
+      <div class="invitation-form-section">
+        <div class="form-container">
+          <div class="form-header">
+            <div class="logo-container">
+              <img :src="logo" alt="Alfas Logo" class="logo" />
+            </div>
+            <h2 class="form-title">Registro de Agencia</h2>
+            <p class="form-subtitle">Completa la información para registrar tu agencia de turismo</p>
+          </div>
+
+          <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+            <!-- User Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-user section-icon"></i>
+                <h3 class="section-title">Datos de Usuario</h3>
               </div>
-              <h2 class="form-title">Registro de Agencia</h2>
-              <p class="form-subtitle">Completa la información para registrar tu agencia de turismo</p>
+              <div class="form-fields">
+                <EmailField className="form-field-full" disabled />
+                <div class="form-row">
+                  <PasswordConfirmationField className="form-field-full" />
+                </div>
+              </div>
             </div>
 
-            <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
-              <!-- User Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-user section-icon"></i>
-                  <h3 class="section-title">Datos de Usuario</h3>
-                </div>
-                <div class="form-fields">
-                  <EmailField className="form-field-full" disabled />
-                  <div class="form-row">
-                    <PasswordConfirmationField className="form-field-full" />
-                  </div>
+            <!-- Personal Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-id-card section-icon"></i>
+                <h3 class="section-title">Datos Personales</h3>
+              </div>
+              <div class="form-fields">
+                <div class="form-row">
+                  <FirstNameField className="form-field-half" />
+                  <LastNameField className="form-field-half" />
                 </div>
               </div>
+            </div>
 
-              <!-- Personal Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-id-card section-icon"></i>
-                  <h3 class="section-title">Datos Personales</h3>
-                </div>
-                <div class="form-fields">
-                  <div class="form-row">
-                    <FirstNameField className="form-field-half" />
-                    <LastNameField className="form-field-half" />
-                  </div>
-                </div>
+            <!-- Agency Data Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="pi pi-briefcase section-icon"></i>
+                <h3 class="section-title">Datos de la Agencia</h3>
               </div>
-
-              <!-- Agency Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-briefcase section-icon"></i>
-                  <h3 class="section-title">Datos de la Agencia</h3>
-                </div>
-                <div class="form-fields">
-                  <Location className="form-field-full" />
-                  <TextField name="agency_name" label="Nombre de la Agencia" className="form-field-full" />
-                  <EmailField name="agency_email" label="Email de la Agencia" className="form-field-full" />
-                  <TaxNumberField className="form-field-full" />
-                </div>
+              <div class="form-fields">
+                <Location className="form-field-full" />
+                <TextField name="agency_name" label="Nombre de la Agencia" className="form-field-full" />
+                <EmailField name="agency_email" label="Email de la Agencia" className="form-field-full" />
+                <TaxNumberField className="form-field-full" />
               </div>
+            </div>
 
-              <!-- Terms Section -->
-              <div class="terms-section">
-                <CheckboxField name="terms" className="terms-checkbox">
-                  Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
-                </CheckboxField>
-              </div>
+            <!-- Terms Section -->
+            <div class="terms-section">
+              <CheckboxField name="terms" className="terms-checkbox">
+                Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
+              </CheckboxField>
+            </div>
 
-              <button type="submit" class="submit-btn">
-                <i class="pi pi-briefcase"></i>
-                <span>Registrar Agencia</span>
-              </button>
-            </BaseForm>
-          </div>
+            <button type="submit" class="submit-btn">
+              <i class="pi pi-briefcase"></i>
+              <span>Registrar Agencia</span>
+            </button>
+          </BaseForm>
         </div>
       </div>
     </div>
@@ -222,16 +220,6 @@ const onSubmit = async (formValues) => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.invitation-background {
-  min-height: 100vh;
-  width: 100%;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
 }
 
 .invitation-content {
@@ -621,9 +609,6 @@ const onSubmit = async (formValues) => {
 }
 
 @media (max-width: 768px) {
-  .invitation-background {
-    padding: 1rem;
-  }
   
   .form-section {
     padding: 1.5rem;
