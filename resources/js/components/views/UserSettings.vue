@@ -121,16 +121,6 @@
                 
                 <div class="plan-detail-item">
                   <div class="detail-icon">
-                    <i class="pi pi-dollar"></i>
-                  </div>
-                  <div class="detail-content">
-                    <div class="detail-label">Precio pagado</div>
-                    <div class="detail-value">${{ planStatus.plan.invoice?.total_price || 'N/A' }}</div>
-                  </div>
-                </div>
-                
-                <div class="plan-detail-item">
-                  <div class="detail-icon">
                     <i class="pi pi-play"></i>
                   </div>
                   <div class="detail-content">

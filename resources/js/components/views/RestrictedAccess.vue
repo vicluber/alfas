@@ -32,7 +32,7 @@
               </div>
             </div>
             
-            <div class="access-info">
+            <!-- <div class="access-info">
               <h3 class="info-title">Información de Acceso</h3>
               <div class="info-grid">
                 <div class="info-item">
@@ -57,9 +57,9 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </div> -->
             
-            <div class="help-section">
+            <!-- <div class="help-section">
               <h3 class="help-title">¿Necesitas acceso?</h3>
               <div class="help-grid">
                 <div class="help-item">
@@ -90,7 +90,7 @@
                 <i class="pi pi-arrow-left"></i>
                 <span>Volver Atrás</span>
               </button>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>

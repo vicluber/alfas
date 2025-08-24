@@ -3,6 +3,7 @@ import { ref } from 'vue';
 
 export const useUserStore = defineStore('user', () => {
     const user = ref(null);
+    const userId = ref(null);
     const role = ref('');
     const isLoggedIn = ref(false);
 
@@ -20,6 +21,7 @@ export const useUserStore = defineStore('user', () => {
 
     function setUser(data) {
         user.value = data.username;
+        userId.value = data.id;
         role.value = data.role;
         isLoggedIn.value = true;
         email.value = data.email
@@ -37,6 +39,7 @@ export const useUserStore = defineStore('user', () => {
 
     function clearUser() {
         user.value = null;
+        userId.value = null;
         role.value = '';
         isLoggedIn.value = false;
 
@@ -54,6 +57,7 @@ export const useUserStore = defineStore('user', () => {
 
     return {
         user,
+        userId,
         role,
         isLoggedIn,
         firstName,
