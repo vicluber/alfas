@@ -1,5 +1,5 @@
 <template>
-<div class="user-settings-container">
+
   <div class="settings-background">
     <div class="settings-content">
       <div class="settings-header">
@@ -115,7 +115,6 @@
       </div>
     </div>
   </div>
-</div>
 </template>
 <script setup>
 import FormInputField from '../../../js/components/common/form-fields/FormInputField.vue'
