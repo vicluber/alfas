@@ -18,39 +18,34 @@
     </template>
     <template #content>
       <div class="product-info">
-        <h5 class="product-title">{{ product.name }}</h5>
-        <p class="product-description text-muted">{{ product.description }}</p>
-        <div class="product-location mb-2" v-if="businessInfo">
-          <i class="pi pi-map-marker text-primary me-1"></i>
+        <div class="product-text">
+          <h5 class="product-title">{{ product.name }}</h5>
+          <div class="product-pricing">
+            <span v-if="discountPercent > 0" class="original-price">
+              ${{ Number(product.price).toFixed(2) }}
+            </span>
+            <span class="discounted-price">
+              ${{ discountedPrice }}
+            </span>
+          </div>
+        </div>
+        <p class="product-description" v-if="product.description">{{ product.description }}</p>
+        <div class="product-location" v-if="businessInfo">
+          <i class="pi pi-map-marker"></i>
           <small>{{ businessInfo }}</small>
         </div>
-        <div class="product-pricing">
-          <span v-if="discountPercent > 0" class="original-price text-decoration-line-through text-muted">
-            ${{ Number(product.price).toFixed(2) }}
-          </span>
-          <span class="discounted-price text-primary fw-bold" :class="{ 'ms-2': discountPercent > 0 }">
-            ${{ discountedPrice }}
-          </span>
-        </div>
-        <div v-if="businessName" class="product-business mt-2">
-          <small class="text-muted">{{ businessName }}</small>
-        </div>
-      </div>
-    </template>
-    <template #footer>
-      <div class="product-actions">
-        <div class="d-flex gap-2">
+        <div class="product-actions">
           <Button 
-            label="Comprar" 
+            label="Comprar"
             icon="pi pi-shopping-cart" 
-            class="p-button-primary flex-grow-1"
+            class="buy-button"
             @click="buyProduct" 
           />
           <Button 
             v-if="isExternalUser" 
-            label="Vender" 
+            label="Vender"
             icon="pi pi-dollar" 
-            class="p-button-secondary flex-grow-1"
+            class="sell-button"
             @click="sellProduct" 
           />
         </div>
@@ -155,31 +150,55 @@ const sellProduct = async () => {
 </script>
 
 <style scoped>
-/* Product Card Styles */
+/* Enhanced Product Card Styles */
 .product-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border-radius: 12px;
+  height: 100%;
+  border-radius: 20px;
   overflow: hidden;
-}
-
-.product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  background: white;
+  border: 1px solid rgba(50, 145, 161, 0.1);
+  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
+  transition: all 0.4s ease;
+  
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(50, 145, 161, 0.2);
+    border-color: rgba(50, 145, 161, 0.2);
+    
+    .product-image img {
+      transform: scale(1.05);
+    }
+    
+    .buy-button {
+      background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .sell-button {
+      background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+    }
+  }
 }
 
 .product-image {
   position: relative;
-  height: 200px;
+  height: 140px;
   overflow: hidden;
-  background: #f8f9fa;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .product-image img {
+  width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
 }
 
 .no-image-placeholder {
@@ -188,73 +207,198 @@ const sellProduct = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  
+  i {
+    font-size: 3rem;
+    color: #dee2e6;
+  }
 }
 
 .discount-badge {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
   color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
+  padding: 8px 16px;
+  border-radius: 25px;
   font-weight: bold;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Compact Product Info Styling */
+.product-info {
+  padding: 1rem;
+}
+
+.product-text {
+  margin-bottom: 0.75rem;
 }
 
 .product-title {
-  font-weight: 600;
+  font-weight: 700;
   color: #2c3e50;
   margin-bottom: 0.5rem;
-}
-
-.product-description {
-  font-size: 0.875rem;
-  line-height: 1.4;
-  margin-bottom: 1rem;
-}
-
-.product-location {
-  display: flex;
-  align-items: center;
+  font-size: 1rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .product-pricing {
   display: flex;
   align-items: center;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .original-price {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+  color: #6c757d;
+  text-decoration: line-through;
 }
 
 .discounted-price {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #3291a1;
 }
 
-.product-business {
-  font-style: italic;
+.product-description {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #6c757d;
+  margin-bottom: 0.75rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
+.product-location {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  
+  i {
+    color: #3291a1;
+    font-size: 0.8rem;
+  }
+  
+  small {
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.75rem;
+  }
+}
+
+/* Compact Action Buttons */
 .product-actions {
-  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
-/* Responsive Design */
+.buy-button {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.2);
+  flex: 1;
+  
+  i {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+  &:hover {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+  }
+}
+
+.sell-button {
+  background: rgba(50, 145, 161, 0.1);
+  color: #3291a1;
+  border: 1px solid rgba(50, 145, 161, 0.2);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  flex: 1;
+  
+  i {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+  &:hover {
+    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+  }
+}
+
+/* Mobile-First Responsive Design */
 @media (max-width: 768px) {
   .product-image {
-    height: 160px;
+    height: 120px;
   }
   
   .discount-badge {
     font-size: 0.75rem;
     padding: 4px 8px;
+    top: 8px;
+    right: 8px;
+  }
+  
+  .product-info {
+    padding: 0.875rem;
+  }
+  
+  .product-actions {
+    margin-top: 0.5rem;
+  }
+  
+  .product-title {
+    font-size: 0.95rem;
   }
   
   .discounted-price {
     font-size: 1.1rem;
+  }
+  
+  .buy-button, .sell-button {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.8rem;
+    
+    i {
+      font-size: 0.8rem;
+      margin-right: 0.375rem;
+    }
+  }
+  
+  .product-description {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 1;
   }
 }
 </style>

@@ -1,11 +1,46 @@
 <template>
-  <div class="component-main">
-    <div class="mb-3">
-      <Button label="Volver" icon="pi pi-arrow-left" class="p-button-text" @click="goBack" />
-    </div>
-    <div class="row">
-      <div class="col-md-6 col-lg-4 mb-4" v-for="product in products" :key="product.id">
-        <ProductItem :product="product" />
+  <div class="dashboard-container">
+    <div class="dashboard-content">
+      
+      <!-- Dashboard Header -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-shop"></i>
+          </div>
+          <h1 class="dashboard-title">{{ businessName || 'Productos' }}</h1>
+          <p class="dashboard-subtitle">Descubre productos con descuentos exclusivos</p>
+        </div>
+      </div>
+
+      <!-- Dashboard Body -->
+      <div class="dashboard-body">
+        
+        <!-- Products Section -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <i class="pi pi-box"></i>
+            <h3>Productos Disponibles</h3>
+            <div class="product-count">
+              {{ products.length }} {{ products.length === 1 ? 'producto' : 'productos' }}
+            </div>
+          </div>
+          <div class="modern-card-body">
+            <div v-if="products.length > 0" class="content-grid">
+              <div class="grid-item" v-for="product in products" :key="product.id">
+                <ProductItem :product="product" />
+              </div>
+            </div>
+            <div v-else class="empty-state">
+              <div class="empty-icon">
+                <i class="pi pi-inbox"></i>
+              </div>
+              <h3 class="empty-title">No hay productos disponibles</h3>
+              <p class="empty-description">Este negocio aún no ha publicado productos con descuentos.</p>
+            </div>
+          </div>
+        </div>
+        
       </div>
     </div>
   </div>
@@ -22,11 +57,17 @@ const router = useRouter();
 
 const businessId = Number(route.params.id);
 const products = ref([]);
+const businessName = ref('');
 
 onMounted(async () => {
   try {
     const res = await api.getTouristProductsByBusiness(businessId);
     products.value = res.data.data;
+    
+    // Get business name from first product if available
+    if (products.value.length > 0 && products.value[0].business) {
+      businessName.value = products.value[0].business.name;
+    }
   } catch (err) {
     console.error('Failed to load products', err);
   }
@@ -38,4 +79,88 @@ const goBack = () => {
 </script>
 
 <style scoped>
+/* Navigation Section */
+.navigation-section {
+  margin: 2rem 0;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.back-button {
+  background: rgba(255, 255, 255, 0.9);
+  color: #3291a1;
+  border: 1px solid rgba(50, 145, 161, 0.2);
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  
+  &:hover {
+    background: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(50, 145, 161, 0.2);
+    border-color: #3291a1;
+  }
+}
+
+/* Product Count Badge */
+.product-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #6c757d;
+}
+
+.empty-icon {
+  margin-bottom: 2rem;
+  
+  i {
+    font-size: 4rem;
+    color: #dee2e6;
+  }
+}
+
+.empty-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 1rem;
+}
+
+.empty-description {
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .navigation-section {
+    margin: 1rem 0;
+  }
+  
+  .empty-state {
+    padding: 2rem 1rem;
+  }
+  
+  .empty-icon i {
+    font-size: 3rem;
+  }
+  
+  .empty-title {
+    font-size: 1.3rem;
+  }
+}
 </style>
