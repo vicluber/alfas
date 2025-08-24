@@ -51,6 +51,7 @@ import { ref, reactive } from 'vue';
 import { resolver } from '@/js/validations/formValidations.js';
 import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user.js'
+import { usePeopleStore } from '@/js/stores/people.js'
 import { useProductStore } from '@/js/stores/product.js'
 import { useRouter, useRoute } from 'vue-router';
 
@@ -60,6 +61,7 @@ import {
 
 const productStore = useProductStore()
 const userStore = useUserStore()
+const peopleStore = usePeopleStore()
 const toast = useToast()
 const formValues = reactive({});
 const uploadedFileData = ref(null);
@@ -84,7 +86,7 @@ const onFormSubmit = async (form) => {
     const newKey = keyMap[key] || key;
     formValues[newKey] = state.value;
   }
-  formValues['business_id'] = userStore.businessId
+  formValues['business_id'] = peopleStore.businessId
   formValues['file'] = uploadedFileData.value
 
   try {

@@ -92,10 +92,12 @@ import { Button, Card, Message } from 'primevue';
 import { onMounted, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
+import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
 
 const productStore = useProductStore();
 const userStore = useUserStore();
+const peopleStore = usePeopleStore();
 
 const products = computed(() => productStore.products);
 const router = useRouter();
@@ -121,8 +123,8 @@ const messageSeverity = computed(() =>
 
 
 onMounted(() => {
-  if (userStore.businessId) {
-    productStore.loadProductsForBusiness(userStore.businessId);
+  if (peopleStore.businessId) {
+    productStore.loadProductsForBusiness(peopleStore.businessId);
     console.log('Products:', products.value)
   }
 });

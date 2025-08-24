@@ -48,6 +48,7 @@ import BaseForm from '@/js/components/common/BaseForm.vue';
 import { Button } from 'primevue';
 import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user';
+import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted, reactive, provide } from 'vue';
 import { useProductStore } from '@/js/stores/product.js';
@@ -58,6 +59,7 @@ const route = useRoute();
 const toast = useToast();
 const productStore = useProductStore();
 const userStore = useUserStore();
+const peopleStore = usePeopleStore();
 const product = ref(null);
 const isLoading = ref(true);
 const uploadedFileData = ref(null);
@@ -73,7 +75,7 @@ const fetchProduct = async () => {
     let fetchedProduct = productStore.getProductById(productId);
 
     if (!fetchedProduct) {
-        await productStore.loadProductsForBusiness(userStore.businessId);
+        await productStore.loadProductsForBusiness(peopleStore.businessId);
         fetchedProduct = productStore.getProductById(productId);
     }
 

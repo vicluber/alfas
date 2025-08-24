@@ -1,4 +1,5 @@
 import { useUserStore } from '@/js/stores/user';
+import { usePeopleStore } from '@/js/stores/people';
 import { useInvoiceStore } from '@/js/stores/invoice';
 import { useAgreementStore } from '@/js/stores/agreement';
 import { useProductStore } from '@/js/stores/product';
@@ -49,6 +50,7 @@ async function loadCommonData() {
 
 export async function hydrateStores() {
   const userStore = useUserStore();
+  const peopleStore = usePeopleStore();
   const loadingStore = useLoadingStore();
 
   try {
@@ -63,22 +65,22 @@ export async function hydrateStores() {
     if (userStore.role === 'admin') {
       const agencyStore = useAgencyStore();
       roleSpecificTasks.push(agencyStore.loadAgencies());
-    } else if (userStore.agencyId && userStore.role === 'agency_user') {
+    } else if (peopleStore.agencyId && userStore.role === 'agency_user') {
       const invoiceStore = useInvoiceStore();
       const agreementStore = useAgreementStore();
       roleSpecificTasks.push(
         invoiceStore.loadInvoices(),
-        agreementStore.loadAgreementsForAgency(userStore.agencyId)
+        agreementStore.loadAgreementsForAgency(peopleStore.agencyId)
       );
-    } else if (userStore.businessId && userStore.role === 'host_user') {
+    } else if (peopleStore.businessId && userStore.role === 'host_user') {
       const agreementStore = useAgreementStore();
       roleSpecificTasks.push(
-        agreementStore.loadAgreementsForBusiness(userStore.businessId)
+        agreementStore.loadAgreementsForBusiness(peopleStore.businessId)
       );
-    } else if (userStore.businessId && userStore.role === 'business_user') {
+    } else if (peopleStore.businessId && userStore.role === 'business_user') {
       const productStore = useProductStore();
       roleSpecificTasks.push(
-        productStore.loadProductsForBusiness(userStore.businessId)
+        productStore.loadProductsForBusiness(peopleStore.businessId)
       );
     } else if (userStore.role === 'tourist') {
       const businessStore = useBusinessStore();

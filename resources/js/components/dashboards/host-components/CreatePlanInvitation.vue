@@ -21,9 +21,11 @@ import { Button } from 'primevue'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useUserStore } from '@/js/stores/user'
+import { usePeopleStore } from '@/js/stores/people'
 
 const toast = useToast()
 const userStore = useUserStore()
+const peopleStore = usePeopleStore()
 
 const onSubmit = async (values) => {
   try {
@@ -31,7 +33,7 @@ const onSubmit = async (values) => {
       email: values.email,
       starting_date: values.startDate.toISOString().slice(0, 10),
       ending_date: values.finishDate.toISOString().slice(0, 10),
-      agency_id: userStore.agencyId,
+      agency_id: peopleStore.agencyId,
     }
     await api.createPlan(payload)
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada por correo', life: 3000 })

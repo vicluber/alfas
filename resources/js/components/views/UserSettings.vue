@@ -121,6 +121,7 @@
 import FormInputField from '../../../js/components/common/form-fields/FormInputField.vue'
 import InputText from 'primevue/inputtext'
 import { useUserStore } from '../../stores/user'
+import { usePeopleStore } from '../../stores/people'
 import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import api from '../../services/api'
@@ -130,8 +131,10 @@ import TouristUserSettings from '@/js/components/dashboards/tourist-components/T
 import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
 
 const userStore = useUserStore();
+const peopleStore = usePeopleStore();
 
-const { firstName, lastName, email, address, postalCode, cityName, stateName, role: userRole } = storeToRefs(userStore);
+const { email, role: userRole } = storeToRefs(userStore);
+const { firstName, lastName, address, postalCode, cityName, stateName } = storeToRefs(peopleStore);
 
 // Password reset state
 const passwordResetLoading = ref(false)

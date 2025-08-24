@@ -1,5 +1,37 @@
 # CLAUDE.md - Alfas Project Development Guidelines
 
+## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
+
+**🚨 VERY IMPORTANT: User vs People Store Separation (December 2024)**
+
+**BREAKING CHANGE**: Person-related data has been moved from `useUserStore()` to `usePeopleStore()`:
+
+**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
+```javascript
+const userStore = useUserStore();
+const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(userStore);
+```
+
+**✅ NEW (REQUIRED):**
+```javascript
+const userStore = useUserStore();      // Auth data only
+const peopleStore = usePeopleStore();  // Person data only
+
+const { role, email } = storeToRefs(userStore);
+const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(peopleStore);
+```
+
+**Key Changes:**
+- `useUserStore()`: Only handles `user`, `userId`, `role`, `isLoggedIn`, `email`
+- `usePeopleStore()`: Handles all person data via `currentPerson` object + computed properties
+- `hydrateStores.js`: Updated to use `peopleStore.businessId` and `peopleStore.agencyId`
+- Person data is set/cleared automatically when user logs in/out
+
+**If you see errors about missing properties like `firstName`, `businessId`, etc.:**
+1. Check if component imports both stores
+2. Verify it's using `peopleStore` for person data, not `userStore`
+3. Update any remaining `userStore.businessId` → `peopleStore.businessId`
+
 ## Project Overview
 
 Description:
