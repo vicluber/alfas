@@ -20,7 +20,7 @@ class PlanPurchaseConfirmationMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Confirmación de Compra - Plan Infinite Savings')
+        return $this->subject('Confirmación de Compra - Plan de ahorro infinito')
                     ->markdown('emails.plan_purchase_confirmation');
     }
 }

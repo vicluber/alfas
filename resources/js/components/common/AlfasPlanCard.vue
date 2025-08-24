@@ -3,7 +3,7 @@
     <template #header>
       <div class="plan-header text-center p-4">
         <i class="pi pi-star text-primary" style="font-size: 3rem;"></i>
-        <h2 class="mt-3 mb-2">Plan Infinite Savings</h2>
+        <h2 class="mt-3 mb-2">Plan de ahorro infinito</h2>
         <p class="text-muted">Accede a descuentos exclusivos en todo el mundo</p>
       </div>
     </template>
@@ -202,6 +202,7 @@ const handlePurchaseWithDates = async (formValues) => {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   border-radius: 16px;
   overflow: hidden;
+  margin-bottom: 2rem;
 }
 
 .plan-header {

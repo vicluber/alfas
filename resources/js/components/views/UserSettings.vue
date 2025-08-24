@@ -75,29 +75,19 @@
         </div>
       </div>
 
-        <!-- Plan Status Section -->
-        <div class="form-section">
+        <!-- Plan Purchase Card (only for tourist/external users without plan) -->
+        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && !planStatusLoading && !planStatus.has_plan">
+          <AlfasPlanCard @purchase="handlePlanPurchase" />
+        </div>
+
+        <!-- Plan Status Section (only for tourist/external users with active plan) -->
+        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && !planStatusLoading && planStatus.has_plan" class="form-section">
           <div class="section-header">
             <i class="pi pi-star section-icon"></i>
             <h3 class="section-title">Estado del Plan</h3>
           </div>
           <div class="section-body">
-            <div v-if="planStatusLoading" class="plan-loading">
-              <div class="loading-content">
-                <i class="pi pi-spinner pi-spin loading-icon"></i>
-                <p class="loading-text">Verificando estado del plan...</p>
-              </div>
-            </div>
-            
-            <div v-else-if="!planStatus.has_plan" class="no-plan-state">
-              <div class="no-plan-content">
-                <i class="pi pi-info-circle no-plan-icon"></i>
-                <h4 class="no-plan-title">No tienes ningún plan activo</h4>
-                <p class="no-plan-subtitle">Adquiere un plan para acceder a descuentos exclusivos</p>
-              </div>
-            </div>
-          
-            <div v-else class="plan-active-state">
+            <div class="plan-active-state">
               <div class="plan-status-header">
                 <div class="status-badge-container">
                   <span :class="getStatusClass(planStatus.status)" class="status-badge">
@@ -174,6 +164,18 @@
         </div>
       </div>
 
+        <!-- Loading state for plan check (only for tourist/external users) -->
+        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && planStatusLoading" class="form-section">
+          <div class="section-body">
+            <div class="plan-loading">
+              <div class="loading-content">
+                <i class="pi pi-spinner pi-spin loading-icon"></i>
+                <p class="loading-text">Verificando estado del plan...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Password Change Section -->
         <div class="form-section">
           <div class="section-header">
@@ -181,27 +183,22 @@
             <h3 class="section-title">Cambiar Contraseña</h3>
           </div>
           <div class="section-body">
-            <div class="password-form">
-              <div class="input-group">
-                <FormInputField name="newPassword" label="Nueva Contraseña" initialValue="" :className="className">
-                  <template #input="{ field }">
-                    <InputText v-bind="field" inputId="newPassword" type="password" class="password-input" />
-                  </template>
-                </FormInputField>
+            <div class="password-section">
+              <div class="password-info">
+                <p class="password-description">
+                  Por seguridad, el cambio de contraseña se realiza mediante un enlace enviado a tu email.
+                </p>
               </div>
-
-              <div class="input-group">
-                <FormInputField name="confirmPassword" label="Confirmar Contraseña" initialValue="" :className="className">
-                  <template #input="{ field }">
-                    <InputText v-bind="field" inputId="confirmPassword" type="password" class="password-input" />
-                  </template>
-                </FormInputField>
-              </div>
-              
               <div class="password-actions">
-                <button class="btn-primary save-password-btn" type="button">
-                  <i class="pi pi-check"></i>
-                  <span>Guardar Nueva Contraseña</span>
+                <button 
+                  class="btn-primary change-password-btn" 
+                  type="button"
+                  @click="sendPasswordResetEmail"
+                  :disabled="passwordResetLoading"
+                >
+                  <i class="pi pi-spinner pi-spin" v-if="passwordResetLoading"></i>
+                  <i class="pi pi-envelope" v-else></i>
+                  <span>{{ passwordResetLoading ? 'Enviando...' : 'Cambiar Contraseña' }}</span>
                 </button>
               </div>
             </div>
@@ -219,14 +216,20 @@ import { useUserStore } from '../../stores/user'
 import { storeToRefs } from 'pinia'
 import { ref, onMounted } from 'vue'
 import api from '../../services/api'
+import { useToast } from 'primevue/usetoast'
+import AlfasPlanCard from '@/js/components/common/AlfasPlanCard.vue'
 
 const userStore = useUserStore();
 
-const { firstName, lastName, email, address, postalCode, cityName, stateName } = storeToRefs(userStore);
+const { firstName, lastName, email, address, postalCode, cityName, stateName, role: userRole } = storeToRefs(userStore);
 
 // Plan status state
 const planStatus = ref({ has_plan: false })
 const planStatusLoading = ref(false)
+
+// Password reset state
+const passwordResetLoading = ref(false)
+const toast = useToast()
 
 // Optional className if passed as a prop or fixed default
 const className = 'w-full'
@@ -300,8 +303,52 @@ const refreshPlanStatus = () => {
   fetchPlanStatus()
 }
 
+const sendPasswordResetEmail = async () => {
+  if (!email.value) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se encontró el email del usuario.',
+      life: 3000,
+    })
+    return
+  }
+
+  passwordResetLoading.value = true
+  try {
+    await api.forgotPassword({ email: email.value })
+    toast.add({
+      severity: 'success',
+      summary: 'Email enviado',
+      detail: 'Se ha enviado un enlace para cambiar tu contraseña a tu email.',
+      life: 5000,
+    })
+  } catch (error) {
+    const message = error.response?.data?.message || 'Error al enviar el email. Por favor, inténtalo de nuevo.'
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: message,
+      life: 3000,
+    })
+  } finally {
+    passwordResetLoading.value = false
+  }
+}
+
+const handlePlanPurchase = (planData) => {
+  toast.add({
+    severity: 'info',
+    summary: 'Plan de Compra',
+    detail: `Procesando compra del plan: $${planData.price}/${planData.period}`,
+    life: 3000
+  })
+}
+
 onMounted(() => {
-  fetchPlanStatus()
+  if (userRole.value === 'tourist' || userRole.value === 'external_user') {
+    fetchPlanStatus()
+  }
 })
 </script>
 

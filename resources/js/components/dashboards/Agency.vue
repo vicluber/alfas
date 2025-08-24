@@ -349,58 +349,6 @@ const onAgreementsSelect = (e) => {
   margin: 0;
 }
 
-/* Button Styling */
-:deep(.action-btn) {
-  border: none;
-  border-radius: 12px;
-  padding: 1rem 1.5rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-  text-transform: none;
-  letter-spacing: 0.5px;
-  min-width: 200px;
-}
-
-:deep(.primary-btn) {
-  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
-  color: white;
-  box-shadow: 0 6px 20px rgba($highlight-primary, 0.3);
-}
-
-:deep(.primary-btn:hover) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba($highlight-primary, 0.4);
-  background: linear-gradient(135deg, $highlight-secondary 0%, $highlight-primary 100%);
-}
-
-:deep(.secondary-btn) {
-  background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
-  color: white;
-  box-shadow: 0 6px 20px rgba($brand-primary, 0.3);
-}
-
-:deep(.secondary-btn:hover) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba($brand-primary, 0.4);
-  background: linear-gradient(135deg, $brand-secondary 0%, $brand-primary 100%);
-}
-
-:deep(.nonprofit-btn) {
-  background: linear-gradient(135deg, #e74c3c 0%, #f1948a 100%);
-  color: white;
-  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
-}
-
-:deep(.nonprofit-btn:hover) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
-  background: linear-gradient(135deg, #f1948a 0%, #e74c3c 100%);
-}
-
-:deep(.action-btn:active) {
-  transform: translateY(0);
-}
 
 /* Search Bar Styling */
 :deep(.modern-search) {

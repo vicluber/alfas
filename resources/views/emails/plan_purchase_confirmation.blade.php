@@ -3,7 +3,7 @@
 
 Hola,
 
-Tu pago ha sido procesado exitosamente y tu **Plan Infinite Savings** ya está activo.
+Tu pago ha sido procesado exitosamente y tu **Plan de ahorro infinito** ya está activo.
 
 ## Detalles de tu plan
 
@@ -32,7 +32,7 @@ Ver Estado del Plan
 - Puedes consultar el estado de tu plan en cualquier momento desde tu perfil
 - Si tienes alguna pregunta, no dudes en contactarnos
 
-¡Gracias por elegirnos y disfruta de tu Plan Infinite Savings!
+¡Gracias por elegirnos y disfruta de tu Plan de ahorro infinito!
 
 Saludos,<br>
 {{ config('app.name') }}

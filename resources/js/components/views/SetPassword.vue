@@ -12,20 +12,6 @@
             <p class="hero-subtitle">
               Crea una contraseña segura para acceder a tu cuenta
             </p>
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-shield"></i>
-                <span>Seguridad avanzada</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-lock"></i>
-                <span>Acceso protegido</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Validación completa</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -33,9 +19,6 @@
         <div class="auth-form-section">
           <div class="auth-form-container">
             <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo--auth" />
-              </div>
               <h2 class="form-title">Nueva Contraseña</h2>
               <p class="form-subtitle">Ingresa una contraseña segura para tu cuenta</p>
             </div>

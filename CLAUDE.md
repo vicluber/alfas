@@ -325,7 +325,14 @@ const loadData = async (force = false) => {
    - Shared components in `common/` directory
    - Form fields in `common/form-fields/`
 
-2. **Store Management**:
+2. **Component Reusability & Structure**:
+   - **Self-contained styling**: Components should include their own spacing (margins, padding) to be reusable
+   - **Consistent spacing**: Use standardized spacing (2rem margin-bottom for section-like components)
+   - **No external styling dependencies**: Avoid adding component-specific styles in parent components
+   - **Clear structure**: Components should work independently and maintain consistent appearance across usage
+   - **Example**: `AlfasPlanCard` includes `margin-bottom: 2rem` so it can be dropped anywhere with consistent spacing
+
+3. **Store Management**:
    - One store per entity type (user, city, state, product, etc.)
    - Always implement `isLoaded`/`isLoading` flags
    - Use computed properties for derived data

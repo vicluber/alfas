@@ -9,7 +9,7 @@
           </div>
           <h1 class="hero-title">¡Tu Plan te Espera!</h1>
           <p class="hero-subtitle">
-            Completa tu registro para activar tu Plan Infinite Savings y comenzar a disfrutar descuentos exclusivos
+            Completa tu registro para activar tu Plan de ahorro infinito y comenzar a disfrutar descuentos exclusivos
           </p>
           <div class="hero-features">
             <div class="feature-item">

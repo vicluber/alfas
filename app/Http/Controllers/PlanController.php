@@ -130,7 +130,7 @@ class PlanController extends Controller
 
         // Create a mock plan product for MercadoPago
         $planProduct = (object) [
-            'name' => "Plan Infinite Savings - {$data['destination']['name']}",
+            'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
             'id' => 'plan_' . time()
         ];
 
