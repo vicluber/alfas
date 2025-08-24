@@ -80,7 +80,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => $user->load('person.city', 'person.state'),
+            'user' => $user->load('person.city', 'person.state', 'person.business', 'person.agency'),
             'role' => $role,
         ]);
     }
@@ -139,7 +139,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return response()->json([
                 'authenticated' => true,
-                'data' => Auth::user()->load('person.city', 'person.state'),
+                'data' => Auth::user()->load('person.city', 'person.state', 'person.business', 'person.agency'),
             ], 200);
         }
 
