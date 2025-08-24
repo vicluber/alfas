@@ -1,7 +1,6 @@
 <template>
   <div class="dashboard-container">
-    <div class="dashboard-background">
-      <div class="dashboard-content">
+    <div class="dashboard-content">
         
         <!-- Dashboard Header -->
         <div class="dashboard-header">
@@ -120,7 +119,6 @@
           
         </div>
       </div>
-    </div>
   </div>
 </template>
   
@@ -184,27 +182,14 @@ const handleEdit = (productId) => {
 </script>
 
 <style lang="scss" scoped>
-
+// Component-specific styles only
 .discount-message {
   width: 100%;
   border-radius: 12px;
   font-weight: 600;
 }
 
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
-  
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.product-item {
-  height: 100%;
-}
-
+// Product-specific styles (not general purpose)
 .product-card {
   height: 100%;
   transition: transform 0.3s ease, box-shadow 0.3s ease;

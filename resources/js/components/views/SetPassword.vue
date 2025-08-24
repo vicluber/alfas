@@ -1,6 +1,5 @@
 <template>
-  <div class="general-background">
-    <div class="auth-container">
+  <div class="auth-container">
       <div class="auth-content">
         <!-- Hero Section -->
         <div class="auth-hero">
@@ -84,7 +83,6 @@
         </div>
       </div>
     </div>
-  </div>
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container general-background">
+  <div class="app-container" :class="randomBackgroundClass">
     <div v-if="loadingStore.loading" class="spinner-overlay">
       <ProgressSpinner />
     </div>
@@ -31,8 +31,16 @@ import { ProgressSpinner } from 'primevue';
 import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 import Toast from 'primevue/toast';
+import { computed } from 'vue'
 
 const userStore = useUserStore()
+
+// Random background selector
+const backgroundPatterns = ['bg-pattern-1', 'bg-pattern-2', 'bg-pattern-3', 'bg-pattern-4', 'bg-pattern-5']
+const randomBackgroundClass = computed(() => {
+  const randomIndex = Math.floor(Math.random() * backgroundPatterns.length)
+  return backgroundPatterns[randomIndex]
+})
 const invoiceStore = useInvoiceStore() //-------------------------> This is just for dev purpose. Remove after.
 const agreementStore = useAgreementStore() //-------------------------> This is just for dev purpose. Remove after.
 const cityStore = useCityStore()
