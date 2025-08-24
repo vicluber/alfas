@@ -53,6 +53,11 @@ export const useBusinessStore = defineStore('business', () => {
   const businessRole = computed(() => currentBusiness.value?.role || '');
   const businessTaxNumber = computed(() => currentBusiness.value?.tax_number || '');
   const businessLogoId = computed(() => currentBusiness.value?.logo_id || null);
+  const businessLogo = computed(() => currentBusiness.value?.logo || null);
+  const businessLogoPath = computed(() => currentBusiness.value?.logo?.file_path || null);
+  const businessLogoUrl = computed(() => 
+    currentBusiness.value?.logo?.file_path ? `/storage/${currentBusiness.value.logo.file_path}` : null
+  );
   const businessCityName = computed(() => currentBusiness.value?.city?.name || '');
   const businessStateName = computed(() => currentBusiness.value?.state?.name || '');
 
@@ -72,6 +77,9 @@ export const useBusinessStore = defineStore('business', () => {
     businessRole,
     businessTaxNumber,
     businessLogoId,
+    businessLogo,
+    businessLogoPath,
+    businessLogoUrl,
     businessCityName,
     businessStateName,
     

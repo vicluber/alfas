@@ -9,8 +9,16 @@
     <div class="section-body">
       <BaseForm @submit="onSave">
         <div class="logo-upload-section">
+          <!-- Current Logo Display -->
+          <div class="current-logo-section" v-if="businessLogoUrl">
+            <div class="current-logo-label">Logo Actual:</div>
+            <div class="current-logo-container">
+              <img :src="businessLogoUrl" :alt="businessName" class="current-logo-image" />
+            </div>
+          </div>
+          
           <p class="logo-description">
-            Sube el logo de tu negocio para personalizar tu perfil y hacerlo más reconocible para los clientes.
+            {{ businessLogoUrl ? 'Actualiza el logo de tu negocio:' : 'Sube el logo de tu negocio para personalizar tu perfil y hacerlo más reconocible para los clientes.' }}
           </p>
           <div class="upload-field-container">
             <FileUploadField @upload-success="onFileUpload" folder="busineses-logos" />
@@ -44,7 +52,7 @@ import { storeToRefs } from 'pinia';
 
 const toast = useToast();
 const businessStore = useBusinessStore();
-const { businessName } = storeToRefs(businessStore);
+const { businessName, businessLogoUrl } = storeToRefs(businessStore);
 const uploadedFileData = ref(null);
 const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
@@ -68,6 +76,49 @@ const onSave = async () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+.current-logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 16px;
+  border: 1px solid rgba(50, 145, 161, 0.1);
+}
+
+.current-logo-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #495057;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.current-logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(50, 145, 161, 0.15);
+  overflow: hidden;
+  border: 2px solid rgba(50, 145, 161, 0.1);
+}
+
+.current-logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.current-logo-image:hover {
+  transform: scale(1.05);
 }
 
 .logo-description {
