@@ -2,9 +2,9 @@
 
 ## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
 
-**🚨 VERY IMPORTANT: User vs People Store Separation (December 2024)**
+**🚨 VERY IMPORTANT: User vs People vs Business Store Separation (December 2024)**
 
-**BREAKING CHANGE**: Person-related data has been moved from `useUserStore()` to `usePeopleStore()`:
+**BREAKING CHANGE**: Person and business data have been separated into dedicated stores:
 
 **❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
 ```javascript
@@ -14,23 +14,28 @@ const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRe
 
 **✅ NEW (REQUIRED):**
 ```javascript
-const userStore = useUserStore();      // Auth data only
-const peopleStore = usePeopleStore();  // Person data only
+const userStore = useUserStore();       // Auth data only
+const peopleStore = usePeopleStore();   // Person data only  
+const businessStore = useBusinessStore(); // Business data only (for business users)
 
 const { role, email } = storeToRefs(userStore);
 const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(peopleStore);
+const { businessName, businessAddress, businessCityName } = storeToRefs(businessStore);
 ```
 
 **Key Changes:**
 - `useUserStore()`: Only handles `user`, `userId`, `role`, `isLoggedIn`, `email`
 - `usePeopleStore()`: Handles all person data via `currentPerson` object + computed properties
+- `useBusinessStore()`: Handles current business data via `currentBusiness` object + computed properties
 - `hydrateStores.js`: Updated to use `peopleStore.businessId` and `peopleStore.agencyId`
-- Person data is set/cleared automatically when user logs in/out
+- Person and business data are set/cleared automatically when user logs in/out
 
-**If you see errors about missing properties like `firstName`, `businessId`, etc.:**
-1. Check if component imports both stores
+**If you see errors about missing properties like `firstName`, `businessId`, `businessName`, etc.:**
+1. Check if component imports the correct stores (`usePeopleStore`, `useBusinessStore`)
 2. Verify it's using `peopleStore` for person data, not `userStore`
-3. Update any remaining `userStore.businessId` → `peopleStore.businessId`
+3. Verify it's using `businessStore` for business data (name, address, etc.)
+4. Update any remaining `userStore.businessId` → `peopleStore.businessId`
+5. Business users automatically get their business data in `businessStore.currentBusiness`
 
 ## Project Overview
 

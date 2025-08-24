@@ -1,15 +1,24 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import api from '@/js/services/api';
 
 export const useBusinessStore = defineStore('business', () => {
   const businesses = ref([]);
+  const currentBusiness = ref(null); // Current user's business data
   const isLoaded = ref(false);
   const isLoading = ref(false);
 
   const setBusinesses = (data) => {
     businesses.value = data.data;
     isLoaded.value = true;
+  };
+
+  const setCurrentBusiness = (businessData) => {
+    currentBusiness.value = businessData;
+  };
+
+  const clearCurrentBusiness = () => {
+    currentBusiness.value = null;
   };
 
   const loadBusinessesForCity = async (force = false) => {
@@ -35,11 +44,41 @@ export const useBusinessStore = defineStore('business', () => {
     }
   };
 
+  // Computed properties for current business data
+  const businessName = computed(() => currentBusiness.value?.name || '');
+  const businessAddress = computed(() => currentBusiness.value?.address || '');
+  const businessPostalCode = computed(() => currentBusiness.value?.postal_code || '');
+  const businessCityId = computed(() => currentBusiness.value?.city_id || null);
+  const businessStateId = computed(() => currentBusiness.value?.state_id || null);
+  const businessRole = computed(() => currentBusiness.value?.role || '');
+  const businessTaxNumber = computed(() => currentBusiness.value?.tax_number || '');
+  const businessLogoId = computed(() => currentBusiness.value?.logo_id || null);
+  const businessCityName = computed(() => currentBusiness.value?.city?.name || '');
+  const businessStateName = computed(() => currentBusiness.value?.state?.name || '');
+
   return {
+    // Arrays and bulk data
     businesses,
     isLoaded,
     isLoading,
+    
+    // Current user's business data
+    currentBusiness,
+    businessName,
+    businessAddress,
+    businessPostalCode,
+    businessCityId,
+    businessStateId,
+    businessRole,
+    businessTaxNumber,
+    businessLogoId,
+    businessCityName,
+    businessStateName,
+    
+    // Actions
     setBusinesses,
+    setCurrentBusiness,
+    clearCurrentBusiness,
     loadBusinessesForCity,
   };
 });

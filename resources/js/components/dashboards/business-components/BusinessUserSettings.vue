@@ -4,6 +4,7 @@
     <div class="section-header">
       <i class="pi pi-image section-icon"></i>
       <h3 class="section-title">Logo del Negocio</h3>
+      <div class="section-subtitle" v-if="businessName">{{ businessName }}</div>
     </div>
     <div class="section-body">
       <BaseForm @submit="onSave">
@@ -38,7 +39,12 @@ import { useToast } from 'primevue/usetoast';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { FileUploadField } from '@/js/components/common/form-fields';
 import api from '@/js/services/api';
+import { useBusinessStore } from '@/js/stores/business';
+import { storeToRefs } from 'pinia';
+
 const toast = useToast();
+const businessStore = useBusinessStore();
+const { businessName } = storeToRefs(businessStore);
 const uploadedFileData = ref(null);
 const fileUploadedSuccessfully = ref(false);
 provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
@@ -96,5 +102,13 @@ const onSave = async () => {
     opacity: 0.6;
     cursor: not-allowed;
   }
+}
+
+.section-subtitle {
+  font-size: 0.9rem;
+  color: #6c757d;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  font-style: italic;
 }
 </style>

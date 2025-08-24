@@ -1,5 +1,15 @@
 <template>
   <div class="component-main">
+    <!-- Business Info Header -->
+    <div class="row mb-4" v-if="businessName">
+      <div class="col-12">
+        <div class="business-header">
+          <h2 class="business-title">{{ businessName }}</h2>
+          <p class="business-info" v-if="businessAddress">{{ businessAddress }} - {{ businessCityName }}</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Discount Info Row -->
     <div class="row mb-4">
       <div class="col-12">
@@ -93,11 +103,16 @@ import { onMounted, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
 import { usePeopleStore } from '@/js/stores/people';
+import { useBusinessStore } from '@/js/stores/business';
 import { useRouter, useRoute } from 'vue-router';
+import { storeToRefs } from 'pinia';
 
 const productStore = useProductStore();
 const userStore = useUserStore();
 const peopleStore = usePeopleStore();
+const businessStore = useBusinessStore();
+
+const { businessName, businessAddress, businessCityName } = storeToRefs(businessStore);
 
 const products = computed(() => productStore.products);
 const router = useRouter();
@@ -141,7 +156,27 @@ const handleEdit = (productId) => {
 
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.business-header {
+  text-align: center;
+  padding: 1.5rem 0;
+  border-bottom: 2px solid #f1f3f4;
+  margin-bottom: 1rem;
+}
+
+.business-title {
+  color: #2c3e50;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.business-info {
+  color: #6c757d;
+  font-size: 1rem;
+  margin: 0;
+  font-weight: 500;
+}
 .product-image {
   width: 100%;
   height: 180px;
