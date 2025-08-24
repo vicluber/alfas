@@ -1,44 +1,70 @@
 <template>
   <div class="component-main">
-  <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
-    
-    <h5>Datos del producto</h5>
-
-    <div class="row">
-      <NameProductField/> 
-    </div>
-
-    <div class="row">
-      <DescriptionField />
-    </div>
-
-    <div class="row">
-      <div class="col-6">
-        <PriceField />
-      </div>
-      <div class="col-6">
-        <DiscountPriceField />
-      </div>
-    </div>
-
-    <div class="row mt-3" v-if="uploadedFileData">
-        <div class="col-12">
-            <h6>Imagen actual</h6>
-            <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Imagen del producto">
-            <a :href="`/storage/${uploadedFileData.stored_file_name}`" class="btn btn-sm btn-info ms-2" target="_blank" rel="noopener">
-                Ver archivo
-            </a>
+    <div class="create-product-page">
+      <div class="page-container">
+        
+        <div class="page-header">
+          <div class="header-icon">
+            <i class="pi pi-plus"></i>
+          </div>
+          <h2 class="page-title">Crear Nuevo Producto</h2>
+          <p class="page-subtitle">Completa la información para agregar tu producto</p>
         </div>
-    </div>
+        
+        <div class="form-container">
+          <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="product-form">
+            
+            <div class="form-content">
+              
+              <div class="form-group">
+                <NameProductField/> 
+              </div>
 
-    <div class="row">
-      <FileUploadField name="file" @upload-success="onFileUpload"/>
+              <div class="form-group">
+                <DescriptionField />
+              </div>
+
+              <div class="form-group form-row">
+                <div class="form-col">
+                  <PriceField />
+                </div>
+                <div class="form-col">
+                  <DiscountPriceField />
+                </div>
+              </div>
+
+              <div class="form-group" v-if="uploadedFileData">
+                <div class="image-preview">
+                  <h6>Vista previa</h6>
+                  <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="preview-img" alt="Imagen del producto">
+                  <p class="file-info">{{ uploadedFileData.original_file_name }} - Imagen subida correctamente</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <FileUploadField name="file" @upload-success="onFileUpload" folder="products"/>
+              </div>
+              
+            </div>
+            
+            <div class="form-actions">
+              <router-link to="/business" custom v-slot="{ navigate }">
+                <Button 
+                  type="button" 
+                  label="Cancelar" 
+                  severity="secondary"
+                  @click="navigate" 
+                  class="cancel-btn"
+                />
+              </router-link>
+              <Button type="submit" label="Crear Producto" class="submit-btn" />
+            </div>
+            
+          </Form>
+        </div>
+        
+      </div>
     </div>
-  
-    <div class="">
-      <Button type="submit" label="Enviar" class="mt-4 col-12" />
-    </div>
-  </Form>
   </div>
 </template>
 
@@ -69,7 +95,6 @@ const router = useRouter();
 
 const onFileUpload = (data) => {
   uploadedFileData.value = data;
-  console.log(uploadedFileData.value)
 };
 
 const onFormSubmit = async (form) => {
@@ -110,3 +135,180 @@ const onFormSubmit = async (form) => {
   }
 };
 </script>
+
+<style lang="scss" scoped>
+.create-product-page {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
+  min-height: 100vh;
+  padding: 2rem 0;
+}
+
+.page-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: white;
+}
+
+.header-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  i {
+    font-size: 2rem;
+    color: white;
+  }
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.form-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(50, 145, 161, 0.1);
+  border: 1px solid rgba(50, 145, 161, 0.1);
+  overflow: hidden;
+}
+
+.form-content {
+  padding: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+.form-col {
+  flex: 1;
+}
+
+.form-label {
+  display: block;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+
+.file-info {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin: 0.5rem 0 0 0;
+  font-style: italic;
+}
+
+.image-preview {
+  text-align: center;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+  
+  h6 {
+    margin-bottom: 1rem;
+    color: #495057;
+  }
+}
+
+.preview-img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+}
+
+.view-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #3291a1;
+  text-decoration: none;
+  font-size: 0.9rem;
+  
+  &:hover {
+    color: #267078;
+  }
+}
+
+.form-actions {
+  padding: 1.5rem 2rem;
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
+  }
+}
+
+.cancel-btn {
+  background: white;
+  color: #6c757d;
+  border: 1px solid #dee2e6;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+    color: #495057;
+  }
+}
+</style>
