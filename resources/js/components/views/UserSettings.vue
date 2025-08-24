@@ -75,96 +75,14 @@
         </div>
       </div>
 
-        <!-- Plan Purchase Card (only for tourist/external users without plan) -->
-        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && !planStatusLoading && !planStatus.has_plan">
-          <AlfasPlanCard @purchase="handlePlanPurchase" />
-        </div>
+        <!-- Tourist User Settings (plan functionality for tourists) -->
+        <TouristUserSettings v-if="userRole === 'tourist'" />
 
-        <!-- Plan Status Section (only for tourist/external users with active plan) -->
-        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && !planStatusLoading && planStatus.has_plan" class="form-section">
-          <div class="section-header">
-            <i class="pi pi-star section-icon"></i>
-            <h3 class="section-title">Estado del Plan</h3>
-          </div>
-          <div class="section-body">
-            <div class="plan-active-state">
-              <div class="plan-status-header">
-                <div class="status-badge-container">
-                  <span :class="getStatusClass(planStatus.status)" class="status-badge">
-                    <i :class="getStatusIcon(planStatus.status)"></i>
-                    {{ getStatusText(planStatus.status) }}
-                  </span>
-                </div>
-                <div class="status-message">{{ planStatus.status_message }}</div>
-              </div>
-              
-              <div class="plan-details-grid">
-                <div class="plan-detail-item" v-if="planStatus.days_remaining !== null">
-                  <div class="detail-icon">
-                    <i class="pi pi-calendar"></i>
-                  </div>
-                  <div class="detail-content">
-                    <div class="detail-label">Días restantes</div>
-                    <div class="detail-value highlight">{{ planStatus.days_remaining }} días</div>
-                  </div>
-                </div>
-                
-                <div class="plan-detail-item">
-                  <div class="detail-icon">
-                    <i class="pi pi-map-marker"></i>
-                  </div>
-                  <div class="detail-content">
-                    <div class="detail-label">Destino</div>
-                    <div class="detail-value">{{ planStatus.plan.city?.name || 'Plan Global' }}</div>
-                  </div>
-                </div>
-                
-                <div class="plan-detail-item">
-                  <div class="detail-icon">
-                    <i class="pi pi-play"></i>
-                  </div>
-                  <div class="detail-content">
-                    <div class="detail-label">Fecha de inicio</div>
-                    <div class="detail-value">{{ formatDate(planStatus.plan.starting_date) }}</div>
-                  </div>
-                </div>
-                
-                <div class="plan-detail-item">
-                  <div class="detail-icon">
-                    <i class="pi pi-stop"></i>
-                  </div>
-                  <div class="detail-content">
-                    <div class="detail-label">Fecha de fin</div>
-                    <div class="detail-value">{{ formatDate(planStatus.plan.ending_date) }}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="plan-actions">
-              <button 
-                class="btn-primary refresh-btn"
-                @click="refreshPlanStatus"
-                :disabled="planStatusLoading"
-              >
-                <i class="pi pi-refresh" :class="{ 'pi-spin': planStatusLoading }"></i>
-                <span>Actualizar estado</span>
-              </button>
-            </div>
-        </div>
-      </div>
+        <!-- External User Settings (plan functionality for external users) -->
+        <ExternalUserSettings v-if="userRole === 'external_user'" />
 
-        <!-- Loading state for plan check (only for tourist/external users) -->
-        <div v-if="(userRole === 'tourist' || userRole === 'external_user') && planStatusLoading" class="form-section">
-          <div class="section-body">
-            <div class="plan-loading">
-              <div class="loading-content">
-                <i class="pi pi-spinner pi-spin loading-icon"></i>
-                <p class="loading-text">Verificando estado del plan...</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Business Logo Section (only for business users) -->
+        <BusinessUserSettings v-if="userRole === 'business_user'" />
 
         <!-- Password Change Section -->
         <div class="form-section">
@@ -204,94 +122,20 @@ import FormInputField from '../../../js/components/common/form-fields/FormInputF
 import InputText from 'primevue/inputtext'
 import { useUserStore } from '../../stores/user'
 import { storeToRefs } from 'pinia'
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import api from '../../services/api'
 import { useToast } from 'primevue/usetoast'
-import AlfasPlanCard from '@/js/components/common/AlfasPlanCard.vue'
+import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
+import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
+import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
 
 const userStore = useUserStore();
 
 const { firstName, lastName, email, address, postalCode, cityName, stateName, role: userRole } = storeToRefs(userStore);
 
-// Plan status state
-const planStatus = ref({ has_plan: false })
-const planStatusLoading = ref(false)
-
 // Password reset state
 const passwordResetLoading = ref(false)
 const toast = useToast()
-
-// Optional className if passed as a prop or fixed default
-const className = 'w-full'
-
-const formatDate = (dateString) => {
-  if (!dateString) return '-'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'long', 
-    day: 'numeric'
-  })
-}
-
-const getStatusClass = (status) => {
-  const classes = {
-    'pending_activation': 'bg-warning',
-    'scheduled': 'bg-info',
-    'active': 'bg-success',
-    'expired': 'bg-danger'
-  }
-  return classes[status] || 'bg-secondary'
-}
-
-const getStatusText = (status) => {
-  const texts = {
-    'pending_activation': 'Pendiente',
-    'scheduled': 'Programado',
-    'active': 'Activo',
-    'expired': 'Expirado'
-  }
-  return texts[status] || 'Desconocido'
-}
-
-const getStatusIcon = (status) => {
-  const icons = {
-    'pending_activation': 'pi pi-clock',
-    'scheduled': 'pi pi-calendar',
-    'active': 'pi pi-check-circle',
-    'expired': 'pi pi-times-circle'
-  }
-  return icons[status] || 'pi pi-question-circle'
-}
-
-const getStatusColor = (status) => {
-  const colors = {
-    'pending_activation': '#ffc107',
-    'scheduled': '#17a2b8',
-    'active': '#28a745',
-    'expired': '#dc3545'
-  }
-  return colors[status] || '#6c757d'
-}
-
-const fetchPlanStatus = async () => {
-  if (!email.value) return
-  
-  planStatusLoading.value = true
-  try {
-    const response = await api.checkPlanStatus(email.value)
-    planStatus.value = response.data
-  } catch (error) {
-    console.error('Error fetching plan status:', error)
-    planStatus.value = { has_plan: false }
-  } finally {
-    planStatusLoading.value = false
-  }
-}
-
-const refreshPlanStatus = () => {
-  fetchPlanStatus()
-}
 
 const sendPasswordResetEmail = async () => {
   if (!email.value) {
@@ -326,20 +170,6 @@ const sendPasswordResetEmail = async () => {
   }
 }
 
-const handlePlanPurchase = (planData) => {
-  toast.add({
-    severity: 'info',
-    summary: 'Plan de Compra',
-    detail: `Procesando compra del plan: $${planData.price}/${planData.period}`,
-    life: 3000
-  })
-}
-
-onMounted(() => {
-  if (userRole.value === 'tourist' || userRole.value === 'external_user') {
-    fetchPlanStatus()
-  }
-})
 </script>
 
 <style lang="scss" scoped>

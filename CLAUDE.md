@@ -356,6 +356,33 @@ const loadData = async (force = false) => {
    └── views/            # Public pages (login, register, etc.)
    ```
 
+5. **SCSS Structure & Component-Oriented Styling**:
+   - **Component-specific SCSS files**: Always create separate `.scss` files for component-specific styles
+   - **Global import in app.scss**: Import component styles in `resources/css/app.scss` for optimal performance
+   - **Performance benefits**: Single CSS bundle, better browser caching, no style duplication
+   - **Maintainability**: Each component's styles are isolated and easy to manage
+   
+   **Structure:**
+   ```
+   resources/css/
+   ├── app.scss              # Main entry point with all imports
+   ├── variables.scss         # Brand colors & design tokens  
+   ├── components.scss        # Shared component patterns
+   ├── plan-status.scss       # Plan status component styles
+   ├── user-settings.scss     # User settings component styles
+   └── landing.scss           # Landing page styles
+   ```
+   
+   **Import pattern in app.scss:**
+   ```scss
+   @import 'variables';
+   @import 'bootstrap/scss/bootstrap'; 
+   @import 'components';
+   @import 'plan-status';        // Component-specific styles
+   @import 'user-settings';     // Component-specific styles
+   @import 'landing';
+   ```
+
 ### Database Conventions
 
 - **Relationships**: Person belongs to Business/Agency, User belongs to Person
@@ -373,6 +400,8 @@ ddev start
 ddev exec php artisan migrate --seed
 npm run dev
 ```
+
+**IMPORTANT**: The development server (`npm run dev`) is always running in the background during development. Do not attempt to start it again or check if it's running - it's persistent throughout the development session.
 
 ### Data Loading Guidelines
 

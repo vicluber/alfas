@@ -33,12 +33,7 @@ import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetail
 import AgreementDetails from '@/js/components/dashboards/agency-components/AgreementDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
 import EditProduct from '@/js/components/dashboards/business-components/EditProduct.vue'
-import AdminUserSettings from '@/js/components/dashboards/administrator-components/AdminUserSettings.vue'
-import AgencyUserSettings from '@/js/components/dashboards/agency-components/AgencyUserSettings.vue'
-import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
-import HostUserSettings from '@/js/components/dashboards/host-components/HostUserSettings.vue'
-import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
-import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
+import UserSettings from '@/js/components/views/UserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
 import PlanPurchaseSuccess from '@/js/views/PlanPurchaseSuccess.vue'
@@ -175,32 +170,32 @@ const routes = [
   // User settings per role
   {
     path: '/admin/user-settings',
-    component: AdminUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {
     path: '/sales/user-settings',
-    component: AgencyUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   {
     path: '/host/user-settings',
-    component: HostUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['host_user'] }
   },
   {
     path: '/business/user-settings',
-    component: BusinessUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['business_user'] }
   },
   {
     path: '/tourist/user-settings',
-    component: TouristUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['tourist'] }
   },
   {
     path: '/external/user-settings',
-    component: ExternalUserSettings,
+    component: UserSettings,
     meta: { requiresAuth: true, roles: ['external_user'] }
   },
   
