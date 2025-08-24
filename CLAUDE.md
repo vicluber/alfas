@@ -823,9 +823,124 @@ npm run dev
 9. **Accessibility**: Maintain proper contrast and focus states
 10. **Loading states**: Include spinners and disabled states
 
+### CSS Architecture & DRY Principles
+
+**CRITICAL: Always use centralized CSS classes from `components.scss`**
+
+#### Centralized Class System
+
+All reusable styles are defined in `/resources/css/components.scss`. **Never duplicate CSS across components.**
+
+**Dashboard Components:**
+```scss
+// Dashboard Layout
+.dashboard-container     // Main container with padding
+.dashboard-background    // Gradient background with pattern overlay
+.dashboard-content      // Centered content wrapper
+
+// Dashboard Headers
+.dashboard-header       // Header section styling
+.dashboard-header-content // Header content wrapper with animation
+.dashboard-header-icon  // Circular icon container with glass effect
+.dashboard-title        // Main dashboard title
+.dashboard-subtitle     // Subtitle text
+.dashboard-body         // Body content with animation
+```
+
+**Card Components:**
+```scss
+// Modern Cards (Dashboard Style)
+.modern-card           // Base card with hover effects
+.modern-card-header    // Card header with gradient and pattern
+.modern-card-body      // Card content area
+
+// Form Sections (Settings Style)
+.form-section          // Basic form section container
+.section-header        // Section header with icon
+.section-icon          // Icon styling in sections
+.section-title         // Section title text
+.section-body          // Section content area
+```
+
+**Product & Grid Components:**
+```scss
+.products-grid         // Responsive product grid layout
+.product-item          // Product grid item
+.product-card          // Product card with hover effects
+.product-image         // Product image styling
+.original-price        // Strikethrough original price
+.discounted-price      // Highlighted discount price
+```
+
+**Action Components:**
+```scss
+.create-action-btn     // Primary action buttons (create, save, etc.)
+.btn-primary          // General primary buttons
+.btn-secondary        // Secondary buttons
+```
+
+#### Implementation Rules
+
+1. **Always check components.scss first** before creating new styles
+2. **Use centralized classes** - never duplicate dashboard, card, or grid styles
+3. **Component-specific styles only** - limit scoped styles to unique component needs
+4. **Example of proper usage:**
+
+```vue
+<!-- CORRECT: Using centralized classes -->
+<template>
+  <div class="dashboard-container">
+    <div class="dashboard-background">
+      <div class="dashboard-content">
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <h3>My Section</h3>
+          </div>
+          <div class="modern-card-body">
+            Content here
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+// Only component-specific styles here
+.unique-component-element {
+  color: red; // Only styles that don't exist in components.scss
+}
+</style>
+```
+
+```vue
+<!-- WRONG: Duplicating existing styles -->
+<style lang="scss" scoped>
+.my-card {
+  background: white;                          // ❌ Use .modern-card
+  border-radius: 20px;                       // ❌ Use .modern-card
+  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15); // ❌ Use .modern-card
+}
+
+.my-dashboard {
+  background: linear-gradient(...);          // ❌ Use .dashboard-background
+  min-height: 100vh;                        // ❌ Use .dashboard-container
+}
+</style>
+```
+
+#### Adding New Centralized Classes
+
+When you need a new reusable pattern:
+1. Add it to `/resources/css/components.scss`
+2. Use semantic, reusable class names
+3. Follow existing naming conventions
+4. Update this documentation
+
 ### Quick Reference for New Components
 
 When creating new components, ensure:
+- [ ] **Uses centralized classes from `components.scss`** for layouts, cards, and common elements
 - [ ] Uses brand color `#3291a1` in primary elements
 - [ ] Includes hover effects with `translateY` transforms
 - [ ] Has proper border-radius (12px+)
@@ -836,3 +951,4 @@ When creating new components, ensure:
 - [ ] Follows typography hierarchy
 - [ ] Uses consistent padding/margin scales
 - [ ] Includes proper loading and error states
+- [ ] **Minimal scoped CSS** - only styles unique to the component
