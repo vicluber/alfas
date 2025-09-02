@@ -176,11 +176,7 @@
   border: 1px solid rgba(50, 145, 161, 0.1);
   overflow: hidden;
   transition: all 0.4s ease;
-  
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 40px rgba(50, 145, 161, 0.2);
-  }
+
 }
 
 .modern-card-header {

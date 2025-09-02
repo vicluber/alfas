@@ -251,21 +251,6 @@ const onAgreementsSelect = (e) => {
   box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
   border: 1px solid rgba(50, 145, 161, 0.1);
   overflow: hidden;
-  transition: all 0.4s ease;
-  animation: slideInUp 0.8s ease-out;
-}
-
-.service-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 60px rgba(50, 145, 161, 0.2);
-}
-
-.service-card:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.service-card:nth-child(3) {
-  animation-delay: 0.4s;
 }
 
 /* Card Headers */
