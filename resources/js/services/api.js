@@ -228,6 +228,10 @@ export default {
         return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },
 
+    deletePerson(personId) {
+        return apiClient.delete(`${ADMIN_PREFIX}/people/${personId}`);
+    },
+
     createPlan(planData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${HOST_PREFIX}/plans`, planData);

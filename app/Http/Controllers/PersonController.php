@@ -11,7 +11,8 @@ class PersonController extends Controller
 {
     public function index()
     {
-        return PersonResource::collection(Person::all());
+        $people = Person::with(['user', 'city', 'state', 'business', 'agency'])->get();
+        return PersonResource::collection($people);
     }
 
     public function store(StorePersonRequest $request)
@@ -22,7 +23,8 @@ class PersonController extends Controller
 
     public function show($id)
     {
-        return new PersonResource(Person::findOrFail($id));
+        $person = Person::with(['user', 'city', 'state', 'business', 'agency'])->findOrFail($id);
+        return new PersonResource($person);
     }
 
     public function update(UpdatePersonRequest $request, $id)

@@ -22,6 +22,20 @@
                 </template>
               </Column>
 
+              <Column header="Negocio">
+                <template #body="{ data }">
+                  <span v-if="data.business">{{ data.business.name }}</span>
+                  <span v-else class="text-muted">-</span>
+                </template>
+              </Column>
+
+              <Column header="Agencia">
+                <template #body="{ data }">
+                  <span v-if="data.agency">{{ data.agency.name }}</span>
+                  <span v-else class="text-muted">-</span>
+                </template>
+              </Column>
+
               <Column field="created_at" header="Fecha Creacion">
                 <template #body="{ data }">
                   {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
@@ -33,6 +47,7 @@
                   <div class="d-flex justify-content-end gap-3">
                     <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded />
                     <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded />
+                    <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded />
                   </div>
                 </template>
               </Column>
@@ -46,6 +61,11 @@
         <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
         <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
         <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
+        <p v-if="selectedPerson?.postal_code"><strong>Código Postal:</strong> {{ selectedPerson?.postal_code }}</p>
+        <p v-if="selectedPerson?.city"><strong>Ciudad:</strong> {{ selectedPerson?.city?.name }}</p>
+        <p v-if="selectedPerson?.state"><strong>Provincia:</strong> {{ selectedPerson?.state?.name }}</p>
+        <p v-if="selectedPerson?.business"><strong>Negocio:</strong> {{ selectedPerson?.business?.name }}</p>
+        <p v-if="selectedPerson?.agency"><strong>Agencia:</strong> {{ selectedPerson?.agency?.name }}</p>
 
         <div v-if="selectedPerson?.user">
           <hr>
@@ -57,8 +77,10 @@
       </Dialog>
 
       <Dialog v-model:visible="visibleEditDetails" header="Editar Persona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
-        <EditPersonForm :person="selectedPerson.data" />
+        <EditPersonForm :person="selectedPerson.data" @saved="onPersonSaved" />
       </Dialog>
+
+      <ConfirmDialog></ConfirmDialog>
 
       <div class="container-fluid mt-5">
         <h5 class="mb-3">Crear nueva persona</h5>
@@ -77,9 +99,10 @@
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Dialog, Tag } from 'primevue';
+import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog } from 'primevue';
 import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import { useConfirm } from 'primevue/useconfirm';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
@@ -88,6 +111,7 @@ import BaseForm from '@/js/components/common/BaseForm.vue';
 import { FirstNameField, LastNameField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
+const confirm = useConfirm();
 
 const people = ref(null)
 
@@ -136,17 +160,46 @@ const loadTableData = async () => {
   }
 };
 
+const confirmDelete = (person) => {
+  confirm.require({
+    message: `¿Estás seguro que deseas eliminar a ${person.first_name} ${person.last_name}?`,
+    header: 'Confirmar Eliminación',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => deletePerson(person),
+    acceptClass: 'p-button-danger'
+  });
+};
+
+const deletePerson = async (person) => {
+  try {
+    await api.deletePerson(person.id);
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Persona eliminada correctamente', life: 3000 });
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la persona', life: 3000 });
+  }
+};
+
+const onPersonSaved = async () => {
+  visibleEditDetails.value = false;
+  await loadTableData();
+};
+
 const onFormSubmit = async (values) => {
   const payload = {
     first_name: values.firstName,
     last_name: values.lastName,
     address: values.address,
+    postal_code: values.postalCode,
+    city_id: values.city?.id,
+    state_id: values.state?.id,
   };
   try {
     await api.createPerson(payload);
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Persona creada', life: 3000 });
     await loadTableData();
   } catch (error) {
+    console.error('Error creating person:', error);
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la persona', life: 3000 });
   }
 };

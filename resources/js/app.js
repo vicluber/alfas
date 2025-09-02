@@ -10,6 +10,7 @@ import '@/css/app.scss';
 
 import { createPinia } from 'pinia';
 import ToastService from 'primevue/toastservice';
+import ConfirmationService from 'primevue/confirmationservice';
 
 import { useUserStore } from './stores/user';
 import { hydrateStores } from '@/js/helpers/hydrateStores';
@@ -26,6 +27,7 @@ app.use(PrimeVue, {
   }
 });
 app.use(ToastService);
+app.use(ConfirmationService);
 app.use(createPinia());
 
 const userStore = useUserStore();
