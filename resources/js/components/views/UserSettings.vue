@@ -75,11 +75,8 @@
         </div>
       </div>
 
-        <!-- Tourist User Settings (plan functionality for tourists) -->
-        <TouristUserSettings v-if="userRole === 'tourist'" />
-
-        <!-- External User Settings (plan functionality for external users) -->
-        <ExternalUserSettings v-if="userRole === 'external_user'" />
+        <!-- Client Plan Status Section (unified for all client users) -->
+        <ClientPlanStatus v-if="userRole === 'client'" />
 
         <!-- Business Logo Section (only for business users) -->
         <BusinessUserSettings v-if="userRole === 'business_user'" />
@@ -126,8 +123,7 @@ import { ref } from 'vue'
 import api from '../../services/api'
 import { useToast } from 'primevue/usetoast'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
-import TouristUserSettings from '@/js/components/dashboards/tourist-components/TouristUserSettings.vue'
-import ExternalUserSettings from '@/js/components/dashboards/external-components/ExternalUserSettings.vue'
+import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
 
 const userStore = useUserStore();
 const peopleStore = usePeopleStore();
