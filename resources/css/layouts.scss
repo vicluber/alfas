@@ -282,6 +282,30 @@
   width: 100%;
 }
 
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  justify-content: flex-end;
+}
+
+.create-action-btn {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 1rem 2rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(50, 145, 161, 0.4);
+    background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+  }
+}
+
 // Responsive
 @media (max-width: $breakpoint-lg) {
   .auth-content {

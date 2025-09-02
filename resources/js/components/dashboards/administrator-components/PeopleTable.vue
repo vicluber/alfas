@@ -1,13 +1,39 @@
 <template>
-  <div>
-      <div class="container-fluid">
-        <div class="row justify-content-center mb-3">
-          <div class="col-12">
-            <PeopleSearch :people="people" @select="viewDetails" class="people-search" />
+  <div class="dashboard-container">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-users"></i>
+          </div>
+          <h1 class="dashboard-title">Gestión de Personas</h1>
+          <p class="dashboard-subtitle">Administra perfiles de usuarios y sus datos personales</p>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        
+        <!-- Search Section -->
+        <div class="modern-card people-search-section">
+          <div class="modern-card-header">
+            <i class="pi pi-search"></i>
+            <h3>Buscar Persona</h3>
+          </div>
+          <div class="modern-card-body">
+            <PeopleSearch :people="people" @select="viewDetails" />
           </div>
         </div>
-        <div class="row">
-          <div class="col-12">
+
+        <!-- Data Table Section -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <i class="pi pi-table"></i>
+            <h3>Lista de Personas</h3>
+          </div>
+          <div class="modern-card-body">
             <DataTable :value="people" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
               <Column field="id" header="ID"></Column>
               <Column header="Nombre">
@@ -44,35 +70,59 @@
 
               <Column class="w-24 text-end">
                 <template #body="{ data }">
-                  <div class="d-flex justify-content-end gap-3">
-                    <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded />
-                    <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded />
-                    <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded />
+                  <div class="table-actions">
+                    <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                    <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                    <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
                   </div>
                 </template>
               </Column>
             </DataTable>
           </div>
         </div>
+
+        <!-- Create Person Section -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <i class="pi pi-user-plus"></i>
+            <h3>Crear Nueva Persona</h3>
+          </div>
+          <div class="modern-card-body">
+            <BaseForm @submit="onFormSubmit" autocomplete="off">
+              <div class="form-row">
+                <FirstNameField />
+                <LastNameField />
+              </div>
+              <Location />
+              <div class="form-actions">
+                <Button type="submit" label="Crear Persona" icon="pi pi-plus" class="create-action-btn" />
+              </div>
+            </BaseForm>
+          </div>
+        </div>
+        
       </div>
+    </div>
+  </div>
 
-      <Dialog v-model:visible="visibleDetails" header="Informacion personal" :draggable="false" :modal="true" :style="{ width: '30rem' }">
-        <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
-        <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
-        <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
-        <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
-        <p v-if="selectedPerson?.postal_code"><strong>Código Postal:</strong> {{ selectedPerson?.postal_code }}</p>
-        <p v-if="selectedPerson?.city"><strong>Ciudad:</strong> {{ selectedPerson?.city?.name }}</p>
-        <p v-if="selectedPerson?.state"><strong>Provincia:</strong> {{ selectedPerson?.state?.name }}</p>
-        <p v-if="selectedPerson?.business"><strong>Negocio:</strong> {{ selectedPerson?.business?.name }}</p>
-        <p v-if="selectedPerson?.agency"><strong>Agencia:</strong> {{ selectedPerson?.agency?.name }}</p>
+      <Dialog v-model:visible="visibleDetails" header="Informacion personal" :draggable="false" :modal="true" :style="{ width: '35rem' }">
+        <div class="person-details">
+          <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
+          <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
+          <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
+          <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
+          <p v-if="selectedPerson?.postal_code"><strong>Código Postal:</strong> {{ selectedPerson?.postal_code }}</p>
+          <p v-if="selectedPerson?.city"><strong>Ciudad:</strong> {{ selectedPerson?.city?.name }}</p>
+          <p v-if="selectedPerson?.state"><strong>Provincia:</strong> {{ selectedPerson?.state?.name }}</p>
+          <p v-if="selectedPerson?.business"><strong>Negocio:</strong> {{ selectedPerson?.business?.name }}</p>
+          <p v-if="selectedPerson?.agency"><strong>Agencia:</strong> {{ selectedPerson?.agency?.name }}</p>
 
-        <div v-if="selectedPerson?.user">
-          <hr>
-          <h5 class="mb-3">Informacion de Usuario</h5>
-          <p><strong>ID Usuario:</strong> {{ selectedPerson?.user?.id }}</p>
-          <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
-          <p><strong>Rol:</strong> {{ getRoleLabel(selectedPerson?.user?.role) }}</p>
+          <div v-if="selectedPerson?.user" class="user-info-section">
+            <h5>Informacion de Usuario</h5>
+            <p><strong>ID Usuario:</strong> {{ selectedPerson?.user?.id }}</p>
+            <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
+            <p><strong>Rol:</strong> {{ getRoleLabel(selectedPerson?.user?.role) }}</p>
+          </div>
         </div>
       </Dialog>
 
@@ -80,22 +130,7 @@
         <EditPersonForm :person="selectedPerson.data" @saved="onPersonSaved" />
       </Dialog>
 
-      <ConfirmDialog></ConfirmDialog>
-
-      <div class="container-fluid mt-5">
-        <h5 class="mb-3">Crear nueva persona</h5>
-        <BaseForm @submit="onFormSubmit" autocomplete="off">
-          <div class="row">
-            <FirstNameField className="col-6" />
-            <LastNameField className="col-6" />
-          </div>
-          <Location />
-          <div class="row">
-            <Button type="submit" label="Crear" class="mt-4 col-12" />
-          </div>
-        </BaseForm>
-      </div>
-  </div>
+  <ConfirmDialog></ConfirmDialog>
 </template>
 
 <script setup>
@@ -113,7 +148,7 @@ import { FirstNameField, LastNameField, Location } from '@/js/components/common/
 const toast = useToast();
 const confirm = useConfirm();
 
-const people = ref(null)
+const people = ref([])
 
 const selectedPerson = ref(null);
 const visibleDetails = ref(false);
@@ -207,21 +242,3 @@ const onFormSubmit = async (values) => {
 onMounted(loadTableData);
 
 </script>
-
-<style scoped>
-.people-search {
-  padding: 2rem;
-}
-
-@media (max-width: 768px) {
-  .people-search {
-    padding: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .people-search {
-    padding: 0.75rem;
-  }
-}
-</style>

@@ -1,0 +1,77 @@
+// =============================================================================
+// PEOPLE TABLE SPECIFIC STYLES
+// =============================================================================
+
+// Search section styling
+.people-search-section {
+  margin-bottom: 2rem;
+}
+
+// Table action buttons
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.table-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+// Create person section - no extra spacing, let modern-card handle it
+.create-person-section {
+  // Only specific overrides if needed
+}
+
+// Details dialog content spacing
+.person-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  
+  strong {
+    color: #2c3e50;
+    display: inline-block;
+    min-width: 120px;
+  }
+}
+
+.user-info-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #dee2e6;
+  
+  h5 {
+    color: #495057;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+}
+
+// Mobile responsiveness
+@media (max-width: 768px) {
+  .table-actions {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .table-action-btn {
+    width: 100%;
+    height: auto;
+    padding: 0.5rem;
+    border-radius: 6px;
+  }
+  
+  .create-person-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+  }
+}
