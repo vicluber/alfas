@@ -88,7 +88,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     Route::post('/plans', [PlanController::class, 'store']);
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:tourist,external_user')
+Route::middleware('auth:sanctum', 'verified', 'role:client')
     ->prefix('tourist')
     ->group(function () {
     Route::get('/products', [ProductController::class, 'productsForTourist']);

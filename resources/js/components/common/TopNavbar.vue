@@ -69,10 +69,8 @@ const settingsPath = computed(() => {
       return '/host/user-settings';
     case 'business_user':
       return '/business/user-settings';
-    case 'tourist':
-      return '/tourist/user-settings';
-    case 'external_user':
-      return '/external/user-settings';
+    case 'client':
+      return '/client/user-settings';
     default:
       return '/user-settings';
   }

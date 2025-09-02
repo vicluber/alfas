@@ -37,7 +37,7 @@ class StoreUserRequest extends FormRequest
             'postal_code' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             
-            'role' => 'nullable|string|in:admin,tourist,agency_user,host_user,business_user,external_user',
+            'role' => 'nullable|string|in:admin,agency_user,host_user,business_user,client',
 
             'is_new' => 'sometimes|boolean',
         ];

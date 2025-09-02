@@ -82,13 +82,10 @@ export async function hydrateStores() {
       roleSpecificTasks.push(
         productStore.loadProductsForBusiness(peopleStore.businessId)
       );
-    } else if (userStore.role === 'tourist') {
-      const businessStore = useBusinessStore();
-      roleSpecificTasks.push(
-        businessStore.loadBusinessesForCity()
-      );
+    } else if (userStore.role === 'client') {
+      // Client users load business data based on plan status in component
+      // No pre-loading here - handled in External.vue onMounted
     }
-    // external_user only needs common data
 
     // Wait for all tasks to complete
     await Promise.all([commonDataTask, ...roleSpecificTasks]);

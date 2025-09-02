@@ -146,20 +146,15 @@ const routes = [
     component: EditProduct
   },
   {
-    path: '/tourist',
-    component: TouristDashboard,
-    meta: { requiresAuth: true, roles: ['tourist'] },
-  },
-  {
-    path: '/external',
+    path: '/client',
     component: ExternalDashboard,
-    meta: { requiresAuth: true, roles: ['external_user'] },
+    meta: { requiresAuth: true, roles: ['client'] },
   },
   {
-    path: '/tourist/business/:id/products',
-    name: 'tourist-business-products',
+    path: '/client/business/:id/products',
+    name: 'client-business-products',
     component: ProductsList,
-    meta: { requiresAuth: true, roles: ['tourist'] },
+    meta: { requiresAuth: true, roles: ['client'] },
   },
   {
     path: '/market',
@@ -189,14 +184,9 @@ const routes = [
     meta: { requiresAuth: true, roles: ['business_user'] }
   },
   {
-    path: '/tourist/user-settings',
+    path: '/client/user-settings',
     component: UserSettings,
-    meta: { requiresAuth: true, roles: ['tourist'] }
-  },
-  {
-    path: '/external/user-settings',
-    component: UserSettings,
-    meta: { requiresAuth: true, roles: ['external_user'] }
+    meta: { requiresAuth: true, roles: ['client'] }
   },
   
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },

@@ -29,7 +29,7 @@ class AuthController extends Controller
                 'username' => $request->email,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'role' => 'external_user',
+                'role' => 'client',
             ]);
 
             $user->sendEmailVerificationNotification();
