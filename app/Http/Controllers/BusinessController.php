@@ -51,7 +51,7 @@ class BusinessController extends Controller
     {
         $user = auth()->user();
 
-        if (! $user->hasRole('tourist')) {
+        if (! $user->hasRole('client')) {
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
         }
 

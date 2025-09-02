@@ -49,6 +49,46 @@ const { businessName, businessAddress, businessCityName } = storeToRefs(business
 4. Update any remaining `userStore.businessId` → `peopleStore.businessId`
 5. Business users automatically get their business data in `businessStore.currentBusiness`
 
+## ⚠️ CRITICAL ARCHITECTURE CHANGE - UNIFIED CLIENT ROLE ⚠️
+
+**🚨 VERY IMPORTANT: Tourist and External User Role Unification (September 2024)**
+
+**BREAKING CHANGE**: The `tourist` and `external_user` roles have been unified into a single `client` role with plan-based feature access:
+
+**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
+```javascript
+// Role switching logic
+if (userRole === 'tourist') {
+  // Show local businesses + marketplace
+} else if (userRole === 'external_user') {
+  // Show only marketplace + plan teaser
+}
+```
+
+**✅ NEW (REQUIRED):**
+```javascript
+// Plan-based feature access
+if (planStatus.is_currently_active) {
+  // Show local businesses + marketplace (tourist features)
+} else {
+  // Show marketplace + plan teaser (external features)
+}
+```
+
+**Key Changes:**
+- **Single Role**: All end users are now `client` role regardless of plan status
+- **Plan-Based Access**: Features determined by runtime plan status check, not role
+- **No Role Switching**: Users stay `client` when buying/expiring plans
+- **Unified Dashboard**: Single `/client` route with conditional rendering
+- **API Compatibility**: Client role uses legacy `/tourist/*` endpoints for backwards compatibility
+
+**Migration Summary:**
+- All existing `tourist` and `external_user` accounts converted to `client`
+- Routes updated from `/tourist` and `/external` to `/client`
+- Controllers updated to check for `client` role instead of `tourist`
+- Plan expiration command updated to mark plans inactive (not change roles)
+- Unified dashboard component with conditional plan-based rendering
+
 ## Project Overview
 
 Description:
@@ -76,9 +116,7 @@ Agency: Invites clients, partners with accommodations, and integrates the plan i
 
 Business: Creates and manages discounted product listings.
 
-Tourist: Uses the plan received from an agency to access local discounts and the global marketplace.
-
-Independent User: Purchases the plan directly and can resell discounts they do not use.
+Client: Unified role for all end users. Access to features is determined by active plan status rather than role switching. Can purchase plans directly, receive plans from agencies, access local discounts when plan is active, and use the global marketplace for reselling.
 
 ## Core Architecture
 
@@ -86,7 +124,7 @@ Independent User: Purchases the plan directly and can resell discounts they do n
 - **Framework**: Laravel with Sanctum authentication
 - **Database**: MySQL with comprehensive migrations and seeders
 - **Models**: User, Person, Business, Agency, Product, Agreement, Invoice, Plan, etc.
-- **API Structure**: Role-based prefixed routes (`/admin`, `/agency`, `/business`, `/host`, `/tourist`)
+- **API Structure**: Role-based prefixed routes (`/admin`, `/agency`, `/business`, `/host`, `/client`)
 - **Middleware**: Role-based access control with email verification
 
 ### Frontend (Vue.js)
@@ -108,7 +146,7 @@ alfas/
 │   │   │   ├── AdminController.php
 │   │   │   ├── AgencyController.php
 │   │   │   ├── BusinessController.php
-│   │   │   └── TouristController.php
+│   │   │   └── ProductController.php
 │   │   └── Middleware/         # Custom authentication/role middleware
 │   ├── Models/                 # Eloquent models
 │   └── Services/               # Business logic services
@@ -128,7 +166,8 @@ alfas/
 │       │   │   ├── admin-components/
 │       │   │   ├── agency-components/
 │       │   │   ├── business-components/
-│       │   │   └── host-components/
+│       │   │   ├── host-components/
+│       │   │   └── client-components/
 │       │   └── views/         # Public pages (auth, landing)
 │       ├── stores/            # Pinia state management
 │       │   ├── user.js        # User authentication store
@@ -323,8 +362,7 @@ The project implements this pattern through `hydrateStores.js` which:
    - `agency_user`: Invoices and agreements for their agency
    - `host_user`: Agreements for their business
    - `business_user`: Products for their business  
-   - `tourist`: Business listings for their city
-   - `external_user`: Only common data
+   - `client`: Business listings (only when active plan exists)
 
 3. **Caching Strategy**: 
    - `isLoaded` flags prevent duplicate API calls
@@ -356,13 +394,13 @@ const loadData = async (force = false) => {
 2. **Agency User**: Creates sales, manages agreements, handles invoices
 3. **Business User**: Manages products, uploads business logos
 4. **Host User**: Views agreements, creates plan invitations
-5. **Tourist**: Browses products, makes purchases
-6. **External User**: Limited marketplace access
+5. **Client**: Unified end-user role with plan-based feature access. Local businesses and purchases available when plan is active, marketplace always available
 
 ### Role-Based Data Access:
-- Each role has specific API endpoints (`/admin/*`, `/agency/*`, etc.)
+- Each role has specific API endpoints (`/admin/*`, `/agency/*`, `/business/*`, `/host/*`, `/client/*`)
 - Route guards enforce role-based navigation
 - Store hydration loads role-appropriate data
+- **Client role**: Uses legacy `/tourist/*` API endpoints for backwards compatibility
 
 ## Development Conventions
 
@@ -401,7 +439,8 @@ const loadData = async (force = false) => {
    │   ├── admin-components/
    │   ├── agency-components/
    │   ├── business-components/
-   │   └── host-components/
+   │   ├── host-components/
+   │   └── client-components/
    └── views/            # Public pages (login, register, etc.)
    ```
 

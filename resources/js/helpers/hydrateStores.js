@@ -83,8 +83,16 @@ export async function hydrateStores() {
         productStore.loadProductsForBusiness(peopleStore.businessId)
       );
     } else if (userStore.role === 'client') {
-      // Client users load business data based on plan status in component
-      // No pre-loading here - handled in External.vue onMounted
+      // Client users need business data if they have an active plan
+      try {
+        const planResponse = await api.checkPlanStatus(userStore.email);
+        if (planResponse.data.is_currently_active) {
+          const businessStore = useBusinessStore();
+          roleSpecificTasks.push(businessStore.loadBusinessesForCity());
+        }
+      } catch (error) {
+        console.warn('Could not check plan status during hydration:', error);
+      }
     }
 
     // Wait for all tasks to complete
