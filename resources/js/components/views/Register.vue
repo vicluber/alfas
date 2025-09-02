@@ -1,132 +1,134 @@
 <template>
-  <div class="auth-container">
-      <div class="auth-content auth-content--register">
-        <!-- Left Side - Hero -->
-        <div class="auth-hero">
-          <div class="auth-hero-content">
-            <div class="logo-container logo-container--hero">
-              <img :src="logo" alt="Alfas Logo" class="logo logo--auth" />
+  <div class="register-page-wrapper">
+    <div class="auth-container">
+        <div class="auth-content auth-content--register">
+          <!-- Left Side - Hero -->
+          <div class="auth-hero">
+            <div class="auth-hero-content">
+              <div class="logo-container logo-container--hero">
+                <img :src="logo" alt="Alfas Logo" class="logo logo--auth" />
+              </div>
+              <h1 class="hero-title">
+                <span class="title-highlight">¡Únete</span> a Alfas
+              </h1>
+              <p class="hero-subtitle">
+                Crea tu cuenta y descubre un mundo de descuentos exclusivos y experiencias únicas
+              </p>
+              <div class="hero-features">
+                <div class="feature-item">
+                  <i class="pi pi-check-circle"></i>
+                  <span>Registro rápido y sencillo</span>
+                </div>
+                <div class="feature-item">
+                  <i class="pi pi-check-circle"></i>
+                  <span>Acceso a ofertas exclusivas</span>
+                </div>
+                <div class="feature-item">
+                  <i class="pi pi-check-circle"></i>
+                  <span>Comunidad global de viajeros</span>
+                </div>
+              </div>
             </div>
-            <h1 class="hero-title">
-              <span class="title-highlight">¡Únete</span> a Alfas
-            </h1>
-            <p class="hero-subtitle">
-              Crea tu cuenta y descubre un mundo de descuentos exclusivos y experiencias únicas
-            </p>
-            <div class="hero-features">
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Registro rápido y sencillo</span>
+          </div>
+
+          <!-- Right Side - Form -->
+          <div class="auth-form-section auth-form-section--register">
+            <div class="auth-form-container auth-form-container--register">
+              <div class="form-header">
+                <h2 class="form-title">Crear Cuenta</h2>
+                <p class="form-subtitle">Completa la información para comenzar tu aventura</p>
               </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Acceso a ofertas exclusivas</span>
-              </div>
-              <div class="feature-item">
-                <i class="pi pi-check-circle"></i>
-                <span>Comunidad global de viajeros</span>
+
+              <BaseForm @submit="showConfirmationDialog" autocomplete="off" :reset-on-submit="false" class="register-form">
+                <!-- User Data Section -->
+                <div class="form-section">
+                  <div class="section-header">
+                    <i class="pi pi-user section-icon"></i>
+                    <h3 class="section-title">Datos de Usuario</h3>
+                  </div>
+                  <div class="form-fields">
+                    <EmailField className="form-field-full"/>
+                    <div class="form-row">
+                      <PasswordConfirmationField className="form-field-full"/>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Personal Data Section -->
+                <div class="form-section">
+                  <div class="section-header">
+                    <i class="pi pi-id-card section-icon"></i>
+                    <h3 class="section-title">Datos Personales</h3>
+                  </div>
+                  <div class="form-fields">
+                    <div class="form-row">
+                      <FirstNameField className="form-field-half"/>
+                      <LastNameField className="form-field-half"/>
+                    </div>
+                    <Location className="form-field-full"/>
+                  </div>
+                </div>
+
+                <!-- Terms Section -->
+                <div class="terms-section">
+                  <CheckboxField name="terms" className="terms-checkbox">
+                    Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
+                  </CheckboxField>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                  <i class="pi pi-user-plus"></i>
+                  <span>Crear Mi Cuenta</span>
+                </button>
+              </BaseForm>
+              
+              <!-- Additional Links -->
+              <div class="form-footer">
+                <div class="login-link">
+                  <span>¿Ya tienes una cuenta?</span>
+                  <router-link to="/login" class="link-primary">
+                    Iniciar Sesión
+                  </router-link>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Right Side - Form -->
-        <div class="auth-form-section auth-form-section--register">
-          <div class="auth-form-container auth-form-container--register">
-            <div class="form-header">
-              <h2 class="form-title">Crear Cuenta</h2>
-              <p class="form-subtitle">Completa la información para comenzar tu aventura</p>
-            </div>
-
-            <BaseForm @submit="showConfirmationDialog" autocomplete="off" :reset-on-submit="false" class="register-form">
-              <!-- User Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-user section-icon"></i>
-                  <h3 class="section-title">Datos de Usuario</h3>
-                </div>
-                <div class="form-fields">
-                  <EmailField className="form-field-full"/>
-                  <div class="form-row">
-                    <PasswordConfirmationField className="form-field-full"/>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Personal Data Section -->
-              <div class="form-section">
-                <div class="section-header">
-                  <i class="pi pi-id-card section-icon"></i>
-                  <h3 class="section-title">Datos Personales</h3>
-                </div>
-                <div class="form-fields">
-                  <div class="form-row">
-                    <FirstNameField className="form-field-half"/>
-                    <LastNameField className="form-field-half"/>
-                  </div>
-                  <Location className="form-field-full"/>
-                </div>
-              </div>
-
-              <!-- Terms Section -->
-              <div class="terms-section">
-                <CheckboxField name="terms" className="terms-checkbox">
-                  Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
-                </CheckboxField>
-              </div>
-
-              <button type="submit" class="btn-primary">
-                <i class="pi pi-user-plus"></i>
-                <span>Crear Mi Cuenta</span>
-              </button>
-            </BaseForm>
-            
-            <!-- Additional Links -->
-            <div class="form-footer">
-              <div class="login-link">
-                <span>¿Ya tienes una cuenta?</span>
-                <router-link to="/login" class="link-primary">
-                  Iniciar Sesión
-                </router-link>
-              </div>
-            </div>
+    <!-- Confirmation Dialog -->
+      <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '500px' }" class="modern-dialog">
+        <div class="dialog-content">
+          <div class="dialog-icon">
+            <i class="pi pi-question-circle"></i>
           </div>
+          <p class="dialog-message">
+            ¿Continuar? Algunos datos son permanentes. Verifique la información cuidadosamente antes de registrarse.
+          </p>
         </div>
-      </div>
-    </div>
+        <template #footer>
+          <div class="dialog-actions">
+            <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" class="dialog-btn-secondary" />
+            <Button label="Confirmar" @click="confirmRegistration" class="dialog-btn-primary" />
+          </div>
+        </template>
+      </Dialog>
 
-  <!-- Confirmation Dialog -->
-    <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '500px' }" class="modern-dialog">
-      <div class="dialog-content">
-        <div class="dialog-icon">
-          <i class="pi pi-question-circle"></i>
+      <!-- Error Dialog -->
+      <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '500px' }" class="modern-dialog error-dialog">
+        <div class="dialog-content">
+          <div class="dialog-icon error-icon">
+            <i class="pi pi-exclamation-triangle"></i>
+          </div>
+          <p class="dialog-message">{{ errorMessage }}</p>
         </div>
-        <p class="dialog-message">
-          ¿Continuar? Algunos datos son permanentes. Verifique la información cuidadosamente antes de registrarse.
-        </p>
-      </div>
-      <template #footer>
-        <div class="dialog-actions">
-          <Button label="Cancelar" @click="showConfirmDialog = false" severity="secondary" class="dialog-btn-secondary" />
-          <Button label="Confirmar" @click="confirmRegistration" class="dialog-btn-primary" />
-        </div>
-      </template>
-    </Dialog>
-
-    <!-- Error Dialog -->
-    <Dialog v-model:visible="showErrorDialog" modal :closable="false" header="Ya está registrado" :style="{ width: '500px' }" class="modern-dialog error-dialog">
-      <div class="dialog-content">
-        <div class="dialog-icon error-icon">
-          <i class="pi pi-exclamation-triangle"></i>
-        </div>
-        <p class="dialog-message">{{ errorMessage }}</p>
-      </div>
-      <template #footer>
-        <div class="dialog-actions">
-          <Button label="Cerrar" @click="showErrorDialog = false" class="dialog-btn-primary" />
-        </div>
-      </template>
-    </Dialog>
+        <template #footer>
+          <div class="dialog-actions">
+            <Button label="Cerrar" @click="showErrorDialog = false" class="dialog-btn-primary" />
+          </div>
+        </template>
+      </Dialog>
+  </div>
 </template>
 
 <script setup>
@@ -208,6 +210,10 @@ const onFormSubmit = async (formValues) => {
 
 <style lang="scss" scoped>
 // Component-specific styles only
+.register-page-wrapper {
+  // No styling needed - this is just a wrapper for transitions
+}
+
 .terms-section {
   background: $background-light;
   border-radius: $radius-md;

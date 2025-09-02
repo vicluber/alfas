@@ -1,9 +1,11 @@
 <template>
-  <!-- Show marketplace when user has active plan -->
-  <ExternalWithActivePlan v-if="planStatus.is_currently_active" />
-  
-  <!-- Show no plan message when user doesn't have active plan -->
-  <ExternalWithoutActivePlan v-else />
+  <div class="external-dashboard-wrapper">
+    <!-- Show marketplace when user has active plan -->
+    <ExternalWithActivePlan v-if="planStatus.is_currently_active" />
+    
+    <!-- Show no plan message when user doesn't have active plan -->
+    <ExternalWithoutActivePlan v-else />
+  </div>
 </template>
 
 <script setup>
