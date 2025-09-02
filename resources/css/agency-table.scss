@@ -1,0 +1,70 @@
+// Agency Table Component Styles
+.agency-search-section {
+  margin-bottom: 2rem;
+}
+
+.agency-details {
+  p {
+    margin-bottom: 0.75rem;
+    
+    strong {
+      color: #2c3e50;
+      font-weight: 600;
+      display: inline-block;
+      min-width: 140px;
+    }
+  }
+}
+
+.owner-info-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e9ecef;
+  
+  h5 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  
+  p {
+    color: #495057;
+    font-weight: 500;
+    margin: 0;
+  }
+}
+
+// Agency form styling
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  
+  &:has(.col-12) {
+    grid-template-columns: 1fr;
+  }
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+// Table styling enhancements
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.table-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
+}

@@ -96,8 +96,42 @@ export default {
         return apiClient.get(`${ADMIN_PREFIX}/businesses`);
     },
 
+    getBusiness(businessId) {
+        return apiClient.get(`${ADMIN_PREFIX}/businesses/${businessId}`);
+    },
+
+    createBusiness(businessData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/businesses`, businessData);
+        });
+    },
+
+    updateBusiness(businessId, businessData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/businesses/${businessId}`, businessData);
+        });
+    },
+
+    deleteBusiness(businessId) {
+        return apiClient.delete(`${ADMIN_PREFIX}/businesses/${businessId}`);
+    },
+
     getAgencies() {
         return apiClient.get(`${ADMIN_PREFIX}/agencies`);
+    },
+
+    getAgency(agencyId) {
+        return apiClient.get(`${ADMIN_PREFIX}/agencies/${agencyId}`);
+    },
+
+    updateAgency(agencyId, agencyData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/agencies/${agencyId}`, agencyData);
+        });
+    },
+
+    deleteAgency(agencyId) {
+        return apiClient.delete(`${ADMIN_PREFIX}/agencies/${agencyId}`);
     },
 
     getUsers() {

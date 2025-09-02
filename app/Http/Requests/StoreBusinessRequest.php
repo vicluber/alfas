@@ -14,8 +14,8 @@ class StoreBusinessRequest extends FormRequest
     public function rules()
     {
         return [
-            'owner_id' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
+            'tax_number' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:255',
             'postal_code' => 'nullable|string|max:20',
             'city_id' => 'nullable|exists:cities,id',

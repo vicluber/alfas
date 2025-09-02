@@ -26,7 +26,7 @@ class AgencyController extends Controller
 
     public function index()
     {
-        return AgencyResource::collection(Agency::all());
+        return AgencyResource::collection(Agency::with(['city', 'state', 'owner'])->get());
     }
 
     public function store(StoreAgencyRequest $request)
@@ -37,8 +37,7 @@ class AgencyController extends Controller
 
     public function show($id)
     {
-        $agency = Agency::findOrFail($id);
-        return new AgencyResource($agency);
+        return new AgencyResource(Agency::with(['city', 'state', 'owner'])->findOrFail($id));
     }
 
     public function update(UpdateAgencyRequest $request, Agency $agency)

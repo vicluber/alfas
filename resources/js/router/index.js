@@ -15,6 +15,8 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import TouristDashboard from '@/js/components/dashboards/Tourist.vue'
 import ExternalDashboard from '@/js/components/dashboards/External.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
+import BusinessTable from '@/js/components/dashboards/administrator-components/BusinessTable.vue'
+import AgencyTable from '@/js/components/dashboards/administrator-components/AgencyTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
@@ -71,6 +73,16 @@ const routes = [
   {
     path: '/admin/people-table',
     component: PeopleTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/business-table',
+    component: BusinessTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/agency-table',
+    component: AgencyTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {
