@@ -209,10 +209,10 @@ class PlanController extends Controller
             ]);
 
             // Update user role to tourist if user exists
-            $user = User::where('email', $reference['user_email'])->first();
-            if ($user && $user->role !== 'tourist') {
-                $user->update(['role' => 'tourist']);
-            }
+            // $user = User::where('email', $reference['user_email'])->first();
+            // if ($user && $user->role !== 'tourist') {
+            //     $user->update(['role' => 'tourist']);
+            // }
 
             // Send purchase confirmation email (plan is already active)
             Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));

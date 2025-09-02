@@ -412,7 +412,7 @@ onMounted(async () => {
 .marketplace-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 3rem 2rem 2rem;
+  padding: 5rem 2rem 2rem;
   position: relative;
   z-index: 1;
 }
