@@ -1,44 +1,58 @@
 <template>
-  <div class="component-main">
-    <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="product" class="w-100">
-    <div class="row my-3">
-        <h5 class="col-12">Editar Producto</h5>
-        <p class="col-12 text-muted">Modifica los datos del producto y guarda los cambios.</p>
-    </div>
-
-    <div class="row">
-      <NameProductField className="col-12" />
-    </div>
-
-    <div class="row">
-      <DescriptionField className="col-12" />
-    </div>
-
-    <div class="row">
-      <PriceField className="col-6" />
-      <DiscountPriceField className="col-6"/>
-    </div>
-
-    <div class="row mt-3" v-if="product?.filePath">
-        <div class="col-12">
-            <h6>Imagen actual</h6>
-            <img :src="product.filePath" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" alt="Imagen del producto">
-            <a :href="product.filePath" class="btn btn-sm btn-info ms-2" target="_blank" rel="noopener">
-                Ver archivo
-            </a>
+  <div class="dashboard-container">
+    <div class="bg-pattern-5">
+      <div class="dashboard-content">
+        <div class="dashboard-header">
+          <div class="dashboard-header-content">
+            <div class="dashboard-header-icon">
+              <i class="pi pi-pencil"></i>
+            </div>
+            <h2 class="dashboard-title">Editar Producto</h2>
+            <p class="dashboard-subtitle">Modifica los datos del producto y guarda los cambios</p>
+          </div>
         </div>
-    </div>
+        
+        <div class="dashboard-body">
+          <div class="modern-card" v-if="!isLoading">
+            <div class="modern-card-body">
+              <BaseForm @submit="onFormSubmit" :initialValues="product" class="w-100">
+                <div class="form-group">
+                  <NameProductField />
+                </div>
 
-    <!-- <div class="row mt-3">
-        <FileUploadField name="file" label="Cambiar imagen/archivo" @upload-success="onFileUpload" />
-    </div> -->
+                <div class="form-group">
+                  <DescriptionField />
+                </div>
 
-    <div class="row">
-        <div class="col-12">
-            <Button type="submit" label="Actualizar Producto" class="mt-4 w-100" />
+                <div class="form-row">
+                  <div class="form-col">
+                    <PriceField />
+                  </div>
+                  <div class="form-col">
+                    <DiscountPriceField />
+                  </div>
+                </div>
+
+                <div class="image-preview-section" v-if="product?.filePath">
+                  <h6>Imagen actual</h6>
+                  <div class="current-image-container">
+                    <img :src="product.filePath" class="current-image" alt="Imagen del producto">
+                    <a :href="product.filePath" class="view-link" target="_blank" rel="noopener">
+                      <i class="pi pi-external-link"></i>
+                      Ver archivo
+                    </a>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <Button type="submit" label="Actualizar Producto" class="action-btn" />
+                </div>
+              </BaseForm>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
-    </BaseForm>
   </div>
 </template>
 
@@ -146,3 +160,71 @@ const onFormSubmit = async (values) => {
   }
 };
 </script>
+
+<style lang="scss" scoped>
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+.form-col {
+  flex: 1;
+}
+
+.image-preview-section {
+  margin-bottom: 1.5rem;
+  
+  h6 {
+    margin-bottom: 1rem;
+    color: #495057;
+    font-weight: 600;
+  }
+}
+
+.current-image-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+
+.current-image {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.view-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #3291a1;
+  text-decoration: none;
+  font-size: 0.9rem;
+  
+  &:hover {
+    color: #267078;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+</style>

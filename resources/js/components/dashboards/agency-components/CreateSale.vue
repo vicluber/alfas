@@ -160,7 +160,3 @@ const onFormSubmit = async (formValues) => {
   }
 };
 </script>
-
-<style lang="scss" scoped>
-@import '/resources/css/create-sale.scss';
-</style>

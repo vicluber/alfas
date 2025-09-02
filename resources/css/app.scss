@@ -1,6 +1,13 @@
 @import 'variables';
 @import 'bootstrap/scss/bootstrap';
-@import 'components';
+@import 'patterns';
+@import 'layouts';
+@import 'utilities';
+@import 'buttons';
+@import 'forms';
+@import 'animations';
+@import 'logo';
+@import 'file-upload-field';
 @import 'landing';
 @import 'plan-status';
 

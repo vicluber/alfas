@@ -1,23 +1,26 @@
 <template>
-  <div class="row">
-    <div class="col-12 col-lg-8">
-      <input
-        type="file"
-        ref="fileInput"
-        @change="onFileSelected"
-        accept="application/pdf,image/jpeg,image/png"
-        class="form-control"
-      />
-      <small class="text-muted">PDF, JPG, PNG. Tamaño máximo: 2&nbsp;MB.</small>
-    </div>
-    <div class="col-12 col-lg-4">
-      <button @click="uploadFile" class="btn btn-primary w-100" type="button">Subir</button>
-    </div>
+  <div class="file-upload-container">
+    <label class="form-label">
+      Adjuntar Archivo <span class="required-asterisk">*</span>
+    </label>
+    <FileUpload 
+      name="file" 
+      @select="onFileSelect($event)"
+      @uploader="onManualUpload($event)"
+      :multiple="false" 
+      accept="application/pdf,image/*" 
+      :maxFileSize="2000000"
+      :auto="false"
+      :customUpload="true"
+    >
+    </FileUpload>
+    <small class="upload-hint">PDF, JPG, PNG. Tamaño máximo: 2 MB.</small>
   </div>
 </template>
 
 <script setup>
 import { ref, inject } from 'vue';
+import { FileUpload } from 'primevue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 
@@ -27,21 +30,20 @@ const props = defineProps({
   folder: { type: String, default: 'invoices' },
 });
 
-const fileInput = ref(null);
 const selectedFile = ref(null);
 const toast = useToast();
 
-// 👇 Get access to the parent's shared ref
+// Get access to the parent's shared ref
 const fileUploadedSuccessfully = inject('fileUploadedSuccessfully');
 
-const onFileSelected = () => {
-  const files = fileInput.value.files;
-  if (files && files.length > 0) {
-    selectedFile.value = files[0];
+const onFileSelect = (event) => {
+  const file = event.files[0];
+  if (file) {
+    selectedFile.value = file;
   }
 };
 
-const uploadFile = async () => {
+const onManualUpload = async (event) => {
   if (!selectedFile.value) {
     toast.add({
       severity: 'warn',
@@ -71,7 +73,7 @@ const uploadFile = async () => {
     // Let parent component know the upload succeeded and pass file data
     emit('upload-success', data);
 
-    // ✅ Tell parent the upload succeeded
+    // Tell parent the upload succeeded
     if (fileUploadedSuccessfully) {
       fileUploadedSuccessfully.value = true;
     }

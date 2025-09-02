@@ -220,6 +220,11 @@ import { PostalCodeField } from '@/js/components/common/form-fields';
     for (const [key, state] of Object.entries(form.states)) {
       formValues[key] = state.value;
     }
+    
+    if (uploadedFileData.value) {
+      formValues.file = uploadedFileData.value;
+    }
+    
     try{
       const saleResponse = api.createPlanSale(formValues);
       console.log('Venta creada:', saleResponse);

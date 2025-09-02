@@ -1,0 +1,131 @@
+// =============================================================================
+// UTILITY CLASSES
+// =============================================================================
+
+// Typography
+.hero-title {
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-extrabold;
+  margin-bottom: $spacing-2xl;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  line-height: $line-height-tight;
+}
+
+.hero-subtitle {
+  font-size: $font-size-xl;
+  opacity: 0.9;
+  line-height: $line-height-relaxed;
+  margin-bottom: $spacing-3xl;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.form-title {
+  font-size: $font-size-3xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.form-subtitle {
+  color: $text-muted;
+  font-size: $font-size-md;
+  margin: 0;
+}
+
+.title-highlight {
+  background: $highlight-gradient;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+// Messages
+.success-message {
+  background: linear-gradient(135deg, $success-light 0%, $success 100%);
+  color: $white;
+  padding: $spacing-lg $spacing-2xl;
+  border-radius: $radius-md;
+  margin-bottom: $spacing-2xl;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  font-weight: $font-weight-medium;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.error-message {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  color: #dc2626;
+  margin-bottom: 1rem;
+  border: 1px solid #fecaca;
+  padding: $spacing-lg $spacing-2xl;
+  border-radius: $radius-md;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  font-weight: $font-weight-medium;
+  animation: errorSlideIn 0.3s ease-out;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);
+}
+
+.message-icon {
+  font-size: $font-size-xl;
+}
+
+// Links
+.link-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  color: $brand-primary;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+  transition: $transition-all;
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $radius-sm;
+}
+
+.link-primary:hover {
+  color: $brand-secondary;
+  background: rgba(50, 145, 161, 0.1);
+  transform: translateY(-1px);
+}
+
+.link-glass {
+  backdrop-filter: $backdrop-blur;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.link-glass:hover {
+  color: $highlight-primary;
+  background: $glass-medium;
+  transform: translateY(-2px);
+  box-shadow: $shadow-md;
+}
+
+// Dividers
+.divider {
+  margin: $spacing-lg 0;
+  position: relative;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: $border-light;
+}
+
+.divider span {
+  background: $background-medium;
+  color: $text-muted;
+  padding: 0 $spacing-lg;
+  position: relative;
+  z-index: 1;
+}

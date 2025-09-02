@@ -42,21 +42,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">
-                  Imagen del Producto <span class="required-asterisk">*</span>
-                </label>
-                <FileUpload 
-                  name="file" 
-                  @select="onFileSelect($event)"
-                  @uploader="onManualUpload($event)"
-                  :multiple="false" 
-                  accept="image/*" 
-                  :maxFileSize="2000000"
-                  :auto="false"
-                  :customUpload="true"
-                  class="custom-file-upload"
-                >
-                </FileUpload>
+                <FileUploadField folder="products" @upload-success="onFileUpload"/>
               </div>
               
             </div>
@@ -84,9 +70,8 @@
 
 <script setup>
 import api from '@/js/services/api';
-import axios from 'axios';
 import { Form } from '@primevue/forms';
-import { Button, FileUpload } from 'primevue';
+import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { ref, reactive } from 'vue';
 import { resolver } from '@/js/validations/formValidations.js';
@@ -97,7 +82,7 @@ import { useProductStore } from '@/js/stores/product.js'
 import { useRouter, useRoute } from 'vue-router';
 
 import {
-  NameProductField, DescriptionField, PriceField, DiscountPriceField
+  NameProductField, DescriptionField, PriceField, DiscountPriceField, FileUploadField
 } from '@/js/components/common/form-fields';
 
 const productStore = useProductStore()
@@ -106,64 +91,12 @@ const peopleStore = usePeopleStore()
 const toast = useToast()
 const formValues = reactive({});
 const uploadedFileData = ref(null);
-const selectedFile = ref(null);
 const router = useRouter();
 
-const onFileSelect = (event) => {
-  // Just store the selected file, don't upload yet
-  const file = event.files[0];
-  if (file) {
-    selectedFile.value = file;
-    // Clear any previous upload data
-    uploadedFileData.value = null;
-  }
+const onFileUpload = (data) => {
+  uploadedFileData.value = data;
 };
 
-const onManualUpload = async (event) => {
-  console.log('Upload button clicked:', event);
-  // Use the exact same logic as FileUploadField
-  if (!selectedFile.value) {
-    toast.add({
-      severity: 'warn',
-      summary: 'Advertencia',
-      detail: 'Por favor selecciona un archivo primero.',
-      life: 3000,
-    });
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append('file', selectedFile.value);
-  formData.append('folder', 'products');
-
-  try {
-    const { data } = await axios.post('/api/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-
-    toast.add({
-      severity: 'success',
-      summary: 'Éxito',
-      detail: '¡Archivo subido exitosamente!',
-      life: 3000,
-    });
-
-    // Set the uploaded file data (same as FileUploadField)
-    uploadedFileData.value = data;
-
-  } catch (error) {
-    const message =
-      error.response?.data?.errors?.file?.[0] ||
-      error.response?.data?.message ||
-      'Error al subir el archivo.';
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: message,
-      life: 3000,
-    });
-  }
-};
 
 const onFormSubmit = async (form) => {
   if (!form.valid) {
@@ -194,7 +127,13 @@ const onFormSubmit = async (form) => {
   formValues['file'] = uploadedFileData.value
 
   try {
-    await api.createProduct(formValues);
+    const response = await api.createProduct(formValues);
+    
+    // Add the new product to the store
+    if (response.data && response.data.data) {
+      productStore.addProduct(response.data.data);
+    }
+    
     toast.add({
       severity: 'success',
       summary: 'Éxito',
@@ -309,56 +248,6 @@ const onFormSubmit = async (form) => {
   font-weight: bold;
   margin-left: 2px;
 }
-
-.custom-file-upload {
-  width: 100%;
-  
-  :deep(.p-fileupload) {
-    border-radius: 8px;
-    border: 2px dashed #d1d5db;
-    background: #f9fafb;
-    
-    .p-fileupload-content {
-      border: none;
-      padding: 2rem;
-      text-align: center;
-      transition: all 0.3s ease;
-      
-      &:hover {
-        border-color: #3291a1;
-        background: #f0f9ff;
-      }
-    }
-    
-    .p-fileupload-empty {
-      color: #6b7280;
-      font-size: 1rem;
-      padding: 2rem;
-    }
-    
-    .p-button {
-      background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-      border: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-weight: 600;
-      color: white;
-      margin: 0.5rem;
-      
-      &:hover {
-        background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
-        transform: translateY(-1px);
-      }
-    }
-    
-    .p-fileupload-buttonbar {
-      background: transparent;
-      border: none;
-      padding: 1rem;
-    }
-  }
-}
-
 
 .file-info {
   font-size: 0.85rem;

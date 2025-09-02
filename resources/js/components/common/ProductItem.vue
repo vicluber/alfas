@@ -1,5 +1,5 @@
 <template>
-  <Card class="product-card h-100">
+  <Card class="modern-card h-100">
     <template #header>
       <div class="product-image">
         <img 
@@ -38,7 +38,7 @@
           <Button 
             label="Comprar"
             icon="pi pi-shopping-cart" 
-            class="buy-button"
+            class="buy-button action-btn"
             @click="buyProduct" 
           />
           <Button 
@@ -150,37 +150,23 @@ const sellProduct = async () => {
 </script>
 
 <style scoped>
-/* Enhanced Product Card Styles */
-.product-card {
-  height: 100%;
-  border-radius: 20px;
-  overflow: hidden;
-  background: white;
-  border: 1px solid rgba(50, 145, 161, 0.1);
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
-  transition: all 0.4s ease;
+/* Product-specific card enhancements */
+:deep(.modern-card:hover) {
+  .product-image img {
+    transform: scale(1.05);
+  }
   
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 50px rgba(50, 145, 161, 0.2);
-    border-color: rgba(50, 145, 161, 0.2);
-    
-    .product-image img {
-      transform: scale(1.05);
-    }
-    
-    .buy-button {
-      background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
-    }
-    
-    .sell-button {
-      background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-      color: white;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
-    }
+  .buy-button {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+  }
+  
+  .sell-button {
+    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
   }
 }
 
@@ -309,27 +295,14 @@ const sellProduct = async () => {
   margin-top: 0.75rem;
 }
 
-.buy-button {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  color: white;
-  border: none;
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.2);
+.buy-button, .sell-button {
   flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
   
   i {
     margin-right: 0.5rem;
     font-size: 0.9rem;
-  }
-  
-  &:hover {
-    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
   }
 }
 
@@ -337,24 +310,6 @@ const sellProduct = async () => {
   background: rgba(50, 145, 161, 0.1);
   color: #3291a1;
   border: 1px solid rgba(50, 145, 161, 0.2);
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  flex: 1;
-  
-  i {
-    margin-right: 0.5rem;
-    font-size: 0.9rem;
-  }
-  
-  &:hover {
-    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
-  }
 }
 
 /* Mobile-First Responsive Design */

@@ -55,38 +55,7 @@ defineProps({
   z-index: 2;
 }
 
-/* Input Field Global Styling */
-:deep(.p-inputtext) {
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 1rem;
-  background: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-:deep(.p-inputtext:focus) {
-  outline: none;
-  border-color: #3291a1;
-  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-:deep(.p-inputtext:hover:not(:focus)) {
-  border-color: #9ca3af;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-/* Disabled State */
-:deep(.p-inputtext:disabled) {
-  background: #f9fafb;
-  color: #6b7280;
-  border-color: #e5e7eb;
-  cursor: not-allowed;
-  box-shadow: none;
-}
+/* Component-specific input styling only */
 
 /* Float Label States */
 :deep(.p-float-label > label) {
@@ -157,81 +126,14 @@ defineProps({
   color: #3291a1;
 }
 
-/* Dropdown Field Specific Styling */
-:deep(.p-dropdown) {
-  width: 100%;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  background: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
+/* Dropdown component-specific styling removed - using global styles */
 
-:deep(.p-dropdown:not(.p-disabled):hover) {
-  border-color: #9ca3af;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
+/* Checkbox component-specific styling removed - using global styles */
 
-:deep(.p-dropdown:not(.p-disabled).p-focus) {
-  border-color: #3291a1;
-  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-:deep(.p-dropdown .p-dropdown-label) {
-  padding: 1rem 1.25rem;
-  font-size: 1rem;
-}
-
-/* Checkbox Field Specific Styling */
-:deep(.p-checkbox) {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-:deep(.p-checkbox .p-checkbox-box) {
-  border: 2px solid #e5e7eb;
-  border-radius: 6px;
-  background: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-:deep(.p-checkbox:not(.p-checkbox-disabled):hover .p-checkbox-box) {
-  border-color: #3291a1;
-  box-shadow: 0 4px 8px rgba(50, 145, 161, 0.15);
-}
-
-:deep(.p-checkbox .p-checkbox-box.p-highlight) {
-  background: #3291a1;
-  border-color: #3291a1;
-  box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
-}
-
-/* Textarea Specific Styling */
+/* Textarea component-specific styling */
 :deep(.p-textarea) {
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 1rem;
-  background: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   resize: vertical;
   min-height: 120px;
-}
-
-:deep(.p-textarea:focus) {
-  outline: none;
-  border-color: #3291a1;
-  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-:deep(.p-textarea:hover:not(:focus)) {
-  border-color: #9ca3af;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* Animations */
@@ -252,28 +154,12 @@ defineProps({
     margin-bottom: 1.25rem;
   }
   
-  :deep(.p-inputtext),
-  :deep(.p-dropdown .p-dropdown-label),
-  :deep(.p-textarea) {
-    padding: 0.875rem 1rem;
-    font-size: 0.95rem;
-  }
-  
   .field-error {
     padding: 0.625rem 0.875rem;
   }
   
   .error-message {
     font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 480px) {
-  :deep(.p-inputtext),
-  :deep(.p-dropdown .p-dropdown-label),
-  :deep(.p-textarea) {
-    padding: 0.75rem 0.875rem;
-    font-size: 0.9rem;
   }
 }
 </style>

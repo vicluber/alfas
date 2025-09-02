@@ -1,5 +1,17 @@
 # CLAUDE.md - Alfas Project Development Guidelines
 
+## 🚨 CRITICAL INTERACTION RULE 🚨
+
+**WHEN USER ASKS A QUESTION - JUST ANSWER, DON'T EDIT FILES!**
+
+If the user is asking "WHY" something happens, asking for explanations, or asking questions about the codebase - DO NOT make any file changes. Just read files to understand and provide answers. Only edit files when explicitly asked to fix/implement something.
+
+Examples:
+- "Why is this CSS not working?" → READ files, EXPLAIN, don't edit
+- "What does this function do?" → READ files, EXPLAIN, don't edit  
+- "Fix this CSS" → READ files, then EDIT to fix
+- "Implement this feature" → READ files, then EDIT to implement
+
 ## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
 
 **🚨 VERY IMPORTANT: User vs People vs Business Store Separation (December 2024)**

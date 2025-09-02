@@ -1,0 +1,130 @@
+// =============================================================================
+// FORM STYLES & PRIMEVUE OVERRIDES
+// =============================================================================
+
+// Input components
+.input-group {
+  margin-bottom: $spacing-2xl;
+}
+
+.input-label {
+  display: block;
+  font-weight: $font-weight-semibold;
+  color: #374151;
+  margin-bottom: $spacing-sm;
+  font-size: $font-size-sm;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: $spacing-lg;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $text-light;
+  z-index: 1;
+}
+
+.form-input {
+  width: 100%;
+  padding: $spacing-lg $spacing-xl $spacing-lg $spacing-4xl;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  transition: $transition-all;
+  background: $white;
+  box-shadow: $shadow-sm;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: $brand-primary;
+  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1), $shadow-md;
+  transform: translateY(-1px);
+}
+
+.form-input::placeholder {
+  color: $text-light;
+}
+
+// Dialog styling
+.dialog-content {
+  text-align: center;
+}
+
+.dialog-icon {
+  font-size: $font-size-4xl;
+  color: $brand-primary;
+  margin-bottom: $spacing-lg;
+}
+
+.dialog-icon--error {
+  color: $error;
+}
+
+.dialog-message {
+  color: $text-secondary;
+  font-size: $font-size-md;
+  line-height: $line-height-relaxed;
+  margin: 0;
+}
+
+// PrimeVue Global Overrides
+:global(.p-inputtext),
+:global(.p-dropdown),
+:global(.p-password input) {
+  border-radius: $radius-md;
+  border: 2px solid $border-light;
+  transition: $transition-all;
+  font-size: $font-size-md;
+  padding: $spacing-lg;
+}
+
+:global(.p-inputtext:focus),
+:global(.p-dropdown:focus),
+:global(.p-password input:focus) {
+  border-color: $brand-primary;
+  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1);
+}
+
+:global(.p-field label) {
+  font-weight: $font-weight-semibold;
+  color: #374151;
+  margin-bottom: $spacing-sm;
+  font-size: $font-size-sm;
+}
+
+:global(.p-checkbox) {
+  margin-right: $spacing-sm;
+}
+
+:global(.p-checkbox .p-checkbox-box) {
+  border-radius: 6px;
+  border: 2px solid $border-light;
+  transition: $transition-all;
+}
+
+:global(.p-checkbox:not(.p-checkbox-disabled):hover .p-checkbox-box) {
+  border-color: $brand-primary;
+}
+
+:global(.p-checkbox .p-checkbox-box.p-highlight) {
+  background: $brand-primary;
+  border-color: $brand-primary;
+}
+
+:global(.modern-dialog .p-dialog-header) {
+  background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+  color: $white;
+  border-radius: $radius-md $radius-md 0 0;
+}
+
+:global(.error-dialog .p-dialog-header) {
+  background: linear-gradient(135deg, $error 0%, $error-dark 100%);
+}
+
+:global(.modern-dialog .p-dialog-content) {
+  padding: $spacing-3xl;
+}

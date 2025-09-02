@@ -1,0 +1,102 @@
+// =============================================================================
+// BUTTON COMPONENT STYLES
+// =============================================================================
+
+// Action Buttons
+.action-btn {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(50, 145, 161, 0.4);
+    background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+  }
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+  color: $white;
+  border: none;
+  border-radius: $radius-md;
+  padding: $spacing-lg $spacing-3xl;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: $transition-all;
+  box-shadow: $shadow-brand;
+  margin-bottom: $spacing-2xl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: $shadow-brand-hover;
+  background: linear-gradient(135deg, $brand-secondary 0%, $brand-tertiary 100%);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: $glass-medium;
+  color: $white;
+  border: 2px solid $glass-border;
+  backdrop-filter: $backdrop-blur;
+}
+
+.btn-secondary:hover {
+  background: $glass-strong;
+  border-color: rgba(255, 215, 0, 0.6);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.btn-highlight {
+  background: linear-gradient(135deg, $highlight-primary 0%, $highlight-secondary 100%);
+  color: $text-primary;
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.btn-highlight:hover {
+  background: linear-gradient(135deg, $highlight-secondary 0%, $highlight-primary 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+}
+
+// Dialog buttons
+.dialog-actions {
+  display: flex;
+  gap: $spacing-lg;
+  justify-content: center;
+}
+
+.dialog-btn-primary {
+  background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+  border: none;
+  border-radius: $radius-sm;
+}
+
+.dialog-btn-secondary {
+  border-radius: $radius-sm;
+}

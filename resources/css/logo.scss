@@ -1,0 +1,46 @@
+// =============================================================================
+// LOGO STYLES
+// =============================================================================
+
+.logo-container {
+  margin-bottom: $spacing-4xl;
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+.logo-container--hero {
+  margin-bottom: $spacing-3xl;
+}
+
+.logo {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 30px rgba(255, 255, 255, 0.3));
+}
+
+.logo--auth {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+}
+
+.logo--small {
+  height: 60px;
+  width: auto;
+  object-fit: contain;
+}
+
+// Responsive
+@media (max-width: $breakpoint-md) {
+  .logo--auth {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .logo--small {
+    height: 50px;
+  }
+}
