@@ -16,68 +16,202 @@
       <!-- Main Content -->
       <div class="dashboard-body">
         
-        <!-- Search Section -->
-        <div class="modern-card people-search-section">
-          <div class="modern-card-header">
-            <i class="pi pi-search"></i>
-            <h3>Buscar Persona</h3>
-          </div>
-          <div class="modern-card-body">
-            <PeopleSearch :people="people" @select="viewDetails" />
-          </div>
-        </div>
-
-        <!-- Data Table Section -->
+        <!-- Role-based Table Section -->
         <div class="modern-card">
           <div class="modern-card-header">
             <i class="pi pi-table"></i>
-            <h3>Lista de Personas</h3>
+            <h3>Gestión por Roles</h3>
           </div>
           <div class="modern-card-body">
-            <DataTable :value="people" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
-              <Column field="id" header="ID"></Column>
-              <Column header="Nombre">
-                <template #body="{ data }">
-                  {{ data.last_name }} {{ data.first_name }}
-                </template>
-              </Column>
+            <!-- Search Section -->
+            <div class="search-section">
+              <PeopleSearch :people="currentRolePeople" @select="viewDetails" />
+            </div>
 
-              <Column header="Rol">
-                <template #body="{ data }">
-                    <Tag :value="getRoleLabel(data.user?.role) ?? 'Sin usuario'" :severity="getSeverity(data.user?.role)" />
-                </template>
-              </Column>
+            <!-- Role Tabs -->
+            <TabView v-model:activeIndex="activeTab" @tab-change="onTabChange" class="role-tabs">
+              <!-- Client Tab -->
+              <TabPanel header="Clientes">
+                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID"></Column>
+                  <Column header="Nombre">
+                    <template #body="{ data }">
+                      {{ data.last_name }} {{ data.first_name }}
+                    </template>
+                  </Column>
+                  <Column header="Email">
+                    <template #body="{ data }">
+                      <span v-if="data.user?.email">{{ data.user.email }}</span>
+                      <span v-else class="text-muted">Sin usuario</span>
+                    </template>
+                  </Column>
+                  <Column header="Plan Activo">
+                    <template #body="{ data }">
+                      <Tag v-if="data.user?.has_active_plan" 
+                           value="Plan Activo" 
+                           severity="success" 
+                           icon="pi pi-check-circle"
+                           v-tooltip.top="data.user?.active_plan?.city?.name ? `${data.user.active_plan.city.name}` : 'Plan activo'" />
+                      <Tag v-else value="Sin plan" severity="secondary" icon="pi pi-times-circle" />
+                    </template>
+                  </Column>
+                  <Column field="created_at" header="Fecha Creación">
+                    <template #body="{ data }">
+                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
+                    </template>
+                  </Column>
+                  <Column class="w-24 text-end">
+                    <template #body="{ data }">
+                      <div class="table-actions">
+                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
+                      </div>
+                    </template>
+                  </Column>
+                </DataTable>
+              </TabPanel>
 
-              <Column header="Negocio">
-                <template #body="{ data }">
-                  <span v-if="data.business">{{ data.business.name }}</span>
-                  <span v-else class="text-muted">-</span>
-                </template>
-              </Column>
+              <!-- Business Tab -->
+              <TabPanel header="Negocios">
+                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID"></Column>
+                  <Column header="Nombre">
+                    <template #body="{ data }">
+                      {{ data.last_name }} {{ data.first_name }}
+                    </template>
+                  </Column>
+                  <Column header="Email">
+                    <template #body="{ data }">
+                      <span v-if="data.user?.email">{{ data.user.email }}</span>
+                      <span v-else class="text-muted">Sin usuario</span>
+                    </template>
+                  </Column>
+                  <Column header="Negocio">
+                    <template #body="{ data }">
+                      <span v-if="data.business">{{ data.business.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
+                  <Column field="created_at" header="Fecha Creación">
+                    <template #body="{ data }">
+                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
+                    </template>
+                  </Column>
+                  <Column class="w-24 text-end">
+                    <template #body="{ data }">
+                      <div class="table-actions">
+                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
+                      </div>
+                    </template>
+                  </Column>
+                </DataTable>
+              </TabPanel>
 
-              <Column header="Agencia">
-                <template #body="{ data }">
-                  <span v-if="data.agency">{{ data.agency.name }}</span>
-                  <span v-else class="text-muted">-</span>
-                </template>
-              </Column>
+              <!-- Agency Tab -->
+              <TabPanel header="Agencias">
+                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID"></Column>
+                  <Column header="Nombre">
+                    <template #body="{ data }">
+                      {{ data.last_name }} {{ data.first_name }}
+                    </template>
+                  </Column>
+                  <Column header="Email">
+                    <template #body="{ data }">
+                      <span v-if="data.user?.email">{{ data.user.email }}</span>
+                      <span v-else class="text-muted">Sin usuario</span>
+                    </template>
+                  </Column>
+                  <Column header="Agencia">
+                    <template #body="{ data }">
+                      <span v-if="data.agency">{{ data.agency.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
+                  <Column field="created_at" header="Fecha Creación">
+                    <template #body="{ data }">
+                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
+                    </template>
+                  </Column>
+                  <Column class="w-24 text-end">
+                    <template #body="{ data }">
+                      <div class="table-actions">
+                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
+                      </div>
+                    </template>
+                  </Column>
+                </DataTable>
+              </TabPanel>
 
-              <Column field="created_at" header="Fecha Creacion">
-                <template #body="{ data }">
-                  {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
-                </template>
-              </Column>
+              <!-- Admin Tab -->
+              <TabPanel header="Administradores">
+                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID"></Column>
+                  <Column header="Nombre">
+                    <template #body="{ data }">
+                      {{ data.last_name }} {{ data.first_name }}
+                    </template>
+                  </Column>
+                  <Column header="Email">
+                    <template #body="{ data }">
+                      <span v-if="data.user?.email">{{ data.user.email }}</span>
+                      <span v-else class="text-muted">Sin usuario</span>
+                    </template>
+                  </Column>
+                  <Column field="created_at" header="Fecha Creación">
+                    <template #body="{ data }">
+                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
+                    </template>
+                  </Column>
+                  <Column class="w-24 text-end">
+                    <template #body="{ data }">
+                      <div class="table-actions">
+                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
+                      </div>
+                    </template>
+                  </Column>
+                </DataTable>
+              </TabPanel>
 
-              <Column class="w-24 text-end">
-                <template #body="{ data }">
-                  <div class="table-actions">
-                    <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
-                    <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
-                    <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
-                  </div>
-                </template>
-              </Column>
-            </DataTable>
+              <!-- Host Tab -->
+              <TabPanel header="Hosts">
+                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID"></Column>
+                  <Column header="Nombre">
+                    <template #body="{ data }">
+                      {{ data.last_name }} {{ data.first_name }}
+                    </template>
+                  </Column>
+                  <Column header="Email">
+                    <template #body="{ data }">
+                      <span v-if="data.user?.email">{{ data.user.email }}</span>
+                      <span v-else class="text-muted">Sin usuario</span>
+                    </template>
+                  </Column>
+                  <Column field="created_at" header="Fecha Creación">
+                    <template #body="{ data }">
+                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
+                    </template>
+                  </Column>
+                  <Column class="w-24 text-end">
+                    <template #body="{ data }">
+                      <div class="table-actions">
+                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
+                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
+                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
+                      </div>
+                    </template>
+                  </Column>
+                </DataTable>
+              </TabPanel>
+            </TabView>
           </div>
         </div>
 
@@ -134,8 +268,8 @@
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog } from 'primevue';
-import { onMounted, ref } from 'vue';
+import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog, TabView, TabPanel } from 'primevue';
+import { onMounted, ref, computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import api from '../../../services/api';
@@ -149,6 +283,20 @@ const toast = useToast();
 const confirm = useConfirm();
 
 const people = ref([])
+const activeTab = ref(0)
+
+const roleMapping = [
+  'client',       // Tab 0: Clientes
+  'business_user', // Tab 1: Negocios
+  'agency_user',   // Tab 2: Agencias
+  'admin',         // Tab 3: Administradores
+  'host_user'      // Tab 4: Hosts
+]
+
+const currentRolePeople = computed(() => {
+  const selectedRole = roleMapping[activeTab.value]
+  return people.value.filter(person => person.user?.role === selectedRole)
+})
 
 const selectedPerson = ref(null);
 const visibleDetails = ref(false);
@@ -168,18 +316,9 @@ const editDetails = async (data) => {
   visibleEditDetails.value = true;
 };
 
-const getSeverity = (role) => {
-  switch (role) {
-    case 'admin':
-      return 'success';
-    case undefined:
-    case null:
-    case '':
-      return 'secondary';
-    default:
-      return 'info';
-  }
-};
+const onTabChange = (event) => {
+  activeTab.value = event.index
+}
 
 const loadTableData = async () => {
   try {

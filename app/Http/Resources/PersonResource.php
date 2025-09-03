@@ -25,7 +25,9 @@ class PersonResource extends JsonResource
             'user' => $this->user ? [
                 'id' => $this->user->id,
                 'email' => $this->user->email,
-                'role' => $this->user->role
+                'role' => $this->user->role,
+                'has_active_plan' => $this->user->has_active_plan,
+                'active_plan' => $this->user->active_plan
             ] : null,
         ];
     }

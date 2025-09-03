@@ -53,6 +53,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsTo(Person::class);
     }
 
+    public function plans()
+    {
+        return $this->hasMany(Plan::class, 'user_email', 'email');
+    }
+
+    public function activePlans()
+    {
+        return $this->plans()->where('active', true)
+            ->whereDate('starting_date', '<=', now())
+            ->whereDate('ending_date', '>=', now());
+    }
+
+    public function getHasActivePlanAttribute()
+    {
+        return $this->activePlans()->exists();
+    }
+
+    public function getActivePlanAttribute()
+    {
+        return $this->activePlans()->with('city')->first();
+    }
+
     public function hasRole(string $role): bool
     {
       return $this->role == $role;
