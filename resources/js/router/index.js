@@ -38,7 +38,7 @@ import EditProduct from '@/js/components/dashboards/business-components/EditProd
 import UserSettings from '@/js/components/views/UserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
-import PlanPurchaseSuccess from '@/js/views/PlanPurchaseSuccess.vue'
+import PlanPurchaseSuccess from '@/js/components/views/PlanPurchaseSuccess.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
