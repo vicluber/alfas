@@ -3,8 +3,7 @@ export const roles = {
   agency_user: { label: 'Agency User', value: 'agency_user' },
   business_user: { label: 'Business User', value: 'business_user' },
   host_user: { label: 'Host User', value: 'host_user' },
-  external_user: { label: 'External User', value: 'external_user' },
-  tourist: { label: 'Tourist User', value: 'tourist' },
+  client: { label: 'Client', value: 'client' },
 };
 
 export function getRoleLabel(value) {

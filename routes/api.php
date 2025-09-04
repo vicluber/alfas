@@ -11,6 +11,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\CityController;
+use App\Http\Controllers\NeighborhoodController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PurchaseController;
@@ -40,6 +41,8 @@ Route::post('/reset-password', [UserController::class, 'resetPassword']);
 Route::get('/session-check', [AuthController::class, 'checkSession']);
 Route::get('states', [StateController::class, 'index']);
 Route::get('cities', [CityController::class, 'index']);
+Route::get('neighborhoods', [NeighborhoodController::class, 'index']);
+Route::get('neighborhoods/city/{cityId}', [NeighborhoodController::class, 'getByCity']);
 
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')
@@ -55,6 +58,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
+    Route::apiResource('neighborhoods', NeighborhoodController::class);
     Route::post('/invitations', [InvitationController::class, 'send']);
 });
 
@@ -88,7 +92,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     Route::post('/plans', [PlanController::class, 'store']);
 });
 
-Route::middleware('auth:sanctum', 'verified', 'role:tourist,external_user')
+Route::middleware('auth:sanctum', 'verified', 'role:client')
     ->prefix('tourist')
     ->group(function () {
     Route::get('/products', [ProductController::class, 'productsForTourist']);

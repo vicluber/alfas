@@ -43,16 +43,6 @@
                     </router-link>
                   </div>
                 </div>
-                <div class="search-section">
-                  <h4 class="search-title">Buscar Venta</h4>
-                  <SearchBar 
-                    placeholder="Buscar venta por id o por apellido..."
-                    :optionLabel="option => `${option.invoice_id}`"
-                    :initialData="sales"
-                    :onItemSelect="onSaleSelect"
-                    class="modern-search"
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -82,16 +72,6 @@
                       />
                     </router-link>
                   </div>
-                </div>
-                <div class="search-section">
-                  <h4 class="search-title">Buscar Convenio</h4>
-                  <SearchBar 
-                    placeholder="Buscar convenio por id o por comercio..."
-                    :optionLabel="option => `${option.id} - ${option.business.name}`"
-                    :initialData="aggreements"
-                    :onItemSelect="onAgreementsSelect"
-                    class="modern-search"
-                  />
                 </div>
               </div>
             </div>
@@ -123,16 +103,6 @@
                     </router-link>
                   </div>
                 </div>
-                <div class="search-section">
-                  <h4 class="search-title">Buscar Convenio Sin Fines de Lucro</h4>
-                  <SearchBar 
-                    placeholder="Buscar convenio por id o por comercio..."
-                    :optionLabel="option => `${option.agreement_id} - ${option.business.name}`"
-                    :initialData="aggreements"
-                    :onItemSelect="onAgreementsSelect"
-                    class="modern-search"
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -145,27 +115,6 @@
 
 <script setup>
 import { Button } from 'primevue';
-import SearchBar from '../common/SearchBar.vue';
-import { useInvoiceStore } from '@/js/stores/invoice';
-import { useAgreementStore } from '@/js/stores/agreement';
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
-
-const invoiceStore = useInvoiceStore();
-const agreementStore = useAgreementStore();
-
-const sales = computed(() => invoiceStore.invoices);
-const aggreements = computed(() => agreementStore.agreements);
-
-const onSaleSelect = (e) => {
-  router.push(`/sale/details/${e.value.id}`);
-};
-
-const onAgreementsSelect = (e) => {
-  router.push(`/agreement/details/${e.value.id}`);
-};
 
 </script>
 
@@ -297,10 +246,9 @@ const onAgreementsSelect = (e) => {
 }
 
 .service-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .service-info {
@@ -321,50 +269,6 @@ const onAgreementsSelect = (e) => {
   gap: 1rem;
 }
 
-.search-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.search-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #2c3e50;
-  margin: 0;
-}
-
-
-/* Search Bar Styling */
-:deep(.modern-search) {
-  width: 100%;
-}
-
-:deep(.modern-search .p-autocomplete) {
-  width: 100%;
-}
-
-:deep(.modern-search .p-inputtext) {
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 1rem;
-  background: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-:deep(.modern-search .p-inputtext:focus) {
-  outline: none;
-  border-color: $brand-primary;
-  box-shadow: 0 0 0 3px rgba($brand-primary, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-:deep(.modern-search .p-inputtext:hover) {
-  border-color: rgba($brand-primary, 0.5);
-}
 
 /* Animations */
 @keyframes fadeInUp {

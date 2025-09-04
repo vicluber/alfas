@@ -21,7 +21,7 @@ class ExpirePlans extends Command
      *
      * @var string
      */
-    protected $description = 'Downgrades tourist users to external_user when their plans expire';
+    protected $description = 'Marks expired plans as inactive';
 
     /**
      * Execute the console command.
@@ -30,23 +30,19 @@ class ExpirePlans extends Command
     {
         $today = Carbon::today();
 
-        $touristUsers = User::where('role', 'tourist')->get();
+        $expiredPlans = Plan::where('active', true)
+            ->whereDate('ending_date', '<', $today)
+            ->get();
+        
         $updated = 0;
 
-        foreach ($touristUsers as $user) {
-            $hasValidPlan = Plan::where('user_email', $user->email)
-                ->where('active', true)
-                ->whereDate('ending_date', '>=', $today)
-                ->exists();
-
-            if (! $hasValidPlan) {
-                $user->role = 'external_user';
-                $user->save();
-                $updated++;
-            }
+        foreach ($expiredPlans as $plan) {
+            $plan->active = false;
+            $plan->save();
+            $updated++;
         }
 
-        $this->info("Updated {$updated} user roles.");
+        $this->info("Marked {$updated} plans as inactive.");
 
         return Command::SUCCESS;
     }

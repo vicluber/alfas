@@ -82,13 +82,18 @@ export async function hydrateStores() {
       roleSpecificTasks.push(
         productStore.loadProductsForBusiness(peopleStore.businessId)
       );
-    } else if (userStore.role === 'tourist') {
-      const businessStore = useBusinessStore();
-      roleSpecificTasks.push(
-        businessStore.loadBusinessesForCity()
-      );
+    } else if (userStore.role === 'client') {
+      // Client users need business data if they have an active plan
+      try {
+        const planResponse = await api.checkPlanStatus(userStore.email);
+        if (planResponse.data.is_currently_active) {
+          const businessStore = useBusinessStore();
+          roleSpecificTasks.push(businessStore.loadBusinessesForCity());
+        }
+      } catch (error) {
+        console.warn('Could not check plan status during hydration:', error);
+      }
     }
-    // external_user only needs common data
 
     // Wait for all tasks to complete
     await Promise.all([commonDataTask, ...roleSpecificTasks]);

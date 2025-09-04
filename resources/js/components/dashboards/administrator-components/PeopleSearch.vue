@@ -12,7 +12,7 @@ import api from '@/js/services/api';
 import SearchBar from '@/js/components/common/SearchBar.vue';
 
 const { people } = defineProps({
-  people: { type: [Object, null], required: true }
+  people: { type: Array, required: true }
 });
 
 const emit = defineEmits(['select']);

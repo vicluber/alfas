@@ -93,9 +93,8 @@ const formatDate = (dateString) => {
 }
 
 const viewPlanStatus = () => {
-  // Try to determine the appropriate settings route based on available data
-  // For now, default to external user settings since plan purchases are mainly for external users
-  router.push('/external/user-settings')
+  // All users now use client dashboard
+  router.push('/client/user-settings')
 }
 
 const contactSupport = () => {

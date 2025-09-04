@@ -27,7 +27,7 @@ class UpdateUserRequest extends FormRequest
             'username' => 'sometimes|nullable|string|unique:users,username|max:50',
             'email' => 'required|email|unique:users,email|max:255',
             'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols()],
-            'role' => 'required|in:admin,tourist,agency_user,host_user,business_user',
+            'role' => 'required|in:admin,agency_user,host_user,business_user,client',
             'is_new' => 'sometimes|boolean',
         ];
     }

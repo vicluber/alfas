@@ -56,6 +56,81 @@
                 </div>
               </div>
             </div>
+
+            <!-- People Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-users"></i>
+                  <h3>Gestión de Personas</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra todas las personas registradas en el sistema. Visualiza, edita y gestiona perfiles de usuarios.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/people-table" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Personas" 
+                        @click="navigate" 
+                        icon="pi pi-users"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Business Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-building"></i>
+                  <h3>Gestión de Negocios</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra todos los negocios registrados en el sistema. Visualiza, edita y gestiona información comercial.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/business-table" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Negocios" 
+                        @click="navigate" 
+                        icon="pi pi-building"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agency Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-briefcase"></i>
+                  <h3>Gestión de Agencias</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra todas las agencias registradas en el sistema. Visualiza, edita y gestiona datos corporativos.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/agency-table" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Agencias" 
+                        @click="navigate" 
+                        icon="pi pi-briefcase"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -97,5 +172,12 @@ const onInviteBusiness = async (values) => {
 
 .form-actions {
   margin-top: 2rem;
+}
+
+.card-description {
+  color: #495057;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
 }
 </style>

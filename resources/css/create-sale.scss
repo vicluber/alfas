@@ -1,0 +1,18 @@
+// =============================================================================
+// CREATE SALE SPECIFIC STYLES
+// =============================================================================
+
+// Form card spacing within BaseForm
+.dashboard-body form .modern-card {
+  margin-bottom: 2rem;
+}
+
+// Remove margin from the last card to avoid extra space before form-actions
+.dashboard-body form .modern-card:last-of-type {
+  margin-bottom: 0;
+}
+
+// Ensure form-actions has proper top spacing
+.dashboard-body form .form-actions {
+  margin-top: 2rem;
+}

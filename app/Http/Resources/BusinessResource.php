@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\FileResource;
 use App\Http\Resources\CityResource;
 use App\Http\Resources\StateResource;
+use App\Http\Resources\PersonResource;
 
 class BusinessResource extends JsonResource
 {
@@ -21,7 +22,10 @@ class BusinessResource extends JsonResource
             'state' => new StateResource($this->whenLoaded('state')),
             'tax_number' => $this->tax_number,
             'products' => ProductResource::collection($this->products),
-            'logo' => new FileResource($this->whenLoaded('logo'))
+            'logo' => new FileResource($this->whenLoaded('logo')),
+            'people' => PersonResource::collection($this->whenLoaded('people')),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

@@ -1,4 +1,6 @@
 export { default as AddressField } from './AddressField.vue';
+export { default as AgencyNameField } from './AgencyNameField.vue';
+export { default as BusinessNameField } from './BusinessNameField.vue';
 export { default as CitiesSelect } from './CitiesSelect.vue';
 export { default as DateField } from './DateField.vue'
 export { default as DateRangeField } from './DateRangeField.vue';

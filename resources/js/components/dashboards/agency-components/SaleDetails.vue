@@ -1,94 +1,138 @@
 <template>
-  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="sale">
-    <div class="row my-3">
-      <h5 class="col-12">Datos de la venta</h5>
-    </div>
+  <div class="dashboard-container bg-pattern-2">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-file-edit"></i>
+          </div>
+          <h1 class="dashboard-title">Detalles de Venta</h1>
+          <p class="dashboard-subtitle">Revisa y gestiona los detalles de la venta seleccionada</p>
+        </div>
+      </div>
 
-    <div class="row">
-      <NumberField
-        name="id"
-        label="ID"
-        :initialValue="sale?.id"
-        className="col-12 mb-3"
-        :disabled="true"
-      />
-    </div>
+      <!-- Loading State -->
+      <div class="dashboard-body" v-if="isLoading">
+        <div class="modern-card">
+          <div class="modern-card-body" style="text-align: center; padding: 3rem;">
+            <i class="pi pi-spinner pi-spin" style="font-size: 2rem; color: #3291a1;"></i>
+            <p style="margin-top: 1rem; color: #6c757d;">Cargando detalles de la venta...</p>
+          </div>
+        </div>
+      </div>
 
-    <DateRangeField
-      :initialStartDate="sale?.startDate"
-      :initialFinishDate="sale?.finishDate"
-    />
+      <!-- Main Content -->
+      <div class="dashboard-body" v-else-if="sale">
+        <BaseForm @submit="onFormSubmit" :initialValues="sale">
 
-    <div class="row">
-      <InvoiceNumberField
-        name="invoiceNumber"
-        label="Número de Factura"
-        :initialValue="sale?.invoiceNumber"
-        className="col-12 mb-3"
-        :disabled="true"
-      />
-    </div>
+          <!-- Sale Information Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-info-circle"></i>
+              <h3>Datos de la Venta</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="form-row">
+                <NumberField
+                  name="id"
+                  label="ID"
+                  :initialValue="sale?.id"
+                  className="form-field-full"
+                  :disabled="true"
+                />
+                <InvoiceNumberField
+                  name="invoiceNumber"
+                  label="Número de Factura"
+                  :initialValue="sale?.invoiceNumber"
+                  className="form-field-full"
+                  :disabled="true"
+                />
+              </div>
+              <div class="form-row">
+                <TextField
+                  name="destination"
+                  label="Destino"
+                  :initialValue="sale?.destination"
+                  :disabled="true"
+                  className="form-field-full"
+                />
+                <PriceField
+                  className="form-field-full"
+                  :initialValue="Number(sale?.price)"
+                  :disabled="true"
+                />
+              </div>
+              <DateRangeField
+                :initialStartDate="sale?.startDate"
+                :initialFinishDate="sale?.finishDate"
+                :disabled="true"
+              />
+            </div>
+          </div>
 
-    <div class="row">
-      <TextField
-        name="destination"
-        label="Destino"
-        :initialValue="sale?.destination"
-        :disabled="true"
-        class="w-100"
-      />
-    </div>
+          <!-- Contact Information Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-user"></i>
+              <h3>Datos de Contacto</h3>
+            </div>
+            <div class="modern-card-body">
+              <EmailField
+                :initialValue="sale?.email"
+                className="form-field-full"
+                :disabled="true"
+              />
+            </div>
+          </div>
 
-    <div class="row">
-      <PriceField
-        class="w-100"
-        :initialValue="Number(sale?.price)"
-        :disabled="true"
-      />
-    </div>
+          <!-- File Download Section -->
+          <div class="modern-card" v-if="sale?.fileUrl">
+            <div class="modern-card-header">
+              <i class="pi pi-download"></i>
+              <h3>Archivo de Factura</h3>
+            </div>
+            <div class="modern-card-body">
+              <a :href="sale.fileUrl" class="create-action-btn" target="_blank" rel="noopener" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <i class="pi pi-file-pdf"></i>
+                Descargar Factura
+              </a>
+            </div>
+          </div>
 
-    <!-- Archivo de factura -->
-    <div class="row" v-if="sale?.fileUrl">
-      <div class="col-12 mb-3">
-        <a :href="sale.fileUrl" class="btn btn-primary" target="_blank" rel="noopener">
-          Descargar Factura
-        </a>
+          <!-- Actions Section -->
+          <div class="form-actions">
+            <Button
+              type="submit"
+              severity="success"
+              label="Actualizar"
+              class="create-action-btn"
+              icon="pi pi-check"
+            />
+            <Button
+              type="submit"
+              severity="danger"
+              label="Anular"
+              class="create-action-btn"
+              icon="pi pi-times"
+            />
+          </div>
+
+        </BaseForm>
+      </div>
+
+      <!-- Error State -->
+      <div class="dashboard-body" v-else>
+        <div class="modern-card">
+          <div class="modern-card-body" style="text-align: center; padding: 3rem;">
+            <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #ef4444;"></i>
+            <p style="margin-top: 1rem; color: #6c757d;">No se pudo cargar la venta solicitada.</p>
+          </div>
+        </div>
       </div>
     </div>
-    
-    <hr>
-    <div class="row my-3">
-      <h5 class="col-12">Datos de Contacto</h5>
-    </div>
-
-    <div class="row">
-      <EmailField
-        :initialValue="sale?.email"
-        className="col-12"
-        :disabled="true"
-      />
-    </div>
-
-    <div class="row">
-      <div class="col-6">
-        <Button
-          type="submit"
-          severity="success"
-          label="Actualizar"
-          class="mt-4 col-12"
-        />
-      </div>
-      <div class="col-6">
-        <Button
-          type="submit"
-          severity="danger"
-          label="Anular"
-          class="mt-4 col-12"
-        />
-      </div>
-    </div>
-  </BaseForm>
-
+  </div>
 </template>
 
 <script setup>
@@ -130,17 +174,18 @@ const fetchInvoice = async () => {
     isLoading.value = false;
     return;
   }
-  // Map the nested structure into flat sale fields
+  // Map the invoice structure into flat sale fields
   sale.value = {
     id: invoice.id,
     invoiceNumber: invoice.invoice_id,
-    email: invoice.plan.user_email ?? '',
-    destination: invoice.plan.city?.name || 'N/A', // fallback if not present
+    email: invoice.user_email || 'No disponible',
+    destination: invoice.city_name || 'No disponible',
     price: Number(invoice.total_price),
-    startDate: new Date(invoice.plan.starting_date),
-    finishDate: new Date(invoice.plan.ending_date),
-    fileUrl: invoice.plan?.file ? `/storage/${invoice.plan.file.file_path}` : null,
+    startDate: invoice.starting_date ? new Date(invoice.starting_date) : null,
+    finishDate: invoice.ending_date ? new Date(invoice.ending_date) : null,
+    fileUrl: invoice.file_path ? `/storage/${invoice.file_path}` : null,
   };
+  
   isLoading.value = false;
 };
 

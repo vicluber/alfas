@@ -19,7 +19,7 @@ class BusinessController extends Controller
     }
     public function index()
     {
-        return BusinessResource::collection(Business::with('logo')->get());
+        return BusinessResource::collection(Business::with(['logo', 'city', 'state', 'people'])->get());
     }
 
     public function store(StoreBusinessRequest $request)
@@ -30,7 +30,7 @@ class BusinessController extends Controller
 
     public function show($id)
     {
-        return new BusinessResource(Business::with('logo')->findOrFail($id));
+        return new BusinessResource(Business::with(['logo', 'city', 'state', 'people'])->findOrFail($id));
     }
 
     public function update(UpdateBusinessRequest $request, $id)
@@ -51,7 +51,7 @@ class BusinessController extends Controller
     {
         $user = auth()->user();
 
-        if (! $user->hasRole('tourist')) {
+        if (! $user->hasRole('client')) {
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
         }
 

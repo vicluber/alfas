@@ -15,6 +15,8 @@ import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import TouristDashboard from '@/js/components/dashboards/Tourist.vue'
 import ExternalDashboard from '@/js/components/dashboards/External.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
+import BusinessTable from '@/js/components/dashboards/administrator-components/BusinessTable.vue'
+import AgencyTable from '@/js/components/dashboards/administrator-components/AgencyTable.vue'
 import AgenciesTable from '@/js/components/dashboards/administrator-components/AgenciesTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
@@ -36,7 +38,7 @@ import EditProduct from '@/js/components/dashboards/business-components/EditProd
 import UserSettings from '@/js/components/views/UserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
-import PlanPurchaseSuccess from '@/js/views/PlanPurchaseSuccess.vue'
+import PlanPurchaseSuccess from '@/js/components/views/PlanPurchaseSuccess.vue'
 import { useUserStore } from '@/js/stores/user'
 
 const routes = [
@@ -71,6 +73,16 @@ const routes = [
   {
     path: '/admin/people-table',
     component: PeopleTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/business-table',
+    component: BusinessTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/agency-table',
+    component: AgencyTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {
@@ -146,20 +158,15 @@ const routes = [
     component: EditProduct
   },
   {
-    path: '/tourist',
-    component: TouristDashboard,
-    meta: { requiresAuth: true, roles: ['tourist'] },
-  },
-  {
-    path: '/external',
+    path: '/client',
     component: ExternalDashboard,
-    meta: { requiresAuth: true, roles: ['external_user'] },
+    meta: { requiresAuth: true, roles: ['client'] },
   },
   {
-    path: '/tourist/business/:id/products',
-    name: 'tourist-business-products',
+    path: '/client/business/:id/products',
+    name: 'client-business-products',
     component: ProductsList,
-    meta: { requiresAuth: true, roles: ['tourist'] },
+    meta: { requiresAuth: true, roles: ['client'] },
   },
   {
     path: '/market',
@@ -189,14 +196,9 @@ const routes = [
     meta: { requiresAuth: true, roles: ['business_user'] }
   },
   {
-    path: '/tourist/user-settings',
+    path: '/client/user-settings',
     component: UserSettings,
-    meta: { requiresAuth: true, roles: ['tourist'] }
-  },
-  {
-    path: '/external/user-settings',
-    component: UserSettings,
-    meta: { requiresAuth: true, roles: ['external_user'] }
+    meta: { requiresAuth: true, roles: ['client'] }
   },
   
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },

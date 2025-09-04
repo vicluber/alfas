@@ -1,28 +1,26 @@
 <template>
-  <FormInputField
-    :name="name"
-    :label="label"
-    :className="className"
-  >
-    <template #input="{ field }">
+  <FormField v-slot="dateField" :name="name" :class="`${className} mb-3`">
+    <FloatLabel variant="in">
       <DatePicker
-        v-bind="field"
+        v-bind="dateField"
         :showIcon="true"
         :minDate="minDate"
         :dateFormat="dateFormat"
         :iconDisplay="iconDisplay"
-        :inputId="name"
+        :inputId="name + '_in_label'"
         :disabled="disabled"
         class="w-100"
       />
-    </template>
-  </FormInputField>
+      <label :for="name + '_in_label'">{{ label }}</label>
+    </FloatLabel>
+    <Message v-if="dateField.errorMessage" severity="error">{{ dateField.errorMessage }}</Message>
+  </FormField>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { DatePicker } from 'primevue';
-import FormInputField from './FormInputField.vue';
+import { DatePicker, FloatLabel, Message } from 'primevue';
+import { FormField } from '@primevue/forms';
 
 const props = defineProps({
   name: { type: String, required: true },

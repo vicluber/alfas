@@ -15,6 +15,7 @@ class UpdateBusinessRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|string|max:255',
+            'tax_number' => 'sometimes|nullable|string|max:50',
             'address' => 'sometimes|string|max:255',
             'postal_code' => 'sometimes|string|max:20',
             'city_id' => 'sometimes|exists:cities,id',
