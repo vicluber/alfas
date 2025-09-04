@@ -325,7 +325,7 @@ export const useCityStore = defineStore('city', () => {
 ```
 Users (authentication) -> Persons (profile data) -> Business/Agency (role data)
                                                  -> Agreements -> Plans -> Invoices
-Cities <- States (geographic hierarchy)
+States -> Cities -> Neighborhoods (geographic hierarchy)
 Products -> Businesses (discount offerings)
 ```
 
