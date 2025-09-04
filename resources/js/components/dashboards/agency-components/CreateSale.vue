@@ -1,88 +1,80 @@
 <template>
-  <div class="create-sale-container">
-    <div class="sale-background">
-      <div class="sale-content">
-        
-        <!-- Header Section -->
-        <div class="sale-header">
-          <div class="header-content">
-
-            <h1 class="sale-title">Crear Nueva Venta</h1>
-            <p class="sale-subtitle">Registra una nueva venta de paquete de viaje completando los datos del cliente y del paquete</p>
+  <div class="dashboard-container bg-pattern-1">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-shopping-cart"></i>
           </div>
+          <h1 class="dashboard-title">Crear Nueva Venta</h1>
+          <p class="dashboard-subtitle">Registra una nueva venta de paquete de viaje completando los datos del cliente y del paquete</p>
         </div>
+      </div>
 
-        <!-- Form Content -->
-        <div class="form-container">
-          <BaseForm @submit="onFormSubmit" autocomplete="off" class="sale-form">
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        <BaseForm @submit="onFormSubmit" autocomplete="off">
 
-            <!-- Contact Information Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <div class="section-header-content">
-                  <i class="pi pi-user section-icon"></i>
-                  <h3 class="section-title">Datos de Contacto</h3>
-                </div>
-              </div>
-              <div class="section-body">
-                <div class="form-grid">
-                  <EmailField className="form-field-full full-width"/>
-                  <div class="field-wrapper full-width">
-                    <DestinationSelect />
-                  </div>
+          <!-- Contact Information Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-user"></i>
+              <h3>Datos de Contacto</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="form-row">
+                <EmailField className="form-field-full"/>
+                <div class="field-wrapper">
+                  <DestinationSelect />
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Package Information Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <div class="section-header-content">
-                  <i class="pi pi-briefcase section-icon"></i>
-                  <h3 class="section-title">Datos del Paquete</h3>
+          <!-- Package Information Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-briefcase"></i>
+              <h3>Datos del Paquete</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="form-row">
+                <div class="field-wrapper">
+                  <DateRangeField />
                 </div>
               </div>
-              <div class="section-body">
-                <div class="form-grid">
-                  <div class="field-wrapper full-width">
-                    <DateRangeField />
-                  </div>
-                  <InvoiceNumberField className="form-field-full"/>
-                  <PriceField className="form-field-full"/>
-                </div>
+              <div class="form-row">
+                <InvoiceNumberField className="form-field-full"/>
+                <PriceField className="form-field-full"/>
               </div>
             </div>
+          </div>
 
-            <!-- File Upload Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <div class="section-header-content">
-                  <i class="pi pi-file section-icon"></i>
-                  <h3 class="section-title">Adjuntar Factura</h3>
-                </div>
-              </div>
-              <div class="section-body">
-                <div class="form-grid">
-                  <div class="field-wrapper full-width">
-                    <FileUploadField name="file" @upload-success="onFileUpload"/>
-                  </div>
-                </div>
-              </div>
+          <!-- File Upload Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-file"></i>
+              <h3>Adjuntar Factura</h3>
             </div>
-
-            <!-- Submit Section -->
-            <div class="submit-section">
-              <Button
-                type="submit"
-                label="Crear Venta"
-                :disabled="!fileUploadedSuccessfully"
-                class="btn-primary submit-btn"
-                icon="pi pi-check"
-              />
+            <div class="modern-card-body">
+              <FileUploadField name="file" @upload-success="onFileUpload"/>
             </div>
+          </div>
 
-          </BaseForm>
-        </div>
+          <!-- Submit Section -->
+          <div class="form-actions">
+            <Button
+              type="submit"
+              label="Crear Venta"
+              :disabled="!fileUploadedSuccessfully"
+              class="create-action-btn"
+              icon="pi pi-check"
+            />
+          </div>
+
+        </BaseForm>
       </div>
     </div>
   </div>

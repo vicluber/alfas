@@ -1,14 +1,9 @@
 <template>
-  <FormInputField
-    :name="name"
-    :label="label"
-    :className="className"
-    :disabled="disabled"
-  >
-    <template #input="{ field, form }">
+  <FormField v-slot="numberField" :name="name" :class="`${className} mb-3`">
+    <FloatLabel variant="in">
       <InputNumber
-        v-bind="field"
-        :inputId="name"
+        v-bind="numberField"
+        :inputId="name + '_in_label'"
         class="w-100"
         :disabled="disabled"
         :placeholder="placeholder"
@@ -23,13 +18,15 @@
         :maxFractionDigits="maxFractionDigits"
         :autocomplete="autocomplete"
       />
-    </template>
-  </FormInputField>
+      <label :for="name + '_in_label'">{{ label }}</label>
+    </FloatLabel>
+    <Message v-if="numberField.errorMessage" severity="error">{{ numberField.errorMessage }}</Message>
+  </FormField>
 </template>
 
 <script setup>
-import FormInputField from './FormInputField.vue';
-import InputNumber from 'primevue/inputnumber';
+import { InputNumber, FloatLabel, Message } from 'primevue';
+import { FormField } from '@primevue/forms';
 
 const props = defineProps({
   name: { type: String, required: true },
