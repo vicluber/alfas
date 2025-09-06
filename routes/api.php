@@ -17,6 +17,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MarketProductController;
+use App\Http\Controllers\AlfaModuleController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -59,6 +60,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
     Route::apiResource('neighborhoods', NeighborhoodController::class);
+    Route::apiResource('alfa-modules', AlfaModuleController::class);
     Route::post('/invitations', [InvitationController::class, 'send']);
 });
 
