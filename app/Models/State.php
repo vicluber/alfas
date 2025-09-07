@@ -15,4 +15,9 @@ class State extends Model
     {
         return $this->hasMany(City::class);
     }
+
+    public function alfaModules()
+    {
+        return $this->morphToMany(AlfaModule::class, 'assignable', 'alfa_zone_assignments');
+    }
 }

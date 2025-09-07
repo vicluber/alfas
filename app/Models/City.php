@@ -37,4 +37,9 @@ class City extends Model
     {
         return $this->hasMany(Neighborhood::class);
     }
+
+    public function alfaModules()
+    {
+        return $this->morphToMany(AlfaModule::class, 'assignable', 'alfa_zone_assignments');
+    }
 }

@@ -23,4 +23,9 @@ class Neighborhood extends Model
     {
         return $this->belongsTo(City::class);
     }
+
+    public function alfaModules()
+    {
+        return $this->morphToMany(AlfaModule::class, 'assignable', 'alfa_zone_assignments');
+    }
 }
