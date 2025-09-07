@@ -9,7 +9,6 @@
           optionValue="id"
           class="w-100"
           inputId="alfa_module_in_label"
-          placeholder="Selecciona un módulo"
           :loading="isLoading"
         />
         <label for="alfa_module_in_label">Módulo Alfa</label>

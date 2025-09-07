@@ -2,15 +2,12 @@
   <div class="row">
     <FormField v-slot="$field" name="state" class="col-12 mb-3">
       <FloatLabel variant="in">
-        <AutoComplete
+        <Select
           v-bind="$field"
-          :suggestions="filteredStates"
-          @complete="search"
+          :options="states"
           optionLabel="name"
           class="w-100"
           inputId="state_in_label"
-          :forceSelection="true"
-          dropdown
         />
         <label for="state_in_label">Provincia</label>
       </FloatLabel>
@@ -23,20 +20,12 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { AutoComplete, FloatLabel, Message } from 'primevue'
+import { Select, FloatLabel, Message } from 'primevue'
 import { FormField } from '@primevue/forms'
 import { useStateStore } from '@/js/stores/state'
 
 const stateStore = useStateStore()
 const states = computed(() => stateStore.states)
-const filteredStates = ref([])
-
-const search = (event) => {
-  const query = event.query.toLowerCase()
-  filteredStates.value = states.value.filter(state =>
-    state.name.toLowerCase().includes(query)
-  )
-}
 
 onMounted(async () => {
   if (!states.value.length) {

@@ -40,6 +40,6 @@ class City extends Model
 
     public function alfaModules()
     {
-        return $this->morphToMany(AlfaModule::class, 'modulable', 'modulables');
+        return $this->morphToMany(AlfaModule::class, 'modulable', 'modulables', 'modulable_id', 'alfa_module_id');
     }
 }

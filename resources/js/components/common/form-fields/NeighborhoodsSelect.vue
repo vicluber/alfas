@@ -11,7 +11,6 @@
           inputId="neighborhood_in_label"
           :forceSelection="true"
           dropdown
-          placeholder="Selecciona un barrio"
         />
         <label for="neighborhood_in_label">Barrio</label>
       </FloatLabel>

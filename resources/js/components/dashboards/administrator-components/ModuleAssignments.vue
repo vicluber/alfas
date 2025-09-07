@@ -40,7 +40,6 @@
                           :options="placeTypes"
                           optionLabel="label"
                           optionValue="value"
-                          placeholder="Selecciona el tipo de lugar"
                           class="w-100"
                           inputId="place_type_in_label"
                         />
@@ -144,10 +143,8 @@ const assignmentSchema = yup.object({
 const loadAssignments = async () => {
   isLoading.value = true
   try {
-    // This endpoint would need to be implemented
-    // const response = await api.getModuleAssignments()
-    // assignments.value = response.data
-    assignments.value = [] // Placeholder until API is implemented
+    const response = await api.getModuleAssignments()
+    assignments.value = response.data
   } catch (error) {
     console.error('Error loading assignments:', error)
     toast.add({
@@ -162,10 +159,45 @@ const loadAssignments = async () => {
 }
 
 const onCreateAssignment = async (values) => {
+  if (!selectedPlaceType.value) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Advertencia',
+      detail: 'Debes seleccionar un tipo de lugar',
+      life: 3000
+    })
+    return
+  }
+
+  // Get the place ID based on the selected place type
+  let placeId = null
+  if (selectedPlaceType.value === 'state' && values.state) {
+    placeId = values.state.id
+  } else if (selectedPlaceType.value === 'city' && values.city) {
+    placeId = values.city.id
+  } else if (selectedPlaceType.value === 'neighborhood' && values.neighborhood) {
+    placeId = values.neighborhood.id
+  }
+
+  if (!placeId) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Advertencia', 
+      detail: 'Debes seleccionar un lugar válido',
+      life: 3000
+    })
+    return
+  }
+
+  const assignmentData = {
+    alfa_module_id: values.alfa_module,
+    place_type: selectedPlaceType.value,
+    place_id: placeId
+  }
+
   isCreating.value = true
   try {
-    // This endpoint would need to be implemented
-    // await api.createModuleAssignment(assignmentData)
+    await api.createModuleAssignment(assignmentData)
     
     toast.add({
       severity: 'success',
@@ -179,10 +211,11 @@ const onCreateAssignment = async (values) => {
     await loadAssignments()
   } catch (error) {
     console.error('Error creating assignment:', error)
+    const errorMessage = error.response?.data?.error || 'No se pudo crear la asignación'
     toast.add({
       severity: 'error',
       summary: 'Error', 
-      detail: 'No se pudo crear la asignación',
+      detail: errorMessage,
       life: 3000
     })
   } finally {
@@ -200,8 +233,7 @@ const deleteAssignment = async (assignment) => {
   isDeleting.value = true
   deletingId.value = assignment.id
   try {
-    // This endpoint would need to be implemented
-    // await api.deleteModuleAssignment(assignment.id)
+    await api.deleteModuleAssignment(assignment.id)
     
     toast.add({
       severity: 'success',

@@ -15,17 +15,17 @@ class AlfaModule extends Model
 
     public function states()
     {
-        return $this->morphedByMany(State::class, 'modulable', 'modulables');
+        return $this->morphedByMany(State::class, 'modulable', 'modulables', 'alfa_module_id', 'modulable_id');
     }
 
     public function cities()
     {
-        return $this->morphedByMany(City::class, 'modulable', 'modulables');
+        return $this->morphedByMany(City::class, 'modulable', 'modulables', 'alfa_module_id', 'modulable_id');
     }
 
     public function neighborhoods()
     {
-        return $this->morphedByMany(Neighborhood::class, 'modulable', 'modulables');
+        return $this->morphedByMany(Neighborhood::class, 'modulable', 'modulables', 'alfa_module_id', 'modulable_id');
     }
 
     public function allPlaces()
