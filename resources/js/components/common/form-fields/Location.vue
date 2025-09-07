@@ -48,6 +48,29 @@
     </transition>
 
     <transition name="slide-down">
+      <FormField v-if="showNeighborhood" v-slot="neighborhoodField" name="neighborhood" :class="`${neighborhoodClassName} mb-3`">
+        <FloatLabel variant="in">
+          <AutoComplete
+            v-bind="neighborhoodField"
+            :suggestions="filteredNeighborhoods"
+            @complete="searchNeighborhood"
+            optionLabel="name"
+            class="w-100"
+            inputId="neighborhood_in_label"
+            :forceSelection="true"
+            dropdown
+            :disabled="!selectedCity"
+            @item-select="onNeighborhoodSelect"
+          />
+          <label for="neighborhood_in_label">Barrio</label>
+        </FloatLabel>
+        <Message v-if="neighborhoodField?.invalid" class="mt-3" severity="error" size="small" variant="simple">
+          {{ neighborhoodField?.error?.message }}
+        </Message>
+      </FormField>
+    </transition>
+
+    <transition name="slide-down">
       <div v-if="showAddress" class="row">
         <AddressField :className="addressClassName" />
         <PostalCodeField :className="postalCodeClassName" />
@@ -62,6 +85,7 @@ import { AutoComplete, FloatLabel, Message } from 'primevue'
 import { FormField } from '@primevue/forms'
 import { useStateStore } from '@/js/stores/state'
 import { useCityStore } from '@/js/stores/city'
+import { useNeighborhoodStore } from '@/js/stores/neighborhood'
 import CountrySelect from './CountrySelect.vue'
 import AddressField from './AddressField.vue'
 import PostalCodeField from './PostalCodeField.vue'
@@ -69,32 +93,40 @@ import PostalCodeField from './PostalCodeField.vue'
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
   cityClassName: { type: String, default: 'col-12' },
+  neighborhoodClassName: { type: String, default: 'col-12' },
   addressClassName: { type: String, default: 'col-6' },
   postalCodeClassName: { type: String, default: 'col-6' },
 })
 
-const emit = defineEmits(['country-selected', 'state-selected', 'city-selected'])
+const emit = defineEmits(['country-selected', 'state-selected', 'city-selected', 'neighborhood-selected'])
 
 const stateStore = useStateStore()
 const cityStore = useCityStore()
+const neighborhoodStore = useNeighborhoodStore()
 
 const states = computed(() => stateStore.states)
 const cities = computed(() => cityStore.cities)
+const neighborhoods = computed(() => neighborhoodStore.neighborhoods)
 
 const filteredStates = ref([])
 const filteredCities = ref([])
+const filteredNeighborhoods = ref([])
 const selectedState = ref(null)
+const selectedCity = ref(null)
 
 const showState = ref(false)
 const showCity = ref(false)
+const showNeighborhood = ref(false)
 const showAddress = ref(false)
 
 const onCountrySelect = (country) => {
   const isArgentina = country && (country.id === 7 || country.country_name === 'Argentina')
   showState.value = isArgentina
   showCity.value = false
+  showNeighborhood.value = false
   showAddress.value = false
   selectedState.value = null
+  selectedCity.value = null
   emit('country-selected', country)
 }
 
@@ -124,17 +156,61 @@ const searchCity = (event) => {
   )
 }
 
+const searchNeighborhood = (event) => {
+  const query = normalizeText(event.query)
+  let result = neighborhoods.value
+  if (selectedCity.value) {
+    result = result.filter(neighborhood => neighborhood.city_id === selectedCity.value.id)
+  }
+  filteredNeighborhoods.value = result.filter(neighborhood =>
+    normalizeText(neighborhood.name).includes(query)
+  )
+}
+
 const onStateSelect = (event) => {
   selectedState.value = event.value
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
   showCity.value = true
+  showNeighborhood.value = false
+  showAddress.value = false
+  selectedCity.value = null
   emit('state-selected', event.value)
 }
 
-const onCitySelect = () => {
-  showAddress.value = true
-  emit('city-selected')
+const onCitySelect = (event) => {
+  selectedCity.value = event.value
+  // Only show neighborhoods for C.A.B.A (city id 2755)
+  if (event.value.id === 2755) {
+    filteredNeighborhoods.value = neighborhoods.value.filter(neighborhood => neighborhood.city_id === event.value.id)
+    showNeighborhood.value = true
+    showAddress.value = false
+  } else {
+    showNeighborhood.value = false
+    showAddress.value = true
+  }
+  emit('city-selected', event.value)
 }
+
+const onNeighborhoodSelect = (event) => {
+  showAddress.value = true
+  emit('neighborhood-selected', event.value)
+}
+
+const resetForm = () => {
+  selectedState.value = null
+  selectedCity.value = null
+  filteredStates.value = []
+  filteredCities.value = []
+  filteredNeighborhoods.value = []
+  showState.value = false
+  showCity.value = false
+  showNeighborhood.value = false
+  showAddress.value = false
+}
+
+defineExpose({
+  resetForm
+})
 
 onMounted(async () => {
   if (!states.value.length) {
@@ -142,6 +218,9 @@ onMounted(async () => {
   }
   if (!cities.value.length) {
     await cityStore.loadCities()
+  }
+  if (!neighborhoods.value.length) {
+    await neighborhoodStore.loadNeighborhoods()
   }
 })
 </script>

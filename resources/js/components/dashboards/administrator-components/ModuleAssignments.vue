@@ -33,27 +33,12 @@
                 
                 <div class="form-row">
                   <div class="form-group">
-                    <div class="col-12 mb-3">
-                      <FloatLabel variant="in">
-                        <Select
-                          v-model="selectedPlaceType"
-                          :options="placeTypes"
-                          optionLabel="label"
-                          optionValue="value"
-                          class="w-100"
-                          inputId="place_type_in_label"
-                        />
-                        <label for="place_type_in_label">Tipo de Lugar</label>
-                      </FloatLabel>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-row" v-if="selectedPlaceType">
-                  <div class="form-group">
-                    <StatesSelect v-if="selectedPlaceType === 'state'" />
-                    <CitiesSelect v-else-if="selectedPlaceType === 'city'" />
-                    <NeighborhoodsSelect v-else-if="selectedPlaceType === 'neighborhood'" />
+                    <AlfaZoneField 
+                      ref="alfaZoneField"
+                      @state-selected="onLocationSelected"
+                      @city-selected="onLocationSelected" 
+                      @neighborhood-selected="onLocationSelected"
+                    />
                   </div>
                 </div>
                 
@@ -110,12 +95,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { Select, DataTable, Column, Button, FloatLabel } from 'primevue'
+import { DataTable, Column, Button } from 'primevue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import AlfaModuleField from '@/js/components/common/form-fields/AlfaModuleField.vue'
-import StatesSelect from '@/js/components/common/form-fields/StatesSelect.vue'
-import CitiesSelect from '@/js/components/common/form-fields/CitiesSelect.vue'
-import NeighborhoodsSelect from '@/js/components/common/form-fields/NeighborhoodsSelect.vue'
+import AlfaZoneField from '@/js/components/common/form-fields/AlfaZoneField.vue'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
 import * as yup from 'yup'
@@ -123,22 +106,21 @@ import * as yup from 'yup'
 const toast = useToast()
 
 // Form data
-const selectedPlaceType = ref('')
+const selectedLocation = ref(null)
 const assignments = ref([])
 const isLoading = ref(false)
 const isCreating = ref(false)
 const isDeleting = ref(false)
 const deletingId = ref(null)
-
-const placeTypes = [
-  { label: 'Estado/Provincia', value: 'state' },
-  { label: 'Ciudad', value: 'city' },
-  { label: 'Barrio', value: 'neighborhood' }
-]
+const alfaZoneField = ref(null)
 
 const assignmentSchema = yup.object({
   alfa_module: yup.number().required('El módulo es requerido')
 })
+
+const onLocationSelected = (location) => {
+  selectedLocation.value = location
+}
 
 const loadAssignments = async () => {
   isLoading.value = true
@@ -159,31 +141,26 @@ const loadAssignments = async () => {
 }
 
 const onCreateAssignment = async (values) => {
-  if (!selectedPlaceType.value) {
-    toast.add({
-      severity: 'warn',
-      summary: 'Advertencia',
-      detail: 'Debes seleccionar un tipo de lugar',
-      life: 3000
-    })
-    return
-  }
-
-  // Get the place ID based on the selected place type
+  // Determine which place was selected (the "furthest" or most specific)
+  let placeType = null
   let placeId = null
-  if (selectedPlaceType.value === 'state' && values.state) {
-    placeId = values.state.id
-  } else if (selectedPlaceType.value === 'city' && values.city) {
-    placeId = values.city.id
-  } else if (selectedPlaceType.value === 'neighborhood' && values.neighborhood) {
+  
+  if (values.neighborhood) {
+    placeType = 'neighborhood'
     placeId = values.neighborhood.id
+  } else if (values.city) {
+    placeType = 'city'
+    placeId = values.city.id
+  } else if (values.state) {
+    placeType = 'state'
+    placeId = values.state.id
   }
 
-  if (!placeId) {
+  if (!placeId || !placeType) {
     toast.add({
       severity: 'warn',
       summary: 'Advertencia', 
-      detail: 'Debes seleccionar un lugar válido',
+      detail: 'Debes seleccionar al menos un lugar (estado, ciudad o barrio)',
       life: 3000
     })
     return
@@ -191,7 +168,7 @@ const onCreateAssignment = async (values) => {
 
   const assignmentData = {
     alfa_module_id: values.alfa_module,
-    place_type: selectedPlaceType.value,
+    place_type: placeType,
     place_id: placeId
   }
 
@@ -207,7 +184,10 @@ const onCreateAssignment = async (values) => {
     })
     
     // Reset form and reload data
-    selectedPlaceType.value = ''
+    selectedLocation.value = null
+    if (alfaZoneField.value) {
+      alfaZoneField.value.resetForm()
+    }
     await loadAssignments()
   } catch (error) {
     console.error('Error creating assignment:', error)

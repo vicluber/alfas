@@ -1,5 +1,5 @@
 <template>
-  <BaseForm @submit="onSubmit" :initialValues="initialValues" autocomplete="off">
+  <BaseForm @submit="onSubmit" :initialValues="initialValues" :validation-schema="businessValidationSchema" autocomplete="off">
     <div class="form-row">
       <BusinessNameField />
       <TaxNumberField />
@@ -30,6 +30,7 @@
 import { Button } from 'primevue';
 import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { BusinessNameField, TaxNumberField, Location } from '@/js/components/common/form-fields';
 import api from '@/js/services/api';
@@ -42,11 +43,21 @@ const emit = defineEmits(['saved', 'cancel']);
 
 const toast = useToast();
 
+const businessValidationSchema = yup.object({
+  businessName: yup.string().required('El nombre del negocio es obligatorio'),
+  country: yup.object().required('El país es obligatorio'),
+  state: yup.object().required('La provincia es obligatoria'),
+  city: yup.object().required('La ciudad es obligatoria'),
+  address: yup.string().required('La dirección es obligatoria'),
+  postalCode: yup.string().required('El código postal es obligatorio')
+});
+
 const initialValues = computed(() => ({
   businessName: props.business?.name || '',
   taxNumber: props.business?.tax_number || '',
   address: props.business?.address || '',
   postalCode: props.business?.postal_code || '',
+  country: props.business?.country || null,
   city: props.business?.city || null,
   state: props.business?.state || null,
 }));

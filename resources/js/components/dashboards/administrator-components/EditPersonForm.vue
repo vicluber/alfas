@@ -1,5 +1,5 @@
 <template>
-  <BaseForm @submit="onFormSubmit" :initialValues="formInitialValues" className="container">
+  <BaseForm @submit="onFormSubmit" :initialValues="formInitialValues" :validation-schema="personValidationSchema" className="container">
 
     <div class="row my-3">
       <div class="row">
@@ -45,6 +45,7 @@
 <script setup>
 import { Button } from 'primevue';
 import { computed } from 'vue';
+import * as yup from 'yup';
 import { roles } from '@/js/enums/roles';
 import { SelectField, DateField, Location, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';
@@ -52,6 +53,16 @@ import api from '@/js/services/api';
 
 const {person} = defineProps({
   person: { type: Object, required: true }
+});
+
+const personValidationSchema = yup.object({
+  firstName: yup.string().required('El nombre es obligatorio'),
+  lastName: yup.string().required('El apellido es obligatorio'),
+  country: yup.object().required('El país es obligatorio'),
+  state: yup.object().required('La provincia es obligatoria'),
+  city: yup.object().required('La ciudad es obligatoria'),
+  address: yup.string().required('La dirección es obligatoria'),
+  postalCode: yup.string().required('El código postal es obligatorio')
 });
 
 const formInitialValues = computed(() => {
@@ -62,6 +73,7 @@ const formInitialValues = computed(() => {
     createdAt: person.created_at,
     address: person.address,
     postalCode: person.postal_code,
+    country: person.country,
     city: person.city,
     state: person.state,
     email: person.user?.email,

@@ -78,6 +78,18 @@ export const resolver = yup.object({
     .max(20, 'Máximo 20 caracteres')
     .required('El Codigo Postal es obligatorio'),
 
+  country: yup
+    .object()
+    .required('El país es obligatorio'),
+
+  state: yup
+    .object()
+    .required('La provincia es obligatoria'),
+
+  city: yup
+    .object()
+    .required('La ciudad es obligatoria'),
+
   taxNumber: yup
     .string()
     .max(20, 'Máximo 20 caracteres'),
