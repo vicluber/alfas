@@ -4,9 +4,13 @@
       <BusinessNameField />
       <TaxNumberField />
     </div>
-    <Location 
-      :stateClassName="'col-6'"
-      :cityClassName="'col-6'" 
+    <LocationDisplay 
+      :country="initialValues.country"
+      :state="initialValues.state"
+      :city="initialValues.city"
+      :neighborhood="initialValues.neighborhood"
+      :address="initialValues.address"
+      :postalCode="initialValues.postalCode"
     />
     <div class="form-actions">
       <Button 
@@ -32,7 +36,8 @@ import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import * as yup from 'yup';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { BusinessNameField, TaxNumberField, Location } from '@/js/components/common/form-fields';
+import { BusinessNameField, TaxNumberField } from '@/js/components/common/form-fields';
+import LocationDisplay from '@/js/components/common/form-fields/LocationDisplay.vue';
 import api from '@/js/services/api';
 
 const props = defineProps({
@@ -44,12 +49,7 @@ const emit = defineEmits(['saved', 'cancel']);
 const toast = useToast();
 
 const businessValidationSchema = yup.object({
-  businessName: yup.string().required('El nombre del negocio es obligatorio'),
-  country: yup.object().required('El país es obligatorio'),
-  state: yup.object().required('La provincia es obligatoria'),
-  city: yup.object().required('La ciudad es obligatoria'),
-  address: yup.string().required('La dirección es obligatoria'),
-  postalCode: yup.string().required('El código postal es obligatorio')
+  businessName: yup.string().required('El nombre del negocio es obligatorio')
 });
 
 const initialValues = computed(() => ({

@@ -15,7 +15,14 @@
       <div class="row">
         <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
       </div>
-      <Location />
+      <LocationDisplay 
+        :country="formInitialValues.country"
+        :state="formInitialValues.state"
+        :city="formInitialValues.city"
+        :neighborhood="formInitialValues.neighborhood"
+        :address="formInitialValues.address"
+        :postalCode="formInitialValues.postalCode"
+      />
     </div>
 
     <div v-if="person?.user">
@@ -47,7 +54,8 @@ import { Button } from 'primevue';
 import { computed } from 'vue';
 import * as yup from 'yup';
 import { roles } from '@/js/enums/roles';
-import { SelectField, DateField, Location, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
+import { SelectField, DateField, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
+import LocationDisplay from '@/js/components/common/form-fields/LocationDisplay.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import api from '@/js/services/api';
 
@@ -57,12 +65,7 @@ const {person} = defineProps({
 
 const personValidationSchema = yup.object({
   firstName: yup.string().required('El nombre es obligatorio'),
-  lastName: yup.string().required('El apellido es obligatorio'),
-  country: yup.object().required('El país es obligatorio'),
-  state: yup.object().required('La provincia es obligatoria'),
-  city: yup.object().required('La ciudad es obligatoria'),
-  address: yup.string().required('La dirección es obligatoria'),
-  postalCode: yup.string().required('El código postal es obligatorio')
+  lastName: yup.string().required('El apellido es obligatorio')
 });
 
 const formInitialValues = computed(() => {
