@@ -162,6 +162,9 @@ export default {
     getCities() {
         return apiClient.get('/cities');
     },
+    getNeighborhoods() {
+        return apiClient.get('/neighborhoods');
+    },
 
     getStates() {
         return apiClient.get('/states');

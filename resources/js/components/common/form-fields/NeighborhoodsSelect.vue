@@ -12,7 +12,6 @@
           :forceSelection="true"
           dropdown
           placeholder="Selecciona un barrio"
-          :loading="isLoading"
         />
         <label for="neighborhood_in_label">Barrio</label>
       </FloatLabel>
@@ -24,14 +23,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { AutoComplete, FloatLabel, Message } from 'primevue'
 import { FormField } from '@primevue/forms'
-import api from '@/js/services/api'
+import { useNeighborhoodStore } from '@/js/stores/neighborhood'
 
-const neighborhoods = ref([])
+const neighborhoodStore = useNeighborhoodStore()
+const neighborhoods = computed(() => neighborhoodStore.neighborhoods)
 const filteredNeighborhoods = ref([])
-const isLoading = ref(false)
 
 const search = (event) => {
   const query = event.query.toLowerCase()
@@ -40,21 +39,9 @@ const search = (event) => {
   )
 }
 
-const loadNeighborhoods = async () => {
-  isLoading.value = true
-  try {
-    // This would need to be implemented in the API
-    // const response = await api.getNeighborhoods()
-    // neighborhoods.value = response.data
-    neighborhoods.value = [] // Placeholder until API endpoint is implemented
-  } catch (error) {
-    console.error('Error loading neighborhoods:', error)
-  } finally {
-    isLoading.value = false
-  }
-}
-
 onMounted(async () => {
-  await loadNeighborhoods()
+  if (!neighborhoods.value.length) {
+    await neighborhoodStore.loadNeighborhoods()
+  }
 })
 </script>
