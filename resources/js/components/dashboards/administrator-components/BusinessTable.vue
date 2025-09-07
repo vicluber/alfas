@@ -94,8 +94,8 @@
               <div class="form-row">
                 <BusinessNameField />
                 <TaxNumberField />
+                <Location />
               </div>
-              <Location />
               <div class="form-actions">
                 <Button type="submit" label="Crear Negocio" icon="pi pi-plus" class="create-action-btn" />
               </div>
