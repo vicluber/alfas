@@ -18,6 +18,6 @@ class State extends Model
 
     public function alfaModules()
     {
-        return $this->morphToMany(AlfaModule::class, 'zonable', 'zonables');
+        return $this->morphToMany(AlfaModule::class, 'modulable', 'modulables');
     }
 }
