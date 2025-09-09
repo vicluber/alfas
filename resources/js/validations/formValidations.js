@@ -79,16 +79,43 @@ export const resolver = yup.object({
     .required('El Codigo Postal es obligatorio'),
 
   country: yup
-    .object()
-    .required('El país es obligatorio'),
+    .mixed()
+    .nullable()
+    .transform((value) => value === "" ? null : value)
+    .test('is-valid-country', 'Debe seleccionar un país válido', (value) => {
+      // Allow null/undefined (not selected)
+      if (value === null || value === undefined) return false
+      // Allow strings (user typing) - don't show error while typing
+      if (typeof value === 'string') return true
+      // Require object for final validation (user selected from dropdown)
+      return typeof value === 'object' && value !== null
+    }),
 
   state: yup
-    .object()
-    .required('La provincia es obligatoria'),
+    .mixed()
+    .nullable()
+    .transform((value) => value === "" ? null : value)
+    .test('is-valid-state', 'Debe seleccionar una provincia válida', (value) => {
+      // Allow null/undefined (not selected)
+      if (value === null || value === undefined) return false
+      // Allow strings (user typing) - don't show error while typing
+      if (typeof value === 'string') return true
+      // Require object for final validation (user selected from dropdown)
+      return typeof value === 'object' && value !== null
+    }),
 
   city: yup
-    .object()
-    .required('La ciudad es obligatoria'),
+    .mixed()
+    .nullable()
+    .transform((value) => value === "" ? null : value)
+    .test('is-valid-city', 'Debe seleccionar una ciudad válida', (value) => {
+      // Allow null/undefined (not selected)
+      if (value === null || value === undefined) return false
+      // Allow strings (user typing) - don't show error while typing
+      if (typeof value === 'string') return true
+      // Require object for final validation (user selected from dropdown)
+      return typeof value === 'object' && value !== null
+    }),
 
   taxNumber: yup
     .string()

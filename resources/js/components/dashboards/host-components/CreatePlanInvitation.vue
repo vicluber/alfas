@@ -1,16 +1,59 @@
 <template>
-  <div class="component-main">
-    <BaseForm @submit="onSubmit">
-      <div class="row">
-        <EmailField className="col-12" />
-      </div>
-      <DateRangeField />
-      <div class="row">
-        <div class="col-12">
-          <Button type="submit" severity="secondary" label="Enviar" class="w-100" />
+  <div class="dashboard-container bg-pattern-1">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-send"></i>
+          </div>
+          <h1 class="dashboard-title">Crear Invitación de Plan</h1>
+          <p class="dashboard-subtitle">Invita a un usuario a adquirir un plan de descuentos especificando el período de validez</p>
         </div>
       </div>
-    </BaseForm>
+
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        <BaseForm @submit="onSubmit">
+
+          <!-- User Invitation Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-user-plus"></i>
+              <h3>Invitación de Usuario</h3>
+            </div>
+            <div class="modern-card-body">
+              <EmailField className="form-field-full" />
+            </div>
+          </div>
+
+          <!-- Plan Details Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-calendar"></i>
+              <h3>Período del Plan</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="field-wrapper">
+                <DateRangeField />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Section -->
+          <div class="form-actions">
+            <Button
+              type="submit"
+              label="Enviar Invitación"
+              class="create-action-btn"
+              icon="pi pi-send"
+            />
+          </div>
+
+        </BaseForm>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -30,7 +73,7 @@ const peopleStore = usePeopleStore()
 const onSubmit = async (values) => {
   try {
     const payload = {
-      email: values.email,
+      user_email: values.email,
       starting_date: values.startDate.toISOString().slice(0, 10),
       ending_date: values.finishDate.toISOString().slice(0, 10),
       agency_id: peopleStore.agencyId,
