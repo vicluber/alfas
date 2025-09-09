@@ -5,6 +5,7 @@ import { useAgreementStore } from '@/js/stores/agreement';
 import { useProductStore } from '@/js/stores/product';
 import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
+import { useNeighborhoodStore } from '@/js/stores/neighborhood';
 import { useAgencyStore } from '@/js/stores/agency';
 import { useBusinessStore } from '@/js/stores/business';
 import { useLoadingStore } from '@/js/stores/useLoadingStore';
@@ -19,11 +20,13 @@ export function clearAllCaches() {
   // Clear individual store caches by resetting their loaded state
   const cityStore = useCityStore();
   const stateStore = useStateStore();
+  const neighborhoodStore = useNeighborhoodStore();
   const businessStore = useBusinessStore();
   const productStore = useProductStore();
   
   cityStore.isLoaded = false;
   stateStore.isLoaded = false;
+  neighborhoodStore.isLoaded = false;
   businessStore.isLoaded = false;
   productStore.isLoaded = false;
 }
@@ -35,10 +38,12 @@ async function loadCommonData() {
 
   const cityStore = useCityStore();
   const stateStore = useStateStore();
+  const neighborhoodStore = useNeighborhoodStore();
 
   commonDataPromise = Promise.all([
     cityStore.loadCities(),
     stateStore.loadStates(),
+    neighborhoodStore.loadNeighborhoods(),
   ]).catch(err => {
     // Reset the promise on error so it can be retried
     commonDataPromise = null;

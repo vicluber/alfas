@@ -21,6 +21,7 @@ import AgenciesTable from '@/js/components/dashboards/administrator-components/A
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
 import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
+import ModuleAssignments from '@/js/components/dashboards/administrator-components/ModuleAssignments.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
@@ -93,6 +94,11 @@ const routes = [
   {
     path: '/admin/user-invitations',
     component: InviteUsers,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/module-assignments',
+    component: ModuleAssignments,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

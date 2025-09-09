@@ -1,5 +1,5 @@
 <template>
-  <BaseForm @submit="onSubmit" :initialValues="initialValues" autocomplete="off">
+  <BaseForm @submit="onSubmit" :initialValues="initialValues" :validation-schema="agencyValidationSchema" autocomplete="off">
     <div class="form-row">
       <AgencyNameField />
       <EmailField />
@@ -7,9 +7,13 @@
     <div class="form-row">
       <TaxNumberField />
     </div>
-    <Location 
-      :stateClassName="'col-6'"
-      :cityClassName="'col-6'" 
+    <LocationDisplay 
+      :country="initialValues.country"
+      :state="initialValues.state"
+      :city="initialValues.city"
+      :neighborhood="initialValues.neighborhood"
+      :address="initialValues.address"
+      :postalCode="initialValues.postalCode"
     />
     <div class="form-actions">
       <Button 
@@ -33,8 +37,10 @@
 import { Button } from 'primevue';
 import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { AgencyNameField, EmailField, TaxNumberField, Location } from '@/js/components/common/form-fields';
+import { AgencyNameField, EmailField, TaxNumberField } from '@/js/components/common/form-fields';
+import LocationDisplay from '@/js/components/common/form-fields/LocationDisplay.vue';
 import api from '@/js/services/api';
 
 const props = defineProps({
@@ -45,12 +51,18 @@ const emit = defineEmits(['saved', 'cancel']);
 
 const toast = useToast();
 
+const agencyValidationSchema = yup.object({
+  agencyName: yup.string().required('El nombre de la agencia es obligatorio'),
+  email: yup.string().email('Email inválido').required('El email es obligatorio')
+});
+
 const initialValues = computed(() => ({
   agencyName: props.agency?.name || '',
   email: props.agency?.company_email || '',
   taxNumber: props.agency?.tax_number || '',
   address: props.agency?.address || '',
   postalCode: props.agency?.postal_code || '',
+  country: props.agency?.country || null,
   city: props.agency?.city || null,
   state: props.agency?.state || null,
 }));

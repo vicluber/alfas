@@ -17,14 +17,15 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             NeighborhoodSeeder::class,
             AdminUserSeeder::class,
-            // AgenciesSeeder::class,
-            // BusinessesSeeder::class,
-            // PeopleSeeder::class,
-            // UsersSeeder::class,
-            // ProductsSeeder::class,
-            // InvoiceSeeder::class,
-            // PlanSeeder::class,
-            // AgreementSeeder::class,
+            AgenciesSeeder::class,
+            BusinessesSeeder::class,
+            PeopleSeeder::class,
+            UsersSeeder::class,
+            ProductsSeeder::class,
+            InvoiceSeeder::class,
+            PlanSeeder::class,
+            AgreementSeeder::class,
+            AlfaModuleSeeder::class
         ]);
     }
 }
