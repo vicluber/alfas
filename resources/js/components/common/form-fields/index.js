@@ -10,7 +10,6 @@ export { default as DiscountPriceField } from './DiscountPriceField.vue';
 export { default as EmailField } from './EmailField.vue';
 export { default as FileUploadField } from './FileUploadField.vue';
 export { default as FirstNameField } from './FirstNameField.vue';
-export { default as FormInputField } from './FormInputField.vue'
 export { default as LastNameField } from './LastNameField.vue';
 export { default as Location } from './Location.vue';
 export { default as NameProductField } from './NameProductField.vue';

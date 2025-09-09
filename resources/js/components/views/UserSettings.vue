@@ -114,7 +114,6 @@
   </div>
 </template>
 <script setup>
-import FormInputField from '../../../js/components/common/form-fields/FormInputField.vue'
 import InputText from 'primevue/inputtext'
 import { useUserStore } from '../../stores/user'
 import { usePeopleStore } from '../../stores/people'

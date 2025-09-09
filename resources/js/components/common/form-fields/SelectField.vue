@@ -1,25 +1,24 @@
 <template>
-  <FormInputField
-    :name="name"
-    :label="label"
-    :className="className"
-    :disabled="disabled"
-  >
-    <template #input="{ field, form }">
-      <Select 
-        :name="name"
+  <FormField v-slot="selectField" :name="name" :class="`${className} mb-3`">
+    <FloatLabel variant="in">
+      <Select
+        v-bind="selectField"
+        :inputId="name"
         :options="options"
         :optionLabel="optionLabel"
-        :optionValue="optionValue"               
+        :optionValue="optionValue"
+        :disabled="disabled"
         fluid
       />
-    </template>
-  </FormInputField>
+      <label :for="name">{{ label }}</label>
+    </FloatLabel>
+    <Message v-if="selectField.errorMessage" severity="error">{{ selectField.errorMessage }}</Message>
+  </FormField>
 </template>
 
 <script setup>
-import FormInputField from './FormInputField.vue';
-import { Select } from 'primevue';
+import { Select, FloatLabel, Message } from 'primevue'
+import { FormField } from '@primevue/forms'
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -27,10 +26,7 @@ const props = defineProps({
   options: { type: Array, required: true },
   optionLabel: { type: String, default: 'label' },
   optionValue: { type: String, default: 'value' },
-
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
-  autocomplete: { type: String, default: 'off' },
-  type: { type: String, default: 'text' },
 });
 </script>

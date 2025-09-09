@@ -1,16 +1,22 @@
 <template>
-  <FormInputField name="description" label="Descripcion" :className="className">
-    <template #input="{ field }">
-      <InputText v-bind="field" inputId="description" class="w-100" />
-    </template>
-  </FormInputField>
+  <FormField v-slot="descriptionField" name="description" :class="`${className} mb-3`">
+    <FloatLabel variant="in">
+      <InputText
+        v-bind="descriptionField"
+        inputId="description"
+        class="w-100"
+      />
+      <label for="description">Descripción</label>
+    </FloatLabel>
+    <Message v-if="descriptionField.errorMessage" severity="error">{{ descriptionField.errorMessage }}</Message>
+  </FormField>
 </template>
 
 <script setup>
-import FormInputField from './FormInputField.vue'
-import { InputText } from 'primevue'
+import { InputText, FloatLabel, Message } from 'primevue'
+import { FormField } from '@primevue/forms'
 
 defineProps({
-  className: String
+  className: { type: String, default: '' }
 })
 </script>

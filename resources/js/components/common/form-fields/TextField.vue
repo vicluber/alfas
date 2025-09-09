@@ -1,26 +1,23 @@
 <template>
-  <FormInputField
-    :name="name"
-    :label="label"
-    :className="className"
-    :disabled="disabled"
-  >
-    <template #input="{ field, form }">
+  <FormField v-slot="textField" :name="name" :class="`${className} mb-3`">
+    <FloatLabel variant="in">
       <InputText
-        v-bind="field"
+        v-bind="textField"
         :inputId="name"
         class="w-100"
         :disabled="disabled"
         :autocomplete="autocomplete"
         :type="type"
       />
-    </template>
-  </FormInputField>
+      <label :for="name">{{ label }}</label>
+    </FloatLabel>
+    <Message v-if="textField.errorMessage" severity="error">{{ textField.errorMessage }}</Message>
+  </FormField>
 </template>
 
 <script setup>
-import FormInputField from './FormInputField.vue';
-import { InputText } from 'primevue';
+import { InputText, FloatLabel, Message } from 'primevue'
+import { FormField } from '@primevue/forms'
 
 const props = defineProps({
   name: { type: String, required: true },
