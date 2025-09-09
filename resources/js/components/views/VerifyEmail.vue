@@ -63,20 +63,37 @@
                 <i class="pi pi-info-circle"></i>
                 <div class="help-content">
                   <h4>¿No recibes el email?</h4>
-                  <p>Revisa tu carpeta de spam o correo no deseado. Si aún no lo encuentras, puedes solicitar un nuevo email de verificación.</p>
+                  <p>Revisa tu carpeta de spam o correo no deseado. Si aún no lo encuentras, puedes solicitar un nuevo email de verificación ingresando tu dirección de email a continuación.</p>
                 </div>
               </div>
             </div>
-            
-            <div class="email-actions">
-              <button @click="resendEmail" class="resend-btn" :disabled="resending">
-                <i class="pi pi-refresh" :class="{ 'pi-spin': resending }"></i>
-                <span>{{ resending ? 'Enviando...' : 'Reenviar Email' }}</span>
-              </button>
-              <router-link to="/login" class="login-btn">
-                <i class="pi pi-sign-in"></i>
-                <span>Ir a Iniciar Sesión</span>
-              </router-link>
+
+            <div class="resend-section">
+              <h4 class="resend-title">Reenviar Email de Verificación</h4>
+              <div class="resend-form">
+                <div class="email-input-group">
+                  <FloatLabel variant="in">
+                    <InputText
+                      v-model="emailAddress"
+                      inputId="resend-email"
+                      type="email"
+                      class="w-100"
+                      :disabled="resending"
+                    />
+                    <label for="resend-email">Tu dirección de email</label>
+                  </FloatLabel>
+                </div>
+                <div class="email-actions">
+                  <button @click="resendEmail" class="resend-btn" :disabled="resending || !emailAddress">
+                    <i class="pi pi-refresh" :class="{ 'pi-spin': resending }"></i>
+                    <span>{{ resending ? 'Enviando...' : 'Reenviar Email' }}</span>
+                  </button>
+                  <router-link to="/login" class="login-btn">
+                    <i class="pi pi-sign-in"></i>
+                    <span>Ir a Iniciar Sesión</span>
+                  </router-link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -88,24 +105,46 @@
 <script setup>
 import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import { InputText, FloatLabel } from 'primevue'
 import logo from '@/assets/logo.png'
+import api from '@/js/services/api'
 
 const toast = useToast()
 const resending = ref(false)
+const emailAddress = ref('')
 
 const resendEmail = async () => {
+  if (!emailAddress.value) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Por favor ingresa tu dirección de email',
+      life: 3000
+    })
+    return
+  }
+
   resending.value = true
   
-  // Simulate API call
-  setTimeout(() => {
-    resending.value = false
+  try {
+    await api.resendVerificationEmail(emailAddress.value)
     toast.add({
       severity: 'success',
       summary: 'Email Reenviado',
-      detail: 'Se ha enviado un nuevo email de verificación',
+      detail: 'Se ha enviado un nuevo email de verificación a tu dirección de correo',
+      life: 5000
+    })
+  } catch (error) {
+    const message = error.response?.data?.message || 'Error al reenviar el email de verificación. Por favor, inténtalo de nuevo.'
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: message,
       life: 3000
     })
-  }, 2000)
+  } finally {
+    resending.value = false
+  }
 }
 </script>
 
@@ -356,6 +395,66 @@ const resendEmail = async () => {
   line-height: 1.5;
 }
 
+/* Resend Section */
+.resend-section {
+  margin-bottom: 2rem;
+}
+
+.resend-title {
+  text-align: center;
+  color: #2c3e50;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.resend-form {
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1px solid #e9ecef;
+}
+
+.email-input-group {
+  margin-bottom: 1.5rem;
+}
+
+.email-input-group :deep(.p-inputtext) {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.email-input-group :deep(.p-inputtext:focus) {
+  outline: none;
+  border-color: #3291a1;
+  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1);
+  transform: translateY(-1px);
+}
+
+.email-input-group :deep(.p-inputtext:disabled) {
+  background: #f8f9fa;
+  color: #6c757d;
+}
+
+.email-input-group :deep(.p-float-label > label) {
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.email-input-group :deep(.p-float-label:focus-within > label),
+.email-input-group :deep(.p-float-label.p-float-label-active > label) {
+  color: #3291a1;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 /* Email Actions */
 .email-actions {
   display: flex;
@@ -512,6 +611,19 @@ const resendEmail = async () => {
   .mail-send {
     width: 35px;
     height: 35px;
+    font-size: 0.9rem;
+  }
+
+  .resend-title {
+    font-size: 1.1rem;
+  }
+  
+  .resend-form {
+    padding: 1rem;
+  }
+  
+  .email-input-group :deep(.p-inputtext) {
+    padding: 0.875rem 1rem;
     font-size: 0.9rem;
   }
 }

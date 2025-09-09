@@ -75,6 +75,12 @@ export default {
         });
     },
 
+    resendVerificationEmail(email) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/email/verification/resend', { email });
+        });
+    },
+
     // Admin endpoints
     getUser() {
         return apiClient.get('/user');

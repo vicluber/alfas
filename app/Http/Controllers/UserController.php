@@ -149,4 +149,21 @@ class UserController extends Controller
 
         return response()->json(['message' => 'Token inválido o expirado'], 403);
     }
+
+    public function resendVerificationEmail(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email'
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'El email ya está verificado'], 400);
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        return response()->json(['message' => 'Email de verificación reenviado exitosamente']);
+    }
 }

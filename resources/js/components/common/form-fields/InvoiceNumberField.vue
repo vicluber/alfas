@@ -1,16 +1,15 @@
 <template>
-  <NumberField
+  <TextField
     name="invoiceNumber"
-    label="Numero de factura"
+    label="Número de factura"
     :className="className"
-    :min="0"
-    :useGrouping="false"
-    mode="decimal"
+    type="text"
+    autocomplete="off"
   />
 </template>
 
 <script setup>
-import NumberField from '@/js/components/common/form-fields/NumberField.vue';
+import TextField from '@/js/components/common/form-fields/TextField.vue';
 
 defineProps({
   className: { type: String, default: '' },
