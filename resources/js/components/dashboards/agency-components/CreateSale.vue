@@ -40,10 +40,8 @@
               <h3>Datos del Paquete</h3>
             </div>
             <div class="modern-card-body">
-              <div class="form-row">
-                <div class="field-wrapper">
-                  <DateRangeField />
-                </div>
+              <div class="field-wrapper">
+                <DateRangeField />
               </div>
               <div class="form-row">
                 <InvoiceNumberField className="form-field-full"/>

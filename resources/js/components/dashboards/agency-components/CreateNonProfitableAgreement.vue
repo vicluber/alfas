@@ -1,50 +1,81 @@
 <template>
-  <div class="component-main">
-    <BaseForm @submit="onFormSubmit" autocomplete="off" >
+  <div class="dashboard-container bg-pattern-1">
+    <div class="dashboard-content">
       
-      <div class="row">
-        <h5>Datos del responsable</h5>
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-handshake"></i>
+          </div>
+          <h1 class="dashboard-title">Crear Convenio No Comercial</h1>
+          <p class="dashboard-subtitle">Registra un nuevo convenio sin fines de lucro completando los datos del responsable y del alojamiento</p>
+        </div>
       </div>
 
-      <div class="row">
-        <FirstNameField className="col-6"/>
-        <LastNameField className="col-6"/>
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        <BaseForm @submit="onFormSubmit" autocomplete="off">
+
+          <!-- Responsible Person Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-user"></i>
+              <h3>Datos del Responsable</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="form-row">
+                <FirstNameField className="form-field-half"/>
+                <LastNameField className="form-field-half"/>
+              </div>
+              <EmailField className="form-field-full"/>
+              <TaxNumberField className="form-field-full"/>
+              <div class="field-wrapper">
+                <Location />
+              </div>
+            </div>
+          </div>
+
+          <!-- Accommodation Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-building"></i>
+              <h3>Datos del Alojamiento</h3>
+            </div>
+            <div class="modern-card-body">
+              <TextField name="name" label="Nombre del alojamiento" className="form-field-full" />
+              <div class="field-wrapper">
+                <Location />
+              </div>
+            </div>
+          </div>
+
+          <!-- Agreement Details Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-calendar"></i>
+              <h3>Datos del Convenio</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="field-wrapper">
+                <DateRangeField />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Section -->
+          <div class="form-actions">
+            <Button
+              type="submit"
+              label="Crear Convenio"
+              class="create-action-btn"
+              icon="pi pi-check"
+            />
+          </div>
+
+        </BaseForm>
       </div>
-
-      <div class="row">
-        <EmailField className="col-12"/>
-      </div>
-
-      <div class="row">
-        <TaxNumberField className="col-12"/>
-      </div>
-
-      <Location />
-
-      <hr>
-      <div class="row">
-        <h5>Datos del alojamiento</h5>
-      </div>
-
-      <div class="row"></div>
-
-      <div class="row">
-        <TextField name="name" label="Nombre del alojamiento" className="col-12" />
-      </div>
-
-      <Location />
-
-      <hr>
-      <div class="row">
-        <h5>Datos del Convenio</h5>
-      </div>
-
-      <DateRangeField />
-
-      <div class="">
-        <Button type="submit" label="Enviar" class="mt-4 col-12" />
-      </div>
-    </BaseForm>
+    </div>
   </div>
 </template>
 

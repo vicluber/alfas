@@ -1,27 +1,59 @@
 <template>
-  <div class="component-main">
-    <BaseForm @submit="onFormSubmit" autocomplete="off" >
-
-      <div class="row">
-        <h5>Invitación al Host</h5>
+  <div class="dashboard-container bg-pattern-1">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-building"></i>
+          </div>
+          <h1 class="dashboard-title">Crear Convenio de Alojamiento</h1>
+          <p class="dashboard-subtitle">Invita a un host para establecer un convenio de alojamiento con comisión</p>
+        </div>
       </div>
 
-      <div class="row">
-        <EmailField className="col-12"/>
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        <BaseForm @submit="onFormSubmit" autocomplete="off">
+
+          <!-- Host Invitation Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-user-plus"></i>
+              <h3>Invitación al Host</h3>
+            </div>
+            <div class="modern-card-body">
+              <EmailField className="form-field-full"/>
+            </div>
+          </div>
+
+          <!-- Agreement Details Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-calendar"></i>
+              <h3>Datos del Convenio</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="field-wrapper">
+                <DateRangeField />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Section -->
+          <div class="form-actions">
+            <Button
+              type="submit"
+              label="Crear Convenio"
+              class="create-action-btn"
+              icon="pi pi-check"
+            />
+          </div>
+
+        </BaseForm>
       </div>
-
-
-      <hr>
-      <div class="row">
-        <h5>Datos del Convenio</h5>
-      </div>
-
-      <DateRangeField/>
-
-      <div class="row">
-        <Button type="submit" label="Enviar" class="mt-4 col-12" />
-      </div>
-    </BaseForm>
+    </div>
   </div>
 </template>
 
