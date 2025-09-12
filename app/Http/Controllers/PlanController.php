@@ -40,6 +40,7 @@ class PlanController extends Controller
         $data['ending_date'] = Carbon::parse($data['ending_date'])->format('Y-m-d');
         $data['token'] = Str::random(64);
         $data['active'] = $data['active'] ?? false;
+        $data['acquisition_method'] = 'invitation'; // Plans created via store() are always invitations from agencies/hosts
         $plan = Plan::create($data);
 
         Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
@@ -201,6 +202,7 @@ class PlanController extends Controller
                 'user_email' => $reference['user_email'],
                 'token' => Str::random(64),
                 'active' => true, // Immediately active for direct payments (no invitation needed)
+                'acquisition_method' => 'purchase', // User bought this plan directly
                 'starting_date' => $reference['starting_date'],
                 'ending_date' => $reference['ending_date'],
                 'invoice_id' => $invoice->id,
@@ -288,6 +290,7 @@ class PlanController extends Controller
             'status' => $status,
             'status_message' => $statusMessage,
             'is_currently_active' => $isCurrentlyActive,
+            'acquisition_method' => $plan->acquisition_method,
             'days_remaining' => $isCurrentlyActive ? Carbon::parse($endDate)->diffInDays($currentDate) : null,
         ]);
     }

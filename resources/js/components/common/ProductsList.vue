@@ -28,7 +28,7 @@
           <div class="modern-card-body">
             <div v-if="products.length > 0" class="content-grid">
               <div class="grid-item" v-for="product in products" :key="product.id">
-                <ProductItem :product="product" />
+                <ProductItem :product="product" :showSellButton="canSellProducts" />
               </div>
             </div>
             <div v-else class="empty-state">
@@ -50,17 +50,24 @@
 import { Button } from 'primevue';
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useUserStore } from '@/js/stores/user';
+import { storeToRefs } from 'pinia';
 import ProductItem from './ProductItem.vue';
 import api from '@/js/services/api';
+
 const route = useRoute();
 const router = useRouter();
+const userStore = useUserStore();
+const { email } = storeToRefs(userStore);
 
 const businessId = Number(route.params.id);
 const products = ref([]);
 const businessName = ref('');
+const canSellProducts = ref(false);
 
 onMounted(async () => {
   try {
+    // Load products
     const res = await api.getTouristProductsByBusiness(businessId);
     products.value = res.data.data;
     
@@ -68,8 +75,14 @@ onMounted(async () => {
     if (products.value.length > 0 && products.value[0].business) {
       businessName.value = products.value[0].business.name;
     }
+
+    // Check plan status to determine if user can sell products
+    if (email.value) {
+      const planRes = await api.checkPlanStatus(email.value);
+      canSellProducts.value = planRes.data.acquisition_method === 'purchase';
+    }
   } catch (err) {
-    console.error('Failed to load products', err);
+    console.error('Failed to load products or plan status', err);
   }
 });
 

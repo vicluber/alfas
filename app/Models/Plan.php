@@ -17,6 +17,7 @@ class Plan extends Model
         'file_id',
         'token',
         'active',
+        'acquisition_method',
         'starting_date',
         'ending_date',
         'city_id',

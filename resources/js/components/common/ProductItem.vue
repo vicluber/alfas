@@ -42,7 +42,7 @@
             @click="buyProduct" 
           />
           <Button 
-            v-if="isExternalUser" 
+            v-if="showSellButton" 
             label="Vender"
             icon="pi pi-dollar" 
             class="sell-button"
@@ -66,12 +66,14 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  showSellButton: {
+    type: Boolean,
+    default: false
+  }
 });
 
 const userStore = useUserStore();
 const toast = useToast();
-
-const isExternalUser = computed(() => userStore.role === 'external_user');
 
 const discountPercent = computed(() => Number(props.product.discount) || 0);
 
