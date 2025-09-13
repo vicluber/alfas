@@ -13,6 +13,9 @@ class Invoice extends Model
     protected $fillable = [
         'total_price',
         'invoice_id',
+        'buyer_person_id',
+        'seller_person_id',
+        'invoice_type',
     ];
 
     public function mercadoPagoInvoice()
@@ -23,5 +26,20 @@ class Invoice extends Model
     public function plan()
     {
         return $this->hasOne(Plan::class);
+    }
+
+    public function buyer()
+    {
+        return $this->belongsTo(Person::class, 'buyer_person_id');
+    }
+
+    public function seller()
+    {
+        return $this->belongsTo(Person::class, 'seller_person_id');
+    }
+
+    public function purchases()
+    {
+        return $this->hasMany(Purchase::class);
     }
 }

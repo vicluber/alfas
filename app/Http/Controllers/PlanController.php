@@ -179,10 +179,17 @@ class PlanController extends Controller
 
         \DB::beginTransaction();
         try {
+            // Get buyer person (user who purchased the plan)
+            $user = User::where('email', $reference['user_email'])->first();
+            $buyerPersonId = $user ? $user->person_id : null;
+
             // Create invoice
             $invoice = Invoice::create([
                 'total_price' => $reference['total_price'],
                 'invoice_id' => 'PLN-' . Str::upper(Str::random(8)),
+                'buyer_person_id' => $buyerPersonId,
+                'seller_person_id' => 1, // Plan purchases are sold by Alfas (admin person id 1)
+                'invoice_type' => 'plan_purchase',
             ]);
 
             // Create MercadoPago invoice record

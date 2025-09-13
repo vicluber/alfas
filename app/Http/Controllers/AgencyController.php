@@ -68,9 +68,17 @@ class AgencyController extends Controller
                 $fileId = $file->id;
             }
 
+            // Get agency person as seller and client person as buyer for agency sale
+            $agencyPersonId = auth()->user()->person_id;
+            $clientUser = User::where('email', $request->input('email'))->first();
+            $clientPersonId = $clientUser ? $clientUser->person_id : null;
+
             $invoice = Invoice::create([
                 'total_price' => $request->input('price'),
                 'invoice_id' => $request->input('invoiceNumber'),
+                'buyer_person_id' => $clientPersonId,
+                'seller_person_id' => $agencyPersonId,
+                'invoice_type' => 'agency_sale',
             ]);
 
             // Create the plan invitation

@@ -6,6 +6,7 @@ use App\Models\Purchase;
 use App\Models\Invoice;
 use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Support\Str;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
@@ -36,9 +37,17 @@ class PurchaseController extends Controller
         }
 
         if (empty($data['invoice_id'])) {
+            // Get buyer and seller persons for product purchase
+            $buyerPersonId = auth()->user()->person_id;
+            $product = Product::find($data['product_id']);
+            $sellerPersonId = $product ? $product->business->person_id : null;
+
             $invoice = Invoice::create([
                 'total_price' => $data['total_price'],
                 'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
+                'buyer_person_id' => $buyerPersonId,
+                'seller_person_id' => $sellerPersonId,
+                'invoice_type' => 'product_purchase',
             ]);
             $data['invoice_id'] = $invoice->id;
         }
@@ -85,9 +94,18 @@ class PurchaseController extends Controller
             return response()->json(['message' => 'Invalid reference'], 400);
         }
 
+        // Get buyer and seller persons for MercadoPago product purchase  
+        $buyerUser = User::find($reference['user_id']);
+        $buyerPersonId = $buyerUser ? $buyerUser->person_id : null;
+        $product = Product::find($reference['product_id']);
+        $sellerPersonId = $product ? $product->business->person_id : null;
+
         $invoice = Invoice::create([
             'total_price' => $reference['total_price'],
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
+            'buyer_person_id' => $buyerPersonId,
+            'seller_person_id' => $sellerPersonId,
+            'invoice_type' => 'product_purchase',
         ]);
 
         MercadoPagoInvoice::create([
