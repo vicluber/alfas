@@ -49,6 +49,8 @@
 ## InvoiceController  
 - **index()** - Invoice management → Admin/Agency dashboards
 - **store()** - Create new invoice → System-generated from purchases/plans
+- **Enhanced**: All invoices now track buyer_person_id, seller_person_id, and invoice_type
+- **Invoice Types**: plan_purchase, product_purchase, agency_sale, marketplace_sale
 
 ## AlfaModuleController
 - **index()** - List business modules (tourism, cosmetics) → Admin dashboard

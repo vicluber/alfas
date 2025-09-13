@@ -89,6 +89,28 @@ if (planStatus.is_currently_active) {
 - Plan expiration command updated to mark plans inactive (not change roles)
 - Unified dashboard component with conditional plan-based rendering
 
+## ⚠️ RECENT ENHANCEMENT - INVOICE SYSTEM ⚠️
+
+**🚨 IMPORTANT: Enhanced Invoice Tracking (September 2024)**
+
+**NEW FEATURES**: All invoices now properly track transaction parties and types:
+
+**Invoice Fields Added:**
+- `buyer_person_id`: Links to Person making the purchase  
+- `seller_person_id`: Links to Person providing the service/product
+- `invoice_type`: Categorizes transaction type
+
+**Invoice Types:**
+- `plan_purchase`: User buys plan directly → Buyer: User, Seller: Alfas (person_id 1)
+- `product_purchase`: User buys discounted product → Buyer: User, Seller: Business owner
+- `agency_sale`: Agency sells plan to client → Buyer: Client, Seller: Agency
+- `marketplace_sale`: User buys resold discount → Buyer: User, Seller: Original discount owner
+
+**Updated Controllers:**
+- All invoice creation now includes proper buyer/seller tracking
+- Provides complete audit trail for financial transactions
+- Enables proper revenue sharing calculations
+
 ## Project Overview
 
 Description:
