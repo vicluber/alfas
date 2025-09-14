@@ -26,6 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'role',
         'is_new',
+        'alfa_module_id',
     ];
 
     /**
@@ -88,5 +89,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification()
     {
         $this->notify(new VerifyEmailNotification);
+    }
+
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
     }
 }

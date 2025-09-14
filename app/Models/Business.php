@@ -19,6 +19,7 @@ class Business extends Model
         'role',
         'tax_number',
         'logo_id',
+        'alfa_module_id',
     ];
 
     public function people()
@@ -49,5 +50,10 @@ class Business extends Model
     public function logo()
     {
         return $this->belongsTo(File::class, 'logo_id');
+    }
+
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
     }
 }

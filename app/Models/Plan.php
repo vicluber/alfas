@@ -21,6 +21,7 @@ class Plan extends Model
         'starting_date',
         'ending_date',
         'city_id',
+        'alfa_module_id',
     ];
 
     protected $casts = [
@@ -47,5 +48,10 @@ class Plan extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
     }
 }

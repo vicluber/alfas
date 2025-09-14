@@ -18,6 +18,7 @@ class Agency extends Model
         'company_email',
         'tax_number',
         'owner_id',
+        'alfa_module_id',
     ];
 
     public function invoices()
@@ -42,5 +43,10 @@ class Agency extends Model
     public function state()
     {
         return $this->belongsTo(State::class);
+    }
+
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
     }
 }

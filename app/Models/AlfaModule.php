@@ -41,4 +41,30 @@ class AlfaModule extends Model
     {
         return $query->with(['states', 'cities', 'neighborhoods']);
     }
+
+    // Entity relationships
+    public function businesses()
+    {
+        return $this->hasMany(Business::class);
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function plans()
+    {
+        return $this->hasMany(Plan::class);
+    }
+
+    public function agencies()
+    {
+        return $this->hasMany(Agency::class);
+    }
 }

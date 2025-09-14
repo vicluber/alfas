@@ -11,7 +11,7 @@ class Product extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['business_id', 'name', 'description', 'price', 'discount', 'file_id'];
+    protected $fillable = ['business_id', 'name', 'description', 'price', 'discount', 'file_id', 'alfa_module_id'];
 
     public function business()
     {
@@ -26,5 +26,10 @@ class Product extends Model
     public function marketProduct()
     {
         return $this->hasOne(MarketProduct::class);
+    }
+
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
     }
 }
