@@ -142,6 +142,7 @@ const onFormSubmit = async (values) => {
     owner_id: values.owner_id?.id ?? values.owner_id,
     city_id: values.destiny?.id,
     state_id: values.state?.id,
+    neighborhood_id: values.neighborhood?.id,
   };
 
   try {

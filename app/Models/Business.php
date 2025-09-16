@@ -16,6 +16,7 @@ class Business extends Model
         'postal_code',
         'city_id',
         'state_id',
+        'neighborhood_id',
         'role',
         'tax_number',
         'logo_id',
@@ -55,5 +56,10 @@ class Business extends Model
     public function alfaModule()
     {
         return $this->belongsTo(AlfaModule::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
     }
 }

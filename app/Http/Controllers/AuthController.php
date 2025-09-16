@@ -22,6 +22,7 @@ class AuthController extends Controller
                 'postal_code' => $request->postal_code,
                 'city_id' => $request->city_id,
                 'state_id' => $request->state_id,
+                'neighborhood_id' => $request->neighborhood_id,
             ]);
 
             $user = User::create([

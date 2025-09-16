@@ -176,6 +176,7 @@ const onFormSubmit = async (formValues) => {
       last_name: formValues.lastName,
       state_id: formValues.state ? formValues.state.id : null,
       city_id: formValues.city ? formValues.city.id : null,
+      neighborhood_id: formValues.neighborhood ? formValues.neighborhood.id : null,
       address: formValues.address,
       postal_code: formValues.postalCode,
     }

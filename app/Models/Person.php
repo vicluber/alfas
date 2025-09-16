@@ -15,6 +15,7 @@ class Person extends Model
         'postal_code',
         'city_id',
         'state_id',
+        'neighborhood_id',
     ];
 
     public function business()
@@ -50,5 +51,10 @@ class Person extends Model
     public function state()
     {
         return $this->belongsTo(State::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
     }
 }

@@ -223,6 +223,7 @@ const onFormSubmit = async (values) => {
     postal_code: values.postalCode,
     city_id: values.city?.id,
     state_id: values.state?.id,
+    neighborhood_id: values.neighborhood?.id,
   };
   try {
     await api.createAgency(payload);

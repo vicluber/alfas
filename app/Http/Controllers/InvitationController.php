@@ -48,6 +48,7 @@ class InvitationController extends Controller
             'tax_number' => 'nullable|string',
             'city_id' => 'nullable|integer',
             'state_id' => 'nullable|integer',
+            'neighborhood_id' => 'nullable|integer',
             'agency_name' => 'sometimes|string',
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
@@ -97,6 +98,7 @@ class InvitationController extends Controller
                 'postal_code' => $data['postal_code'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
+                'neighborhood_id' => $data['neighborhood_id'] ?? null,
             ]);
 
             if ($invitation->role === 'agency_user') {
@@ -106,6 +108,7 @@ class InvitationController extends Controller
                     'postal_code' => $data['postal_code'] ?? '',
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
+                    'neighborhood_id' => $data['neighborhood_id'] ?? null,
                     'company_email' => $data['agency_email'],
                     'tax_number' => $data['tax_number'] ?? null,
                     'owner_id' => $person->id,
@@ -122,6 +125,7 @@ class InvitationController extends Controller
                     'postal_code' => $data['postal_code'] ?? null,
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
+                    'neighborhood_id' => $data['neighborhood_id'] ?? null,
                     'tax_number' => $data['tax_number'] ?? null,
                     'alfa_module_id' => $invitation->alfa_module_id,
                 ]);

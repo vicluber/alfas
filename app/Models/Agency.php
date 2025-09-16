@@ -15,6 +15,7 @@ class Agency extends Model
         'postal_code',
         'city_id',
         'state_id',
+        'neighborhood_id',
         'company_email',
         'tax_number',
         'owner_id',
@@ -48,5 +49,10 @@ class Agency extends Model
     public function alfaModule()
     {
         return $this->belongsTo(AlfaModule::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
     }
 }
