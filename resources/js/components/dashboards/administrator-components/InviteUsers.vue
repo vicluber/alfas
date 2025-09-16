@@ -6,6 +6,9 @@
         <EmailField className="col-12" />
       </div>
       <div class="row">
+        <AlfaModuleField className="col-12" />
+      </div>
+      <div class="row">
         <Button type="submit" label="Enviar" severity="secondary" class="mt-2 col-12" />
       </div>
     </BaseForm>
@@ -16,6 +19,9 @@
         <EmailField className="col-12" />
       </div>
       <div class="row">
+        <AlfaModuleField className="col-12" />
+      </div>
+      <div class="row">
         <Button type="submit" label="Enviar" severity="secondary" class="mt-2 col-12" />
       </div>
     </BaseForm>
@@ -24,16 +30,16 @@
 
 <script setup>
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { EmailField } from '@/js/components/common/form-fields'
+import { EmailField, AlfaModuleField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
 
 const toast = useToast()
 
-const sendInvite = async (email, role) => {
+const sendInvite = async (email, role, alfa_module_id) => {
   try {
-    await api.sendInvitation({ email, role })
+    await api.sendInvitation({ email, role, alfa_module_id })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo enviar la invitación', life: 3000 })
@@ -41,10 +47,10 @@ const sendInvite = async (email, role) => {
 }
 
 const onInviteAgency = async (values) => {
-  await sendInvite(values.email, 'agency_user')
+  await sendInvite(values.email, 'agency_user', values.alfa_module_id)
 }
 
 const onInviteBusiness = async (values) => {
-  await sendInvite(values.email, 'business_user')
+  await sendInvite(values.email, 'business_user', values.alfa_module_id)
 }
 </script>

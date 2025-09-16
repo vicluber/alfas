@@ -20,6 +20,7 @@ class InvitationController extends Controller
         $data = $request->validate([
             'email' => 'required|email',
             'role' => 'required|in:agency_user,business_user',
+            'alfa_module_id' => 'required|exists:alfa_modules,id',
         ]);
 
         $invitation = Invitation::create([
@@ -27,6 +28,7 @@ class InvitationController extends Controller
             'role' => $data['role'],
             'token' => Str::random(64),
             'used' => false,
+            'alfa_module_id' => $data['alfa_module_id'],
         ]);
 
         Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
@@ -50,6 +52,7 @@ class InvitationController extends Controller
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
             'postal_code' => 'sometimes|nullable|string',
+            'alfa_module_id' => 'sometimes|integer',
         ]);
 
         $invitation = Invitation::where('token', $data['token'])
@@ -106,6 +109,7 @@ class InvitationController extends Controller
                     'company_email' => $data['agency_email'],
                     'tax_number' => $data['tax_number'] ?? null,
                     'owner_id' => $person->id,
+                    'alfa_module_id' => $invitation->alfa_module_id,
                 ]);
                 $person->agency_id = $agency->id;
                 $person->save();
@@ -119,6 +123,7 @@ class InvitationController extends Controller
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'tax_number' => $data['tax_number'] ?? null,
+                    'alfa_module_id' => $invitation->alfa_module_id,
                 ]);
                 $person->business_id = $business->id;
                 $person->save();
@@ -131,6 +136,7 @@ class InvitationController extends Controller
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'role' => $invitation->role,
+                'alfa_module_id' => $invitation->alfa_module_id,
             ]);
 
             $user->sendEmailVerificationNotification();

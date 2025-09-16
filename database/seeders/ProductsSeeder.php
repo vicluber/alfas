@@ -33,6 +33,7 @@ class ProductsSeeder extends Seeder
                     'discount' => rand(1, 5),
                     'business_id' => $business->id,
                     'file_id' => $file->id,
+                    'alfa_module_id' => $business->alfa_module_id, // Inherit from business
                 ]);
             }
         }

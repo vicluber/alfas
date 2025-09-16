@@ -14,5 +14,6 @@ class Invitation extends Model
         'role',
         'token',
         'used',
+        'alfa_module_id',
     ];
 }

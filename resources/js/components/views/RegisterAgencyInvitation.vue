@@ -39,7 +39,9 @@
             <p class="form-subtitle">Completa la información para registrar tu agencia de turismo</p>
           </div>
 
-          <BaseForm @submit="showConfirmationDialog" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+          <BaseForm @submit="showConfirmationDialog" :initial-values="{ email, alfa_module_id }" :reset-on-submit="false" class="invitation-form">
+            <!-- Hidden field for alfa_module_id -->
+            <HiddenField name="alfa_module_id" :value="alfa_module_id" />
             <!-- User Data Section -->
             <div class="form-section">
               <div class="section-header">
@@ -149,6 +151,7 @@ import {
   TextField,
   TaxNumberField,
   CheckboxField,
+  HiddenField,
 } from '@/js/components/common/form-fields'
 import logo from '@/assets/logo.png'
 
@@ -156,6 +159,7 @@ const route = useRoute()
 const router = useRouter()
 const token = route.query.token || ''
 const email = route.query.email || ''
+const alfa_module_id = route.query.alfa_module_id || ''
 const toast = useToast()
 const showErrorDialog = ref(false)
 const errorMessage = ref('')
@@ -178,6 +182,7 @@ const onSubmit = async (formValues) => {
     await api.acceptInvitation({
       token,
       email,
+      alfa_module_id: formValues.alfa_module_id,
       password: formValues.password,
       password_confirmation: formValues.password_confirmation,
       first_name: formValues.firstName,

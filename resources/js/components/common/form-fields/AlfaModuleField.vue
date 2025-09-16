@@ -1,6 +1,6 @@
 <template>
   <div class="row">
-    <FormField v-slot="$field" name="alfa_module" class="col-12 mb-3">
+    <FormField v-slot="$field" name="alfa_module_id" class="col-12 mb-3">
       <FloatLabel variant="in">
         <Select
           v-bind="$field"

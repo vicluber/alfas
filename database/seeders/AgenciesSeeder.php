@@ -48,6 +48,7 @@ class AgenciesSeeder extends Seeder
                 'state_id' => $city->state_id,
                 'company_email' => 'agency' . ($index + 1) . '@example.com',
                 'owner_id' => null,
+                'alfa_module_id' => 1, // Tourism module
             ]);
         }
     }

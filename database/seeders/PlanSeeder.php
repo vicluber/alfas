@@ -21,6 +21,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-01-01',
                 'ending_date' => '2025-06-01',
                 'city_id' => 2,
+                'alfa_module_id' => 1, // Tourism
             ],
             // Accepted plan for a tourist that is still valid
             [
@@ -32,6 +33,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
                 'city_id' => 3,
+                'alfa_module_id' => 1, // Tourism
             ],
             // Plans that haven't been accepted yet
             [
@@ -43,6 +45,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-10-01',
                 'city_id' => 4,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'bjohnson@example.com',
@@ -53,6 +56,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-07-01',
                 'city_id' => 5,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'pending1@example.com',
@@ -63,6 +67,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-04-01',
                 'ending_date' => '2025-12-31',
                 'city_id' => 6,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'pending2@example.com',
@@ -73,6 +78,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-03-15',
                 'ending_date' => '2025-09-15',
                 'city_id' => 7,
+                'alfa_module_id' => 2, // Cosmetics plan
             ],
             [
                 'user_email' => 'pending3@example.com',
@@ -83,6 +89,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-05-01',
                 'ending_date' => '2025-10-31',
                 'city_id' => 8,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'wtorres@example.com',
@@ -93,6 +100,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2024-08-01',
                 'ending_date' => '2025-02-01',
                 'city_id' => 9,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'jlopez@example.com',
@@ -103,6 +111,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2024-01-01',
                 'ending_date' => '2024-03-01',
                 'city_id' => 10,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'tourist1@example.com',
@@ -113,6 +122,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
                 'city_id' => 11,
+                'alfa_module_id' => 1, // Tourism
             ],
             [
                 'user_email' => 'tourist2@example.com',
@@ -123,6 +133,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
                 'city_id' => 12,
+                'alfa_module_id' => 2, // Cosmetics plan
             ],
             [
                 'user_email' => 'tourist3@example.com',
@@ -133,6 +144,7 @@ class PlanSeeder extends Seeder
                 'starting_date' => '2025-07-01',
                 'ending_date' => '2025-12-31',
                 'city_id' => 13,
+                'alfa_module_id' => 1, // Tourism
             ],
         ];
 

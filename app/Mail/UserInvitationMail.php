@@ -27,7 +27,7 @@ class UserInvitationMail extends Mailable
             default => '/register-invited',
         };
         
-        $this->url = config('app.url') . $path . '?token=' . $invitation->token . '&email=' . urlencode($invitation->email);
+        $this->url = config('app.url') . $path . '?token=' . $invitation->token . '&email=' . urlencode($invitation->email) . '&alfa_module_id=' . $invitation->alfa_module_id;
     }
 
     /**
