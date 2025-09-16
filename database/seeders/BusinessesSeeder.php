@@ -47,7 +47,6 @@ class BusinessesSeeder extends Seeder
         foreach ($names as $index => $info) {
             Business::create([
                 'name' => $info[0],
-                'address' => $info[1],
                 'city_id' => $cityIds[$index % count($cityIds)],
                 'logo_id' => null,
                 'alfa_module_id' => $info[2],
@@ -61,7 +60,6 @@ class BusinessesSeeder extends Seeder
             for ($i = $existing + 1; $i <= 7; $i++) {
                 Business::create([
                     'name' => "City {$cityId} Business {$i}",
-                    'address' => "City {$cityId}",
                     'city_id' => $cityId,
                     'logo_id' => null,
                     'alfa_module_id' => ($i % 4 == 0) ? 2 : 1, // 25% cosmetics, 75% tourism

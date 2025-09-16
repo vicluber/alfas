@@ -44,7 +44,6 @@ class InvitationController extends Controller
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'password' => 'required|confirmed',
-            'address' => 'nullable|string',
             'tax_number' => 'nullable|string',
             'city_id' => 'nullable|integer',
             'state_id' => 'nullable|integer',
@@ -52,7 +51,6 @@ class InvitationController extends Controller
             'agency_name' => 'sometimes|string',
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
-            'postal_code' => 'sometimes|nullable|string',
             'alfa_module_id' => 'sometimes|integer',
         ]);
 
@@ -94,8 +92,6 @@ class InvitationController extends Controller
             $person = Person::create([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
-                'address' => $data['address'] ?? null,
-                'postal_code' => $data['postal_code'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
                 'neighborhood_id' => $data['neighborhood_id'] ?? null,
@@ -104,8 +100,6 @@ class InvitationController extends Controller
             if ($invitation->role === 'agency_user') {
                 $agency = Agency::create([
                     'name' => $data['agency_name'],
-                    'address' => $data['address'] ?? '',
-                    'postal_code' => $data['postal_code'] ?? '',
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'neighborhood_id' => $data['neighborhood_id'] ?? null,
@@ -121,8 +115,6 @@ class InvitationController extends Controller
             if ($invitation->role === 'business_user') {
                 $business = Business::create([
                     'name' => $data['business_name'],
-                    'address' => $data['address'] ?? null,
-                    'postal_code' => $data['postal_code'] ?? null,
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'neighborhood_id' => $data['neighborhood_id'] ?? null,

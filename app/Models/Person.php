@@ -11,8 +11,6 @@ class Person extends Model
     protected $fillable = [
         'first_name',
         'last_name',
-        'address',
-        'postal_code',
         'city_id',
         'state_id',
         'neighborhood_id',
@@ -47,6 +45,7 @@ class Person extends Model
     {
         return $this->belongsTo(City::class);
     }
+
 
     public function state()
     {

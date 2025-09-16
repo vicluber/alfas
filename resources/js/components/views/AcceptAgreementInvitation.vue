@@ -183,8 +183,6 @@ const onSubmit = async (formValues) => {
       password_confirmation: formValues.password_confirmation,
       first_name: formValues.firstName,
       last_name: formValues.lastName,
-      address: formValues.address,
-      postal_code: formValues.postalCode,
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       neighborhood_id: formValues.neighborhood?.id,

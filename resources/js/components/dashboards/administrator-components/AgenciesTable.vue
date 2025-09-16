@@ -136,11 +136,9 @@ const searchOwner = (event) => {
 const onFormSubmit = async (values) => {
   const payload = {
     name: values.name,
-    address: values.address,
-    postal_code: values.postalCode,
     company_email: values.companyEmail,
     owner_id: values.owner_id?.id ?? values.owner_id,
-    city_id: values.destiny?.id,
+    city_id: values.city?.id,
     state_id: values.state?.id,
     neighborhood_id: values.neighborhood?.id,
   };

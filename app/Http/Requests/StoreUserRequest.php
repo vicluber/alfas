@@ -33,9 +33,8 @@ class StoreUserRequest extends FormRequest
             
             'state_id' => 'nullable|integer|exists:states,id',
             'city_id' => 'nullable|integer|exists:cities,id',
+            'neighborhood_id' => 'nullable|integer|exists:neighborhoods,id',
 
-            'postal_code' => 'nullable|string|max:255',
-            'address' => 'nullable|string|max:255',
             
             'role' => 'nullable|string|in:admin,agency_user,host_user,business_user,client',
 

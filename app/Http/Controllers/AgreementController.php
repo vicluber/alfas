@@ -78,8 +78,6 @@ class AgreementController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
-            'postal_code' => 'nullable|string|max:10',
             'city_id' => 'required|integer|exists:cities,id',
             'state_id' => 'required|integer|exists:states,id',
             'business_name' => 'required|string|max:255',
@@ -112,8 +110,6 @@ class AgreementController extends Controller
             // Create business
             $business = Business::create([
                 'name' => $request->business_name,
-                'address' => $request->address,
-                'postal_code' => $request->postal_code,
                 'city_id' => $request->city_id,
                 'state_id' => $request->state_id,
                 'neighborhood_id' => $request->neighborhood_id,
@@ -124,8 +120,6 @@ class AgreementController extends Controller
             $person = Person::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
-                'address' => $request->address,
-                'postal_code' => $request->postal_code,
                 'city_id' => $request->city_id,
                 'state_id' => $request->state_id,
                 'neighborhood_id' => $request->neighborhood_id,

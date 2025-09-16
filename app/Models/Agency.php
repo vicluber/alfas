@@ -11,8 +11,6 @@ class Agency extends Model
 
     protected $fillable = [
         'name',
-        'address',
-        'postal_code',
         'city_id',
         'state_id',
         'neighborhood_id',
@@ -41,14 +39,15 @@ class Agency extends Model
         return $this->belongsTo(City::class);
     }
 
-    public function state()
-    {
-        return $this->belongsTo(State::class);
-    }
 
     public function alfaModule()
     {
         return $this->belongsTo(AlfaModule::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 
     public function neighborhood()

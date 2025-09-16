@@ -177,8 +177,6 @@ const onFormSubmit = async (formValues) => {
       state_id: formValues.state ? formValues.state.id : null,
       city_id: formValues.city ? formValues.city.id : null,
       neighborhood_id: formValues.neighborhood ? formValues.neighborhood.id : null,
-      address: formValues.address,
-      postal_code: formValues.postalCode,
     }
 
     const response = await api.register(requestValues);

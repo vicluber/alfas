@@ -70,12 +70,6 @@
       </FormField>
     </transition>
 
-    <transition name="slide-down">
-      <div v-if="showAddress" class="row">
-        <AddressField :className="addressClassName" />
-        <PostalCodeField :className="postalCodeClassName" />
-      </div>
-    </transition>
   </div>
 </template>
 
@@ -87,15 +81,11 @@ import { useStateStore } from '@/js/stores/state'
 import { useCityStore } from '@/js/stores/city'
 import { useNeighborhoodStore } from '@/js/stores/neighborhood'
 import CountrySelect from './CountrySelect.vue'
-import AddressField from './AddressField.vue'
-import PostalCodeField from './PostalCodeField.vue'
 
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
   cityClassName: { type: String, default: 'col-12' },
   neighborhoodClassName: { type: String, default: 'col-12' },
-  addressClassName: { type: String, default: 'col-6' },
-  postalCodeClassName: { type: String, default: 'col-6' },
 })
 
 const emit = defineEmits(['country-selected', 'state-selected', 'city-selected', 'neighborhood-selected'])
@@ -117,14 +107,12 @@ const selectedCity = ref(null)
 const showState = ref(false)
 const showCity = ref(false)
 const showNeighborhood = ref(false)
-const showAddress = ref(false)
 
 const onCountrySelect = (country) => {
   const isArgentina = country && (country.id === 7 || country.country_name === 'Argentina')
   showState.value = isArgentina
   showCity.value = false
   showNeighborhood.value = false
-  showAddress.value = false
   selectedState.value = null
   selectedCity.value = null
   emit('country-selected', country)
@@ -172,7 +160,6 @@ const onStateSelect = (event) => {
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
   showCity.value = true
   showNeighborhood.value = false
-  showAddress.value = false
   selectedCity.value = null
   emit('state-selected', event.value)
 }
@@ -183,16 +170,13 @@ const onCitySelect = (event) => {
   if (event.value.id === 2755) {
     filteredNeighborhoods.value = neighborhoods.value.filter(neighborhood => neighborhood.city_id === event.value.id)
     showNeighborhood.value = true
-    showAddress.value = false
   } else {
     showNeighborhood.value = false
-    showAddress.value = true
   }
   emit('city-selected', event.value)
 }
 
 const onNeighborhoodSelect = (event) => {
-  showAddress.value = true
   emit('neighborhood-selected', event.value)
 }
 
@@ -205,7 +189,6 @@ const resetForm = () => {
   showState.value = false
   showCity.value = false
   showNeighborhood.value = false
-  showAddress.value = false
 }
 
 defineExpose({
