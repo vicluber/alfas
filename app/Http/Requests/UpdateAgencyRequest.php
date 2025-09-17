@@ -17,10 +17,9 @@ class UpdateAgencyRequest extends FormRequest
             'name' => 'sometimes|string|max:255',
             'company_email' => 'sometimes|email|max:255',
             'tax_number' => 'sometimes|nullable|string|max:50',
-            'address' => 'sometimes|nullable|string|max:255',
-            'postal_code' => 'sometimes|nullable|string|max:20',
             'city_id' => 'sometimes|nullable|exists:cities,id',
             'state_id' => 'sometimes|nullable|exists:states,id',
+            'neighborhood_id' => 'sometimes|nullable|exists:neighborhoods,id',
         ];
     }
 }

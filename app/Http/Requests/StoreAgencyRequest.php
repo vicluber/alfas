@@ -17,10 +17,9 @@ class StoreAgencyRequest extends FormRequest
             'name' => 'required|string|max:255',
             'company_email' => 'required|email|max:255',
             'tax_number' => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:255',
-            'postal_code' => 'nullable|string|max:20',
             'city_id' => 'nullable|exists:cities,id',
             'state_id' => 'nullable|exists:states,id',
+            'neighborhood_id' => 'nullable|exists:neighborhoods,id',
         ];
     }
 }

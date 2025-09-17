@@ -17,8 +17,6 @@ class PurchaseInvoiceTest extends TestCase
         $city = City::create(['name' => 'TestCity', 'state_id' => $state->id, 'postal_code' => 12345, 'alfa_zone' => false, 'nomenclature' => 1]);
         $agency = Agency::create([
             'name' => 'Agency',
-            'address' => 'Street',
-            'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,
             'company_email' => 'agency@example.com',
@@ -26,8 +24,6 @@ class PurchaseInvoiceTest extends TestCase
         ]);
         $business = Business::create([
             'name' => 'Biz',
-            'address' => 'Loc',
-            'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,
             'role' => 'host',
@@ -35,8 +31,6 @@ class PurchaseInvoiceTest extends TestCase
         $person = Person::create([
             'first_name' => 'John',
             'last_name' => 'Doe',
-            'address' => 'Addr',
-            'postal_code' => '1000',
             'city_id' => $city->id,
             'state_id' => $state->id,
         ]);
