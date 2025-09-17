@@ -12,8 +12,6 @@
       :state="initialValues.state"
       :city="initialValues.city"
       :neighborhood="initialValues.neighborhood"
-      :address="initialValues.address"
-      :postalCode="initialValues.postalCode"
     />
     <div class="form-actions">
       <Button 
@@ -60,8 +58,6 @@ const initialValues = computed(() => ({
   agencyName: props.agency?.name || '',
   email: props.agency?.company_email || '',
   taxNumber: props.agency?.tax_number || '',
-  address: props.agency?.address || '',
-  postalCode: props.agency?.postal_code || '',
   country: props.agency?.country || null,
   city: props.agency?.city || null,
   state: props.agency?.state || null,
@@ -73,8 +69,6 @@ const onSubmit = async (values) => {
       name: values.agencyName,
       company_email: values.email,
       tax_number: values.taxNumber,
-      address: values.address,
-      postal_code: values.postalCode,
       city_id: values.city?.id,
       state_id: values.state?.id,
     };

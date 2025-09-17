@@ -16,14 +16,6 @@
         <span class="location-label">Barrio:</span>
         <span class="location-value">{{ neighborhood.name }}</span>
       </div>
-      <div class="location-row col-12 mb-3" v-if="address">
-        <span class="location-label">Dirección:</span>
-        <span class="location-value">{{ address }}</span>
-      </div>
-      <div class="location-row col-12 mb-3" v-if="postalCode">
-        <span class="location-label">Código Postal:</span>
-        <span class="location-value">{{ postalCode }}</span>
-      </div>
     </div>
 </template>
 
@@ -33,8 +25,6 @@ const props = defineProps({
   state: { type: Object, default: null },
   city: { type: Object, default: null },
   neighborhood: { type: Object, default: null },
-  address: { type: String, default: '' },
-  postalCode: { type: String, default: '' }
 })
 </script>
 

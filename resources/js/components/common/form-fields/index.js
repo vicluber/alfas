@@ -1,4 +1,3 @@
-export { default as AddressField } from './AddressField.vue';
 export { default as AgencyNameField } from './AgencyNameField.vue';
 export { default as AlfaModuleField } from './AlfaModuleField.vue';
 export { default as BusinessNameField } from './BusinessNameField.vue';
@@ -19,7 +18,6 @@ export { default as PasswordField } from './PasswordField.vue';
 export { default as PasswordConfirmationField } from './PasswordConfirmationField.vue';
 export { default as NumberField } from './NumberField.vue';
 export { default as InvoiceNumberField } from './InvoiceNumberField.vue';
-export { default as PostalCodeField } from './PostalCodeField.vue';
 export { default as PriceField } from './PriceField.vue';
 export { default as SelectField } from './SelectField.vue'
 export { default as TaxNumberField } from './TaxNumberField.vue';

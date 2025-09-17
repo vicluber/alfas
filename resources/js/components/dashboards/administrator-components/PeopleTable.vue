@@ -244,8 +244,6 @@
           <p><strong>ID Persona:</strong> {{ selectedPerson?.id }}</p>
           <p><strong>Nombre completo:</strong> {{ selectedPerson?.last_name }} {{ selectedPerson?.first_name }}</p>
           <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
-          <p><strong>Direccion:</strong> {{ selectedPerson?.address }}</p>
-          <p v-if="selectedPerson?.postal_code"><strong>Código Postal:</strong> {{ selectedPerson?.postal_code }}</p>
           <p v-if="selectedPerson?.city"><strong>Ciudad:</strong> {{ selectedPerson?.city?.name }}</p>
           <p v-if="selectedPerson?.state"><strong>Provincia:</strong> {{ selectedPerson?.state?.name }}</p>
           <p v-if="selectedPerson?.business"><strong>Negocio:</strong> {{ selectedPerson?.business?.name }}</p>
@@ -363,8 +361,6 @@ const onFormSubmit = async (values) => {
   const payload = {
     first_name: values.firstName,
     last_name: values.lastName,
-    address: values.address,
-    postal_code: values.postalCode,
     city_id: values.city?.id,
     state_id: values.state?.id,
     neighborhood_id: values.neighborhood?.id,

@@ -59,20 +59,6 @@
         </FormField>
       </div>
       <div class="row">
-        <FormField v-slot="$field" name="address" initialValue="" class="col-12 col-md-7 mb-3">
-          <FloatLabel variant="in">
-            <InputText 
-              name="address" 
-              inputId="in_label"
-              class="w-100" 
-            />
-            <label for="in_label">Direccion</label>
-          </FloatLabel>
-  
-          <Message v-if="$form.address?.invalid" class="mt-3" severity="error" size="small" variant="simple">{{ $form.address.error?.message }}</Message>
-        </FormField>
-  
-        <PostalCodeField className="col-12 col-md-5 mb-3" />
       </div>
   
       <hr class="my-4">
@@ -195,7 +181,6 @@
   
 import { Form, FormField } from '@primevue/forms';
 import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
-import { PostalCodeField } from '@/js/components/common/form-fields';
   import api from "@/js/services/api"
   import { yupResolver } from '@primevue/forms/resolvers/yup';
   import { resolver } from '@/js/validations/formValidations';

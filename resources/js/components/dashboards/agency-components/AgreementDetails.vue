@@ -43,25 +43,6 @@
       />
     </div>
 
-    <div class="row">
-      <TextField
-        name="address"
-        :initialValue="agreement?.business.address"
-        label="Dirección"
-        :disabled="true"
-        class="w-100"
-      />
-    </div>
-    <div class="row">
-      <TextField
-        name="postalCode"
-        :initialValue="agreement?.business.postal_code"
-        label="Código Postal"
-        :disabled="true"
-        class="w-100"
-      />
-    </div>
-
     <div class="row my-3">
       <h5 class="col-12">Agencia</h5>
     </div>

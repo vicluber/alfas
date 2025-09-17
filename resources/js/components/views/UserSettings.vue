@@ -45,20 +45,6 @@
               </div>
               <div class="info-item">
                 <div class="info-label">
-                  <i class="pi pi-map-marker"></i>
-                  Dirección
-                </div>
-                <div class="info-value">{{ address || 'No especificada' }}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">
-                  <i class="pi pi-hashtag"></i>
-                  Código Postal
-                </div>
-                <div class="info-value">{{ postalCode || 'No especificado' }}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">
                   <i class="pi pi-globe"></i>
                   Provincia
                 </div>
@@ -128,7 +114,7 @@ const userStore = useUserStore();
 const peopleStore = usePeopleStore();
 
 const { email, role: userRole } = storeToRefs(userStore);
-const { firstName, lastName, address, postalCode, cityName, stateName } = storeToRefs(peopleStore);
+const { firstName, lastName, cityName, stateName } = storeToRefs(peopleStore);
 
 // Password reset state
 const passwordResetLoading = ref(false)

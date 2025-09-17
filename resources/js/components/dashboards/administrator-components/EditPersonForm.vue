@@ -20,8 +20,6 @@
         :state="formInitialValues.state"
         :city="formInitialValues.city"
         :neighborhood="formInitialValues.neighborhood"
-        :address="formInitialValues.address"
-        :postalCode="formInitialValues.postalCode"
       />
     </div>
 
@@ -74,8 +72,6 @@ const formInitialValues = computed(() => {
     firstName: person.first_name,
     lastName: person.last_name,
     createdAt: person.created_at,
-    address: person.address,
-    postalCode: person.postal_code,
     country: person.country,
     city: person.city,
     state: person.state,
@@ -91,8 +87,6 @@ const onFormSubmit = async (values) => {
     const payload = {
       first_name: values.firstName,
       last_name: values.lastName,
-      address: values.address,
-      postal_code: values.postalCode,
       city_id: values.city?.id,
       state_id: values.state?.id,
     };

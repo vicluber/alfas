@@ -9,8 +9,6 @@
       :state="initialValues.state"
       :city="initialValues.city"
       :neighborhood="initialValues.neighborhood"
-      :address="initialValues.address"
-      :postalCode="initialValues.postalCode"
     />
     <div class="form-actions">
       <Button 
@@ -55,8 +53,6 @@ const businessValidationSchema = yup.object({
 const initialValues = computed(() => ({
   businessName: props.business?.name || '',
   taxNumber: props.business?.tax_number || '',
-  address: props.business?.address || '',
-  postalCode: props.business?.postal_code || '',
   country: props.business?.country || null,
   city: props.business?.city || null,
   state: props.business?.state || null,
@@ -67,8 +63,6 @@ const onSubmit = async (values) => {
     const payload = {
       name: values.businessName,
       tax_number: values.taxNumber,
-      address: values.address,
-      postal_code: values.postalCode,
       city_id: values.city?.id,
       state_id: values.state?.id,
     };

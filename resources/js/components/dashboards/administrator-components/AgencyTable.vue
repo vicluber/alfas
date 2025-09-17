@@ -122,8 +122,6 @@
       <p><strong>Email Corporativo:</strong> {{ selectedAgency?.company_email || 'No especificado' }}</p>
       <p><strong>Número Fiscal:</strong> {{ selectedAgency?.tax_number || 'No especificado' }}</p>
       <p><strong>Fecha de creación:</strong> {{ new Date(selectedAgency?.created_at).toLocaleDateString('es-AR') }}</p>
-      <p><strong>Dirección:</strong> {{ selectedAgency?.address || 'No especificada' }}</p>
-      <p v-if="selectedAgency?.postal_code"><strong>Código Postal:</strong> {{ selectedAgency?.postal_code }}</p>
       <p v-if="selectedAgency?.city"><strong>Ciudad:</strong> {{ selectedAgency?.city?.name }}</p>
       <p v-if="selectedAgency?.state"><strong>Provincia:</strong> {{ selectedAgency?.state?.name }}</p>
       
@@ -219,8 +217,6 @@ const onFormSubmit = async (values) => {
     name: values.agencyName,
     company_email: values.email,
     tax_number: values.taxNumber,
-    address: values.address,
-    postal_code: values.postalCode,
     city_id: values.city?.id,
     state_id: values.state?.id,
     neighborhood_id: values.neighborhood?.id,

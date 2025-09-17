@@ -103,7 +103,7 @@ const businessInfo = computed(() => {
     return stateName;
   }
   
-  return business.address || null;
+  return null;
 });
 
 const buyProduct = async () => {

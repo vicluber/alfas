@@ -113,8 +113,6 @@
       <p><strong>Nombre:</strong> {{ selectedBusiness?.name }}</p>
       <p><strong>Número Fiscal:</strong> {{ selectedBusiness?.tax_number || 'No especificado' }}</p>
       <p><strong>Fecha de creación:</strong> {{ new Date(selectedBusiness?.created_at).toLocaleDateString('es-AR') }}</p>
-      <p><strong>Dirección:</strong> {{ selectedBusiness?.address || 'No especificada' }}</p>
-      <p v-if="selectedBusiness?.postal_code"><strong>Código Postal:</strong> {{ selectedBusiness?.postal_code }}</p>
       <p v-if="selectedBusiness?.city"><strong>Ciudad:</strong> {{ selectedBusiness?.city?.name }}</p>
       <p v-if="selectedBusiness?.state"><strong>Provincia:</strong> {{ selectedBusiness?.state?.name }}</p>
       
@@ -213,8 +211,6 @@ const onFormSubmit = async (values) => {
   const payload = {
     name: values.businessName,
     tax_number: values.taxNumber,
-    address: values.address,
-    postal_code: values.postalCode,
     city_id: values.city?.id,
     state_id: values.state?.id,
     neighborhood_id: values.neighborhood?.id,
