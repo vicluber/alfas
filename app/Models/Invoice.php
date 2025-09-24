@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\MercadoPagoInvoice;
+use App\Services\RevenueDistributionService;
 
 class Invoice extends Model
 {
@@ -17,6 +18,20 @@ class Invoice extends Model
         'seller_person_id',
         'invoice_type',
     ];
+
+    protected $casts = [
+        'total_price' => 'decimal:2',
+    ];
+
+    // Boot method to automatically trigger revenue distribution
+    protected static function booted()
+    {
+        static::created(function ($invoice) {
+            // Automatically create revenue distribution when invoice is created
+            $revenueService = new RevenueDistributionService();
+            $revenueService->distributeRevenue($invoice);
+        });
+    }
 
     public function mercadoPagoInvoice()
     {
@@ -41,5 +56,27 @@ class Invoice extends Model
     public function purchases()
     {
         return $this->hasMany(Purchase::class);
+    }
+
+    public function revenueDistributions()
+    {
+        return $this->hasMany(RevenueDistribution::class);
+    }
+
+    // Helper methods
+    public function hasRevenueDistribution()
+    {
+        return $this->revenueDistributions()->exists();
+    }
+
+    public function getTotalDistributedAmount()
+    {
+        return $this->revenueDistributions()->sum('amount');
+    }
+
+    public function getDistributionSummary()
+    {
+        $revenueService = new RevenueDistributionService();
+        return $revenueService->getDistributionSummary($this);
     }
 }
