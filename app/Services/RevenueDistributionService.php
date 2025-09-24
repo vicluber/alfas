@@ -19,26 +19,67 @@ class RevenueDistributionService
             // Get the alfa_module_id from the associated entity
             $alfaModuleId = $this->getAlfaModuleFromInvoice($invoice);
 
-            // Get distribution rules
-            $rules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId);
+            // For direct plan purchases, use geographic distribution
+            if ($invoice->invoice_type === 'plan_purchase' && $this->isDirectPlanPurchase($invoice)) {
+                $success = $this->distributeGeographicRevenue($invoice, $alfaModuleId);
+            } else {
+                // Use standard distribution for other invoice types
+                $success = $this->distributeStandardRevenue($invoice, $alfaModuleId);
+            }
 
-            if ($rules->isEmpty()) {
-                Log::warning("No revenue distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
+            if ($success) {
+                DB::commit();
+                Log::info("Revenue distribution created for invoice {$invoice->id}");
+                return true;
+            } else {
+                DB::rollBack();
                 return false;
             }
 
-            // Validate that percentages sum to 100
-            $totalPercentage = $rules->sum('percentage');
-            if ($totalPercentage != 100) {
-                Log::error("Revenue distribution rules percentages don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
-                return false;
-            }
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Failed to distribute revenue for invoice {$invoice->id}: " . $e->getMessage());
+            return false;
+        }
+    }
 
-            // Create revenue distributions
-            foreach ($rules as $rule) {
-                $amount = ($invoice->total_price * $rule->percentage) / 100;
-                $receiverPersonId = $this->getReceiverPersonId($invoice, $rule->receiver_role);
+    /**
+     * Distribute revenue geographically for direct plan purchases
+     */
+    private function distributeGeographicRevenue(Invoice $invoice, $alfaModuleId)
+    {
+        $clientLocation = $this->getClientLocation($invoice);
+        $planLocation = $this->getPlanLocation($invoice);
 
+        if (!$clientLocation || !$planLocation) {
+            Log::warning("Cannot determine client or plan location for geographic distribution - invoice {$invoice->id}");
+            return $this->distributeStandardRevenue($invoice, $alfaModuleId);
+        }
+
+        // Get geographic rules
+        $clientRules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId, 'client_location');
+        $planRules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId, 'plan_location');
+
+        $allRules = collect()->merge($clientRules)->merge($planRules);
+
+        if ($allRules->isEmpty()) {
+            Log::warning("No geographic distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
+            return $this->distributeStandardRevenue($invoice, $alfaModuleId);
+        }
+
+        // Validate that percentages sum to 100
+        $totalPercentage = $allRules->sum('percentage');
+        if ($totalPercentage != 100) {
+            Log::error("Geographic revenue distribution rules percentages don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
+            return false;
+        }
+
+        // Create revenue distributions
+        foreach ($allRules as $rule) {
+            $amount = ($invoice->total_price * $rule->percentage) / 100;
+            $receiverPersonId = $this->getGeographicReceiverPersonId($invoice, $rule, $clientLocation, $planLocation);
+
+            if ($receiverPersonId) {
                 RevenueDistribution::create([
                     'invoice_id' => $invoice->id,
                     'revenue_distribution_rule_id' => $rule->id,
@@ -49,16 +90,47 @@ class RevenueDistributionService
                     'status' => 'pending',
                 ]);
             }
+        }
 
-            DB::commit();
-            Log::info("Revenue distribution created for invoice {$invoice->id}");
-            return true;
+        return true;
+    }
 
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error("Failed to distribute revenue for invoice {$invoice->id}: " . $e->getMessage());
+    /**
+     * Distribute revenue using standard rules (non-geographic)
+     */
+    private function distributeStandardRevenue(Invoice $invoice, $alfaModuleId)
+    {
+        $rules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId);
+
+        if ($rules->isEmpty()) {
+            Log::warning("No revenue distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
             return false;
         }
+
+        // Validate that percentages sum to 100
+        $totalPercentage = $rules->sum('percentage');
+        if ($totalPercentage != 100) {
+            Log::error("Revenue distribution rules percentages don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
+            return false;
+        }
+
+        // Create revenue distributions
+        foreach ($rules as $rule) {
+            $amount = ($invoice->total_price * $rule->percentage) / 100;
+            $receiverPersonId = $this->getReceiverPersonId($invoice, $rule->receiver_role);
+
+            RevenueDistribution::create([
+                'invoice_id' => $invoice->id,
+                'revenue_distribution_rule_id' => $rule->id,
+                'receiver_person_id' => $receiverPersonId,
+                'receiver_role' => $rule->receiver_role,
+                'percentage' => $rule->percentage,
+                'amount' => $amount,
+                'status' => 'pending',
+            ]);
+        }
+
+        return true;
     }
 
     /**
@@ -83,6 +155,141 @@ class RevenueDistributionService
         }
 
         return null; // Will fallback to global defaults
+    }
+
+    /**
+     * Check if this is a direct plan purchase (buyer and seller are different or no seller)
+     */
+    private function isDirectPlanPurchase(Invoice $invoice)
+    {
+        // Direct purchase means user bought directly from platform (not through agency)
+        return $invoice->buyer_person_id !== $invoice->seller_person_id || 
+               $invoice->seller_person_id === 1; // Platform person ID
+    }
+
+    /**
+     * Get client's geographic location (where they live)
+     */
+    private function getClientLocation(Invoice $invoice)
+    {
+        if (!$invoice->buyer) {
+            return null;
+        }
+
+        return [
+            'city_id' => $invoice->buyer->city_id,
+            'state_id' => $invoice->buyer->city->state_id ?? null,
+            'country_id' => $invoice->buyer->city->state->country_id ?? null,
+        ];
+    }
+
+    /**
+     * Get plan's target location (where plan will be used)
+     */
+    private function getPlanLocation(Invoice $invoice)
+    {
+        if (!$invoice->plan) {
+            return null;
+        }
+
+        return [
+            'city_id' => $invoice->plan->city_id,
+            'state_id' => $invoice->plan->city->state_id ?? null,
+            'country_id' => $invoice->plan->city->state->country_id ?? null,
+        ];
+    }
+
+    /**
+     * Get receiver person ID based on geographic context
+     */
+    private function getGeographicReceiverPersonId(Invoice $invoice, $rule, $clientLocation, $planLocation)
+    {
+        switch ($rule->receiver_role) {
+            case 'platform':
+                return 1; // Alfas platform
+
+            case 'agent':
+                // Find agencies in the appropriate location
+                if ($rule->location_context === 'client_location') {
+                    return $this->findAgencyInLocation($clientLocation, $rule->geographic_scope);
+                } elseif ($rule->location_context === 'plan_location') {
+                    return $this->findAgencyInLocation($planLocation, $rule->geographic_scope);
+                }
+                return null;
+
+            case 'business':
+                // Find businesses in the plan location (where services are provided)
+                if ($rule->location_context === 'plan_location') {
+                    return $this->findBusinessInLocation($planLocation, $rule->geographic_scope, $invoice);
+                }
+                return null;
+
+            case 'marketplace_agent':
+                // Special case for marketplace sales - agencies get revenue from expired discounts
+                if ($rule->location_context === 'client_location') {
+                    return $this->findAgencyInLocation($clientLocation, $rule->geographic_scope);
+                }
+                return null;
+
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Find agency person in specified location
+     */
+    private function findAgencyInLocation($location, $geographicScope)
+    {
+        if (!$location) return null;
+
+        $query = DB::table('people')
+            ->join('agencies', 'people.agency_id', '=', 'agencies.id')
+            ->where('people.agency_id', '>', 0); // Has agency association
+
+        switch ($geographicScope) {
+            case 'city':
+                $query->where('agencies.city_id', $location['city_id']);
+                break;
+            case 'state':
+                $query->where('agencies.state_id', $location['state_id']);
+                break;
+            case 'country':
+                $query->where('agencies.country_id', $location['country_id']);
+                break;
+        }
+
+        // Get first available agency person (could be enhanced with load balancing)
+        $result = $query->select('people.id')->first();
+        return $result ? $result->id : null;
+    }
+
+    /**
+     * Find business person in specified location
+     */
+    private function findBusinessInLocation($location, $geographicScope, $invoice)
+    {
+        if (!$location) return null;
+
+        $query = DB::table('people')
+            ->join('businesses', 'people.business_id', '=', 'businesses.id')
+            ->where('people.business_id', '>', 0); // Has business association
+
+        switch ($geographicScope) {
+            case 'city':
+                $query->where('businesses.city_id', $location['city_id']);
+                break;
+            case 'state':
+                $query->where('businesses.state_id', $location['state_id']);
+                break;
+            case 'country':
+                $query->where('businesses.country_id', $location['country_id']);
+                break;
+        }
+
+        // Get first available business person (could be enhanced with relevance scoring)
+        $result = $query->select('people.id')->first();
+        return $result ? $result->id : null;
     }
 
     /**
@@ -113,6 +320,12 @@ class RevenueDistributionService
                 // For marketplace sales, the original product owner
                 // This would need marketplace product logic
                 return $invoice->seller_person_id;
+
+            case 'marketplace_agent':
+                // For marketplace sales of expired discounts - agencies get revenue
+                // Find agencies in client's location
+                $clientLocation = $this->getClientLocation($invoice);
+                return $this->findAgencyInLocation($clientLocation, 'city');
 
             case 'host':
                 // For accommodation partnerships

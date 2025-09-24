@@ -13,6 +13,9 @@ class RevenueDistributionRule extends Model
         'invoice_type',
         'alfa_module_id',
         'receiver_role',
+        'location_context',
+        'geographic_scope',
+        'requires_geographic_match',
         'percentage',
         'is_global_default',
     ];
@@ -20,6 +23,7 @@ class RevenueDistributionRule extends Model
     protected $casts = [
         'percentage' => 'decimal:2',
         'is_global_default' => 'boolean',
+        'requires_geographic_match' => 'boolean',
     ];
 
     // Relationships
@@ -45,23 +49,50 @@ class RevenueDistributionRule extends Model
     }
 
     // Static method to get rules for a specific invoice type and module
-    public static function getRulesFor($invoiceType, $alfaModuleId = null)
+    public static function getRulesFor($invoiceType, $alfaModuleId = null, $locationContext = null)
     {
-        // First try to get module-specific rules
+        // First try to get module-specific rules with location context
         if ($alfaModuleId) {
-            $rules = self::forInvoiceType($invoiceType)
-                ->forModule($alfaModuleId)
-                ->get();
+            $query = self::forInvoiceType($invoiceType)->forModule($alfaModuleId);
+            
+            if ($locationContext) {
+                $query->where('location_context', $locationContext);
+            } else {
+                $query->whereNull('location_context');
+            }
+            
+            $rules = $query->get();
             
             if ($rules->isNotEmpty()) {
                 return $rules;
             }
         }
 
-        // Fallback to global defaults
-        return self::forInvoiceType($invoiceType)
-            ->globalDefaults()
-            ->get();
+        // Fallback to global defaults with location context
+        $query = self::forInvoiceType($invoiceType)->globalDefaults();
+        
+        if ($locationContext) {
+            $query->where('location_context', $locationContext);
+        } else {
+            $query->whereNull('location_context');
+        }
+        
+        return $query->get();
+    }
+
+    // Get all geographic rules for an invoice type (both client and plan locations)
+    public static function getGeographicRulesFor($invoiceType, $alfaModuleId = null)
+    {
+        $clientRules = self::getRulesFor($invoiceType, $alfaModuleId, 'client_location');
+        $planRules = self::getRulesFor($invoiceType, $alfaModuleId, 'plan_location');
+        $productRules = self::getRulesFor($invoiceType, $alfaModuleId, 'product_location');
+        $standardRules = self::getRulesFor($invoiceType, $alfaModuleId, null);
+        
+        return collect()
+            ->merge($clientRules)
+            ->merge($planRules)
+            ->merge($productRules)
+            ->merge($standardRules);
     }
 
     // Validation helper to ensure percentages sum to 100
