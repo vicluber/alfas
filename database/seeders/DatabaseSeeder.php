@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             CitySeeder::class,
             NeighborhoodSeeder::class,
+            AlfaModuleSeeder::class,
             AdminUserSeeder::class,
             AgenciesSeeder::class,
             BusinessesSeeder::class,
@@ -25,7 +26,6 @@ class DatabaseSeeder extends Seeder
             InvoiceSeeder::class,
             PlanSeeder::class,
             AgreementSeeder::class,
-            AlfaModuleSeeder::class
         ]);
     }
 }
