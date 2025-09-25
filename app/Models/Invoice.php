@@ -24,14 +24,16 @@ class Invoice extends Model
     ];
 
     // Boot method to automatically trigger revenue distribution
-    protected static function booted()
-    {
-        static::created(function ($invoice) {
-            // Automatically create revenue distribution when invoice is created
-            $revenueService = new RevenueDistributionService();
-            $revenueService->distributeRevenue($invoice);
-        });
-    }
+    // NOTE: Disabled because revenue distribution should be called manually 
+    // after all related entities (plans, purchases) are created
+    // protected static function booted()
+    // {
+    //     static::created(function ($invoice) {
+    //         // Automatically create revenue distribution when invoice is created
+    //         $revenueService = new RevenueDistributionService();
+    //         $revenueService->distributeRevenue($invoice);
+    //     });
+    // }
 
     public function mercadoPagoInvoice()
     {

@@ -46,6 +46,7 @@
             <p class="text-muted">Elige tu destino y período de actividad</p>
           </div>
           <BaseForm @submit="handlePurchaseWithDates" autocomplete="off">
+            <AlfaModuleField />
             <DestinationSelect />
             <DateRangeField className="mb-3" />
             <div class="purchase-actions mt-4">
@@ -75,7 +76,7 @@ import { Card, Button } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref } from 'vue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { DateRangeField, DestinationSelect } from '@/js/components/common/form-fields'
+import { DateRangeField, DestinationSelect, AlfaModuleField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
 
@@ -142,7 +143,7 @@ const handlePurchaseWithDates = async (formValues) => {
   
   try {
     // Validate required fields
-    if (!formValues.destination || !formValues.startDate || !formValues.finishDate) {
+    if (!formValues.alfa_module_id || !formValues.destination || !formValues.startDate || !formValues.finishDate) {
       throw new Error('Por favor completa todos los campos requeridos')
     }
 
@@ -155,6 +156,7 @@ const handlePurchaseWithDates = async (formValues) => {
     const purchaseData = {
       user_email: userEmail,
       price: props.price,
+      alfa_module_id: formValues.alfa_module_id,
       destination: formValues.destination,
       startDate: formValues.startDate,
       finishDate: formValues.finishDate

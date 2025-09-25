@@ -130,7 +130,9 @@ class RevenueDistributionRuleSeeder extends Seeder
         
         // Direct plan purchase: Split revenue between client location agencies and plan location businesses
         
-        // 30% to agencies in client's location (where they live)
+        // CORRECT GEOGRAPHIC DISTRIBUTION FOR PLAN PURCHASES
+        
+        // 25% to agencies in client's location (where they live)
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
             'alfa_module_id' => null,
@@ -138,11 +140,11 @@ class RevenueDistributionRuleSeeder extends Seeder
             'location_context' => 'client_location',
             'geographic_scope' => 'city',
             'requires_geographic_match' => true,
-            'percentage' => 30.00,
+            'percentage' => 25.00,
             'is_global_default' => true,
         ]);
 
-        // 40% to businesses in plan's target location (where plan will be used)
+        // 25% to businesses in plan's target location (where plan will be used)
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
             'alfa_module_id' => null,
@@ -150,29 +152,24 @@ class RevenueDistributionRuleSeeder extends Seeder
             'location_context' => 'plan_location',
             'geographic_scope' => 'city',
             'requires_geographic_match' => true,
-            'percentage' => 40.00,
+            'percentage' => 25.00,
             'is_global_default' => true,
         ]);
 
-        // 30% to platform
+        // 50% to platform
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
             'alfa_module_id' => null,
             'receiver_role' => 'platform',
-            'location_context' => null,
+            'location_context' => 'platform',
             'geographic_scope' => null,
             'requires_geographic_match' => false,
-            'percentage' => 30.00,
+            'percentage' => 50.00,
             'is_global_default' => true,
         ]);
 
-        // Update old plan_purchase rule to be non-default (geographic rules take precedence)
-        DB::table('revenue_distribution_rules')
-            ->where('invoice_type', 'plan_purchase')
-            ->where('receiver_role', 'platform')
-            ->whereNull('location_context')
-            ->where('percentage', 100.00)
-            ->update(['is_global_default' => false]);
+        // Keep the original 100% platform rule as the global default fallback
+        // Don't disable it - it should remain as the fallback when geographic fails
 
         // MARKETPLACE AGENCY REVENUE RULES (agencies get money from expired discount sales)
         

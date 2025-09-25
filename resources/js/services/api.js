@@ -126,7 +126,7 @@ export default {
         return apiClient.get(`${ADMIN_PREFIX}/agencies`);
     },
     getAlfaModules() {
-        return apiClient.get(`${ADMIN_PREFIX}/alfa-modules`);
+        return apiClient.get('/alfa-modules');
     },
     getModuleAssignments() {
         return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);

@@ -13,6 +13,7 @@ use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
 use App\Services\MercadoPagoService;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -122,12 +123,18 @@ class PlanController extends Controller
         $data = $request->validate([
             'user_email' => 'required|email',
             'price' => 'required|numeric|min:0',
+            'alfa_module_id' => 'nullable|integer|exists:alfa_modules,id', // Make it optional for now
             'destination' => 'required|array',
             'destination.id' => 'required|integer|exists:cities,id',
             'destination.name' => 'required|string',
             'startDate' => 'required|date',
             'finishDate' => 'required|date|after:startDate',
         ]);
+
+        // Default to tourism module (ID 1) if not provided
+        if (!$data['alfa_module_id']) {
+            $data['alfa_module_id'] = 1; // Tourism module as default
+        }
 
         // Create a mock plan product for MercadoPago
         $planProduct = (object) [
@@ -138,6 +145,7 @@ class PlanController extends Controller
         $mercadoPagoData = [
             'user_email' => $data['user_email'],
             'total_price' => $data['price'],
+            'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
             'starting_date' => Carbon::parse($data['startDate'])->format('Y-m-d'),
             'ending_date' => Carbon::parse($data['finishDate'])->format('Y-m-d'),
@@ -173,6 +181,7 @@ class PlanController extends Controller
         }
 
         $reference = json_decode($payment->external_reference, true);
+        
         if (!$reference || !isset($reference['plan_type'])) {
             return response()->json(['message' => 'Invalid reference'], 400);
         }
@@ -215,6 +224,7 @@ class PlanController extends Controller
                 'invoice_id' => $invoice->id,
                 'file_id' => null, // No file for external purchases
                 'city_id' => $reference['city_id'],
+                'alfa_module_id' => $reference['alfa_module_id'],
             ]);
 
             // Update user role to tourist if user exists
@@ -225,6 +235,10 @@ class PlanController extends Controller
 
             // Send purchase confirmation email (plan is already active)
             Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));
+
+            // Trigger revenue distribution
+            $revenueService = app(\App\Services\RevenueDistributionService::class);
+            $revenueService->distributeRevenue($invoice);
 
             \DB::commit();
 

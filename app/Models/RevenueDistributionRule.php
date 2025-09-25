@@ -88,11 +88,14 @@ class RevenueDistributionRule extends Model
         $productRules = self::getRulesFor($invoiceType, $alfaModuleId, 'product_location');
         $standardRules = self::getRulesFor($invoiceType, $alfaModuleId, null);
         
+        // Only include non-global-default standard rules for geographic distribution
+        $nonGlobalStandardRules = $standardRules->where('is_global_default', false);
+        
         return collect()
             ->merge($clientRules)
             ->merge($planRules)
             ->merge($productRules)
-            ->merge($standardRules);
+            ->merge($nonGlobalStandardRules);
     }
 
     // Validation helper to ensure percentages sum to 100

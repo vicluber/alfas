@@ -127,6 +127,7 @@ Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::get('/user', [UserController::class, 'me']);
     // Shared lookup data
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
+    Route::get('/alfa-modules', [AlfaModuleController::class, 'index']);
     // File upload accessible by any authenticated user
     Route::post('/upload', [FileUploadController::class, 'upload']);
 });

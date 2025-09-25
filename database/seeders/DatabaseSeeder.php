@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             InvoiceSeeder::class,
             PlanSeeder::class,
             AgreementSeeder::class,
+            RevenueDistributionRuleSeeder::class,
         ]);
     }
 }

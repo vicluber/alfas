@@ -56,11 +56,8 @@ class RevenueDistributionService
             return $this->distributeStandardRevenue($invoice, $alfaModuleId);
         }
 
-        // Get geographic rules
-        $clientRules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId, 'client_location');
-        $planRules = RevenueDistributionRule::getRulesFor($invoice->invoice_type, $alfaModuleId, 'plan_location');
-
-        $allRules = collect()->merge($clientRules)->merge($planRules);
+        // Get all geographic rules (client_location + plan_location + null context)
+        $allRules = RevenueDistributionRule::getGeographicRulesFor($invoice->invoice_type, $alfaModuleId);
 
         if ($allRules->isEmpty()) {
             Log::warning("No geographic distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
@@ -69,12 +66,14 @@ class RevenueDistributionService
 
         // Validate that percentages sum to 100
         $totalPercentage = $allRules->sum('percentage');
+        
         if ($totalPercentage != 100) {
-            Log::error("Geographic revenue distribution rules percentages don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
-            return false;
+            Log::warning("Geographic revenue distribution rules don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
+            return $this->distributeStandardRevenue($invoice, $alfaModuleId);
         }
 
         // Create revenue distributions
+        $distributionsCreated = 0;
         foreach ($allRules as $rule) {
             $amount = ($invoice->total_price * $rule->percentage) / 100;
             $receiverPersonId = $this->getGeographicReceiverPersonId($invoice, $rule, $clientLocation, $planLocation);
@@ -89,10 +88,11 @@ class RevenueDistributionService
                     'amount' => $amount,
                     'status' => 'pending',
                 ]);
+                $distributionsCreated++;
             }
         }
 
-        return true;
+        return $distributionsCreated > 0;
     }
 
     /**
@@ -104,14 +104,15 @@ class RevenueDistributionService
 
         if ($rules->isEmpty()) {
             Log::warning("No revenue distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
-            return false;
+            return $this->createFallbackDistribution($invoice);
         }
 
         // Validate that percentages sum to 100
         $totalPercentage = $rules->sum('percentage');
+        
         if ($totalPercentage != 100) {
             Log::error("Revenue distribution rules percentages don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
-            return false;
+            return $this->createFallbackDistribution($invoice);
         }
 
         // Create revenue distributions
@@ -172,7 +173,7 @@ class RevenueDistributionService
      */
     private function getClientLocation(Invoice $invoice)
     {
-        if (!$invoice->buyer) {
+        if (!$invoice->buyer || !$invoice->buyer->city_id) {
             return null;
         }
 
@@ -188,7 +189,7 @@ class RevenueDistributionService
      */
     private function getPlanLocation(Invoice $invoice)
     {
-        if (!$invoice->plan) {
+        if (!$invoice->plan || !$invoice->plan->city_id) {
             return null;
         }
 
@@ -335,6 +336,32 @@ class RevenueDistributionService
             default:
                 return null;
         }
+    }
+
+    /**
+     * Create emergency fallback distribution (100% to platform)
+     */
+    private function createFallbackDistribution(Invoice $invoice)
+    {
+        // Find any existing platform rule to use as the rule_id, or create with rule ID 15
+        $platformRule = RevenueDistributionRule::where('invoice_type', 'plan_purchase')
+            ->where('receiver_role', 'platform')
+            ->first();
+            
+        $ruleId = $platformRule ? $platformRule->id : 15; // Use existing rule or fallback to rule 15
+        
+        // Create 100% platform distribution as emergency fallback
+        RevenueDistribution::create([
+            'invoice_id' => $invoice->id,
+            'revenue_distribution_rule_id' => $ruleId,
+            'receiver_person_id' => 1, // Platform (Alfas person ID 1)
+            'receiver_role' => 'platform',
+            'percentage' => 100.00,
+            'amount' => $invoice->total_price,
+            'status' => 'pending',
+        ]);
+        
+        return true;
     }
 
     /**
