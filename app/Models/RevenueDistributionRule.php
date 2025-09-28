@@ -51,51 +51,31 @@ class RevenueDistributionRule extends Model
     // Static method to get rules for a specific invoice type and module
     public static function getRulesFor($invoiceType, $alfaModuleId = null, $locationContext = null)
     {
-        // First try to get module-specific rules with location context
+        // First try to get module-specific rules
         if ($alfaModuleId) {
             $query = self::forInvoiceType($invoiceType)->forModule($alfaModuleId);
-            
             if ($locationContext) {
                 $query->where('location_context', $locationContext);
-            } else {
-                $query->whereNull('location_context');
             }
-            
             $rules = $query->get();
-            
             if ($rules->isNotEmpty()) {
                 return $rules;
             }
         }
 
-        // Fallback to global defaults with location context
+        // Fallback to global defaults
         $query = self::forInvoiceType($invoiceType)->globalDefaults();
-        
         if ($locationContext) {
             $query->where('location_context', $locationContext);
-        } else {
-            $query->whereNull('location_context');
         }
-        
         return $query->get();
     }
 
-    // Get all geographic rules for an invoice type (both client and plan locations)
+    // Get all rules for an invoice type (module-specific or fallback globals)
     public static function getGeographicRulesFor($invoiceType, $alfaModuleId = null)
     {
-        $clientRules = self::getRulesFor($invoiceType, $alfaModuleId, 'client_location');
-        $planRules = self::getRulesFor($invoiceType, $alfaModuleId, 'plan_location');
-        $productRules = self::getRulesFor($invoiceType, $alfaModuleId, 'product_location');
-        $standardRules = self::getRulesFor($invoiceType, $alfaModuleId, null);
-        
-        // Only include non-global-default standard rules for geographic distribution
-        $nonGlobalStandardRules = $standardRules->where('is_global_default', false);
-        
-        return collect()
-            ->merge($clientRules)
-            ->merge($planRules)
-            ->merge($productRules)
-            ->merge($nonGlobalStandardRules);
+        // Return the complete set (includes client/plan/product/null contexts)
+        return self::getRulesFor($invoiceType, $alfaModuleId);
     }
 
     // Validation helper to ensure percentages sum to 100

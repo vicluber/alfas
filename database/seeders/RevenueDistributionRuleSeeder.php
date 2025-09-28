@@ -126,51 +126,84 @@ class RevenueDistributionRuleSeeder extends Seeder
         $this->command->info('- Tourism agencies: 25% commission');
         $this->command->info('- Cosmetics agencies: 50% commission');
 
-        // GEOGRAPHIC DISTRIBUTION RULES FOR DIRECT PLAN PURCHASES
+        // MODULE-SPECIFIC GEOGRAPHIC DISTRIBUTION RULES FOR PLAN PURCHASES
         
-        // Direct plan purchase: Split revenue between client location agencies and plan location businesses
-        
-        // CORRECT GEOGRAPHIC DISTRIBUTION FOR PLAN PURCHASES
+        // TOURISM PLAN PURCHASES (alfa_module_id = 1): 25% local agencies + 25% destination businesses + 50% platform
         
         // 25% to agencies in client's location (where they live)
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
-            'alfa_module_id' => null,
+            'alfa_module_id' => 1, // Tourism module
             'receiver_role' => 'agent',
             'location_context' => 'client_location',
             'geographic_scope' => 'city',
             'requires_geographic_match' => true,
             'percentage' => 25.00,
-            'is_global_default' => true,
+            'is_global_default' => false,
         ]);
 
         // 25% to businesses in plan's target location (where plan will be used)
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
-            'alfa_module_id' => null,
+            'alfa_module_id' => 1, // Tourism module
             'receiver_role' => 'business',
             'location_context' => 'plan_location',
             'geographic_scope' => 'city',
             'requires_geographic_match' => true,
             'percentage' => 25.00,
-            'is_global_default' => true,
+            'is_global_default' => false,
         ]);
 
         // 50% to platform
         RevenueDistributionRule::create([
             'invoice_type' => 'plan_purchase',
-            'alfa_module_id' => null,
+            'alfa_module_id' => 1, // Tourism module
             'receiver_role' => 'platform',
-            'location_context' => 'platform',
+            'location_context' => null,
             'geographic_scope' => null,
             'requires_geographic_match' => false,
             'percentage' => 50.00,
-            'is_global_default' => true,
+            'is_global_default' => false,
         ]);
 
-        // Keep the original 100% platform rule as the global default fallback
-        // Don't disable it - it should remain as the fallback when geographic fails
+        // COSMETICS PLAN PURCHASES (alfa_module_id = 2): 30% local agencies + 20% destination businesses + 50% platform
+        
+        // 30% to agencies in client's location
+        RevenueDistributionRule::create([
+            'invoice_type' => 'plan_purchase',
+            'alfa_module_id' => 2, // Cosmetics module
+            'receiver_role' => 'agent',
+            'location_context' => 'client_location',
+            'geographic_scope' => 'city',
+            'requires_geographic_match' => true,
+            'percentage' => 30.00,
+            'is_global_default' => false,
+        ]);
 
+        // 20% to businesses in plan's target location
+        RevenueDistributionRule::create([
+            'invoice_type' => 'plan_purchase',
+            'alfa_module_id' => 2, // Cosmetics module
+            'receiver_role' => 'business',
+            'location_context' => 'plan_location',
+            'geographic_scope' => 'city',
+            'requires_geographic_match' => true,
+            'percentage' => 20.00,
+            'is_global_default' => false,
+        ]);
+
+        // 50% to platform
+        RevenueDistributionRule::create([
+            'invoice_type' => 'plan_purchase',
+            'alfa_module_id' => 2, // Cosmetics module
+            'receiver_role' => 'platform',
+            'location_context' => null,
+            'geographic_scope' => null,
+            'requires_geographic_match' => false,
+            'percentage' => 50.00,
+            'is_global_default' => false,
+        ]);
+        
         // MARKETPLACE AGENCY REVENUE RULES (agencies get money from expired discount sales)
         
         // Update marketplace sale rules to include agency revenue
@@ -194,8 +227,9 @@ class RevenueDistributionRuleSeeder extends Seeder
             ->where('percentage', 70.00)
             ->update(['percentage' => 55.00]);
 
-        $this->command->info('Geographic distribution rules created:');
-        $this->command->info('- Direct plan purchase: 30% client agencies, 40% plan businesses, 30% platform');
+        $this->command->info('Module-specific geographic distribution rules created:');
+        $this->command->info('- Tourism plan purchases: 25% local agencies + 25% destination businesses + 50% platform');
+        $this->command->info('- Cosmetics plan purchases: 30% local agencies + 20% destination businesses + 50% platform');
         $this->command->info('- Marketplace sales: 15% to agencies for expired discount sales');
         $this->command->info('- Updated marketplace: 55% reseller, 20% business, 15% agencies, 10% platform');
     }
