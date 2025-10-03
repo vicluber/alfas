@@ -97,4 +97,74 @@ class BusinessController extends Controller
             return response()->json(['message' => 'Failed to upload logo.', 'error' => $e->getMessage()], 500);
         }
     }
+
+    public function getBusinessLocations(Request $request)
+    {
+        $alfaModuleId = $request->query('alfa_module_id');
+
+        // Base query for businesses
+        $businessQuery = Business::query();
+        
+        if ($alfaModuleId) {
+            $businessQuery->where('alfa_module_id', $alfaModuleId);
+        }
+
+        // Get states that have cities with businesses
+        $states = $businessQuery->clone()
+            ->whereNotNull('city_id')
+            ->join('cities', 'businesses.city_id', '=', 'cities.id')
+            ->join('states', 'cities.state_id', '=', 'states.id')
+            ->select('states.id', 'states.name')
+            ->distinct()
+            ->orderBy('states.name')
+            ->get()
+            ->map(function ($state) {
+                return [
+                    'id' => $state->id,
+                    'name' => $state->name
+                ];
+            });
+
+        // Get cities that have businesses
+        $cities = $businessQuery->clone()
+            ->whereNotNull('city_id')
+            ->with('city')
+            ->get()
+            ->pluck('city')
+            ->filter()
+            ->unique('id')
+            ->values()
+            ->map(function ($city) {
+                return [
+                    'id' => $city->id,
+                    'name' => $city->name,
+                    'state_id' => $city->state_id,
+                    'postal_code' => $city->postal_code ?? 0
+                ];
+            });
+
+        // Get CABA neighborhoods that have businesses (city_id = 2755)
+        $neighborhoods = $businessQuery->clone()
+            ->whereNotNull('neighborhood_id')
+            ->where('city_id', 2755) // CABA
+            ->with('neighborhood')
+            ->get()
+            ->pluck('neighborhood')
+            ->filter()
+            ->unique('id')
+            ->values()
+            ->map(function ($neighborhood) {
+                return [
+                    'id' => $neighborhood->id,
+                    'name' => $neighborhood->name,
+                    'city_id' => $neighborhood->city_id
+                ];
+            });
+
+        return response()->json([
+            'states' => $states,
+            'cities' => $cities,
+            'neighborhoods' => $neighborhoods
+        ]);
+    }
 }

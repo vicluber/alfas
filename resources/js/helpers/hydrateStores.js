@@ -6,6 +6,7 @@ import { useProductStore } from '@/js/stores/product';
 import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
 import { useNeighborhoodStore } from '@/js/stores/neighborhood';
+import { useDestinationStore } from '@/js/stores/destination';
 import { useAgencyStore } from '@/js/stores/agency';
 import { useBusinessStore } from '@/js/stores/business';
 import { useLoadingStore } from '@/js/stores/useLoadingStore';
@@ -64,8 +65,14 @@ export async function hydrateStores() {
     // Load common data that most roles need
     const commonDataTask = loadCommonData();
 
+    // Load destinations for users with roles that need it
+    const destinationStore = useDestinationStore();
+    const destinationTask = userStore.user?.alfa_module_id 
+      ? destinationStore.loadDestinations(userStore.user.alfa_module_id)
+      : destinationStore.loadDestinations(null);
+
     // Load role-specific data in parallel with common data
-    const roleSpecificTasks = [];
+    const roleSpecificTasks = [destinationTask];
 
     if (userStore.role === 'admin') {
       const agencyStore = useAgencyStore();
@@ -89,15 +96,7 @@ export async function hydrateStores() {
       );
     } else if (userStore.role === 'client') {
       // Client users need business data if they have an active plan
-      try {
-        const planResponse = await api.checkPlanStatus(userStore.email);
-        if (planResponse.data.is_currently_active) {
-          const businessStore = useBusinessStore();
-          roleSpecificTasks.push(businessStore.loadBusinessesForCity());
-        }
-      } catch (error) {
-        console.warn('Could not check plan status during hydration:', error);
-      }
+      // This will be handled by the client dashboard when needed
     }
 
     // Wait for all tasks to complete

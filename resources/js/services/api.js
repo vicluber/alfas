@@ -321,5 +321,10 @@ export default {
         return getCsrfCookie().then(() => {
             return apiClient.post('/plans/check-status', { email });
         });
+    },
+
+    getBusinessLocationsByModule(alfaModuleId) {
+        const params = alfaModuleId ? { alfa_module_id: alfaModuleId } : {};
+        return apiClient.get('/businesses/locations', { params });
     }
 };

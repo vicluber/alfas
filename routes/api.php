@@ -46,6 +46,7 @@ Route::get('states', [StateController::class, 'index']);
 Route::get('cities', [CityController::class, 'index']);
 Route::get('neighborhoods', [NeighborhoodController::class, 'index']);
 Route::get('neighborhoods/city/{cityId}', [NeighborhoodController::class, 'getByCity']);
+Route::get('businesses/locations', [BusinessController::class, 'getBusinessLocations']);
 
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')
