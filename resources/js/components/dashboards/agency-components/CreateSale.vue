@@ -24,33 +24,39 @@
               <h3>Datos de Contacto</h3>
             </div>
             <div class="modern-card-body">
-              <div class="form-row">
-                <EmailField className="form-field-full"/>
-                <div class="field-wrapper">
-                  <DestinationSelect />
-                </div>
+              <EmailField className="col-12"/>
+              
+              <div class="mt-4">
+                <p class="mb-3 text-muted">Dirección donde vive el cliente (para distribución de ingresos):</p>
+                <Location 
+                  ref="clientLocationRef"
+                  stateClassName="col-12 col-md-6"
+                  cityClassName="col-12 col-md-6"
+                  neighborhoodClassName="col-12"
+                  @country-selected="onClientCountrySelect"
+                  @state-selected="onClientStateSelect"
+                  @city-selected="onClientCitySelect"
+                  @neighborhood-selected="onClientNeighborhoodSelect"
+                />
               </div>
             </div>
           </div>
 
-          <!-- Client Address Section -->
+          <!-- Plan Information Section -->
           <div class="modern-card">
             <div class="modern-card-header">
-              <i class="pi pi-map-marker"></i>
-              <h3>Dirección del Cliente</h3>
+              <i class="pi pi-map"></i>
+              <h3>Datos del Plan</h3>
             </div>
             <div class="modern-card-body">
-              <p class="mb-3 text-muted">Ingrese la dirección donde vive el cliente para calcular la distribución de ingresos:</p>
-              <Location 
-                ref="clientLocationRef"
-                stateClassName="col-12 col-md-6"
-                cityClassName="col-12 col-md-6"
-                neighborhoodClassName="col-12"
-                @country-selected="onClientCountrySelect"
-                @state-selected="onClientStateSelect"
-                @city-selected="onClientCitySelect"
-                @neighborhood-selected="onClientNeighborhoodSelect"
-              />
+              <div class="form-row">
+                <div class="field-wrapper">
+                  <DestinationSelect />
+                </div>
+              </div>
+              <div class="field-wrapper">
+                <DateRangeField />
+              </div>
             </div>
           </div>
 
@@ -61,9 +67,6 @@
               <h3>Datos del Paquete</h3>
             </div>
             <div class="modern-card-body">
-              <div class="field-wrapper">
-                <DateRangeField />
-              </div>
               <div class="form-row">
                 <InvoiceNumberField className="form-field-full"/>
                 <PriceField className="form-field-full"/>
@@ -152,8 +155,11 @@ const invoiceStore = useInvoiceStore();
 
 const onFormSubmit = async (formValues) => {
   try {
-    // Validate that client city is selected (required for revenue distribution)
-    if (!clientLocation.value.city) {
+    // Validate that client city is selected (only required for Argentina users)
+    const isArgentinaUser = clientLocation.value.country && 
+                           (clientLocation.value.country.id === 7 || clientLocation.value.country.country_name === 'Argentina');
+    
+    if (isArgentinaUser && !clientLocation.value.city) {
       toast.add({
         severity: 'error',
         summary: 'Error',

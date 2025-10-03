@@ -3,34 +3,69 @@
     <label class="form-label">
       Adjuntar Archivo <span class="required-asterisk">*</span>
     </label>
-    <FileUpload 
-      name="file" 
-      @select="onFileSelect($event)"
-      @uploader="onManualUpload($event)"
-      :multiple="false" 
-      accept="application/pdf,image/*" 
-      :maxFileSize="2000000"
-      :auto="false"
-      :customUpload="true"
-    >
-    </FileUpload>
-    <small class="upload-hint">PDF, JPG, PNG. Tamaño máximo: 2 MB.</small>
+    
+    <!-- Upload State -->
+    <div v-if="!isUploaded" class="upload-section">
+      <FileUpload 
+        name="file" 
+        @select="onFileSelect($event)"
+        @uploader="onManualUpload($event)"
+        :multiple="false" 
+        accept="application/pdf,image/*" 
+        :maxFileSize="2000000"
+        :auto="false"
+        :customUpload="true"
+      >
+      </FileUpload>
+      <small class="upload-hint">PDF, JPG, PNG. Tamaño máximo: 2 MB.</small>
+    </div>
+
+    <!-- Success State -->
+    <div v-else class="upload-success-section">
+      <div class="success-card">
+        <div class="success-content">
+          <div class="success-icon">
+            <i class="pi pi-check-circle" style="color: #28a745; font-size: 2rem;"></i>
+          </div>
+          <div class="success-info">
+            <h4 class="success-title">¡Listo!</h4>
+            <p class="success-subtitle">Archivo subido exitosamente</p>
+            <div class="file-info">
+              <i class="pi pi-file"></i>
+              <span class="file-name">{{ uploadedFile?.original_file_name || 'archivo.pdf' }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="success-actions">
+          <Button 
+            @click="removeFile" 
+            severity="secondary" 
+            size="small" 
+            outlined
+            icon="pi pi-trash"
+            label="Quitar"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, inject } from 'vue';
-import { FileUpload } from 'primevue';
+import { FileUpload, Button } from 'primevue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 
-const emit = defineEmits(['upload-success']);
+const emit = defineEmits(['upload-success', 'file-removed']);
 
 const props = defineProps({
   folder: { type: String, default: 'invoices' },
 });
 
 const selectedFile = ref(null);
+const isUploaded = ref(false);
+const uploadedFile = ref(null);
 const toast = useToast();
 
 // Get access to the parent's shared ref
@@ -63,6 +98,10 @@ const onManualUpload = async (event) => {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
 
+    // Update state to show success
+    isUploaded.value = true;
+    uploadedFile.value = data;
+
     toast.add({
       severity: 'success',
       summary: 'Éxito',
@@ -92,4 +131,133 @@ const onManualUpload = async (event) => {
   }
 };
 
+const removeFile = () => {
+  isUploaded.value = false;
+  uploadedFile.value = null;
+  selectedFile.value = null;
+  
+  // Tell parent the file was removed
+  if (fileUploadedSuccessfully) {
+    fileUploadedSuccessfully.value = false;
+  }
+  
+  emit('file-removed');
+  
+  toast.add({
+    severity: 'info',
+    summary: 'Archivo eliminado',
+    detail: 'Puedes subir un nuevo archivo.',
+    life: 2000,
+  });
+};
+
 </script>
+
+<style lang="scss" scoped>
+.file-upload-container {
+  .form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .required-asterisk {
+    color: #ef4444;
+  }
+
+  .upload-hint {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  .upload-success-section {
+    .success-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px solid #28a745;
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(40, 167, 69, 0.15);
+      }
+
+      .success-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .success-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .success-info {
+          .success-title {
+            color: #28a745;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+          }
+
+          .success-subtitle {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin: 0 0 0.5rem 0;
+          }
+
+          .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #495057;
+            font-size: 0.875rem;
+
+            i {
+              color: #6c757d;
+            }
+
+            .file-name {
+              font-weight: 500;
+              max-width: 200px;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+        }
+      }
+
+      .success-actions {
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .file-upload-container {
+    .upload-success-section {
+      .success-card {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+
+        .success-content {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+    }
+  }
+}
+</style>
