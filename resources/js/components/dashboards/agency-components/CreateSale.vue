@@ -33,6 +33,27 @@
             </div>
           </div>
 
+          <!-- Client Address Section -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-map-marker"></i>
+              <h3>Dirección del Cliente</h3>
+            </div>
+            <div class="modern-card-body">
+              <p class="mb-3 text-muted">Ingrese la dirección donde vive el cliente para calcular la distribución de ingresos:</p>
+              <Location 
+                ref="clientLocationRef"
+                stateClassName="col-12 col-md-6"
+                cityClassName="col-12 col-md-6"
+                neighborhoodClassName="col-12"
+                @country-selected="onClientCountrySelect"
+                @state-selected="onClientStateSelect"
+                @city-selected="onClientCitySelect"
+                @neighborhood-selected="onClientNeighborhoodSelect"
+              />
+            </div>
+          </div>
+
           <!-- Package Information Section -->
           <div class="modern-card">
             <div class="modern-card-header">
@@ -87,7 +108,7 @@ import BaseForm from '../../common/BaseForm.vue';
 
 import {
   FileUploadField, InvoiceNumberField, PriceField, DateRangeField,
-  EmailField, DestinationSelect
+  EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';
 import { useInvoiceStore } from '@/js/stores/invoice';
@@ -98,6 +119,32 @@ const uploadedFileData = ref(null);
 const onFileUpload = (data) => {
   uploadedFileData.value = data;
 };
+
+// Client location tracking
+const clientLocationRef = ref(null);
+const clientLocation = ref({
+  country: null,
+  state: null,
+  city: null,
+  neighborhood: null
+});
+
+const onClientCountrySelect = (country) => {
+  clientLocation.value.country = country;
+};
+
+const onClientStateSelect = (state) => {
+  clientLocation.value.state = state;
+};
+
+const onClientCitySelect = (city) => {
+  clientLocation.value.city = city;
+};
+
+const onClientNeighborhoodSelect = (neighborhood) => {
+  clientLocation.value.neighborhood = neighborhood;
+};
+
 const toast = useToast();
 const router = useRouter();
 const invoiceStore = useInvoiceStore();
@@ -105,9 +152,25 @@ const invoiceStore = useInvoiceStore();
 
 const onFormSubmit = async (formValues) => {
   try {
+    // Validate that client city is selected (required for revenue distribution)
+    if (!clientLocation.value.city) {
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Por favor seleccione la ciudad donde vive el cliente.',
+        life: 3000,
+      });
+      return;
+    }
+
     const saleResponse = await api.createPlanSale({
       ...formValues,
       file: uploadedFileData.value,
+      clientAddress: {
+        state_id: clientLocation.value.state?.id,
+        city_id: clientLocation.value.city?.id,
+        neighborhood_id: clientLocation.value.neighborhood?.id,
+      }
     });
 
     const invoiceData = {

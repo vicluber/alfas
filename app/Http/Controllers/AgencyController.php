@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\Person;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\RevenueDistributionService;
 use Illuminate\Http\Request;
 use App\Mail\PlanInvitationMail;
 use App\Mail\AgreementInvitationMail;
@@ -84,6 +85,12 @@ class AgencyController extends Controller
             // Create the plan invitation
             $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = \Carbon\Carbon::parse($request->input('finishDate'))->format('Y-m-d');
+            
+            // Get client address data for revenue distribution
+            $clientAddress = $request->input('clientAddress', []);
+            
+            // Get the agent's user module to assign to the plan
+            $userModuleId = auth()->user()->alfa_module_id;
 
             $plan = Plan::create([
                 'user_email' => $request->input('email'),
@@ -94,7 +101,17 @@ class AgencyController extends Controller
                 'invoice_id' => $invoice->id,
                 'file_id' => $fileId,
                 'city_id' => $request->input('destination.id'),
+                'alfa_module_id' => $userModuleId, // Assign agent's user module
+                // Store temporary client address for revenue distribution
+                'temp_state_id' => $clientAddress['state_id'] ?? null,
+                'temp_city_id' => $clientAddress['city_id'] ?? null,
+                'temp_neighborhood_id' => $clientAddress['neighborhood_id'] ?? null,
             ]);
+
+            // Trigger revenue distribution immediately after plan creation
+            // This works because we now have the client address stored in the plan
+            $revenueService = app(RevenueDistributionService::class);
+            $revenueService->distributeRevenue($invoice);
 
             Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
 

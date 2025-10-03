@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUserRequest;
 use App\Models\Person;
+use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +16,22 @@ class AuthController extends Controller
     {
         \DB::beginTransaction();
         try {
+            // Check if there's a plan with this email that has temporary address data
+            $planWithAddress = Plan::where('user_email', $request->email)
+                ->whereNotNull('temp_city_id')
+                ->first();
+
+            // Use address from plan if available, otherwise from request
+            $cityId = $planWithAddress ? $planWithAddress->temp_city_id : $request->city_id;
+            $stateId = $planWithAddress ? $planWithAddress->temp_state_id : $request->state_id;
+            $neighborhoodId = $planWithAddress ? $planWithAddress->temp_neighborhood_id : $request->neighborhood_id;
+
             $person = Person::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
-                'city_id' => $request->city_id,
-                'state_id' => $request->state_id,
-                'neighborhood_id' => $request->neighborhood_id,
+                'city_id' => $cityId,
+                'state_id' => $stateId,
+                'neighborhood_id' => $neighborhoodId,
             ]);
 
             $user = User::create([
@@ -32,6 +43,22 @@ class AuthController extends Controller
             ]);
 
             $user->sendEmailVerificationNotification();
+
+            // If we used address data from a plan, update related records
+            if ($planWithAddress) {
+                // Update invoice to link the buyer_person_id
+                $invoice = $planWithAddress->invoice;
+                if ($invoice && !$invoice->buyer_person_id) {
+                    $invoice->update(['buyer_person_id' => $person->id]);
+                }
+
+                // Clear temporary address fields from plan as they're now in the person record
+                $planWithAddress->update([
+                    'temp_state_id' => null,
+                    'temp_city_id' => null,
+                    'temp_neighborhood_id' => null,
+                ]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
 

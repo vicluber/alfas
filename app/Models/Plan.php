@@ -22,6 +22,10 @@ class Plan extends Model
         'ending_date',
         'city_id',
         'alfa_module_id',
+        // Temporary address fields for client location (used for revenue distribution)
+        'temp_state_id',
+        'temp_city_id',
+        'temp_neighborhood_id',
     ];
 
     protected $casts = [
@@ -53,5 +57,21 @@ class Plan extends Model
     public function alfaModule()
     {
         return $this->belongsTo(AlfaModule::class);
+    }
+
+    // Temporary address relationships (for revenue distribution)
+    public function tempState()
+    {
+        return $this->belongsTo(State::class, 'temp_state_id');
+    }
+
+    public function tempCity()
+    {
+        return $this->belongsTo(City::class, 'temp_city_id');
+    }
+
+    public function tempNeighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class, 'temp_neighborhood_id');
     }
 }
