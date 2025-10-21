@@ -1,0 +1,344 @@
+<template>
+  <div class="dashboard-container">
+    <div class="dashboard-content">
+      
+      <!-- Header Section -->
+      <div class="dashboard-header">
+        <div class="dashboard-header-content">
+          <div class="dashboard-header-icon">
+            <i class="pi pi-th-large"></i>
+          </div>
+          <h1 class="dashboard-title">Gestión de Módulos Alfa</h1>
+          <p class="dashboard-subtitle">Administra los módulos del sistema (Turismo, Cosmética, etc.)</p>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="dashboard-body">
+        
+        <!-- Create New Module Section -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <i class="pi pi-plus"></i>
+            <h3>{{ editingModule ? 'Editar Módulo' : 'Crear Nuevo Módulo' }}</h3>
+          </div>
+          <div class="modern-card-body">
+            <form @submit.prevent="submitForm" class="module-form">
+              <div class="form-field">
+                <label for="moduleName">Nombre del Módulo</label>
+                <InputText
+                  id="moduleName"
+                  v-model="formData.name"
+                  placeholder="Ej: Turismo, Cosmética, Gastronomía"
+                  :class="{ 'p-invalid': formErrors.name }"
+                  class="form-input"
+                />
+                <small v-if="formErrors.name" class="field-error">{{ formErrors.name }}</small>
+              </div>
+              
+              <div class="form-actions">
+                <Button 
+                  type="submit" 
+                  :label="editingModule ? 'Actualizar' : 'Crear'"
+                  :loading="isLoading"
+                  icon="pi pi-save"
+                  class="create-action-btn"
+                />
+                <Button 
+                  v-if="editingModule"
+                  type="button" 
+                  label="Cancelar"
+                  @click="cancelEdit"
+                  icon="pi pi-times"
+                  class="btn-secondary"
+                />
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <i class="pi pi-table"></i>
+            <h3>Lista de Módulos Alfa</h3>
+          </div>
+          <div class="modern-card-body">
+            <DataTable 
+              :value="modules" 
+              paginator 
+              :rows="10" 
+              :rowsPerPageOptions="[10, 20]" 
+              tableStyle="min-width: 50rem"
+              :loading="isTableLoading"
+            >
+              <Column field="id" header="ID" style="width: 80px"></Column>
+              
+              <Column field="name" header="Nombre del Módulo">
+                <template #body="{ data }">
+                  <span class="module-name">{{ data.name }}</span>
+                </template>
+              </Column>
+
+              <Column field="created_at" header="Fecha de Creación">
+                <template #body="{ data }">
+                  {{ formatDate(data.created_at) }}
+                </template>
+              </Column>
+
+              <Column header="Acciones" style="width: 200px">
+                <template #body="{ data }">
+                  <div class="table-actions">
+                    <Button 
+                      icon="pi pi-pencil" 
+                      @click="editModule(data)"
+                      class="table-action-btn edit-btn"
+                      v-tooltip="'Editar'"
+                      size="small"
+                    />
+                    <Button 
+                      icon="pi pi-trash" 
+                      @click="confirmDelete(data)"
+                      class="table-action-btn delete-btn"
+                      v-tooltip="'Eliminar'"
+                      size="small"
+                      severity="danger"
+                    />
+                  </div>
+                </template>
+              </Column>
+            </DataTable>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Dialog -->
+    <ConfirmDialog />
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { DataTable, Column, Button, InputText, ConfirmDialog } from 'primevue'
+import { useToast } from 'primevue/usetoast'
+import { useConfirm } from 'primevue/useconfirm'
+import api from '@/js/services/api'
+
+const toast = useToast()
+const confirm = useConfirm()
+
+// Reactive data
+const modules = ref([])
+const isLoading = ref(false)
+const isTableLoading = ref(false)
+const editingModule = ref(null)
+
+// Form data
+const formData = ref({
+  name: ''
+})
+
+const formErrors = ref({})
+
+// Methods
+const loadModules = async () => {
+  isTableLoading.value = true
+  try {
+    const response = await api.getAlfaModules()
+    modules.value = response.data.data || response.data
+  } catch (error) {
+    console.error('Error loading modules:', error)
+    toast.add({ 
+      severity: 'error', 
+      summary: 'Error', 
+      detail: 'Error al cargar los módulos', 
+      life: 3000 
+    })
+  } finally {
+    isTableLoading.value = false
+  }
+}
+
+const submitForm = async () => {
+  formErrors.value = {}
+  
+  // Basic validation
+  if (!formData.value.name?.trim()) {
+    formErrors.value.name = 'El nombre del módulo es requerido'
+    return
+  }
+
+  isLoading.value = true
+  try {
+    if (editingModule.value) {
+      // Update existing module
+      await api.updateAlfaModule(editingModule.value.id, formData.value)
+      toast.add({ 
+        severity: 'success', 
+        summary: 'Éxito', 
+        detail: 'Módulo actualizado correctamente', 
+        life: 3000 
+      })
+    } else {
+      // Create new module
+      await api.createAlfaModule(formData.value)
+      toast.add({ 
+        severity: 'success', 
+        summary: 'Éxito', 
+        detail: 'Módulo creado correctamente', 
+        life: 3000 
+      })
+    }
+    
+    // Reset form and reload data
+    resetForm()
+    await loadModules()
+  } catch (error) {
+    console.error('Error submitting form:', error)
+    
+    // Handle validation errors from server
+    if (error.response?.data?.errors) {
+      formErrors.value = error.response.data.errors
+    } else {
+      toast.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: editingModule.value ? 'Error al actualizar el módulo' : 'Error al crear el módulo', 
+        life: 3000 
+      })
+    }
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const editModule = (module) => {
+  editingModule.value = module
+  formData.value = {
+    name: module.name
+  }
+}
+
+const cancelEdit = () => {
+  resetForm()
+}
+
+const resetForm = () => {
+  editingModule.value = null
+  formData.value = {
+    name: ''
+  }
+  formErrors.value = {}
+}
+
+const confirmDelete = (module) => {
+  confirm.require({
+    message: `¿Estás seguro de que deseas eliminar el módulo "${module.name}"?`,
+    header: 'Confirmar Eliminación',
+    icon: 'pi pi-exclamation-triangle',
+    rejectLabel: 'Cancelar',
+    acceptLabel: 'Eliminar',
+    rejectClass: 'p-button-secondary p-button-outlined',
+    acceptClass: 'p-button-danger',
+    accept: () => deleteModule(module.id)
+  })
+}
+
+const deleteModule = async (moduleId) => {
+  try {
+    await api.deleteAlfaModule(moduleId)
+    toast.add({ 
+      severity: 'success', 
+      summary: 'Éxito', 
+      detail: 'Módulo eliminado correctamente', 
+      life: 3000 
+    })
+    await loadModules()
+  } catch (error) {
+    console.error('Error deleting module:', error)
+    toast.add({ 
+      severity: 'error', 
+      summary: 'Error', 
+      detail: 'Error al eliminar el módulo', 
+      life: 3000 
+    })
+  }
+}
+
+const formatDate = (dateString) => {
+  if (!dateString) return '-'
+  return new Date(dateString).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  })
+}
+
+// Lifecycle
+onMounted(() => {
+  loadModules()
+})
+</script>
+
+<style lang="scss" scoped>
+.module-form {
+  .form-field {
+    margin-bottom: 1.5rem;
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+}
+
+.module-name {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.table-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  
+  &.edit-btn {
+    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+    border: none;
+    color: white;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
+    }
+  }
+  
+  &.delete-btn {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.field-error {
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+</style>

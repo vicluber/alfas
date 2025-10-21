@@ -138,7 +138,33 @@
               </div>
             </div>
 
+            <!-- Alfa Modules Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-th-large"></i>
+                  <h3>Gestión de Módulos Alfa</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra los módulos del sistema como Turismo, Cosmética, Gastronomía. Crea, edita y elimina módulos de negocio.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/alfa-modules" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Módulos" 
+                        @click="navigate" 
+                        icon="pi pi-th-large"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Module Assignment Card -->
+            <!-- COMMENTED OUT: Feature may not be needed anymore
             <div class="grid-item">
               <div class="modern-card">
                 <div class="modern-card-header">
@@ -162,6 +188,7 @@
                 </div>
               </div>
             </div>
+            -->
           </div>
         </div>
       </div>

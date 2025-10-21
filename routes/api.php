@@ -64,9 +64,10 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('agreements', AgreementController::class);
     Route::apiResource('neighborhoods', NeighborhoodController::class);
     Route::apiResource('alfa-modules', AlfaModuleController::class);
-    Route::get('/module-assignments', [ModuleAssignmentController::class, 'index']);
-    Route::post('/module-assignments', [ModuleAssignmentController::class, 'store']);
-    Route::delete('/module-assignments/{id}', [ModuleAssignmentController::class, 'destroy']);
+    // COMMENTED OUT: Feature may not be needed anymore
+    // Route::get('/module-assignments', [ModuleAssignmentController::class, 'index']);
+    // Route::post('/module-assignments', [ModuleAssignmentController::class, 'store']);
+    // Route::delete('/module-assignments/{id}', [ModuleAssignmentController::class, 'destroy']);
     Route::post('/invitations', [InvitationController::class, 'send']);
 });
 

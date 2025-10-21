@@ -1,5 +1,8 @@
 <?php
 
+// COMMENTED OUT: Feature may not be needed anymore
+// This controller handles module assignments but the feature has been commented out
+
 namespace App\Http\Controllers;
 
 use App\Models\AlfaModule;

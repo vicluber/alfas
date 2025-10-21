@@ -126,17 +126,33 @@ export default {
         return apiClient.get(`${ADMIN_PREFIX}/agencies`);
     },
     getAlfaModules() {
-        return apiClient.get('/alfa-modules');
+        return apiClient.get(`${ADMIN_PREFIX}/alfa-modules`);
     },
-    getModuleAssignments() {
-        return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);
+    createAlfaModule(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/alfa-modules`, data);
+        });
     },
-    createModuleAssignment(data) {
-        return apiClient.post(`${ADMIN_PREFIX}/module-assignments`, data);
+    updateAlfaModule(id, data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/alfa-modules/${id}`, data);
+        });
     },
-    deleteModuleAssignment(id) {
-        return apiClient.delete(`${ADMIN_PREFIX}/module-assignments/${id}`);
+    deleteAlfaModule(id) {
+        return getCsrfCookie().then(() => {
+            return apiClient.delete(`${ADMIN_PREFIX}/alfa-modules/${id}`);
+        });
     },
+    // COMMENTED OUT: Feature may not be needed anymore
+    // getModuleAssignments() {
+    //     return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);
+    // },
+    // createModuleAssignment(data) {
+    //     return apiClient.post(`${ADMIN_PREFIX}/module-assignments`, data);
+    // },
+    // deleteModuleAssignment(id) {
+    //     return apiClient.delete(`${ADMIN_PREFIX}/module-assignments/${id}`);
+    // },
 
     getAgency(agencyId) {
         return apiClient.get(`${ADMIN_PREFIX}/agencies/${agencyId}`);
