@@ -101,11 +101,11 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:client')
-    ->prefix('tourist')
+    ->prefix('client')
     ->group(function () {
-    Route::get('/products', [ProductController::class, 'productsForTourist']);
-    Route::get('/business/{business}/products', [ProductController::class, 'productsForTouristBusiness']);
-    Route::get('/businesses', [BusinessController::class, 'businessesForTourist']);
+    Route::get('/products', [ProductController::class, 'productsForClient']);
+    Route::get('/business/{business}/products', [ProductController::class, 'productsForClientBusiness']);
+    Route::get('/businesses', [BusinessController::class, 'businessesForClient']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
     Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
     Route::post('/market-products', [MarketProductController::class, 'store']);

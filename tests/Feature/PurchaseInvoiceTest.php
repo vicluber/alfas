@@ -41,7 +41,7 @@ class PurchaseInvoiceTest extends TestCase
             'username' => 'tour@example.com',
             'email' => 'tour@example.com',
             'password' => bcrypt('password'),
-            'role' => 'tourist',
+            'role' => 'client',
             'email_verified_at' => now(),
             'person_id' => $person->id,
         ]);
@@ -56,7 +56,7 @@ class PurchaseInvoiceTest extends TestCase
 
         Sanctum::actingAs($user);
         $response = $this
-            ->postJson('/api/tourist/purchases', [
+            ->postJson('/api/client/purchases', [
                 'product_id' => $product->id,
                 'quantity' => 1,
                 'total_price' => 10,

@@ -47,7 +47,7 @@ class BusinessController extends Controller
         return response()->json(['message' => 'Business deleted successfully'], 200);
     }
 
-    public function businessesForTourist()
+    public function businessesForClient()
     {
         $user = auth()->user();
 

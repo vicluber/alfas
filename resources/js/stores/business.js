@@ -32,7 +32,7 @@ export const useBusinessStore = defineStore('business', () => {
 
     isLoading.value = true;
     try {
-      const res = await api.getTouristBusinesses();
+      const res = await api.getClientBusinesses();
       businesses.value = res.data.data;
       isLoaded.value = true;
       return businesses.value;

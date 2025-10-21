@@ -63,7 +63,7 @@
                 <router-link
                   v-for="business in businesses"
                   :key="business.id"
-                  :to="`/tourist/business/${business.id}/products`"
+                  :to="`/client/business/${business.id}/products`"
                   class="grid-item business-link"
                 >
                   <div class="business-card">

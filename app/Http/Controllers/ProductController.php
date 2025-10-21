@@ -110,7 +110,7 @@ class ProductController extends Controller
         }
     }
 
-    public function productsForTourist()
+    public function productsForClient()
     {
         $user = auth()->user();
 
@@ -135,7 +135,7 @@ class ProductController extends Controller
         return ProductResource::collection($products->load('file'));
     }
 
-    public function productsForTouristBusiness(Business $business)
+    public function productsForClientBusiness(Business $business)
     {
         $user = auth()->user();
 

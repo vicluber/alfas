@@ -57,7 +57,7 @@ export const useProductStore = defineStore('product', () => {
 
     isLoading.value = true;
     try {
-      const res = await api.getTouristProducts();
+      const res = await api.getClientProducts();
       products.value = res.data.data;
       currentBusinessId.value = 'city';
       isLoaded.value = true;

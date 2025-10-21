@@ -64,7 +64,7 @@ class MercadoPagoPurchaseTest extends TestCase
             'username' => 'tour@example.com',
             'email' => 'tour@example.com',
             'password' => bcrypt('password'),
-            'role' => 'tourist',
+            'role' => 'client',
             'email_verified_at' => now(),
             'person_id' => $person->id,
         ]);
@@ -78,7 +78,7 @@ class MercadoPagoPurchaseTest extends TestCase
         ]);
 
         Sanctum::actingAs($user);
-        $response = $this->postJson('/api/tourist/purchases/mercadopago', [
+        $response = $this->postJson('/api/client/purchases/mercadopago', [
             'product_id' => $product->id,
             'quantity' => 1,
             'total_price' => 10,

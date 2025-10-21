@@ -22,7 +22,7 @@
             <i class="pi pi-box"></i>
             <h3>Productos Disponibles</h3>
             <div class="product-count">
-              {{ products.length }} {{ products.length === 1 ? 'producto' : 'productos' }}
+              {{ products.length }} {{ products.length === 1 ? 'descuento' : 'descuentos' }}
             </div>
           </div>
           <div class="modern-card-body">
@@ -68,7 +68,7 @@ const canSellProducts = ref(false);
 onMounted(async () => {
   try {
     // Load products
-    const res = await api.getTouristProductsByBusiness(businessId);
+    const res = await api.getClientProductsByBusiness(businessId);
     products.value = res.data.data;
     
     // Get business name from first product if available

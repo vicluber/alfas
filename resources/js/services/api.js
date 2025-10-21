@@ -42,7 +42,7 @@ const ADMIN_PREFIX = '/admin';
 const AGENCY_PREFIX = '/agency';
 const BUSINESS_PREFIX = '/business';
 const HOST_PREFIX = '/host';
-const TOURIST_PREFIX = '/tourist';
+const CLIENT_PREFIX = '/client';
 
 export default {
     // Auth
@@ -219,33 +219,33 @@ export default {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
     },
 
-    getTouristProducts() {
-        return apiClient.get(`${TOURIST_PREFIX}/products`);
+    getClientProducts() {
+        return apiClient.get(`${CLIENT_PREFIX}/products`);
     },
 
-    getTouristProductsByBusiness(businessId) {
-        return apiClient.get(`${TOURIST_PREFIX}/business/${businessId}/products`);
+    getClientProductsByBusiness(businessId) {
+        return apiClient.get(`${CLIENT_PREFIX}/business/${businessId}/products`);
     },
 
-    getTouristBusinesses() {
-        return apiClient.get(`${TOURIST_PREFIX}/businesses`);
+    getClientBusinesses() {
+        return apiClient.get(`${CLIENT_PREFIX}/businesses`);
     },
 
     createPurchase(purchaseData) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${TOURIST_PREFIX}/purchases`, purchaseData);
+            return apiClient.post(`${CLIENT_PREFIX}/purchases`, purchaseData);
         });
     },
 
     createMercadoPagoPurchase(purchaseData) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${TOURIST_PREFIX}/purchases/mercadopago`, purchaseData);
+            return apiClient.post(`${CLIENT_PREFIX}/purchases/mercadopago`, purchaseData);
         });
     },
 
     publishMarketProduct(productId) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${TOURIST_PREFIX}/market-products`, { product_id: productId });
+            return apiClient.post(`${CLIENT_PREFIX}/market-products`, { product_id: productId });
         });
     },
 
