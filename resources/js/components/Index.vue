@@ -18,18 +18,6 @@
               </p>
             </div>
             
-            <div class="features-grid">
-              
-              <div class="feature-card">
-                <div class="feature-icon">
-                  <i class="pi pi-percentage"></i>
-                </div>
-                <h3 class="feature-title">Descuentos Exclusivos</h3>
-                <p class="feature-description">Accede a ofertas especiales con el plan de ahorro infinito</p>
-              </div>
-              
-            </div>
-            
             <!-- Action Buttons -->
             <div class="action-section">
               <div class="action-buttons">
