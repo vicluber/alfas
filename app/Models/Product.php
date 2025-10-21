@@ -32,4 +32,9 @@ class Product extends Model
     {
         return $this->belongsTo(AlfaModule::class);
     }
+
+    public function purchases()
+    {
+        return $this->hasMany(Purchase::class);
+    }
 }

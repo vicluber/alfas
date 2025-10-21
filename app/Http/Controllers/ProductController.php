@@ -130,6 +130,8 @@ class ProductController extends Controller
 
         $products = Product::whereHas('business', function ($query) use ($plan) {
             $query->where('city_id', $plan->city_id);
+        })->whereDoesntHave('purchases', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })->get();
 
         return ProductResource::collection($products->load('file'));
@@ -159,6 +161,9 @@ class ProductController extends Controller
 
         $products = Product::where('business_id', $business->id)
             ->whereDoesntHave('marketProduct')
+            ->whereDoesntHave('purchases', function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            })
             ->get();
 
         return ProductResource::collection($products->load('file'));
