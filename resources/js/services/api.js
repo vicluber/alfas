@@ -143,6 +143,29 @@ export default {
             return apiClient.delete(`${ADMIN_PREFIX}/alfa-modules/${id}`);
         });
     },
+    
+    // Revenue Distribution Rules
+    getRevenueDistributionRules() {
+        return apiClient.get(`${ADMIN_PREFIX}/revenue-distribution-rules`);
+    },
+    createRevenueDistributionRule(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/revenue-distribution-rules`, data);
+        });
+    },
+    updateRevenueDistributionRule(id, data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/revenue-distribution-rules/${id}`, data);
+        });
+    },
+    deleteRevenueDistributionRule(id) {
+        return getCsrfCookie().then(() => {
+            return apiClient.delete(`${ADMIN_PREFIX}/revenue-distribution-rules/${id}`);
+        });
+    },
+    getRevenueDistributionRuleOptions() {
+        return apiClient.get(`${ADMIN_PREFIX}/revenue-distribution-rules-options`);
+    },
     // COMMENTED OUT: Feature may not be needed anymore
     // getModuleAssignments() {
     //     return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);

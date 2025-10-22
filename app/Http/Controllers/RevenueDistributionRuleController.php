@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\RevenueDistributionRule;
+use App\Models\AlfaModule;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class RevenueDistributionRuleController extends Controller
+{
+    public function index()
+    {
+        $rules = RevenueDistributionRule::with('alfaModule')->orderBy('invoice_type')->orderBy('alfa_module_id')->get();
+        return response()->json(['data' => $rules]);
+    }
+
+    public function store(Request $request)
+    {
+        $validatedData = $request->validate([
+            'invoice_type' => ['required', 'string', Rule::in(['plan_purchase', 'product_purchase', 'agency_sale', 'marketplace_sale'])],
+            'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
+            'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
+            'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
+            'geographic_scope' => ['nullable', 'string', Rule::in(['city', 'state', 'country'])],
+            'requires_geographic_match' => ['boolean'],
+            'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'is_global_default' => ['boolean'],
+        ]);
+
+        // Set defaults
+        $validatedData['requires_geographic_match'] = $validatedData['requires_geographic_match'] ?? false;
+        $validatedData['is_global_default'] = $validatedData['is_global_default'] ?? false;
+
+        // Validate that percentages don't exceed 100% for the same invoice_type + alfa_module_id combination
+        $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
+            ->where('alfa_module_id', $validatedData['alfa_module_id'])
+            ->sum('percentage');
+
+        if ($existingTotal + $validatedData['percentage'] > 100) {
+            return response()->json([
+                'message' => 'La suma de porcentajes para este tipo de factura y módulo excedería el 100%.',
+                'errors' => ['percentage' => ['La suma total sería ' . ($existingTotal + $validatedData['percentage']) . '%']]
+            ], 422);
+        }
+
+        $rule = RevenueDistributionRule::create($validatedData);
+        return response()->json(['data' => $rule->load('alfaModule')], 201);
+    }
+
+    public function show($id)
+    {
+        $rule = RevenueDistributionRule::with('alfaModule')->findOrFail($id);
+        return response()->json(['data' => $rule]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $rule = RevenueDistributionRule::findOrFail($id);
+
+        $validatedData = $request->validate([
+            'invoice_type' => ['required', 'string', Rule::in(['plan_purchase', 'product_purchase', 'agency_sale', 'marketplace_sale'])],
+            'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
+            'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
+            'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
+            'geographic_scope' => ['nullable', 'string', Rule::in(['city', 'state', 'country'])],
+            'requires_geographic_match' => ['boolean'],
+            'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'is_global_default' => ['boolean'],
+        ]);
+
+        // Set defaults
+        $validatedData['requires_geographic_match'] = $validatedData['requires_geographic_match'] ?? false;
+        $validatedData['is_global_default'] = $validatedData['is_global_default'] ?? false;
+
+        // Validate percentages (excluding current rule)
+        $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
+            ->where('alfa_module_id', $validatedData['alfa_module_id'])
+            ->where('id', '!=', $id)
+            ->sum('percentage');
+
+        if ($existingTotal + $validatedData['percentage'] > 100) {
+            return response()->json([
+                'message' => 'La suma de porcentajes para este tipo de factura y módulo excedería el 100%.',
+                'errors' => ['percentage' => ['La suma total sería ' . ($existingTotal + $validatedData['percentage']) . '%']]
+            ], 422);
+        }
+
+        $rule->update($validatedData);
+        return response()->json(['data' => $rule->load('alfaModule')]);
+    }
+
+    public function destroy($id)
+    {
+        $rule = RevenueDistributionRule::findOrFail($id);
+        $rule->delete();
+        return response()->json(['message' => 'Revenue distribution rule deleted successfully']);
+    }
+
+    // Additional helper endpoints
+    public function getOptions()
+    {
+        $alfaModules = AlfaModule::all(['id', 'name']);
+
+        return response()->json([
+            'data' => [
+                'invoice_types' => [
+                    ['value' => 'plan_purchase', 'label' => 'Plan Purchase'],
+                    ['value' => 'product_purchase', 'label' => 'Product Purchase'], 
+                    ['value' => 'agency_sale', 'label' => 'Agency Sale'],
+                    ['value' => 'marketplace_sale', 'label' => 'Marketplace Sale'],
+                ],
+                'receiver_roles' => [
+                    ['value' => 'platform', 'label' => 'Platform'],
+                    ['value' => 'business', 'label' => 'Business'],
+                    ['value' => 'agent', 'label' => 'Agent'],
+                    ['value' => 'reseller', 'label' => 'Reseller'],
+                    ['value' => 'host', 'label' => 'Host'],
+                ],
+                'location_contexts' => [
+                    ['value' => null, 'label' => 'None'],
+                    ['value' => 'client_location', 'label' => 'Client Location'],
+                    ['value' => 'plan_location', 'label' => 'Plan Location'],
+                    ['value' => 'product_location', 'label' => 'Product Location'],
+                ],
+                'geographic_scopes' => [
+                    ['value' => null, 'label' => 'None'],
+                    ['value' => 'city', 'label' => 'City'],
+                    ['value' => 'state', 'label' => 'State'],
+                    ['value' => 'country', 'label' => 'Country'],
+                ],
+                'alfa_modules' => $alfaModules
+            ]
+        ]);
+    }
+}

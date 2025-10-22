@@ -22,6 +22,7 @@ import ProductsTable from '@/js/components/dashboards/administrator-components/P
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
 import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
 import AlfaModulesTable from '@/js/components/dashboards/administrator-components/AlfaModulesTable.vue'
+import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
 // COMMENTED OUT: Feature may not be needed anymore
 // import ModuleAssignments from '@/js/components/dashboards/administrator-components/ModuleAssignments.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
@@ -107,6 +108,11 @@ const routes = [
   {
     path: '/admin/alfa-modules',
     component: AlfaModulesTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/revenue-distribution-rules',
+    component: RevenueDistributionRulesTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

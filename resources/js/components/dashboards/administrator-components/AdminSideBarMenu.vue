@@ -163,6 +163,31 @@
               </div>
             </div>
 
+            <!-- Revenue Distribution Rules Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-percentage"></i>
+                  <h3>Reglas de Distribución</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Configura cómo se distribuyen los ingresos entre plataforma, agencias, negocios y otros stakeholders según el tipo de transacción.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/revenue-distribution-rules" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Reglas" 
+                        @click="navigate" 
+                        icon="pi pi-percentage"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Module Assignment Card -->
             <!-- COMMENTED OUT: Feature may not be needed anymore
             <div class="grid-item">
