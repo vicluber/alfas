@@ -20,18 +20,14 @@ class RevenueDistributionRuleController extends Controller
     {
         $validatedData = $request->validate([
             'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
-            'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
+            'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
-            'geographic_scope' => ['nullable', 'string', Rule::in(['city', 'state', 'country'])],
-            'requires_geographic_match' => ['boolean'],
+            'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
-            'is_global_default' => ['boolean'],
         ]);
 
         // Set defaults
-        $validatedData['requires_geographic_match'] = $validatedData['requires_geographic_match'] ?? false;
-        $validatedData['is_global_default'] = $validatedData['is_global_default'] ?? false;
 
         // Validate that percentages don't exceed 100% for the same invoice_type + alfa_module_id combination
         $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
@@ -61,18 +57,14 @@ class RevenueDistributionRuleController extends Controller
 
         $validatedData = $request->validate([
             'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
-            'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
+            'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
-            'geographic_scope' => ['nullable', 'string', Rule::in(['city', 'state', 'country'])],
-            'requires_geographic_match' => ['boolean'],
+            'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
-            'is_global_default' => ['boolean'],
         ]);
 
         // Set defaults
-        $validatedData['requires_geographic_match'] = $validatedData['requires_geographic_match'] ?? false;
-        $validatedData['is_global_default'] = $validatedData['is_global_default'] ?? false;
 
         // Validate percentages (excluding current rule)
         $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
@@ -127,6 +119,7 @@ class RevenueDistributionRuleController extends Controller
                 ],
                 'geographic_scopes' => [
                     ['value' => null, 'label' => 'None'],
+                    ['value' => 'neighborhood', 'label' => 'Neighborhood'],
                     ['value' => 'city', 'label' => 'City'],
                     ['value' => 'state', 'label' => 'State'],
                     ['value' => 'country', 'label' => 'Country'],

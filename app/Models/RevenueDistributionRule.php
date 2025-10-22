@@ -15,15 +15,11 @@ class RevenueDistributionRule extends Model
         'receiver_role',
         'location_context',
         'geographic_scope',
-        'requires_geographic_match',
         'percentage',
-        'is_global_default',
     ];
 
     protected $casts = [
         'percentage' => 'decimal:2',
-        'is_global_default' => 'boolean',
-        'requires_geographic_match' => 'boolean',
     ];
 
     // Relationships
@@ -43,43 +39,25 @@ class RevenueDistributionRule extends Model
         return $query->where('alfa_module_id', $alfaModuleId);
     }
 
-    public function scopeGlobalDefaults($query)
-    {
-        return $query->where('is_global_default', true);
-    }
 
     // Static method to get rules for a specific invoice type and module
-    public static function getRulesFor($invoiceType, $alfaModuleId = null, $locationContext = null)
+    public static function getRulesFor($invoiceType, $alfaModuleId, $locationContext = null)
     {
-        // First try to get module-specific rules
-        if ($alfaModuleId) {
-            $query = self::forInvoiceType($invoiceType)->forModule($alfaModuleId);
-            if ($locationContext) {
-                $query->where('location_context', $locationContext);
-            }
-            $rules = $query->get();
-            if ($rules->isNotEmpty()) {
-                return $rules;
-            }
-        }
-
-        // Fallback to global defaults
-        $query = self::forInvoiceType($invoiceType)->globalDefaults();
+        $query = self::forInvoiceType($invoiceType)->forModule($alfaModuleId);
         if ($locationContext) {
             $query->where('location_context', $locationContext);
         }
         return $query->get();
     }
 
-    // Get all rules for an invoice type (module-specific or fallback globals)
-    public static function getGeographicRulesFor($invoiceType, $alfaModuleId = null)
+    // Get all rules for an invoice type and module (includes client/plan/product/null contexts)
+    public static function getGeographicRulesFor($invoiceType, $alfaModuleId)
     {
-        // Return the complete set (includes client/plan/product/null contexts)
         return self::getRulesFor($invoiceType, $alfaModuleId);
     }
 
     // Validation helper to ensure percentages sum to 100
-    public static function validatePercentageSum($invoiceType, $alfaModuleId = null)
+    public static function validatePercentageSum($invoiceType, $alfaModuleId)
     {
         $rules = self::getRulesFor($invoiceType, $alfaModuleId);
         $totalPercentage = $rules->sum('percentage');

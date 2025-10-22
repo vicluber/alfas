@@ -202,6 +202,7 @@ class RevenueDistributionService
         // First try to get location from buyer person (for completed registrations)
         if ($invoice->buyer && $invoice->buyer->city_id) {
             return [
+                'neighborhood_id' => $invoice->buyer->neighborhood_id,
                 'city_id' => $invoice->buyer->city_id,
                 'state_id' => $invoice->buyer->city->state_id ?? null,
                 'country_id' => $this->getArgentinaCountryId(), // Assume Argentina for now
@@ -211,6 +212,7 @@ class RevenueDistributionService
         // For agency sales, try to get location from plan's temporary address fields
         if ($invoice->plan && $invoice->plan->temp_city_id) {
             return [
+                'neighborhood_id' => $invoice->plan->temp_neighborhood_id ?? null,
                 'city_id' => $invoice->plan->temp_city_id,
                 'state_id' => $invoice->plan->temp_state_id,
                 'country_id' => $this->getArgentinaCountryId(), // Since we only collect Argentina addresses
@@ -266,6 +268,7 @@ class RevenueDistributionService
         }
 
         return [
+            'neighborhood_id' => $invoice->plan->neighborhood_id ?? null,
             'city_id' => $invoice->plan->city_id,
             'state_id' => $invoice->plan->city->state_id ?? null,
             'country_id' => $invoice->plan->city->state->country_id ?? null,
@@ -284,6 +287,7 @@ class RevenueDistributionService
 
         $businessCity = $purchase->product->business->city;
         return [
+            'neighborhood_id' => $purchase->product->business->neighborhood_id ?? null,
             'city_id' => $purchase->product->business->city_id,
             'state_id' => $businessCity->state_id ?? null,
             'country_id' => $businessCity->state->country_id ?? null,
@@ -364,6 +368,9 @@ class RevenueDistributionService
         }
 
         switch ($geographicScope) {
+            case 'neighborhood':
+                $query->where('agencies.neighborhood_id', $location['neighborhood_id']);
+                break;
             case 'city':
                 $query->where('agencies.city_id', $location['city_id']);
                 break;
@@ -409,6 +416,9 @@ class RevenueDistributionService
         }
 
         switch ($geographicScope) {
+            case 'neighborhood':
+                $query->where('businesses.neighborhood_id', $location['neighborhood_id']);
+                break;
             case 'city':
                 $query->where('businesses.city_id', $location['city_id']);
                 break;
@@ -443,11 +453,17 @@ class RevenueDistributionService
     private function findAllAgenciesWithFallback($location, $scope, $alfaModuleId = null)
     {
         if (!$location) return [];
-        // Try requested scope first
+        // Try requested scope first with automatic fallback hierarchy
         $scopes = [];
-        if ($scope === 'state') {
+        if ($scope === 'country') {
+            $scopes = ['country', 'state'];
+        } elseif ($scope === 'state') {
             $scopes = ['state'];
-        } else { // default to city
+        } elseif ($scope === 'city') {
+            $scopes = ['city', 'state'];
+        } elseif ($scope === 'neighborhood') {
+            $scopes = ['neighborhood', 'city', 'state'];
+        } else { // default fallback
             $scopes = ['city', 'state'];
         }
 
@@ -462,10 +478,17 @@ class RevenueDistributionService
     private function findAllBusinessesWithFallback($location, $scope, $alfaModuleId = null)
     {
         if (!$location) return [];
+        // Try requested scope first with automatic fallback hierarchy
         $scopes = [];
-        if ($scope === 'state') {
+        if ($scope === 'country') {
+            $scopes = ['country', 'state'];
+        } elseif ($scope === 'state') {
             $scopes = ['state'];
-        } else { // default to city
+        } elseif ($scope === 'city') {
+            $scopes = ['city', 'state'];
+        } elseif ($scope === 'neighborhood') {
+            $scopes = ['neighborhood', 'city', 'state'];
+        } else { // default fallback
             $scopes = ['city', 'state'];
         }
         foreach ($scopes as $tryScope) {
