@@ -1,15 +1,17 @@
 <template>
-  <FormField v-slot="lastNameField" :name="name" :class="`${className} mb-3`">
+  <FormField v-slot="$field" :name="name" :class="`${className} mb-3`">
     <FloatLabel variant="in">
       <InputText
-        v-bind="lastNameField"
+        v-bind="$field"
         :disabled="disabled"
         autocomplete="family-name"
         class="w-100"
       />
       <label>{{ label }}</label>
     </FloatLabel>
-    <Message v-if="lastNameField.errorMessage" severity="error">{{ lastNameField.errorMessage }}</Message>
+    <Message v-if="$field?.invalid" class="mt-3" severity="error" size="small" variant="simple">
+      {{ $field?.error?.message }}
+    </Message>
   </FormField>
 </template>
 

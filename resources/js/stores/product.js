@@ -77,6 +77,16 @@ export const useProductStore = defineStore('product', () => {
     products.value.push(product);
   };
 
+  const updateProduct = (productId, updatedData) => {
+    if (!Array.isArray(products.value)) return;
+    
+    const index = products.value.findIndex(prod => prod.id === Number(productId));
+    if (index !== -1) {
+      // Update the product in the store with the new data
+      products.value[index] = { ...products.value[index], ...updatedData };
+    }
+  };
+
   const getProductById = (id) => {
     if (!Array.isArray(products.value)) return null;
     return products.value.find(prod => prod.id === Number(id)) || null;
@@ -92,6 +102,7 @@ export const useProductStore = defineStore('product', () => {
     loadProductsForBusiness,
     loadProductsForCity,
     addProduct,
+    updateProduct,
     getProductById,
   };
 });

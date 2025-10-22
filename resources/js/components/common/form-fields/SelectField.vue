@@ -1,8 +1,8 @@
 <template>
-  <FormField v-slot="selectField" :name="name" :class="`${className} mb-3`">
+  <FormField v-slot="$field" :name="name" :class="`${className} mb-3`">
     <FloatLabel variant="in">
       <Select
-        v-bind="selectField"
+        v-bind="$field"
         :inputId="name"
         :options="options"
         :optionLabel="optionLabel"
@@ -12,7 +12,9 @@
       />
       <label :for="name">{{ label }}</label>
     </FloatLabel>
-    <Message v-if="selectField.errorMessage" severity="error">{{ selectField.errorMessage }}</Message>
+    <Message v-if="$field?.invalid" class="mt-3" severity="error" size="small" variant="simple">
+      {{ $field?.error?.message }}
+    </Message>
   </FormField>
 </template>
 

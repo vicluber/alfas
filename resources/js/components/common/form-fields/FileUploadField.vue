@@ -5,7 +5,7 @@
     </label>
     
     <!-- Upload State -->
-    <div v-if="!isUploaded" class="upload-section">
+    <div v-if="!isUploaded" class="upload-section" :class="{ 'file-selected': isFileSelected }">
       <FileUpload 
         name="file" 
         @select="onFileSelect($event)"
@@ -17,6 +17,15 @@
         :customUpload="true"
       >
       </FileUpload>
+      
+      <!-- Warning message when file is selected but not uploaded -->
+      <div v-if="isFileSelected" class="upload-warning">
+        <div class="warning-content">
+          <i class="pi pi-exclamation-triangle warning-icon"></i>
+          <span class="warning-text">¡Archivo seleccionado! Haz clic en "Subir" para completar la carga.</span>
+        </div>
+      </div>
+      
       <small class="upload-hint">PDF, JPG, PNG. Tamaño máximo: 2 MB.</small>
     </div>
 
@@ -66,6 +75,7 @@ const props = defineProps({
 const selectedFile = ref(null);
 const isUploaded = ref(false);
 const uploadedFile = ref(null);
+const isFileSelected = ref(false);
 const toast = useToast();
 
 // Get access to the parent's shared ref
@@ -75,6 +85,7 @@ const onFileSelect = (event) => {
   const file = event.files[0];
   if (file) {
     selectedFile.value = file;
+    isFileSelected.value = true;
   }
 };
 
@@ -101,6 +112,7 @@ const onManualUpload = async (event) => {
     // Update state to show success
     isUploaded.value = true;
     uploadedFile.value = data;
+    isFileSelected.value = false;
 
     toast.add({
       severity: 'success',
@@ -135,6 +147,7 @@ const removeFile = () => {
   isUploaded.value = false;
   uploadedFile.value = null;
   selectedFile.value = null;
+  isFileSelected.value = false;
   
   // Tell parent the file was removed
   if (fileUploadedSuccessfully) {
@@ -171,6 +184,78 @@ const removeFile = () => {
     font-size: 0.875rem;
     margin-top: 0.5rem;
     display: block;
+  }
+
+  // Warning state when file is selected but not uploaded
+  .upload-section.file-selected {
+    position: relative;
+    
+    :deep(.p-fileupload) {
+      border-color: #ffc107;
+      box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.25);
+    }
+    
+    :deep(.p-fileupload .p-fileupload-buttonbar) {
+      background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+      border-color: #ffc107;
+      
+      .p-button {
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #212529;
+        font-weight: 600;
+        
+        &:hover {
+          background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(255, 255, 255, 0.5);
+        }
+      }
+    }
+  }
+
+  .upload-warning {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    animation: warningPulse 2s ease-in-out infinite;
+
+    .warning-content {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .warning-icon {
+        color: #856404;
+        font-size: 1.25rem;
+        animation: warningBounce 1.5s ease-in-out infinite;
+      }
+
+      .warning-text {
+        color: #856404;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  @keyframes warningPulse {
+    0%, 100% { 
+      box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4);
+    }
+    50% { 
+      box-shadow: 0 0 0 8px rgba(255, 193, 7, 0);
+    }
+  }
+
+  @keyframes warningBounce {
+    0%, 100% { 
+      transform: translateY(0);
+    }
+    50% { 
+      transform: translateY(-3px);
+    }
   }
 
   .upload-success-section {

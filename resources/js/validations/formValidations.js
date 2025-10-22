@@ -41,7 +41,7 @@ export const resolver = yup.object({
 
   nameProduct: yup
     .string()
-    .max(20, 'Máximo 20 caracteres')
+    .max(100, 'Máximo 100 caracteres')
     .required('El nombre de producto es obligatorio'),
 
   firstName: yup

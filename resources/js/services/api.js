@@ -126,7 +126,7 @@ export default {
         return apiClient.get(`${ADMIN_PREFIX}/agencies`);
     },
     getAlfaModules() {
-        return apiClient.get(`${ADMIN_PREFIX}/alfa-modules`);
+        return apiClient.get('/alfa-modules'); // Available to all authenticated users
     },
     createAlfaModule(data) {
         return getCsrfCookie().then(() => {

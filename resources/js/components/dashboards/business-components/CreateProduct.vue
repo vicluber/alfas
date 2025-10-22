@@ -42,7 +42,7 @@
               </div>
 
               <div class="form-group">
-                <FileUploadField folder="products" @upload-success="onFileUpload"/>
+                <FileUploadField folder="products" @upload-success="onFileUpload" @file-removed="onFileRemoved"/>
               </div>
               
             </div>
@@ -57,7 +57,12 @@
                   class="cancel-btn"
                 />
               </router-link>
-              <Button type="submit" label="Crear Producto" class="submit-btn" />
+              <Button 
+                type="submit" 
+                label="Crear Producto" 
+                class="submit-btn"
+                :disabled="!uploadedFileData"
+              />
             </div>
             
           </Form>
@@ -95,6 +100,10 @@ const router = useRouter();
 
 const onFileUpload = (data) => {
   uploadedFileData.value = data;
+};
+
+const onFileRemoved = () => {
+  uploadedFileData.value = null;
 };
 
 
@@ -291,7 +300,7 @@ const onFormSubmit = async (form) => {
 }
 
 .form-actions {
-  padding: 1.5rem 2rem;
+  padding: 1.5rem 2rem 2.5rem;
   background: #f8f9fa;
   border-top: 1px solid #e9ecef;
   display: flex;
@@ -312,10 +321,32 @@ const onFormSubmit = async (form) => {
   font-weight: 600;
   transition: all 0.3s ease;
   
-  &:hover {
+  &:hover:not(:disabled) {
     background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
+  }
+  
+  &:disabled {
+    background: #6c757d !important;
+    color: #f8f9fa !important;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+    opacity: 0.65;
+    position: relative;
+    
+    &::after {
+      content: 'Sube una imagen primero';
+      position: absolute;
+      bottom: -1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: #6c757d;
+      white-space: nowrap;
+      font-weight: 400;
+    }
   }
 }
 

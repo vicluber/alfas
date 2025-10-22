@@ -141,7 +141,11 @@ const onFormSubmit = async (values) => {
   // }
 
   try {
-      await api.updateProduct(product.value.id, payload);
+      const response = await api.updateProduct(product.value.id, payload);
+      
+      // Update the product in the store with the new data
+      productStore.updateProduct(product.value.id, payload);
+      
       toast.add({
           severity: 'success',
           summary: 'Éxito',
