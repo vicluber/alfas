@@ -20,6 +20,7 @@ use App\Http\Controllers\MarketProductController;
 use App\Http\Controllers\AlfaModuleController;
 use App\Http\Controllers\RevenueDistributionRuleController;
 use App\Http\Controllers\ModuleAssignmentController;
+use App\Http\Controllers\CreditController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -87,6 +88,13 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     // File upload route
     Route::post('/upload', [FileUploadController::class, 'upload']);
     Route::post('/createAgreement', [AgencyController::class, 'createAgreement']);
+    
+    // Credit management routes
+    Route::get('/credits', [CreditController::class, 'index']);
+    Route::get('/credits/history', [CreditController::class, 'withdrawalHistory']);
+    Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
+    Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
+    Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:business_user')
@@ -94,6 +102,13 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->group(function () {
       Route::apiResource('products', ProductController::class);
       Route::post('/logo', [BusinessController::class, 'uploadLogo']);
+      
+      // Credit management routes
+      Route::get('/credits', [CreditController::class, 'index']);
+      Route::get('/credits/history', [CreditController::class, 'withdrawalHistory']);
+      Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
+      Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
+      Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
     }
 );
 

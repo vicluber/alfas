@@ -107,6 +107,9 @@
             </div>
           </div>
 
+          <!-- Credit Management Section -->
+          <CreditManagement />
+
         </div>
       </div>
     </div>
@@ -115,6 +118,7 @@
 
 <script setup>
 import { Button } from 'primevue';
+import CreditManagement from '@/js/components/common/CreditManagement.vue';
 
 </script>
 

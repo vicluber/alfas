@@ -18,12 +18,14 @@ class RevenueDistribution extends Model
         'amount',
         'status',
         'processed_at',
+        'withdrawn_at',
     ];
 
     protected $casts = [
         'percentage' => 'decimal:2',
         'amount' => 'decimal:2',
         'processed_at' => 'datetime',
+        'withdrawn_at' => 'datetime',
     ];
 
     // Relationships
@@ -66,6 +68,23 @@ class RevenueDistribution extends Model
     public function scopeForReceiver($query, $receiverPersonId)
     {
         return $query->where('receiver_person_id', $receiverPersonId);
+    }
+
+    public function scopeWithdrawn($query)
+    {
+        return $query->whereNotNull('withdrawn_at');
+    }
+
+    public function scopeNotWithdrawn($query)
+    {
+        return $query->whereNull('withdrawn_at');
+    }
+
+    public function scopeAvailableForCashOut($query, $receiverPersonId)
+    {
+        return $query->where('receiver_person_id', $receiverPersonId)
+                    ->where('status', 'processed')
+                    ->whereNull('withdrawn_at');
     }
 
     // Methods

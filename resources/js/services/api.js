@@ -365,5 +365,90 @@ export default {
     getBusinessLocationsByModule(alfaModuleId) {
         const params = alfaModuleId ? { alfa_module_id: alfaModuleId } : {};
         return apiClient.get('/businesses/locations', { params });
+    },
+
+    // Credit management endpoints (work for both agency and business roles)
+    getCredits() {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+        
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+        
+        return apiClient.get(`${prefix}/credits`);
+    },
+
+    getCreditHistory() {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+        
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+        
+        return apiClient.get(`${prefix}/credits/history`);
+    },
+
+    canCashOut() {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+        
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+        
+        return apiClient.get(`${prefix}/credits/can-cash-out`);
+    },
+
+    previewCashOut(amount) {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+        
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+        
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${prefix}/credits/preview-cash-out`, { amount });
+        });
+    },
+
+    processCashOut(amount) {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+        
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+        
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${prefix}/credits/cash-out`, { amount });
+        });
     }
 };

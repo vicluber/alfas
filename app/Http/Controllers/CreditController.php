@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\CreditService;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Exception;
+
+class CreditController extends Controller
+{
+    protected $creditService;
+
+    public function __construct(CreditService $creditService)
+    {
+        $this->creditService = $creditService;
+    }
+
+    /**
+     * Get credit summary for the authenticated user
+     *
+     * @return JsonResponse
+     */
+    public function index(): JsonResponse
+    {
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+            
+            $creditSummary = $this->creditService->getCreditSummary($personId);
+            
+            return response()->json([
+                'success' => true,
+                'data' => $creditSummary
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving credit information: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get withdrawal history for the authenticated user
+     *
+     * @return JsonResponse
+     */
+    public function withdrawalHistory(): JsonResponse
+    {
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+            
+            $history = $this->creditService->getWithdrawalHistory($personId);
+            
+            return response()->json([
+                'success' => true,
+                'data' => $history
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving withdrawal history: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Process a cash out request
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function cashOut(Request $request): JsonResponse
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:' . CreditService::MINIMUM_CASH_OUT,
+        ]);
+
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+            $amount = (float) $request->amount;
+            
+            // Process the cash out
+            $result = $this->creditService->processCashOut($personId, $amount);
+            
+            // TODO: Integrate with MercadoPago Money Transfer API
+            // This requires implementing:
+            // 1. MercadoPago Money Transfer or Account Money withdrawal
+            // 2. User bank account verification and storage
+            // 3. Transfer status tracking and error handling
+            // 4. Rollback mechanism if transfer fails
+            // For now, we just mark the distributions as withdrawn with the assumption
+            // that the actual money transfer will be handled separately
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Cash out processed successfully',
+                'data' => $result
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
+     * Preview distributions that would be affected by a cash out
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function previewCashOut(Request $request): JsonResponse
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:0.01',
+        ]);
+
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+            $amount = (float) $request->amount;
+            
+            $distributions = $this->creditService->getEligibleDistributionsForCashOut($personId, $amount);
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'amount' => $amount,
+                    'distributions_count' => $distributions->count(),
+                    'distributions' => $distributions->map(function ($dist) {
+                        return [
+                            'id' => $dist->id,
+                            'amount' => $dist->amount,
+                            'processed_at' => $dist->processed_at,
+                            'invoice_id' => $dist->invoice_id,
+                        ];
+                    })
+                ]
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error previewing cash out: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Check if user can cash out
+     *
+     * @return JsonResponse
+     */
+    public function canCashOut(): JsonResponse
+    {
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+            
+            $canCashOut = $this->creditService->canCashOut($personId);
+            $availableCredit = $this->creditService->getAvailableCredit($personId);
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'can_cash_out' => $canCashOut,
+                    'available_credit' => $availableCredit,
+                    'minimum_amount' => CreditService::MINIMUM_CASH_OUT,
+                ]
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking cash out status: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+}
