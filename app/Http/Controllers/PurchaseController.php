@@ -12,15 +12,18 @@ use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
 use App\Http\Resources\PurchaseResource;
 use App\Services\MercadoPagoService;
+use App\Services\PaymentProcessingService;
 use Illuminate\Http\Request;
 
 class PurchaseController extends Controller
 {
     protected MercadoPagoService $mercadoPago;
+    protected PaymentProcessingService $paymentService;
 
-    public function __construct(MercadoPagoService $mercadoPago)
+    public function __construct(MercadoPagoService $mercadoPago, PaymentProcessingService $paymentService)
     {
         $this->mercadoPago = $mercadoPago;
+        $this->paymentService = $paymentService;
     }
     public function index()
     {
@@ -77,61 +80,44 @@ class PurchaseController extends Controller
         ]);
     }
 
+    /**
+     * Handle MercadoPago payment callback
+     * 
+     * REFACTORED: Moved complex payment processing logic to PaymentProcessingService
+     * Previous implementation was 55+ lines of mixed HTTP/business logic
+     * Now controller focuses on HTTP validation and response formatting only
+     */
     public function mercadoPagoCallback(Request $request)
     {
-        $paymentId = $request->query('payment_id');
-        if (!$paymentId) {
-            return response()->json(['message' => 'Missing payment id'], 400);
+        try {
+            // HTTP validation - ensure payment ID is provided
+            $paymentId = $request->query('payment_id');
+            if (!$paymentId) {
+                return response()->json(['message' => 'Missing payment id'], 400);
+            }
+
+            // Delegate complex payment processing to service
+            $purchase = $this->paymentService->processMercadoPagoPayment($paymentId);
+
+            // Handle different response formats based on request type
+            if (!$request->expectsJson()) {
+                return redirect('/');
+            }
+
+            // Format HTTP response with purchase data
+            return response()->json([
+                'purchase' => new PurchaseResource(
+                    $purchase->load(['user', 'product', 'invoice.mercadoPagoInvoice'])
+                ),
+            ]);
+
+        } catch (\Exception $e) {
+            // Handle all payment processing errors consistently
+            return response()->json([
+                'message' => 'Payment processing failed',
+                'error' => $e->getMessage()
+            ], 400);
         }
-
-        $payment = $this->mercadoPago->getPayment($paymentId);
-        if (!$payment || $payment->status !== 'approved') {
-            return response()->json(['message' => 'Payment not approved'], 400);
-        }
-
-        $reference = json_decode($payment->external_reference, true);
-        if (!$reference) {
-            return response()->json(['message' => 'Invalid reference'], 400);
-        }
-
-        // Get buyer and seller persons for MercadoPago product purchase  
-        $buyerUser = User::find($reference['user_id']);
-        $buyerPersonId = $buyerUser ? $buyerUser->person_id : null;
-        $product = Product::find($reference['product_id']);
-        $sellerPersonId = $product ? $product->business->person_id : null;
-
-        $invoice = Invoice::create([
-            'total_price' => $reference['total_price'],
-            'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
-            'buyer_person_id' => $buyerPersonId,
-            'seller_person_id' => $sellerPersonId,
-            'invoice_type' => 'local_product_purchase',
-        ]);
-
-        MercadoPagoInvoice::create([
-            'invoice_id' => $invoice->id,
-            'payment_id' => $payment->id,
-            'status' => $payment->status,
-            'status_detail' => $payment->status_detail ?? null,
-            'payment_type_id' => $payment->payment_type_id ?? null,
-            'payment_method_id' => $payment->payment_method_id ?? null,
-            'preference_id' => $payment->order->id ?? null,
-            'external_reference' => $payment->external_reference ?? null,
-        ]);
-
-        $reference['invoice_id'] = $invoice->id;
-
-        $purchase = Purchase::create($reference);
-
-        if (!$request->expectsJson()) {
-            return redirect('/');
-        }
-
-        return response()->json([
-            'purchase' => new PurchaseResource(
-                $purchase->load(['user', 'product', 'invoice.mercadoPagoInvoice'])
-            ),
-        ]);
     }
 
     public function show(Purchase $purchase)
