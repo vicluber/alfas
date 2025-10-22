@@ -1,0 +1,9 @@
+SELLER
+id = 2575208085
+usuario = TESTUSER1215557399
+contraseña = dDTafdXAB1
+
+BUYER
+id = 2575212013
+usuario = TESTUSER1714780339
+contraseña = l3ZUYzfStL
