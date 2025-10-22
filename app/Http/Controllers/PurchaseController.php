@@ -47,7 +47,7 @@ class PurchaseController extends Controller
                 'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
                 'buyer_person_id' => $buyerPersonId,
                 'seller_person_id' => $sellerPersonId,
-                'invoice_type' => 'product_purchase',
+                'invoice_type' => 'local_product_purchase',
             ]);
             $data['invoice_id'] = $invoice->id;
         }
@@ -105,7 +105,7 @@ class PurchaseController extends Controller
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
             'buyer_person_id' => $buyerPersonId,
             'seller_person_id' => $sellerPersonId,
-            'invoice_type' => 'product_purchase',
+            'invoice_type' => 'local_product_purchase',
         ]);
 
         MercadoPagoInvoice::create([

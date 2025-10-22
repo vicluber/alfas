@@ -79,7 +79,7 @@ class AgencyController extends Controller
                 'invoice_id' => $request->input('invoiceNumber'),
                 'buyer_person_id' => $clientPersonId,
                 'seller_person_id' => $agencyPersonId,
-                'invoice_type' => 'agency_sale',
+                'invoice_type' => 'agency_plan_sale',
             ]);
 
             // Create the plan invitation

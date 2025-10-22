@@ -49,7 +49,7 @@ class RevenueDistributionService
         }
 
         // Check if this is a direct individual purchase by non-Argentina user
-        if ($invoice->invoice_type === 'plan_purchase' && 
+        if ($invoice->invoice_type === 'direct_plan_purchase' && 
             $clientLocation['country_id'] !== $this->getArgentinaCountryId()) {
             return $this->distributeToplatformOnly($invoice);
         }
@@ -60,10 +60,10 @@ class RevenueDistributionService
         $productLocation = $this->getProductLocation($invoice);
 
         // For plan purchases, we need plan location; for product purchases, we need product location
-        if ($invoice->invoice_type === 'plan_purchase' && !$planLocation) {
+        if ($invoice->invoice_type === 'direct_plan_purchase' && !$planLocation) {
             throw new \Exception("Missing plan destination location for invoice {$invoice->id}");
         }
-        if ($invoice->invoice_type === 'product_purchase' && !$productLocation) {
+        if ($invoice->invoice_type === 'local_product_purchase' && !$productLocation) {
             throw new \Exception("Missing product/business location for invoice {$invoice->id}");
         }
 

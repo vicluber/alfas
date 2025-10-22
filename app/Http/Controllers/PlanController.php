@@ -198,7 +198,7 @@ class PlanController extends Controller
                 'invoice_id' => 'PLN-' . Str::upper(Str::random(8)),
                 'buyer_person_id' => $buyerPersonId,
                 'seller_person_id' => 1, // Plan purchases are sold by Alfas (admin person id 1)
-                'invoice_type' => 'plan_purchase',
+                'invoice_type' => 'direct_plan_purchase',
             ]);
 
             // Create MercadoPago invoice record

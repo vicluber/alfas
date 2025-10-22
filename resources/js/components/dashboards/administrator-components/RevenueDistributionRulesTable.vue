@@ -499,20 +499,22 @@ const deleteRule = async (ruleId) => {
 // Label helpers
 const getInvoiceTypeLabel = (type) => {
   const typeMap = {
-    'plan_purchase': 'Plan Purchase',
-    'product_purchase': 'Product Purchase',
-    'agency_sale': 'Agency Sale',
-    'marketplace_sale': 'Marketplace Sale'
+    'direct_plan_purchase': 'Compra Plan Directa',
+    'local_product_purchase': 'Compra Producto Local',
+    'agency_plan_sale': 'Venta Plan Agente',
+    'marketplace_product_purchase': 'Compra Producto Marketplace',
+    'host_plan_invitation': 'Invitación Plan Host'
   }
   return typeMap[type] || type
 }
 
 const getInvoiceTypeSeverity = (type) => {
   const severityMap = {
-    'plan_purchase': 'success',
-    'product_purchase': 'info',
-    'agency_sale': 'warning',
-    'marketplace_sale': 'help'
+    'direct_plan_purchase': 'success',
+    'local_product_purchase': 'info',
+    'agency_plan_sale': 'warning',
+    'marketplace_product_purchase': 'help',
+    'host_plan_invitation': 'contrast'
   }
   return severityMap[type] || 'secondary'
 }

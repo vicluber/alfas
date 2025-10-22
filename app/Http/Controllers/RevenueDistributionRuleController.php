@@ -19,7 +19,7 @@ class RevenueDistributionRuleController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'invoice_type' => ['required', 'string', Rule::in(['plan_purchase', 'product_purchase', 'agency_sale', 'marketplace_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
             'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -60,7 +60,7 @@ class RevenueDistributionRuleController extends Controller
         $rule = RevenueDistributionRule::findOrFail($id);
 
         $validatedData = $request->validate([
-            'invoice_type' => ['required', 'string', Rule::in(['plan_purchase', 'product_purchase', 'agency_sale', 'marketplace_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
             'alfa_module_id' => ['nullable', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -106,10 +106,11 @@ class RevenueDistributionRuleController extends Controller
         return response()->json([
             'data' => [
                 'invoice_types' => [
-                    ['value' => 'plan_purchase', 'label' => 'Plan Purchase'],
-                    ['value' => 'product_purchase', 'label' => 'Product Purchase'], 
-                    ['value' => 'agency_sale', 'label' => 'Agency Sale'],
-                    ['value' => 'marketplace_sale', 'label' => 'Marketplace Sale'],
+                    ['value' => 'direct_plan_purchase', 'label' => 'Compra Plan Directa'],
+                    ['value' => 'local_product_purchase', 'label' => 'Compra Producto Local'], 
+                    ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
+                    ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace'],
+                    ['value' => 'host_plan_invitation', 'label' => 'Invitación Plan Host'],
                 ],
                 'receiver_roles' => [
                     ['value' => 'platform', 'label' => 'Platform'],

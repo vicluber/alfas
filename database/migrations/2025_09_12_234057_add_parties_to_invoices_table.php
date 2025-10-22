@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('invoices', function (Blueprint $table) {
             $table->unsignedBigInteger('buyer_person_id')->nullable()->after('invoice_id');
             $table->unsignedBigInteger('seller_person_id')->nullable()->after('buyer_person_id');
-            $table->enum('invoice_type', ['plan_purchase', 'product_purchase', 'agency_sale', 'marketplace_sale'])->default('plan_purchase')->after('seller_person_id');
+            $table->enum('invoice_type', ['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])->default('direct_plan_purchase')->after('seller_person_id');
             
             $table->foreign('buyer_person_id')->references('id')->on('people')->onDelete('set null');
             $table->foreign('seller_person_id')->references('id')->on('people')->onDelete('set null');
