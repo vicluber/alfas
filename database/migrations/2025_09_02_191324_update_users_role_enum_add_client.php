@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // First, modify the enum to include 'client'
-        \DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'tourist', 'agency_user', 'host_user', 'business_user', 'external_user', 'client')");
+        // PostgreSQL syntax - add the new value to the enum type
+        \DB::statement("ALTER TYPE user_role_enum ADD VALUE IF NOT EXISTS 'client'");
         
         // Then convert existing tourist and external_user roles to client
         \DB::table('users')
@@ -30,7 +30,7 @@ return new class extends Migration
             ->where('role', 'client')
             ->update(['role' => 'external_user']);
             
-        // Remove 'client' from enum
-        \DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'tourist', 'agency_user', 'host_user', 'business_user', 'external_user')");
+        // Note: PostgreSQL doesn't allow removing enum values easily
+        // so we'll leave the enum as-is in the down migration
     }
 };
