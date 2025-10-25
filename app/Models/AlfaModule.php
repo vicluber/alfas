@@ -12,10 +12,12 @@ class AlfaModule extends Model
     protected $fillable = [
         'name',
         'price',
+        'market_markup',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'market_markup' => 'decimal:2',
     ];
 
     public function states()

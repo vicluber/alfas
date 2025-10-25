@@ -292,6 +292,15 @@ export default {
         return apiClient.get('/market-products');
     },
 
+    getMarketplacePrice(marketProductId, quantity = 1) {
+        return apiClient.get('/market-products/price', {
+            params: {
+                market_product_id: marketProductId,
+                quantity: quantity
+            }
+        });
+    },
+
     createAgreement(agreementData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${AGENCY_PREFIX}/createAgreement`, agreementData);

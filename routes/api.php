@@ -138,6 +138,7 @@ Route::get('/mercadopago/plan/callback', [PlanController::class, 'mercadoPagoPla
 
 // Public marketplace routes
 Route::get('/market-products', [MarketProductController::class, 'index']);
+Route::get('/market-products/price', [MarketProductController::class, 'getMarketplacePrice']);
 
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
 Route::post('/invitations/accept', [InvitationController::class, 'accept']);

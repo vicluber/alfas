@@ -52,6 +52,26 @@
                 <small class="field-help">Este será el precio del plan para este módulo</small>
               </div>
               
+              <div class="form-field">
+                <label for="marketMarkup">Markup de Marketplace (%)</label>
+                <div class="percentage-input-container">
+                  <InputText
+                    id="marketMarkup"
+                    v-model="formData.market_markup"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    placeholder="50.00"
+                    :class="{ 'p-invalid': formErrors.market_markup }"
+                    class="form-input percentage-input"
+                  />
+                  <span class="percentage-suffix">%</span>
+                </div>
+                <small v-if="formErrors.market_markup" class="field-error">{{ formErrors.market_markup }}</small>
+                <small class="field-help">Porcentaje que la plataforma toma del descuento original en el marketplace</small>
+              </div>
+              
               <div class="form-actions">
                 <Button 
                   type="submit" 
@@ -99,6 +119,12 @@
               <Column field="price" header="Precio del Plan">
                 <template #body="{ data }">
                   <span class="module-price">${{ formatPrice(data.price) }}</span>
+                </template>
+              </Column>
+              
+              <Column field="market_markup" header="Markup Marketplace">
+                <template #body="{ data }">
+                  <span class="markup-value">{{ formatPrice(data.market_markup) }}%</span>
                 </template>
               </Column>
 
@@ -159,7 +185,8 @@ const editingModule = ref(null)
 // Form data
 const formData = ref({
   name: '',
-  price: 29.99
+  price: 29.99,
+  market_markup: 50.00
 })
 
 const formErrors = ref({})
@@ -194,6 +221,11 @@ const submitForm = async () => {
   
   if (!formData.value.price || formData.value.price <= 0) {
     formErrors.value.price = 'El precio debe ser mayor a 0'
+    return
+  }
+  
+  if (formData.value.market_markup < 0 || formData.value.market_markup > 100) {
+    formErrors.value.market_markup = 'El markup debe estar entre 0 y 100'
     return
   }
 
@@ -245,7 +277,8 @@ const editModule = (module) => {
   editingModule.value = module
   formData.value = {
     name: module.name,
-    price: parseFloat(module.price) || 29.99
+    price: parseFloat(module.price) || 29.99,
+    market_markup: parseFloat(module.market_markup) || 50.00
   }
 }
 
@@ -257,7 +290,8 @@ const resetForm = () => {
   editingModule.value = null
   formData.value = {
     name: '',
-    price: 29.99
+    price: 29.99,
+    market_markup: 50.00
   }
   formErrors.value = {}
 }
@@ -344,6 +378,12 @@ onMounted(() => {
 .module-price {
   font-weight: 600;
   color: #3291a1;
+  font-size: 1.1rem;
+}
+
+.markup-value {
+  font-weight: 600;
+  color: #e67e22;
   font-size: 1.1rem;
 }
 
