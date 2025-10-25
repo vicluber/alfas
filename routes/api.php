@@ -131,6 +131,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:client')
 });
 
 Route::get('/mercadopago/purchase/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.purchase.callback');
+Route::get('/plans/pricing', [PlanController::class, 'getPlanPricing']);
 Route::post('/plans/mercadopago', [PlanController::class, 'startMercadoPagoPlanPurchase']);
 Route::post('/plans/check-status', [PlanController::class, 'checkStatus']);
 Route::get('/mercadopago/plan/callback', [PlanController::class, 'mercadoPagoPlanCallback'])->name('mercadopago.plan.callback');

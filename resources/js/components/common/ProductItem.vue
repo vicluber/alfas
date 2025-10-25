@@ -108,10 +108,11 @@ const businessInfo = computed(() => {
 
 const buyProduct = async () => {
   try {
+    // SECURITY: Only send product_id and quantity - server calculates price
     const response = await api.createMercadoPagoPurchase({
       product_id: props.product.id,
       quantity: 1,
-      total_price: discountedPrice.value,
+      // total_price removed - calculated server-side for security
     });
     const url = response.data.payment_url;
     if (url) {

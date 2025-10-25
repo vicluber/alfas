@@ -37,4 +37,28 @@ class Product extends Model
     {
         return $this->hasMany(Purchase::class);
     }
+
+    /**
+     * Calculate the final price after applying discount
+     * 
+     * @return float
+     */
+    public function getDiscountedPrice(): float
+    {
+        $originalPrice = (float) $this->price;
+        $discountPercent = (float) $this->discount;
+        
+        return $originalPrice * (1 - $discountPercent / 100);
+    }
+
+    /**
+     * Calculate total price for given quantity
+     * 
+     * @param int $quantity
+     * @return float
+     */
+    public function getTotalPrice(int $quantity = 1): float
+    {
+        return $this->getDiscountedPrice() * $quantity;
+    }
 }

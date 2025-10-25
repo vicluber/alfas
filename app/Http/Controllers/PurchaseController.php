@@ -39,14 +39,18 @@ class PurchaseController extends Controller
             $data['user_id'] = auth()->id();
         }
 
+        // SECURITY: Calculate price server-side to prevent manipulation
+        $product = Product::findOrFail($data['product_id']);
+        $quantity = $data['quantity'];
+        $totalPrice = $product->getTotalPrice($quantity);
+
         if (empty($data['invoice_id'])) {
             // Get buyer and seller persons for product purchase
             $buyerPersonId = auth()->user()->person_id;
-            $product = Product::find($data['product_id']);
-            $sellerPersonId = $product ? $product->business->person_id : null;
+            $sellerPersonId = $product->business->person_id;
 
             $invoice = Invoice::create([
-                'total_price' => $data['total_price'],
+                'total_price' => $totalPrice, // Use SERVER-calculated price
                 'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
                 'buyer_person_id' => $buyerPersonId,
                 'seller_person_id' => $sellerPersonId,
@@ -55,6 +59,9 @@ class PurchaseController extends Controller
             $data['invoice_id'] = $invoice->id;
         }
 
+        // Add calculated total_price to purchase data
+        $data['total_price'] = $totalPrice;
+        
         $purchase = Purchase::create($data);
         return new PurchaseResource($purchase->load(['user', 'product', 'invoice']));
     }
@@ -66,7 +73,14 @@ class PurchaseController extends Controller
             $data['user_id'] = auth()->id();
         }
 
+        // SECURITY: Calculate price server-side for MercadoPago
         $product = Product::findOrFail($data['product_id']);
+        $quantity = $data['quantity'];
+        $totalPrice = $product->getTotalPrice($quantity);
+        
+        // Add calculated price to data for MercadoPago
+        $data['total_price'] = $totalPrice;
+
         $preference = $this->mercadoPago->createPreference($data, $product);
 
         $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;

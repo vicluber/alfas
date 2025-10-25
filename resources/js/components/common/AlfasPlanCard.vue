@@ -27,10 +27,6 @@
             <span>Válido en múltiples destinos turísticos</span>
           </div>
         </div>
-        <div class="plan-price mb-4">
-          <span class="price-amount">{{ formatPrice(price) }}</span>
-          <span class="price-period">/{{ periodLabel }}</span>
-        </div>
         <Button 
           :label="buttonLabel" 
           icon="pi pi-shopping-cart" 
@@ -46,9 +42,20 @@
             <p class="text-muted">Elige tu destino y período de actividad</p>
           </div>
           <BaseForm @submit="handlePurchaseWithDates" autocomplete="off">
-            <AlfaModuleField />
+            <AlfaModuleField @update:modelValue="(value) => selectedModule = value" />
             <DestinationSelect />
             <DateRangeField className="mb-3" />
+            
+            <!-- Dynamic Price Display -->
+            <div v-if="planPricing?.modules" class="price-preview mb-3 p-3 border rounded">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Precio del plan:</span>
+                <span class="fw-bold text-primary">{{ formatPrice(currentPrice) }}</span>
+              </div>
+              <small class="text-muted">
+                Módulo: {{ planPricing.modules.find(m => m.id === selectedModule)?.name || 'Turismo' }}
+              </small>
+            </div>
             <div class="purchase-actions mt-4">
               <Button 
                 type="submit"
@@ -74,21 +81,17 @@
 <script setup>
 import { Card, Button } from 'primevue'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { DateRangeField, DestinationSelect, AlfaModuleField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
 
 const props = defineProps({
-  price: {
+  // SECURITY: Price is now fetched from server, not provided as prop
+  priceOverride: {
     type: Number,
-    default: 29.99
-  },
-  period: {
-    type: String,
-    default: 'month',
-    validator: (value) => ['month', 'year', 'week'].includes(value)
+    default: null // Allow override for testing, but default to server pricing
   },
   buttonLabel: {
     type: String,
@@ -112,14 +115,26 @@ const userStore = useUserStore()
 // Reactive state
 const showDateSelection = ref(false)
 const processing = ref(false)
+const serverPrice = ref(29.99) // Default fallback
+const planPricing = ref(null)
+const selectedModule = ref(null)
 
-const periodLabel = computed(() => {
-  const labels = {
-    month: 'mes',
-    year: 'año', 
-    week: 'semana'
+// Computed price based on selected module or server data or override
+const currentPrice = computed(() => {
+  if (props.priceOverride) {
+    return props.priceOverride
   }
-  return labels[props.period] || 'mes'
+  
+  // If a module is selected and we have pricing data, use that module's price
+  if (selectedModule.value && planPricing.value?.modules) {
+    const module = planPricing.value.modules.find(m => m.id === selectedModule.value)
+    if (module) {
+      return parseFloat(module.price)
+    }
+  }
+  
+  // Fallback to default server price
+  return serverPrice.value
 })
 
 const formatPrice = (price) => {
@@ -155,7 +170,7 @@ const handlePurchaseWithDates = async (formValues) => {
 
     const purchaseData = {
       user_email: userEmail,
-      price: props.price,
+      // SECURITY: Removed price - calculated server-side based on module
       alfa_module_id: formValues.alfa_module_id,
       destination: formValues.destination,
       startDate: formValues.startDate,
@@ -196,6 +211,27 @@ const handlePurchaseWithDates = async (formValues) => {
     processing.value = false
   }
 }
+
+// Watch for module changes to update price dynamically
+const updatePriceFromModule = (formValues) => {
+  if (formValues?.alfa_module_id && planPricing.value?.modules) {
+    selectedModule.value = formValues.alfa_module_id
+  }
+}
+
+// Fetch plan pricing on component mount
+onMounted(async () => {
+  try {
+    const response = await api.getPlanPricing()
+    planPricing.value = response.data
+    serverPrice.value = response.data.default_price
+    // Set default module
+    selectedModule.value = 1 // Tourism as default
+  } catch (error) {
+    console.error('Failed to fetch plan pricing:', error)
+    // Keep default fallback price
+  }
+})
 </script>
 
 <style scoped>
@@ -218,23 +254,6 @@ const handlePurchaseWithDates = async (formValues) => {
   justify-content: center;
 }
 
-.plan-price {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.price-amount {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: var(--primary-color);
-}
-
-.price-period {
-  font-size: 1.2rem;
-  color: #6c757d;
-}
 
 /* Date Selection Panel */
 .date-selection-panel {
@@ -276,10 +295,6 @@ const handlePurchaseWithDates = async (formValues) => {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .price-amount {
-    font-size: 2rem;
-  }
-  
   .plan-features .feature-item {
     justify-content: flex-start;
   }

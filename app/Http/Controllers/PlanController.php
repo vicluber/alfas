@@ -8,6 +8,7 @@ use App\Models\Person;
 use App\Models\User;
 use App\Models\Invoice;
 use App\Models\MercadoPagoInvoice;
+use App\Models\AlfaModule;
 use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
@@ -24,9 +25,63 @@ class PlanController extends Controller
 {
     protected MercadoPagoService $mercadoPago;
 
+    // SECURITY: Plan pricing now managed via AlfaModule.price database field
+
     public function __construct(MercadoPagoService $mercadoPago)
     {
         $this->mercadoPago = $mercadoPago;
+    }
+
+    /**
+     * Get server-side plan price from AlfaModule
+     * 
+     * @param int|null $alfaModuleId
+     * @return float
+     */
+    private function getPlanPrice(?int $alfaModuleId): float
+    {
+        // Default to first module if none specified
+        if (!$alfaModuleId) {
+            $alfaModuleId = 1; // Tourism module as default
+        }
+        
+        $module = AlfaModule::find($alfaModuleId);
+        
+        if (!$module) {
+            // Fallback to first available module or default price
+            $module = AlfaModule::first();
+            if (!$module) {
+                return 29.99; // Hard fallback
+            }
+        }
+        
+        return (float) $module->price;
+    }
+
+    /**
+     * Get plan pricing information for frontend display
+     * 
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getPlanPricing()
+    {
+        $modules = AlfaModule::all(['id', 'name', 'price']);
+        
+        $prices = [];
+        $defaultPrice = 29.99; // Fallback
+        
+        foreach ($modules as $module) {
+            $prices[strtolower($module->name)] = (float) $module->price;
+            if ($module->id == 1) { // Tourism module as default
+                $defaultPrice = (float) $module->price;
+            }
+        }
+        
+        return response()->json([
+            'modules' => $modules,
+            'prices' => $prices,
+            'default_price' => $defaultPrice
+        ]);
     }
 
     public function index()
@@ -122,7 +177,7 @@ class PlanController extends Controller
     {
         $data = $request->validate([
             'user_email' => 'required|email',
-            'price' => 'required|numeric|min:0',
+            // SECURITY: Removed price validation - now calculated server-side
             'alfa_module_id' => 'nullable|integer|exists:alfa_modules,id', // Make it optional for now
             'destination' => 'required|array',
             'destination.id' => 'required|integer|exists:cities,id',
@@ -136,6 +191,9 @@ class PlanController extends Controller
             $data['alfa_module_id'] = 1; // Tourism module as default
         }
 
+        // SECURITY: Calculate price server-side based on module
+        $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
+
         // Create a mock plan product for MercadoPago
         $planProduct = (object) [
             'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
@@ -144,7 +202,7 @@ class PlanController extends Controller
 
         $mercadoPagoData = [
             'user_email' => $data['user_email'],
-            'total_price' => $data['price'],
+            'total_price' => $serverPrice, // Use SERVER-calculated price
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
             'starting_date' => Carbon::parse($data['startDate'])->format('Y-m-d'),

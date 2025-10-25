@@ -27,14 +27,14 @@ class StorePurchaseRequest extends FormRequest
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-		{
+    {
         return [
             'user_id' => ['required', 'exists:users,id'],
             'product_id' => ['required', 'exists:products,id'],
             'invoice_id' => ['sometimes', 'nullable', 'exists:invoices,id'],
             'quantity' => ['required', 'integer', 'min:1'],
-            'total_price' => ['required', 'numeric', 'min:0'],
+            // SECURITY: Removed total_price - now calculated server-side
         ];
-		}
+    }
 
 }

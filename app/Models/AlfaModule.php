@@ -11,6 +11,11 @@ class AlfaModule extends Model
 
     protected $fillable = [
         'name',
+        'price',
+    ];
+
+    protected $casts = [
+        'price' => 'decimal:2',
     ];
 
     public function states()

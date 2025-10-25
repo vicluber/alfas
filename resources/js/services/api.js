@@ -362,6 +362,10 @@ export default {
         });
     },
 
+    getPlanPricing() {
+        return apiClient.get('/plans/pricing');
+    },
+
     getBusinessLocationsByModule(alfaModuleId) {
         const params = alfaModuleId ? { alfa_module_id: alfaModuleId } : {};
         return apiClient.get('/businesses/locations', { params });

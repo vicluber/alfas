@@ -15,6 +15,7 @@ class StoreAlfaModuleRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:alfa_modules,name|max:255',
+            'price' => 'required|numeric|min:0|max:999999.99',
         ];
     }
 }

@@ -36,6 +36,24 @@
                 <small v-if="formErrors.name" class="field-error">{{ formErrors.name }}</small>
               </div>
               
+              <div class="form-field">
+                <label for="modulePrice">Precio del Plan ($)</label>
+                <InputNumber
+                  id="modulePrice"
+                  v-model="formData.price"
+                  mode="currency"
+                  currency="USD"
+                  locale="en-US"
+                  :min="0"
+                  :maxFractionDigits="2"
+                  placeholder="29.99"
+                  :class="{ 'p-invalid': formErrors.price }"
+                  class="form-input"
+                />
+                <small v-if="formErrors.price" class="field-error">{{ formErrors.price }}</small>
+                <small class="field-help">Este será el precio del plan para este módulo</small>
+              </div>
+              
               <div class="form-actions">
                 <Button 
                   type="submit" 
@@ -79,6 +97,12 @@
                   <span class="module-name">{{ data.name }}</span>
                 </template>
               </Column>
+              
+              <Column field="price" header="Precio del Plan">
+                <template #body="{ data }">
+                  <span class="module-price">${{ formatPrice(data.price) }}</span>
+                </template>
+              </Column>
 
               <Column field="created_at" header="Fecha de Creación">
                 <template #body="{ data }">
@@ -120,7 +144,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { DataTable, Column, Button, InputText, ConfirmDialog } from 'primevue'
+import { DataTable, Column, Button, InputText, InputNumber, ConfirmDialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import api from '@/js/services/api'
@@ -136,7 +160,8 @@ const editingModule = ref(null)
 
 // Form data
 const formData = ref({
-  name: ''
+  name: '',
+  price: 29.99
 })
 
 const formErrors = ref({})
@@ -166,6 +191,11 @@ const submitForm = async () => {
   // Basic validation
   if (!formData.value.name?.trim()) {
     formErrors.value.name = 'El nombre del módulo es requerido'
+    return
+  }
+  
+  if (!formData.value.price || formData.value.price <= 0) {
+    formErrors.value.price = 'El precio debe ser mayor a 0'
     return
   }
 
@@ -216,7 +246,8 @@ const submitForm = async () => {
 const editModule = (module) => {
   editingModule.value = module
   formData.value = {
-    name: module.name
+    name: module.name,
+    price: parseFloat(module.price) || 29.99
   }
 }
 
@@ -227,7 +258,8 @@ const cancelEdit = () => {
 const resetForm = () => {
   editingModule.value = null
   formData.value = {
-    name: ''
+    name: '',
+    price: 29.99
   }
   formErrors.value = {}
 }
@@ -275,6 +307,11 @@ const formatDate = (dateString) => {
   })
 }
 
+const formatPrice = (price) => {
+  if (!price) return '0.00'
+  return parseFloat(price).toFixed(2)
+}
+
 // Lifecycle
 onMounted(() => {
   loadModules()
@@ -304,6 +341,12 @@ onMounted(() => {
 .module-name {
   font-weight: 600;
   color: #2c3e50;
+}
+
+.module-price {
+  font-weight: 600;
+  color: #3291a1;
+  font-size: 1.1rem;
 }
 
 .table-actions {
@@ -340,5 +383,13 @@ onMounted(() => {
   font-size: 0.875rem;
   margin-top: 0.25rem;
   display: block;
+}
+
+.field-help {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+  font-style: italic;
 }
 </style>
