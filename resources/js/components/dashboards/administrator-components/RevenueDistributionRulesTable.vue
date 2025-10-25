@@ -94,19 +94,20 @@
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Qué porcentaje del total de la factura recibe este stakeholder.\n\n⚠️ REGLA CRÍTICA: Todas las reglas para la misma combinación de Tipo de Factura + Módulo deben sumar EXACTAMENTE 100%\n\nEjemplo: Para Agency Sale + Turismo:\n• 25% Agent + 50% Platform + 25% Business = 100%\n\nSi hay múltiples stakeholders geográficos, este porcentaje se divide entre todos ellos'"></i>
                   </label>
-                  <InputNumber
-                    id="percentage"
-                    v-model="formData.percentage"
-                    mode="decimal"
-                    :minFractionDigits="2"
-                    :maxFractionDigits="2"
-                    :min="0"
-                    :max="100"
-                    suffix="%"
-                    placeholder="0.00"
-                    :class="{ 'p-invalid': formErrors.percentage }"
-                    class="form-input"
-                  />
+                  <div class="percentage-input-container">
+                    <InputText
+                      id="percentage"
+                      v-model="formData.percentage"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      placeholder="0.00"
+                      :class="{ 'p-invalid': formErrors.percentage }"
+                      class="form-input percentage-input"
+                    />
+                    <span class="percentage-suffix">%</span>
+                  </div>
                   <small v-if="formErrors.percentage" class="field-error">{{ formErrors.percentage }}</small>
                 </div>
 
@@ -296,7 +297,7 @@
 
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
-import { DataTable, Column, Button, InputText, InputNumber, Dropdown, Checkbox, Tag, ConfirmDialog } from 'primevue'
+import { DataTable, Column, Button, InputText, Dropdown, Checkbox, Tag, ConfirmDialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import api from '@/js/services/api'
@@ -693,6 +694,25 @@ onMounted(async () => {
     display: flex;
     gap: 1rem;
     padding-top: 1rem;
+  }
+
+  .percentage-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    
+    .percentage-input {
+      padding-right: 2rem;
+    }
+    
+    .percentage-suffix {
+      position: absolute;
+      right: 1rem;
+      color: #6c757d;
+      font-weight: 600;
+      pointer-events: none;
+      user-select: none;
+    }
   }
 }
 
