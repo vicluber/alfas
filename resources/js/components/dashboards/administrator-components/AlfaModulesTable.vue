@@ -38,14 +38,12 @@
               
               <div class="form-field">
                 <label for="modulePrice">Precio del Plan ($)</label>
-                <InputNumber
+                <InputText
                   id="modulePrice"
                   v-model="formData.price"
-                  mode="currency"
-                  currency="USD"
-                  locale="en-US"
-                  :min="0"
-                  :maxFractionDigits="2"
+                  type="number"
+                  step="0.01"
+                  min="0"
                   placeholder="29.99"
                   :class="{ 'p-invalid': formErrors.price }"
                   class="form-input"
@@ -144,7 +142,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { DataTable, Column, Button, InputText, InputNumber, ConfirmDialog } from 'primevue'
+import { DataTable, Column, Button, InputText, ConfirmDialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import api from '@/js/services/api'
