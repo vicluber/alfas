@@ -16,6 +16,7 @@ class RevenueDistributionRule extends Model
         'location_context',
         'geographic_scope',
         'percentage',
+        'amount_source',
     ];
 
     protected $casts = [
@@ -56,12 +57,48 @@ class RevenueDistributionRule extends Model
         return self::getRulesFor($invoiceType, $alfaModuleId);
     }
 
-    // Validation helper to ensure percentages sum to 100
-    public static function validatePercentageSum($invoiceType, $alfaModuleId)
+    // Validation helper to ensure percentages sum to 100 per amount_source
+    public static function validatePercentageSum($invoiceType, $alfaModuleId, $amountSource = null)
     {
-        $rules = self::getRulesFor($invoiceType, $alfaModuleId);
+        $query = self::forInvoiceType($invoiceType)->forModule($alfaModuleId);
+        
+        if ($amountSource) {
+            $query->where('amount_source', $amountSource);
+        }
+        
+        $rules = $query->get();
         $totalPercentage = $rules->sum('percentage');
         
         return $totalPercentage == 100;
+    }
+
+    // Get rules grouped by amount_source for better distribution logic
+    public static function getRulesGroupedByAmountSource($invoiceType, $alfaModuleId)
+    {
+        $rules = self::getRulesFor($invoiceType, $alfaModuleId);
+        return $rules->groupBy('amount_source');
+    }
+
+    // Get amount from invoice based on amount_source
+    public function getAmountFromInvoice($invoice)
+    {
+        switch ($this->amount_source) {
+            case 'total_paid':
+                return $invoice->total_paid ?? $invoice->total_price;
+            case 'business_expected_price':
+                return $invoice->business_expected_price ?? 0;
+            case 'platform_markup_amount':
+                return $invoice->platform_markup_amount ?? 0;
+            case 'subtotal':
+                return $invoice->subtotal ?? 0;
+            case 'tax_amount':
+                return $invoice->tax_amount ?? 0;
+            case 'business_discount_amount':
+                return $invoice->business_discount_amount ?? 0;
+            case 'original_price':
+                return $invoice->original_price ?? 0;
+            default:
+                return $invoice->total_paid ?? $invoice->total_price;
+        }
     }
 }

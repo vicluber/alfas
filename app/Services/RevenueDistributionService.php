@@ -67,77 +67,93 @@ class RevenueDistributionService
             throw new \Exception("Missing product/business location for invoice {$invoice->id}");
         }
 
-        // Get all geographic rules (client_location + plan_location + null context)
-        $allRules = RevenueDistributionRule::getGeographicRulesFor($invoice->invoice_type, $alfaModuleId);
+        // Get all geographic rules grouped by amount_source
+        $rulesGroupedByAmountSource = RevenueDistributionRule::getRulesGroupedByAmountSource($invoice->invoice_type, $alfaModuleId);
 
-        if ($allRules->isEmpty()) {
+        if ($rulesGroupedByAmountSource->isEmpty()) {
             throw new \Exception("No geographic distribution rules found for invoice type: {$invoice->invoice_type}, module: {$alfaModuleId}");
         }
 
-        // Validate that percentages sum to 100
-        $totalPercentage = $allRules->sum('percentage');
-        
-        if ($totalPercentage != 100) {
-            throw new \Exception("Geographic revenue distribution rules don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
-        }
-
-        // Process each rule and collect distributions
         $distributions = [];
-        $missingPercentage = 0;
 
-        foreach ($allRules as $rule) {
-            $receiverPersonIds = $this->resolveReceiverPersonIds(
-                $invoice,
-                $rule,
-                $clientLocation,
-                $planLocation,
-                $productLocation
-            );
+        // Process rules for each amount_source separately
+        foreach ($rulesGroupedByAmountSource as $amountSource => $rulesForAmountSource) {
+            // Validate that percentages sum to 100 for this amount_source
+            $totalPercentage = $rulesForAmountSource->sum('percentage');
+            
+            if ($totalPercentage != 100) {
+                throw new \Exception("Revenue distribution rules for amount_source '{$amountSource}' don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
+            }
 
-            if (empty($receiverPersonIds)) {
-                if ($rule->receiver_role === 'platform') {
-                    // Platform always works (Person ID 1)
-                    $receiverPersonIds = [1];
-                } else {
-                    // Missing stakeholders - track for redistribution
-                    $missingPercentage += $rule->percentage;
-                    Log::info("No {$rule->receiver_role} found for invoice {$invoice->id}, adding {$rule->percentage}% to redistribution pool");
-                    continue;
+            // Get the base amount from invoice for this amount_source
+            $baseAmount = $rulesForAmountSource->first()->getAmountFromInvoice($invoice);
+            
+            if ($baseAmount <= 0) {
+                Log::info("Skipping amount_source '{$amountSource}' for invoice {$invoice->id} - amount is {$baseAmount}");
+                continue;
+            }
+
+            // Process each rule for this amount_source
+            $missingPercentage = 0;
+            $amountSourceDistributions = [];
+
+            foreach ($rulesForAmountSource as $rule) {
+                $receiverPersonIds = $this->resolveReceiverPersonIds(
+                    $invoice,
+                    $rule,
+                    $clientLocation,
+                    $planLocation,
+                    $productLocation
+                );
+
+                if (empty($receiverPersonIds)) {
+                    if ($rule->receiver_role === 'platform') {
+                        // Platform always works (Person ID 1)
+                        $receiverPersonIds = [1];
+                    } else {
+                        // Missing stakeholders - track for redistribution
+                        $missingPercentage += $rule->percentage;
+                        Log::info("No {$rule->receiver_role} found for invoice {$invoice->id}, adding {$rule->percentage}% to redistribution pool for amount_source '{$amountSource}'");
+                        continue;
+                    }
+                }
+
+                // Split rule percentage among all found stakeholders
+                $stakeholderCount = count($receiverPersonIds);
+                $percentagePerStakeholder = $rule->percentage / $stakeholderCount;
+                $amountPerStakeholder = ($baseAmount * $percentagePerStakeholder) / 100;
+
+                // Create distribution for each stakeholder
+                foreach ($receiverPersonIds as $receiverPersonId) {
+                    $amountSourceDistributions[] = [
+                        'invoice_id' => $invoice->id,
+                        'revenue_distribution_rule_id' => $rule->id,
+                        'receiver_person_id' => $receiverPersonId,
+                        'receiver_role' => $rule->receiver_role,
+                        'percentage' => $percentagePerStakeholder,
+                        'amount' => $amountPerStakeholder,
+                        'status' => 'pending',
+                    ];
                 }
             }
 
-            // Split rule percentage among all found stakeholders
-            $stakeholderCount = count($receiverPersonIds);
-            $percentagePerStakeholder = $rule->percentage / $stakeholderCount;
-            $amountPerStakeholder = ($invoice->total_price * $percentagePerStakeholder) / 100;
-
-            // Create distribution for each stakeholder
-            foreach ($receiverPersonIds as $receiverPersonId) {
-                $distributions[] = [
-                    'invoice_id' => $invoice->id,
-                    'revenue_distribution_rule_id' => $rule->id,
-                    'receiver_person_id' => $receiverPersonId,
-                    'receiver_role' => $rule->receiver_role,
-                    'percentage' => $percentagePerStakeholder,
-                    'amount' => $amountPerStakeholder,
-                    'status' => 'pending',
-                ];
-            }
-        }
-
-        // Redistribute missing percentages proportionally
-        if ($missingPercentage > 0 && !empty($distributions)) {
-            Log::info("Redistributing {$missingPercentage}% among " . count($distributions) . " distributions");
-            
-            $currentTotalPercentage = array_sum(array_column($distributions, 'percentage'));
-            
-            for ($i = 0; $i < count($distributions); $i++) {
-                $proportionalShare = ($distributions[$i]['percentage'] / $currentTotalPercentage) * $missingPercentage;
-                $additionalAmount = ($invoice->total_price * $proportionalShare) / 100;
+            // Redistribute missing percentages proportionally for this amount_source
+            if ($missingPercentage > 0 && !empty($amountSourceDistributions)) {
+                Log::info("Redistributing {$missingPercentage}% among " . count($amountSourceDistributions) . " distributions for amount_source '{$amountSource}'");
                 
-                $distributions[$i]['percentage'] += $proportionalShare;
-                $distributions[$i]['amount'] += $additionalAmount;
+                $currentTotalPercentage = array_sum(array_column($amountSourceDistributions, 'percentage'));
+                
+                for ($i = 0; $i < count($amountSourceDistributions); $i++) {
+                    $proportionalShare = ($amountSourceDistributions[$i]['percentage'] / $currentTotalPercentage) * $missingPercentage;
+                    $additionalAmount = ($baseAmount * $proportionalShare) / 100;
+                    
+                    $amountSourceDistributions[$i]['percentage'] += $proportionalShare;
+                    $amountSourceDistributions[$i]['amount'] += $additionalAmount;
+                }
             }
+
+            // Add this amount_source distributions to the main distributions array
+            $distributions = array_merge($distributions, $amountSourceDistributions);
         }
 
         // Fallback: if no distributions at all, give everything to platform
@@ -149,7 +165,7 @@ class RevenueDistributionService
                 'receiver_person_id' => 1,
                 'receiver_role' => 'platform',
                 'percentage' => 100.00,
-                'amount' => $invoice->total_price,
+                'amount' => $invoice->total_paid ?? $invoice->total_price,
                 'status' => 'pending',
             ];
         }
@@ -159,11 +175,10 @@ class RevenueDistributionService
             RevenueDistribution::create($distribution);
         }
 
-        // Validate total
-        $totalPercentage = array_sum(array_column($distributions, 'percentage'));
-        if (abs($totalPercentage - 100) > 0.01) {
-            Log::warning("Total distributed percentage is {$totalPercentage}% instead of 100% for invoice {$invoice->id}");
-        }
+        // Log final distribution summary
+        $totalAmount = array_sum(array_column($distributions, 'amount'));
+        $totalDistributions = count($distributions);
+        Log::info("Revenue distribution completed for invoice {$invoice->id}: {$totalDistributions} distributions totaling {$totalAmount}");
 
         return true;
     }

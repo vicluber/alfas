@@ -87,12 +87,32 @@
                   <small v-if="formErrors.receiver_role" class="field-error">{{ formErrors.receiver_role }}</small>
                 </div>
 
+                <!-- Amount Source -->
+                <div class="form-field">
+                  <label for="amountSource">
+                    Fuente del Monto *
+                    <i class="pi pi-info-circle tooltip-icon" 
+                       v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Paid: Monto total que pagó el cliente\n• Business Expected: Lo que el negocio espera recibir\n• Platform Markup: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Tax Amount: Monto de impuestos\n• Business Discount: Descuento dado por el negocio\n• Original Price: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Business Expected → Business\n• 70% de Platform Markup → Platform\n• 30% de Platform Markup → Agentes'"></i>
+                  </label>
+                  <Dropdown
+                    id="amountSource"
+                    v-model="formData.amount_source"
+                    :options="options.amount_sources"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Seleccionar fuente del monto"
+                    :class="{ 'p-invalid': formErrors.amount_source }"
+                    class="form-input"
+                  />
+                  <small v-if="formErrors.amount_source" class="field-error">{{ formErrors.amount_source }}</small>
+                </div>
+
                 <!-- Percentage -->
                 <div class="form-field">
                   <label for="percentage">
                     Porcentaje *
                     <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Qué porcentaje del total de la factura recibe este stakeholder.\n\n⚠️ REGLA CRÍTICA: Todas las reglas para la misma combinación de Tipo de Factura + Módulo deben sumar EXACTAMENTE 100%\n\nEjemplo: Para Agency Sale + Turismo:\n• 25% Agent + 50% Platform + 25% Business = 100%\n\nSi hay múltiples stakeholders geográficos, este porcentaje se divide entre todos ellos'"></i>
+                       v-tooltip.top="'Qué porcentaje de la fuente del monto recibe este stakeholder.\n\n⚠️ REGLA CRÍTICA: Todas las reglas para la misma combinación de Tipo de Factura + Módulo + Fuente del Monto deben sumar EXACTAMENTE 100%\n\nEjemplo: Para Marketplace + Platform Markup:\n• 70% Platform + 30% Agent = 100%\n\nSi hay múltiples stakeholders geográficos, este porcentaje se divide entre todos ellos'"></i>
                   </label>
                   <div class="percentage-input-container">
                     <InputText
@@ -235,6 +255,12 @@
                 </template>
               </Column>
 
+              <Column field="amount_source" header="Fuente Monto" sortable>
+                <template #body="{ data }">
+                  <Tag :value="getAmountSourceLabel(data.amount_source)" :severity="getAmountSourceSeverity(data.amount_source)" />
+                </template>
+              </Column>
+
               <Column field="percentage" header="Porcentaje" sortable>
                 <template #body="{ data }">
                   <span class="percentage-value">{{ data.percentage }}%</span>
@@ -328,6 +354,7 @@ const formData = ref({
   invoice_type: '',
   alfa_module_id: null,
   receiver_role: '',
+  amount_source: 'total_paid',
   location_context: null,
   geographic_scope: null,
   percentage: 0,
@@ -380,6 +407,9 @@ const submitForm = async () => {
   }
   if (!formData.value.receiver_role) {
     formErrors.value.receiver_role = 'El receptor es requerido'
+  }
+  if (!formData.value.amount_source) {
+    formErrors.value.amount_source = 'La fuente del monto es requerida'
   }
   if (!formData.value.percentage || formData.value.percentage <= 0) {
     formErrors.value.percentage = 'El porcentaje debe ser mayor a 0'
@@ -443,6 +473,7 @@ const editRule = (rule) => {
     invoice_type: rule.invoice_type,
     alfa_module_id: rule.alfa_module_id,
     receiver_role: rule.receiver_role,
+    amount_source: rule.amount_source,
     location_context: rule.location_context,
     geographic_scope: rule.geographic_scope,
     percentage: rule.percentage,
@@ -460,6 +491,7 @@ const resetForm = () => {
     invoice_type: '',
     alfa_module_id: null,
     receiver_role: '',
+    amount_source: 'total_paid',
     location_context: null,
     geographic_scope: null,
     percentage: 0,
@@ -563,6 +595,32 @@ const getGeographicScopeLabel = (scope) => {
     'country': 'Country'
   }
   return scopeMap[scope] || scope
+}
+
+const getAmountSourceLabel = (source) => {
+  const sourceMap = {
+    'total_paid': 'Total Pagado',
+    'business_expected_price': 'Esperado Negocio',
+    'platform_markup_amount': 'Markup Plataforma',
+    'subtotal': 'Subtotal',
+    'tax_amount': 'Impuestos',
+    'business_discount_amount': 'Descuento Negocio',
+    'original_price': 'Precio Original'
+  }
+  return sourceMap[source] || source
+}
+
+const getAmountSourceSeverity = (source) => {
+  const severityMap = {
+    'total_paid': 'info',
+    'business_expected_price': 'success',
+    'platform_markup_amount': 'warning',
+    'subtotal': 'help',
+    'tax_amount': 'contrast',
+    'business_discount_amount': 'secondary',
+    'original_price': 'danger'
+  }
+  return severityMap[source] || 'secondary'
 }
 
 // Lifecycle

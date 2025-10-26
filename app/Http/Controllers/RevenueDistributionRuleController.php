@@ -25,13 +25,15 @@ class RevenueDistributionRuleController extends Controller
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
             'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount', 'subtotal', 'tax_amount', 'business_discount_amount', 'original_price'])],
         ]);
 
         // Set defaults
 
-        // Validate that percentages don't exceed 100% for the same invoice_type + alfa_module_id combination
+        // Validate that percentages don't exceed 100% for the same invoice_type + alfa_module_id + amount_source combination
         $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
             ->where('alfa_module_id', $validatedData['alfa_module_id'])
+            ->where('amount_source', $validatedData['amount_source'])
             ->sum('percentage');
 
         if ($existingTotal + $validatedData['percentage'] > 100) {
@@ -62,6 +64,7 @@ class RevenueDistributionRuleController extends Controller
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
             'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount', 'subtotal', 'tax_amount', 'business_discount_amount', 'original_price'])],
         ]);
 
         // Set defaults
@@ -69,6 +72,7 @@ class RevenueDistributionRuleController extends Controller
         // Validate percentages (excluding current rule)
         $existingTotal = RevenueDistributionRule::where('invoice_type', $validatedData['invoice_type'])
             ->where('alfa_module_id', $validatedData['alfa_module_id'])
+            ->where('amount_source', $validatedData['amount_source'])
             ->where('id', '!=', $id)
             ->sum('percentage');
 
@@ -123,6 +127,15 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'city', 'label' => 'City'],
                     ['value' => 'state', 'label' => 'State'],
                     ['value' => 'country', 'label' => 'Country'],
+                ],
+                'amount_sources' => [
+                    ['value' => 'total_paid', 'label' => 'Total Paid (Full Invoice Amount)'],
+                    ['value' => 'business_expected_price', 'label' => 'Business Expected Amount'],
+                    ['value' => 'platform_markup_amount', 'label' => 'Platform Markup Amount'],
+                    ['value' => 'subtotal', 'label' => 'Subtotal (Before Tax)'],
+                    ['value' => 'tax_amount', 'label' => 'Tax Amount'],
+                    ['value' => 'business_discount_amount', 'label' => 'Business Discount Amount'],
+                    ['value' => 'original_price', 'label' => 'Original Price (Before Discounts)'],
                 ],
                 'alfa_modules' => $alfaModules
             ]
