@@ -13,6 +13,9 @@ class Invoice extends Model
 
     protected $fillable = [
         'total_price',
+        'business_expected_amount',
+        'platform_markup_amount',
+        'distribution_type',
         'invoice_id',
         'buyer_person_id',
         'seller_person_id',
@@ -21,6 +24,8 @@ class Invoice extends Model
 
     protected $casts = [
         'total_price' => 'decimal:2',
+        'business_expected_amount' => 'decimal:2',
+        'platform_markup_amount' => 'decimal:2',
     ];
 
     // Boot method to automatically trigger revenue distribution

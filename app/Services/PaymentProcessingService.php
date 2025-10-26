@@ -98,8 +98,7 @@ class PaymentProcessingService
 
     /**
      * Create invoice from payment reference with proper buyer/seller assignment
-     * 
-     * Moved from PurchaseController::mercadoPagoCallback() lines 97-109
+     * For marketplace purchases, calculates and stores split amounts
      */
     private function createInvoiceFromPayment(array $reference): Invoice
     {
@@ -112,7 +111,7 @@ class PaymentProcessingService
         }
 
         // Get seller person from product's business
-        $product = Product::find($reference['product_id']);
+        $product = Product::with(['business.alfa_module'])->find($reference['product_id']);
         if (!$product || !$product->business) {
             throw new Exception('Product not found or has no associated business');
         }
@@ -122,13 +121,43 @@ class PaymentProcessingService
             throw new Exception('Product business has no associated person');
         }
 
-        return Invoice::create([
+        $isMarketplace = !empty($reference['is_marketplace']);
+        $invoiceData = [
             'total_price' => $reference['total_price'],
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
             'buyer_person_id' => $buyerPersonId,
             'seller_person_id' => $sellerPersonId,
-            'invoice_type' => 'local_product_purchase',
-        ]);
+            'invoice_type' => $isMarketplace ? 'marketplace_product_purchase' : 'local_product_purchase',
+        ];
+
+        // Calculate marketplace split amounts if this is a marketplace purchase
+        if ($isMarketplace) {
+            $quantity = $reference['quantity'] ?? 1;
+            $totalPaid = (float) $reference['total_price'];
+            
+            // Calculate business expected amount (what they'd get from local sale)
+            $originalPrice = (float) $product->price;
+            $businessDiscount = (float) $product->discount;
+            $businessExpectedPrice = $originalPrice * (1 - $businessDiscount / 100);
+            $businessExpectedAmount = $businessExpectedPrice * $quantity;
+            
+            // Platform markup is the difference
+            $platformMarkupAmount = $totalPaid - $businessExpectedAmount;
+
+            $invoiceData['business_expected_amount'] = $businessExpectedAmount;
+            $invoiceData['platform_markup_amount'] = $platformMarkupAmount;
+            $invoiceData['distribution_type'] = 'marketplace_split';
+
+            \Illuminate\Support\Facades\Log::info("Created marketplace invoice with split amounts", [
+                'total_price' => $totalPaid,
+                'business_expected_amount' => $businessExpectedAmount,
+                'platform_markup_amount' => $platformMarkupAmount
+            ]);
+        } else {
+            $invoiceData['distribution_type'] = 'simple';
+        }
+
+        return Invoice::create($invoiceData);
     }
 
     /**

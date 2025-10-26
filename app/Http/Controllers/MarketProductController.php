@@ -75,4 +75,46 @@ class MarketProductController extends Controller
             'marketplace_discount' => $product->discount - (($product->discount * ($product->business->alfa_module->market_markup ?? 50)) / 100)
         ]);
     }
+
+    /**
+     * Start MercadoPago payment for marketplace product purchase
+     * This will create single invoice with marketplace split amounts
+     */
+    public function startMarketplaceMercadoPago(Request $request)
+    {
+        $data = $request->validate([
+            'market_product_id' => 'required|exists:market_products,id',
+            'quantity' => 'integer|min:1'
+        ]);
+
+        $data['user_id'] = auth()->id();
+        $quantity = $data['quantity'] ?? 1;
+
+        // Get marketplace product with all necessary relationships
+        $marketProduct = MarketProduct::with(['product.business.alfa_module'])
+            ->where('id', $data['market_product_id'])
+            ->where('status', 'available')
+            ->firstOrFail();
+
+        $product = $marketProduct->product;
+        
+        // SECURITY: Calculate marketplace price server-side
+        $marketplacePrice = $product->getMarketplacePrice($quantity);
+        $data['total_price'] = $marketplacePrice;
+        $data['product_id'] = $product->id; // For MercadoPago reference
+        $data['is_marketplace'] = true; // Flag to identify marketplace purchases
+
+        // Create MercadoPago preference for marketplace purchase
+        $preference = $this->mercadoPago->createPreference($data, $product);
+
+        $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        if (!$request->expectsJson()) {
+            return redirect()->away($paymentUrl);
+        }
+
+        return response()->json([
+            'payment_url' => $paymentUrl,
+        ]);
+    }
 }

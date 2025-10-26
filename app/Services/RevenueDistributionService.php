@@ -48,6 +48,11 @@ class RevenueDistributionService
             throw new \Exception("Missing buyer geographic data (city) for invoice {$invoice->id}");
         }
 
+        // Check if this is a marketplace purchase with split amounts
+        if ($invoice->distribution_type === 'marketplace_split') {
+            return $this->distributeMarketplaceSplitRevenue($invoice, $alfaModuleId, $clientLocation);
+        }
+
         // Check if this is a direct individual purchase by non-Argentina user
         if ($invoice->invoice_type === 'direct_plan_purchase' && 
             $clientLocation['country_id'] !== $this->getArgentinaCountryId()) {
@@ -597,5 +602,115 @@ class RevenueDistributionService
             }),
             'total_distributed' => $distributions->sum('amount'),
         ];
+    }
+
+    /**
+     * Distribute marketplace split revenue using the enhanced invoice approach
+     * Single invoice with business_expected_amount + platform_markup_amount fields
+     */
+    private function distributeMarketplaceSplitRevenue(Invoice $invoice, $alfaModuleId, $clientLocation)
+    {
+        $productLocation = $this->getProductLocation($invoice);
+        
+        if (!$productLocation) {
+            throw new \Exception("Missing product/business location for marketplace invoice {$invoice->id}");
+        }
+
+        $distributions = [];
+
+        // 1. Distribute business expected amount using local_product_purchase rules
+        if ($invoice->business_expected_amount > 0) {
+            $businessRules = RevenueDistributionRule::getGeographicRulesFor('local_product_purchase', $alfaModuleId);
+            $businessDistributions = $this->distributeAmountByRules(
+                $invoice, 
+                $invoice->business_expected_amount, 
+                $businessRules, 
+                $clientLocation, 
+                null, 
+                $productLocation,
+                'business_expected'
+            );
+            $distributions = array_merge($distributions, $businessDistributions);
+        }
+
+        // 2. Distribute platform markup amount using platform_markup_sale rules
+        if ($invoice->platform_markup_amount > 0) {
+            $platformRules = RevenueDistributionRule::getGeographicRulesFor('platform_markup_sale', $alfaModuleId);
+            $platformDistributions = $this->distributeAmountByRules(
+                $invoice, 
+                $invoice->platform_markup_amount, 
+                $platformRules, 
+                $clientLocation, 
+                null, 
+                $productLocation,
+                'platform_markup'
+            );
+            $distributions = array_merge($distributions, $platformDistributions);
+        }
+
+        Log::info("Marketplace split revenue distributed for invoice {$invoice->id}", [
+            'business_expected_amount' => $invoice->business_expected_amount,
+            'platform_markup_amount' => $invoice->platform_markup_amount,
+            'total_distributions' => count($distributions),
+            'total_distributed' => collect($distributions)->sum('amount')
+        ]);
+
+        return count($distributions) > 0;
+    }
+
+    /**
+     * Distribute a specific amount according to given rules for marketplace split
+     */
+    private function distributeAmountByRules(Invoice $invoice, float $amount, $rules, $clientLocation, $planLocation, $productLocation, $amountType = '')
+    {
+        if ($rules->isEmpty()) {
+            Log::warning("No rules found for amount type '{$amountType}' in invoice {$invoice->id}");
+            return [];
+        }
+
+        // Validate that percentages sum to 100
+        $totalPercentage = $rules->sum('percentage');
+        if ($totalPercentage != 100) {
+            throw new \Exception("Rules for '{$amountType}' don't sum to 100% for invoice {$invoice->id}. Total: {$totalPercentage}%");
+        }
+
+        $distributions = [];
+        
+        foreach ($rules as $rule) {
+            $receiverPersonIds = $this->resolveReceiverPersonIds($invoice, $rule, $clientLocation, $planLocation, $productLocation);
+            
+            if (empty($receiverPersonIds)) {
+                if ($rule->receiver_role === 'platform') {
+                    // Platform always works (Person ID 1)
+                    $receiverPersonIds = [1];
+                } else {
+                    Log::warning("No receivers found for rule {$rule->id} in {$amountType} distribution for invoice {$invoice->id}");
+                    continue;
+                }
+            }
+
+            // Calculate amount for this rule
+            $ruleAmount = ($amount * $rule->percentage) / 100;
+            
+            // Distribute among all found receivers for this rule
+            $amountPerReceiver = $ruleAmount / count($receiverPersonIds);
+            $percentagePerReceiver = $rule->percentage / count($receiverPersonIds);
+            
+            foreach ($receiverPersonIds as $personId) {
+                $distribution = RevenueDistribution::create([
+                    'invoice_id' => $invoice->id,
+                    'revenue_distribution_rule_id' => $rule->id,
+                    'receiver_person_id' => $personId,
+                    'amount' => $amountPerReceiver,
+                    'percentage' => $percentagePerReceiver,
+                    'receiver_role' => $rule->receiver_role,
+                    'status' => 'pending'
+                ]);
+                
+                $distributions[] = $distribution;
+            }
+        }
+        
+        return $distributions;
     }
 }
