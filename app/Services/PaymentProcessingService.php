@@ -45,14 +45,15 @@ class PaymentProcessingService
         // Step 2: Extract and validate payment reference data
         $reference = $this->extractPaymentReference($payment);
 
-        // Step 3: Create invoice for the purchase
-        $invoice = $this->createInvoiceFromPayment($reference);
+        // Step 3: Create invoice(s) for the purchase - dual invoices for marketplace
+        $invoices = $this->createInvoicesFromPayment($reference);
+        $mainInvoice = is_array($invoices) ? $invoices[0] : $invoices;
 
         // Step 4: Record MercadoPago transaction details
-        $this->recordMercadoPagoTransaction($invoice, $payment);
+        $this->recordMercadoPagoTransaction($mainInvoice, $payment);
 
         // Step 5: Create and return the purchase record
-        return $this->createPurchaseFromPayment($reference, $invoice->id);
+        return $this->createPurchaseFromPayment($reference, $mainInvoice->id);
     }
 
     /**
@@ -97,11 +98,23 @@ class PaymentProcessingService
     }
 
     /**
-     * Create invoice from payment reference with proper buyer/seller assignment
-     * 
-     * Moved from PurchaseController::mercadoPagoCallback() lines 97-109
+     * Create invoice(s) from payment reference - dual invoices for marketplace, single for local
      */
-    private function createInvoiceFromPayment(array $reference): Invoice
+    private function createInvoicesFromPayment(array $reference)
+    {
+        $isMarketplace = !empty($reference['is_marketplace']);
+        
+        if ($isMarketplace) {
+            return $this->createMarketplaceDualInvoices($reference);
+        } else {
+            return $this->createLocalProductInvoice($reference);
+        }
+    }
+
+    /**
+     * Create single invoice for local product purchases
+     */
+    private function createLocalProductInvoice(array $reference): Invoice
     {
         // Get buyer person from user ID
         $buyerUser = User::find($reference['user_id']);
@@ -129,6 +142,72 @@ class PaymentProcessingService
             'seller_person_id' => $sellerPersonId,
             'invoice_type' => 'local_product_purchase',
         ]);
+    }
+
+    /**
+     * Create dual invoices for marketplace purchases
+     * Returns [businessInvoice, platformInvoice]
+     */
+    private function createMarketplaceDualInvoices(array $reference): array
+    {
+        // Get buyer person from user ID
+        $buyerUser = User::find($reference['user_id']);
+        $buyerPersonId = $buyerUser ? $buyerUser->person_id : null;
+
+        if (!$buyerPersonId) {
+            throw new Exception('Buyer user not found or has no associated person');
+        }
+
+        // Get product and calculate amounts
+        $product = Product::with(['business.alfa_module'])->find($reference['product_id']);
+        if (!$product || !$product->business) {
+            throw new Exception('Product not found or has no associated business');
+        }
+        
+        $sellerPersonId = $product->business->person_id;
+        if (!$sellerPersonId) {
+            throw new Exception('Product business has no associated person');
+        }
+
+        $quantity = $reference['quantity'] ?? 1;
+        $totalPaid = (float) $reference['total_price'];
+        
+        // Calculate business expected amount (what they'd get from local sale)
+        $originalPrice = (float) $product->price;
+        $businessDiscount = (float) $product->discount;
+        $businessExpectedPrice = $originalPrice * (1 - $businessDiscount / 100);
+        $businessExpectedAmount = $businessExpectedPrice * $quantity;
+        
+        // Platform markup is the difference
+        $platformMarkupAmount = $totalPaid - $businessExpectedAmount;
+
+        // Create business invoice (uses existing local_product_purchase rules)
+        $businessInvoice = Invoice::create([
+            'total_price' => $businessExpectedAmount,
+            'invoice_id' => 'INV-BIZ-' . Str::upper(Str::random(8)),
+            'buyer_person_id' => $buyerPersonId,
+            'seller_person_id' => $sellerPersonId,
+            'invoice_type' => 'local_product_purchase', // Uses existing rules
+        ]);
+
+        // Create platform markup invoice (uses new platform_markup_sale rules)
+        $platformInvoice = Invoice::create([
+            'total_price' => $platformMarkupAmount,
+            'invoice_id' => 'INV-PLT-' . Str::upper(Str::random(8)),
+            'buyer_person_id' => $buyerPersonId,
+            'seller_person_id' => 1, // Platform person (Alfas)
+            'invoice_type' => 'platform_markup_sale', // New invoice type
+        ]);
+
+        \Illuminate\Support\Facades\Log::info("Created dual invoices for marketplace purchase", [
+            'business_invoice' => $businessInvoice->id,
+            'business_amount' => $businessExpectedAmount,
+            'platform_invoice' => $platformInvoice->id,
+            'platform_amount' => $platformMarkupAmount,
+            'total_paid' => $totalPaid
+        ]);
+
+        return [$businessInvoice, $platformInvoice];
     }
 
     /**

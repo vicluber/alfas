@@ -508,6 +508,7 @@ const getInvoiceTypeLabel = (type) => {
     'local_product_purchase': 'Compra Producto Local',
     'agency_plan_sale': 'Venta Plan Agente',
     'marketplace_product_purchase': 'Compra Producto Marketplace',
+    'platform_markup_sale': 'Venta Markup Plataforma',
     'host_plan_invitation': 'Invitación Plan Host'
   }
   return typeMap[type] || type
@@ -519,7 +520,8 @@ const getInvoiceTypeSeverity = (type) => {
     'local_product_purchase': 'info',
     'agency_plan_sale': 'warning',
     'marketplace_product_purchase': 'help',
-    'host_plan_invitation': 'contrast'
+    'platform_markup_sale': 'contrast',
+    'host_plan_invitation': 'secondary'
   }
   return severityMap[type] || 'secondary'
 }

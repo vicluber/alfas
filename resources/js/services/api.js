@@ -282,6 +282,12 @@ export default {
         });
     },
 
+    createMarketplaceMercadoPagoPurchase(purchaseData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${CLIENT_PREFIX}/marketplace-purchases/mercadopago`, purchaseData);
+        });
+    },
+
     publishMarketProduct(productId) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${CLIENT_PREFIX}/market-products`, { product_id: productId });

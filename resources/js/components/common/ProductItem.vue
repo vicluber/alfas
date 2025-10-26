@@ -69,6 +69,14 @@ const props = defineProps({
   showSellButton: {
     type: Boolean,
     default: false
+  },
+  isMarketplace: {
+    type: Boolean,
+    default: false
+  },
+  marketProductId: {
+    type: Number,
+    default: null
   }
 });
 
@@ -108,12 +116,22 @@ const businessInfo = computed(() => {
 
 const buyProduct = async () => {
   try {
-    // SECURITY: Only send product_id and quantity - server calculates price
-    const response = await api.createMercadoPagoPurchase({
-      product_id: props.product.id,
-      quantity: 1,
-      // total_price removed - calculated server-side for security
-    });
+    let response;
+    
+    if (props.isMarketplace) {
+      // Marketplace purchase - will create dual invoices
+      response = await api.createMarketplaceMercadoPagoPurchase({
+        market_product_id: props.marketProductId,
+        quantity: 1,
+      });
+    } else {
+      // Local product purchase - single invoice
+      response = await api.createMercadoPagoPurchase({
+        product_id: props.product.id,
+        quantity: 1,
+      });
+    }
+    
     const url = response.data.payment_url;
     if (url) {
       window.location.href = url;

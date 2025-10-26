@@ -19,7 +19,7 @@ class RevenueDistributionRuleController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_markup_sale', 'host_plan_invitation'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -56,7 +56,7 @@ class RevenueDistributionRuleController extends Controller
         $rule = RevenueDistributionRule::findOrFail($id);
 
         $validatedData = $request->validate([
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_markup_sale', 'host_plan_invitation'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -102,6 +102,7 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'local_product_purchase', 'label' => 'Compra Producto Local'], 
                     ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
                     ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace'],
+                    ['value' => 'platform_markup_sale', 'label' => 'Venta Markup Plataforma'],
                     ['value' => 'host_plan_invitation', 'label' => 'Invitación Plan Host'],
                 ],
                 'receiver_roles' => [
