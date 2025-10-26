@@ -112,15 +112,18 @@ class PaymentProcessingService
         }
 
         // Get seller person from product's business
-        $product = Product::find($reference['product_id']);
+        $product = Product::with(['business.people'])->find($reference['product_id']);
         if (!$product || !$product->business) {
             throw new Exception('Product not found or has no associated business');
         }
         
-        $sellerPersonId = $product->business->person_id;
-        if (!$sellerPersonId) {
+        // Get the first person associated with this business (business owner)
+        $sellerPerson = $product->business->people()->first();
+        if (!$sellerPerson) {
             throw new Exception('Product business has no associated person');
         }
+        
+        $sellerPersonId = $sellerPerson->id;
 
         return Invoice::create([
             'total_price' => $reference['total_price'],
