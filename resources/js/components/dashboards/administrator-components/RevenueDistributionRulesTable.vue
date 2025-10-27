@@ -23,128 +23,85 @@
             <h3>{{ editingRule ? 'Editar Regla' : 'Crear Nueva Regla' }}</h3>
           </div>
           <div class="modern-card-body">
-            <form @submit.prevent="submitForm" class="rule-form">
+            <Form v-slot="$form" :resolver="resolver" @submit="onFormSubmit" ref="formRef" class="rule-form">
               <div class="form-grid">
                 <!-- Invoice Type -->
                 <div class="form-field">
-                  <label for="invoiceType">
-                    Tipo de Factura *
+                  <SelectField 
+                    name="invoice_type"
+                    label="Tipo de Factura"
+                    :options="invoiceTypeOptions"
+                  />
+                  <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Determina el tipo de transacción:\n• Plan Purchase: Usuario compra plan directo\n• Product Purchase: Usuario compra producto con descuento\n• Agency Sale: Agencia vende plan a cliente\n• Marketplace Sale: Usuario compra descuento revendido'"></i>
-                  </label>
-                  <Dropdown
-                    id="invoiceType"
-                    v-model="formData.invoice_type"
-                    :options="options.invoice_types"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Seleccionar tipo"
-                    :class="{ 'p-invalid': formErrors.invoice_type }"
-                    class="form-input"
-                  />
-                  <small v-if="formErrors.invoice_type" class="field-error">{{ formErrors.invoice_type }}</small>
+                  </div>
                 </div>
 
                 <!-- Alfa Module -->
                 <div class="form-field">
-                  <label for="alfaModule">
-                    Módulo Alfa
+                  <SelectField 
+                    name="alfa_module_id"
+                    label="Módulo Alfa"
+                    :options="moduleOptionsFormatted"
+                    :required="false"
+                  />
+                  <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Especifica para qué módulo de negocio aplica esta regla:\n• Turismo: Para planes y productos turísticos\n• Cosmética: Para productos de belleza\n• Vacío (Global): Se usa cuando no hay reglas específicas del módulo\n\nREGLA: Las reglas específicas del módulo SIEMPRE tienen prioridad sobre las globales'"></i>
-                  </label>
-                  <Dropdown
-                    id="alfaModule"
-                    v-model="formData.alfa_module_id"
-                    :options="moduleOptions"
-                    optionLabel="name"
-                    optionValue="id"
-                    placeholder="Seleccionar módulo (opcional)"
-                    :class="{ 'p-invalid': formErrors.alfa_module_id }"
-                    class="form-input"
-                    showClear
-                  />
-                  <small v-if="formErrors.alfa_module_id" class="field-error">{{ formErrors.alfa_module_id }}</small>
+                  </div>
                   <small class="field-help">Deja vacío para reglas globales de respaldo</small>
                 </div>
 
                 <!-- Receiver Role -->
                 <div class="form-field">
-                  <label for="receiverRole">
-                    Receptor *
+                  <SelectField 
+                    name="receiver_role"
+                    label="Receptor"
+                    :options="receiverRoleOptions"
+                  />
+                  <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Quién recibe este porcentaje de ingresos:\n• Platform: Alfas (siempre Persona ID 1)\n• Business: Dueños de negocios que ofrecen servicios\n• Agent: Representantes de agencias que hacen ventas\n• Reseller: Dueño original del descuento en marketplace\n• Host: Socios de alojamiento (uso futuro)\n\nNOTA: Para roles geográficos, el sistema divide el porcentaje entre TODOS los stakeholders encontrados en la ubicación'"></i>
-                  </label>
-                  <Dropdown
-                    id="receiverRole"
-                    v-model="formData.receiver_role"
-                    :options="options.receiver_roles"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Seleccionar receptor"
-                    :class="{ 'p-invalid': formErrors.receiver_role }"
-                    class="form-input"
-                  />
-                  <small v-if="formErrors.receiver_role" class="field-error">{{ formErrors.receiver_role }}</small>
+                  </div>
                 </div>
 
                 <!-- Amount Source -->
                 <div class="form-field">
-                  <label for="amountSource">
-                    Fuente del Monto *
+                  <SelectField 
+                    name="amount_source"
+                    label="Fuente del Monto"
+                    :options="amountSourceOptions"
+                  />
+                  <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Paid: Monto total que pagó el cliente\n• Business Expected: Lo que el negocio espera recibir\n• Platform Markup: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Tax Amount: Monto de impuestos\n• Business Discount: Descuento dado por el negocio\n• Original Price: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Business Expected → Business\n• 70% de Platform Markup → Platform\n• 30% de Platform Markup → Agentes'"></i>
-                  </label>
-                  <Dropdown
-                    id="amountSource"
-                    v-model="formData.amount_source"
-                    :options="options.amount_sources"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Seleccionar fuente del monto"
-                    :class="{ 'p-invalid': formErrors.amount_source }"
-                    class="form-input"
-                  />
-                  <small v-if="formErrors.amount_source" class="field-error">{{ formErrors.amount_source }}</small>
+                  </div>
                 </div>
 
                 <!-- Percentage -->
                 <div class="form-field">
-                  <label for="percentage">
-                    Porcentaje *
+                  <PercentageField 
+                    name="percentage"
+                    label="Porcentaje"
+                  />
+                  <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Qué porcentaje de la fuente del monto recibe este stakeholder.\n\n⚠️ REGLA CRÍTICA: Todas las reglas para la misma combinación de Tipo de Factura + Módulo + Fuente del Monto deben sumar EXACTAMENTE 100%\n\nEjemplo: Para Marketplace + Platform Markup:\n• 70% Platform + 30% Agent = 100%\n\nSi hay múltiples stakeholders geográficos, este porcentaje se divide entre todos ellos'"></i>
-                  </label>
-                  <div class="percentage-input-container">
-                    <InputText
-                      id="percentage"
-                      v-model="formData.percentage"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="100"
-                      placeholder="0.00"
-                      :class="{ 'p-invalid': formErrors.percentage }"
-                      class="form-input percentage-input"
-                    />
-                    <span class="percentage-suffix">%</span>
                   </div>
-                  <small v-if="formErrors.percentage" class="field-error">{{ formErrors.percentage }}</small>
                 </div>
 
                 <!-- Geographic Distribution Toggle -->
                 <div class="geographic-toggle">
                   <div class="toggle-header">
-                    <div class="checkbox-field">
-                      <Checkbox
-                        id="enableGeographic"
-                        v-model="enableGeographicMatching"
-                        :binary="true"
-                      />
-                      <label for="enableGeographic" class="toggle-label">
-                        <span class="toggle-title">Distribución Geográfica</span>
-                        <span class="toggle-subtitle">Filtrar receptores por ubicación geográfica</span>
-                        <span class="toggle-subtitle">Ejemplo: Si se "vendío un producto local" en el módulo "hogar" y se quiere mandar el "20%" repartido entre todos los "negosios" que hayan en el barrio donde se vendió el producto. Contexto sería "product location" y alcance sería "barrio"</span>
-                      </label>
+                    <CheckboxField 
+                      name="enableGeographic"
+                      label="Distribución Geográfica"
+                      :required="false"
+                    />
+                    <div class="toggle-description">
+                      <span class="toggle-subtitle">Filtrar receptores por ubicación geográfica</span>
+                      <span class="toggle-subtitle">Ejemplo: Si se "vendío un producto local" en el módulo "hogar" y se quiere mandar el "20%" repartido entre todos los "negosios" que hayan en el barrio donde se vendió el producto. Contexto sería "product location" y alcance sería "barrio"</span>
                     </div>
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Controla si esta regla utiliza filtros geográficos.\n\n✅ Habilitado: Los receptores se filtran por ubicación (ciudad, estado, etc.)\n❌ Deshabilitado: La regla se aplica globalmente\n\n💡 GUÍA RÁPIDA:\n• Platform: Siempre deshabilitado (global)\n• Agent/Business: Normalmente habilitado (por ubicación)'"></i>
@@ -152,47 +109,33 @@
                 </div>
 
                 <!-- Geographic Fields (conditionally shown) -->
-                <div v-if="enableGeographicMatching" class="geographic-fields">
+                <div v-if="showGeographicFields" class="geographic-fields">
                   <!-- Location Context -->
                   <div class="form-field">
-                    <label for="locationContext">
-                      Contexto de Ubicación
+                    <SelectField 
+                      name="location_context"
+                      label="Contexto de Ubicación"
+                      :options="locationContextOptions"
+                      :required="false"
+                    />
+                    <div class="tooltip-container">
                       <i class="pi pi-info-circle tooltip-icon" 
                          v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar stakeholders:\n\n• Client Location: Ciudad donde vive el cliente/comprador\n• Plan Location: Ciudad destino del plan (donde se usará)\n• Product Location: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Client Location.\nPara encontrar negocios destino usa Plan Location.'"></i>
-                    </label>
-                    <Dropdown
-                      id="locationContext"
-                      v-model="formData.location_context"
-                      :options="options.location_contexts"
-                      optionLabel="label"
-                      optionValue="value"
-                      placeholder="Seleccionar contexto"
-                      :class="{ 'p-invalid': formErrors.location_context }"
-                      class="form-input"
-                      showClear
-                    />
-                    <small v-if="formErrors.location_context" class="field-error">{{ formErrors.location_context }}</small>
+                    </div>
                   </div>
 
                   <!-- Geographic Scope -->
                   <div class="form-field">
-                    <label for="geographicScope">
-                      Alcance Geográfico
+                    <SelectField 
+                      name="geographic_scope"
+                      label="Alcance Geográfico"
+                      :options="geographicScopeOptions"
+                      :required="false"
+                    />
+                    <div class="tooltip-container">
                       <i class="pi pi-info-circle tooltip-icon" 
                          v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Neighborhood: Buscar stakeholders en el mismo barrio exacto\n• City: Buscar stakeholders en la misma ciudad exacta\n• State: Buscar stakeholders en el mismo estado/provincia\n• Country: Buscar stakeholders en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran stakeholders, el sistema prueba automáticamente los siguientes niveles (ej: Neighborhood → City → State)'"></i>
-                    </label>
-                    <Dropdown
-                      id="geographicScope"
-                      v-model="formData.geographic_scope"
-                      :options="options.geographic_scopes"
-                      optionLabel="label"
-                      optionValue="value"
-                      placeholder="Seleccionar alcance"
-                      :class="{ 'p-invalid': formErrors.geographic_scope }"
-                      class="form-input"
-                      showClear
-                    />
-                    <small v-if="formErrors.geographic_scope" class="field-error">{{ formErrors.geographic_scope }}</small>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -202,7 +145,7 @@
                 <Button 
                   type="submit" 
                   :label="editingRule ? 'Actualizar' : 'Crear'"
-                  :loading="isLoading"
+                  :loading="$form?.submitting"
                   icon="pi pi-save"
                   class="create-action-btn"
                 />
@@ -215,7 +158,7 @@
                   class="btn-secondary"
                 />
               </div>
-            </form>
+            </Form>
           </div>
         </div>
 
@@ -323,10 +266,13 @@
 
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
-import { DataTable, Column, Button, InputText, Dropdown, Checkbox, Tag, ConfirmDialog } from 'primevue'
+import { DataTable, Column, Button, Tag, ConfirmDialog } from 'primevue'
+import { Form } from '@primevue/forms'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
+import * as yup from 'yup'
 import api from '@/js/services/api'
+import { SelectField, PercentageField, CheckboxField } from '@/js/components/common/form-fields'
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -334,40 +280,75 @@ const confirm = useConfirm()
 // Reactive data
 const rules = ref([])
 const options = ref({})
-const isLoading = ref(false)
 const isTableLoading = ref(false)
 const editingRule = ref(null)
+const formRef = ref(null)
 
-// UX checkbox for geographic fields visibility
-const enableGeographicMatching = ref(false)
-
-// Watch geographic checkbox to clear fields when disabled
-watch(enableGeographicMatching, (enabled) => {
-  if (!enabled) {
-    formData.value.location_context = null
-    formData.value.geographic_scope = null
-  }
+// Yup validation schema
+const resolver = yup.object({
+  invoice_type: yup.string().required('El tipo de factura es requerido'),
+  alfa_module_id: yup.number().nullable(),
+  receiver_role: yup.string().required('El receptor es requerido'),
+  amount_source: yup.string().required('La fuente del monto es requerida'),
+  percentage: yup.number().min(0.01, 'El porcentaje debe ser mayor a 0').max(100, 'El porcentaje no puede ser mayor a 100').required('El porcentaje es requerido'),
+  enableGeographic: yup.boolean(),
+  location_context: yup.string().nullable().when('enableGeographic', ([enableGeographic], schema) => {
+    return enableGeographic ? schema.required('El contexto de ubicación es requerido cuando la distribución geográfica está habilitada') : schema
+  }),
+  geographic_scope: yup.string().nullable().when('enableGeographic', ([enableGeographic], schema) => {
+    return enableGeographic ? schema.required('El alcance geográfico es requerido cuando la distribución geográfica está habilitada') : schema
+  })
 })
 
-// Form data
-const formData = ref({
-  invoice_type: '',
-  alfa_module_id: null,
-  receiver_role: '',
-  amount_source: 'total_paid',
-  location_context: null,
-  geographic_scope: null,
-  percentage: 0,
-})
+// Computed options for SelectField components
+const invoiceTypeOptions = computed(() => 
+  (options.value.invoice_types || []).map(item => ({
+    label: item.label,
+    value: item.value
+  }))
+)
 
-const formErrors = ref({})
+const moduleOptionsFormatted = computed(() => [
+  { label: 'Global (Sin módulo específico)', value: null },
+  ...(options.value.alfa_modules || []).map(module => ({
+    label: module.name,
+    value: module.id
+  }))
+])
 
-// Computed
-const moduleOptions = computed(() => {
-  return [
-    { id: null, name: 'Global (Sin módulo específico)' },
-    ...(options.value.alfa_modules || [])
-  ]
+const receiverRoleOptions = computed(() => 
+  (options.value.receiver_roles || []).map(item => ({
+    label: item.label,
+    value: item.value
+  }))
+)
+
+const amountSourceOptions = computed(() => 
+  (options.value.amount_sources || []).map(item => ({
+    label: item.label,
+    value: item.value
+  }))
+)
+
+const locationContextOptions = computed(() => 
+  (options.value.location_contexts || []).map(item => ({
+    label: item.label,
+    value: item.value
+  }))
+)
+
+const geographicScopeOptions = computed(() => 
+  (options.value.geographic_scopes || []).map(item => ({
+    label: item.label,
+    value: item.value
+  }))
+)
+
+// Watch for geographic fields visibility
+const showGeographicFields = computed(() => {
+  if (!formRef.value) return false
+  const formState = formRef.value.getState()
+  return formState?.enableGeographic?.value || false
 })
 
 // Methods
@@ -398,32 +379,32 @@ const loadOptions = async () => {
   }
 }
 
-const submitForm = async () => {
-  formErrors.value = {}
-  
-  // Basic validation
-  if (!formData.value.invoice_type) {
-    formErrors.value.invoice_type = 'El tipo de factura es requerido'
-  }
-  if (!formData.value.receiver_role) {
-    formErrors.value.receiver_role = 'El receptor es requerido'
-  }
-  if (!formData.value.amount_source) {
-    formErrors.value.amount_source = 'La fuente del monto es requerida'
-  }
-  if (!formData.value.percentage || formData.value.percentage <= 0) {
-    formErrors.value.percentage = 'El porcentaje debe ser mayor a 0'
-  }
-
-  if (Object.keys(formErrors.value).length > 0) {
+const onFormSubmit = async (form) => {
+  if (!form.valid) {
     return
   }
 
-  isLoading.value = true
+  // Extract form values
+  const formValues = {}
+  for (const [key, state] of Object.entries(form.states)) {
+    formValues[key] = state.value
+  }
+
+  // Transform enableGeographic back to geographic fields
+  const submitData = {
+    invoice_type: formValues.invoice_type,
+    alfa_module_id: formValues.alfa_module_id,
+    receiver_role: formValues.receiver_role,
+    amount_source: formValues.amount_source,
+    percentage: formValues.percentage,
+    location_context: formValues.enableGeographic ? formValues.location_context : null,
+    geographic_scope: formValues.enableGeographic ? formValues.geographic_scope : null
+  }
+
   try {
     if (editingRule.value) {
       // Update existing rule
-      await api.updateRevenueDistributionRule(editingRule.value.id, formData.value)
+      await api.updateRevenueDistributionRule(editingRule.value.id, submitData)
       toast.add({ 
         severity: 'success', 
         summary: 'Éxito', 
@@ -432,7 +413,7 @@ const submitForm = async () => {
       })
     } else {
       // Create new rule
-      await api.createRevenueDistributionRule(formData.value)
+      await api.createRevenueDistributionRule(submitData)
       toast.add({ 
         severity: 'success', 
         summary: 'Éxito', 
@@ -447,36 +428,32 @@ const submitForm = async () => {
   } catch (error) {
     console.error('Error submitting form:', error)
     
-    // Handle validation errors from server
-    if (error.response?.data?.errors) {
-      formErrors.value = error.response.data.errors
-    } else {
-      toast.add({ 
-        severity: 'error', 
-        summary: 'Error', 
-        detail: error.response?.data?.message || (editingRule.value ? 'Error al actualizar la regla' : 'Error al crear la regla'), 
-        life: 3000 
-      })
-    }
-  } finally {
-    isLoading.value = false
+    toast.add({ 
+      severity: 'error', 
+      summary: 'Error', 
+      detail: error.response?.data?.message || (editingRule.value ? 'Error al actualizar la regla' : 'Error al crear la regla'), 
+      life: 3000 
+    })
   }
 }
 
 const editRule = (rule) => {
   editingRule.value = rule
   
-  // Set UX checkbox based on whether rule has geographic data
-  enableGeographicMatching.value = !!(rule.location_context && rule.geographic_scope)
-  
-  formData.value = {
-    invoice_type: rule.invoice_type,
-    alfa_module_id: rule.alfa_module_id,
-    receiver_role: rule.receiver_role,
-    amount_source: rule.amount_source,
-    location_context: rule.location_context,
-    geographic_scope: rule.geographic_scope,
-    percentage: rule.percentage,
+  // Set form values through the form ref
+  if (formRef.value) {
+    const enableGeographic = !!(rule.location_context && rule.geographic_scope)
+    
+    formRef.value.setValues({
+      invoice_type: rule.invoice_type,
+      alfa_module_id: rule.alfa_module_id,
+      receiver_role: rule.receiver_role,
+      amount_source: rule.amount_source,
+      percentage: rule.percentage,
+      enableGeographic: enableGeographic,
+      location_context: rule.location_context,
+      geographic_scope: rule.geographic_scope
+    })
   }
 }
 
@@ -486,17 +463,9 @@ const cancelEdit = () => {
 
 const resetForm = () => {
   editingRule.value = null
-  enableGeographicMatching.value = false
-  formData.value = {
-    invoice_type: '',
-    alfa_module_id: null,
-    receiver_role: '',
-    amount_source: 'total_paid',
-    location_context: null,
-    geographic_scope: null,
-    percentage: 0,
+  if (formRef.value) {
+    formRef.value.reset()
   }
-  formErrors.value = {}
 }
 
 const confirmDelete = (rule) => {
@@ -639,11 +608,32 @@ onMounted(async () => {
   }
 
   .form-field {
+    position: relative;
+    
     label {
       display: block;
       margin-bottom: 0.5rem;
       font-weight: 600;
       color: #2c3e50;
+    }
+  }
+
+  .tooltip-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    
+    .tooltip-icon {
+      color: #3291a1;
+      font-size: 0.875rem;
+      cursor: help;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+      
+      &:hover {
+        opacity: 1;
+        color: #2c7d8c;
+      }
     }
   }
 
@@ -662,31 +652,20 @@ onMounted(async () => {
     
     .toggle-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 1rem;
       
-      .checkbox-field {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
+      .toggle-description {
+        flex: 1;
+        margin-left: 0.5rem;
         
-        .toggle-label {
-          cursor: pointer;
-          
-          .toggle-title {
-            display: block;
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 0.95rem;
-            margin-bottom: 0.25rem;
-          }
-          
-          .toggle-subtitle {
-            display: block;
-            font-size: 0.85rem;
-            color: #6c757d;
-            font-weight: 400;
-          }
+        .toggle-subtitle {
+          display: block;
+          font-size: 0.85rem;
+          color: #6c757d;
+          font-weight: 400;
+          margin-bottom: 0.25rem;
         }
       }
       
@@ -694,6 +673,7 @@ onMounted(async () => {
         color: #3291a1;
         opacity: 0.7;
         transition: opacity 0.2s ease;
+        flex-shrink: 0;
         
         &:hover {
           opacity: 1;
@@ -730,23 +710,6 @@ onMounted(async () => {
     }
   }
 
-  .checkbox-group {
-    display: flex;
-    gap: 2rem;
-    margin-bottom: 1.5rem;
-    
-    .checkbox-field {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      
-      .checkbox-label {
-        font-weight: 500;
-        color: #2c3e50;
-        cursor: pointer;
-      }
-    }
-  }
 
   .form-actions {
     display: flex;
@@ -754,24 +717,6 @@ onMounted(async () => {
     padding-top: 1rem;
   }
 
-  .percentage-input-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-    
-    .percentage-input {
-      padding-right: 2rem;
-    }
-    
-    .percentage-suffix {
-      position: absolute;
-      right: 1rem;
-      color: #6c757d;
-      font-weight: 600;
-      pointer-events: none;
-      user-select: none;
-    }
-  }
 }
 
 .percentage-value {
