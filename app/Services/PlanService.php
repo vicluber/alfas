@@ -1,0 +1,314 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Plan;
+use App\Models\Person;
+use App\Models\User;
+use App\Models\Invoice;
+use App\Models\MercadoPagoInvoice;
+use App\Models\AlfaModule;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Carbon\Carbon;
+use App\Mail\PlanInvitationMail;
+use App\Mail\PlanPurchaseConfirmationMail;
+
+class PlanService
+{
+    protected RevenueDistributionService $revenueService;
+    protected MercadoPagoService $mercadoPago;
+
+    public function __construct(RevenueDistributionService $revenueService, MercadoPagoService $mercadoPago)
+    {
+        $this->revenueService = $revenueService;
+        $this->mercadoPago = $mercadoPago;
+    }
+
+    /**
+     * Get server-side plan price from AlfaModule
+     */
+    public function getPlanPrice(?int $alfaModuleId): float
+    {
+        // Default to first module if none specified
+        if (!$alfaModuleId) {
+            $alfaModuleId = 1; // Tourism module as default
+        }
+        
+        $module = AlfaModule::find($alfaModuleId);
+        
+        if (!$module) {
+            // Fallback to first available module or default price
+            $module = AlfaModule::first();
+            if (!$module) {
+                return 29.99; // Hard fallback
+            }
+        }
+        
+        return (float) $module->price;
+    }
+
+    /**
+     * Get plan pricing information for frontend display
+     */
+    public function getPlanPricingData(): array
+    {
+        $modules = AlfaModule::all(['id', 'name', 'price']);
+        
+        $prices = [];
+        $defaultPrice = 29.99; // Fallback
+        
+        foreach ($modules as $module) {
+            $prices[strtolower($module->name)] = (float) $module->price;
+            if ($module->id == 1) { // Tourism module as default
+                $defaultPrice = (float) $module->price;
+            }
+        }
+        
+        return [
+            'modules' => $modules,
+            'prices' => $prices,
+            'default_price' => $defaultPrice
+        ];
+    }
+
+    /**
+     * Create plan from store request
+     */
+    public function createPlanFromStore(array $data): Plan
+    {
+        $data['starting_date'] = Carbon::parse($data['starting_date'])->format('Y-m-d');
+        $data['ending_date'] = Carbon::parse($data['ending_date'])->format('Y-m-d');
+        $data['token'] = Str::random(64);
+        $data['active'] = $data['active'] ?? false;
+        $data['acquisition_method'] = 'invitation'; // Plans created via store() are always invitations from agencies/hosts
+        
+        $plan = Plan::create($data);
+
+        // Send invitation email
+        Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+        return $plan;
+    }
+
+    /**
+     * Accept plan invitation and create user account
+     */
+    public function acceptPlanInvitation(array $data): array
+    {
+        $plan = Plan::where('token', $data['token'])
+            ->where('user_email', $data['email'])
+            ->where('active', false)
+            ->firstOrFail();
+
+        DB::beginTransaction();
+
+        try {
+            $person = Person::create([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'city_id' => $data['city_id'] ?? null,
+                'state_id' => $data['state_id'] ?? null,
+                'neighborhood_id' => $data['neighborhood_id'] ?? null,
+            ]);
+
+            $user = User::create([
+                'person_id' => $person->id,
+                'username' => $data['email'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'role' => 'client',
+            ]);
+
+            $user->sendEmailVerificationNotification();
+
+            // Mark the plan as active once the user has registered
+            $plan->active = true;
+            $plan->save();
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'message' => 'Invitation accepted',
+                'user' => $user,
+                'plan' => $plan
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Create MercadoPago preference for plan purchase
+     */
+    public function createPlanPaymentPreference(array $data): array
+    {
+        // Default to tourism module (ID 1) if not provided
+        if (!$data['alfa_module_id']) {
+            $data['alfa_module_id'] = 1; // Tourism module as default
+        }
+
+        // SECURITY: Calculate price server-side based on module
+        $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
+
+        // Create a mock plan product for MercadoPago
+        $planProduct = (object) [
+            'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
+            'id' => 'plan_' . time()
+        ];
+
+        $mercadoPagoData = [
+            'user_email' => $data['user_email'],
+            'total_price' => $serverPrice, // Use SERVER-calculated price
+            'alfa_module_id' => $data['alfa_module_id'],
+            'city_id' => $data['destination']['id'],
+            'starting_date' => Carbon::parse($data['startDate'])->format('Y-m-d'),
+            'ending_date' => Carbon::parse($data['finishDate'])->format('Y-m-d'),
+            'plan_type' => 'external_purchase'
+        ];
+
+        $preference = $this->mercadoPago->createPreference($mercadoPagoData, $planProduct);
+
+        if (!$preference) {
+            throw new \Exception('Failed to create MercadoPago preference');
+        }
+
+        $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        return [
+            'payment_url' => $paymentUrl,
+            'preference_id' => $preference->id
+        ];
+    }
+
+    /**
+     * Process MercadoPago plan payment callback
+     */
+    public function processPlanPayment(string $paymentId): Plan
+    {
+        $payment = $this->mercadoPago->getPayment($paymentId);
+        if (!$payment || $payment->status !== 'approved') {
+            throw new \Exception('Payment not approved');
+        }
+
+        $reference = json_decode($payment->external_reference, true);
+        
+        if (!$reference || !isset($reference['plan_type'])) {
+            throw new \Exception('Invalid payment reference');
+        }
+
+        DB::beginTransaction();
+        try {
+            // Get buyer person (user who purchased the plan)
+            $user = User::where('email', $reference['user_email'])->first();
+            $buyerPersonId = $user ? $user->person_id : null;
+
+            // Create invoice
+            $invoice = Invoice::create([
+                'total_price' => $reference['total_price'],
+                'invoice_id' => 'PLN-' . Str::upper(Str::random(8)),
+                'buyer_person_id' => $buyerPersonId,
+                'seller_person_id' => 1, // Plan purchases are sold by Alfas (admin person id 1)
+                'invoice_type' => 'direct_plan_purchase',
+            ]);
+
+            // Create MercadoPago invoice record
+            MercadoPagoInvoice::create([
+                'invoice_id' => $invoice->id,
+                'payment_id' => $payment->id,
+                'status' => $payment->status,
+                'status_detail' => $payment->status_detail ?? null,
+                'payment_type_id' => $payment->payment_type_id ?? null,
+                'payment_method_id' => $payment->payment_method_id ?? null,
+                'preference_id' => $payment->order->id ?? null,
+                'external_reference' => $payment->external_reference ?? null,
+            ]);
+
+            // Create the plan
+            $plan = Plan::create([
+                'user_email' => $reference['user_email'],
+                'token' => Str::random(64),
+                'active' => true, // Immediately active for direct payments (no invitation needed)
+                'acquisition_method' => 'purchase', // User bought this plan directly
+                'starting_date' => $reference['starting_date'],
+                'ending_date' => $reference['ending_date'],
+                'invoice_id' => $invoice->id,
+                'file_id' => null, // No file for external purchases
+                'city_id' => $reference['city_id'],
+                'alfa_module_id' => $reference['alfa_module_id'],
+            ]);
+
+            // Send purchase confirmation email (plan is already active)
+            Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));
+
+            // Trigger revenue distribution
+            $this->revenueService->distributeRevenue($invoice);
+
+            DB::commit();
+
+            return $plan->load(['city', 'invoice']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Check plan status for a user email
+     */
+    public function checkPlanStatus(string $email): array
+    {
+        $plan = Plan::where('user_email', $email)
+            ->with(['city', 'invoice'])
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if (!$plan) {
+            return [
+                'has_plan' => false,
+                'message' => 'No se encontró ningún plan para este email.',
+            ];
+        }
+
+        $currentDate = Carbon::now()->format('Y-m-d');
+        $startDate = $plan->starting_date;
+        $endDate = $plan->ending_date;
+
+        // Check if plan is currently active (within date range)
+        $isCurrentlyActive = $plan->active && 
+                            $currentDate >= $startDate && 
+                            $currentDate <= $endDate;
+
+        // Determine plan status
+        $status = 'inactive';
+        $statusMessage = '';
+
+        if (!$plan->active) {
+            $status = 'pending_activation';
+            $statusMessage = 'Plan pendiente de activación. Revisa tu email para completar el registro.';
+        } elseif ($currentDate < $startDate) {
+            $status = 'scheduled';
+            $statusMessage = "Plan programado para activarse el " . Carbon::parse($startDate)->format('d/m/Y');
+        } elseif ($currentDate > $endDate) {
+            $status = 'expired';
+            $statusMessage = "Plan expirado el " . Carbon::parse($endDate)->format('d/m/Y');
+        } else {
+            $status = 'active';
+            $statusMessage = 'Plan activo y válido';
+        }
+
+        return [
+            'has_plan' => true,
+            'plan' => $plan,
+            'status' => $status,
+            'status_message' => $statusMessage,
+            'is_currently_active' => $isCurrentlyActive,
+            'acquisition_method' => $plan->acquisition_method,
+            'days_remaining' => $isCurrentlyActive ? Carbon::parse($endDate)->diffInDays($currentDate) : null,
+        ];
+    }
+}
