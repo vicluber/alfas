@@ -72,6 +72,22 @@
                 <small class="field-help">Porcentaje que la plataforma toma del descuento original en el marketplace</small>
               </div>
               
+              <div class="form-field">
+                <label for="minimumDiscountThreshold">Mínimo de Descuentos Requerido ($)</label>
+                <InputText
+                  id="minimumDiscountThreshold"
+                  v-model="formData.minimum_discount_threshold"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="20000.00"
+                  :class="{ 'p-invalid': formErrors.minimum_discount_threshold }"
+                  class="form-input"
+                />
+                <small v-if="formErrors.minimum_discount_threshold" class="field-error">{{ formErrors.minimum_discount_threshold }}</small>
+                <small class="field-help">Monto mínimo en descuentos que debe ofrecer un negocio para poder publicar sus productos</small>
+              </div>
+              
               <div class="form-actions">
                 <Button 
                   type="submit" 
@@ -125,6 +141,12 @@
               <Column field="market_markup" header="Markup Marketplace">
                 <template #body="{ data }">
                   <span class="markup-value">{{ formatPrice(data.market_markup) }}%</span>
+                </template>
+              </Column>
+              
+              <Column field="minimum_discount_threshold" header="Mínimo Descuentos">
+                <template #body="{ data }">
+                  <span class="threshold-value">${{ formatPrice(data.minimum_discount_threshold) }}</span>
                 </template>
               </Column>
 
@@ -186,7 +208,8 @@ const editingModule = ref(null)
 const formData = ref({
   name: '',
   price: 29.99,
-  market_markup: 50.00
+  market_markup: 50.00,
+  minimum_discount_threshold: 20000.00
 })
 
 const formErrors = ref({})
@@ -226,6 +249,11 @@ const submitForm = async () => {
   
   if (formData.value.market_markup < 0 || formData.value.market_markup > 100) {
     formErrors.value.market_markup = 'El markup debe estar entre 0 y 100'
+    return
+  }
+  
+  if (!formData.value.minimum_discount_threshold || formData.value.minimum_discount_threshold < 0) {
+    formErrors.value.minimum_discount_threshold = 'El mínimo de descuentos debe ser mayor o igual a 0'
     return
   }
 
@@ -278,7 +306,8 @@ const editModule = (module) => {
   formData.value = {
     name: module.name,
     price: parseFloat(module.price) || 29.99,
-    market_markup: parseFloat(module.market_markup) || 50.00
+    market_markup: parseFloat(module.market_markup) || 50.00,
+    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || 20000.00
   }
 }
 
@@ -291,7 +320,8 @@ const resetForm = () => {
   formData.value = {
     name: '',
     price: 29.99,
-    market_markup: 50.00
+    market_markup: 50.00,
+    minimum_discount_threshold: 20000.00
   }
   formErrors.value = {}
 }
@@ -384,6 +414,12 @@ onMounted(() => {
 .markup-value {
   font-weight: 600;
   color: #e67e22;
+  font-size: 1.1rem;
+}
+
+.threshold-value {
+  font-weight: 600;
+  color: #27ae60;
   font-size: 1.1rem;
 }
 
