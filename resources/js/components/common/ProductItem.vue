@@ -72,6 +72,8 @@ const props = defineProps({
   }
 });
 
+const emit = defineEmits(['product-sold']);
+
 const userStore = useUserStore();
 const toast = useToast();
 
@@ -140,6 +142,8 @@ const sellProduct = async () => {
       detail: 'El producto se puso a la venta para usuarios externos.',
       life: 3000,
     });
+    // Emit event to notify parent component that product was sold
+    emit('product-sold', props.product.id);
   } catch (err) {
     console.error('Failed to publish product', err);
     toast.add({

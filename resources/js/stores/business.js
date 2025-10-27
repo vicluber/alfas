@@ -60,6 +60,8 @@ export const useBusinessStore = defineStore('business', () => {
   );
   const businessCityName = computed(() => currentBusiness.value?.city?.name || '');
   const businessStateName = computed(() => currentBusiness.value?.state?.name || '');
+  const businessAlfaModule = computed(() => currentBusiness.value?.alfa_module || null);
+  const businessMinimumDiscountThreshold = computed(() => currentBusiness.value?.alfa_module?.minimum_discount_threshold || 20000);
 
   return {
     // Arrays and bulk data
@@ -82,6 +84,8 @@ export const useBusinessStore = defineStore('business', () => {
     businessLogoUrl,
     businessCityName,
     businessStateName,
+    businessAlfaModule,
+    businessMinimumDiscountThreshold,
     
     // Actions
     setBusinesses,

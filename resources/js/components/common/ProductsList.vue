@@ -28,7 +28,11 @@
           <div class="modern-card-body">
             <div v-if="products.length > 0" class="content-grid">
               <div class="grid-item" v-for="product in products" :key="product.id">
-                <ProductItem :product="product" :showSellButton="canSellProducts" />
+                <ProductItem 
+                  :product="product" 
+                  :showSellButton="canSellProducts" 
+                  @product-sold="handleProductSold"
+                />
               </div>
             </div>
             <div v-else class="empty-state">
@@ -88,6 +92,11 @@ onMounted(async () => {
 
 const goBack = () => {
   router.back();
+};
+
+const handleProductSold = (productId) => {
+  // Remove the sold product from the products array
+  products.value = products.value.filter(product => product.id !== productId);
 };
 </script>
 

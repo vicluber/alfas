@@ -141,7 +141,7 @@ const userStore = useUserStore();
 const peopleStore = usePeopleStore();
 const businessStore = useBusinessStore();
 
-const { businessName, businessAddress, businessCityName } = storeToRefs(businessStore);
+const { businessName, businessAddress, businessCityName, businessMinimumDiscountThreshold } = storeToRefs(businessStore);
 
 const products = computed(() => productStore.products);
 const router = useRouter();
@@ -156,13 +156,14 @@ const totalDiscount = computed(() => {
 });
 
 const discountMessage = computed(() => {
-  return totalDiscount.value >= 20000
+  const threshold = businessMinimumDiscountThreshold.value;
+  return totalDiscount.value >= threshold
     ? 'Ya estás cumpliendo con el minimo solicitado'
-    : 'Sus ofertas no serán publicadas hasta que el total en descuentos sea de $20.000';
+    : `Sus ofertas no serán publicadas hasta que el total en descuentos sea de $${threshold.toLocaleString()}`;
 });
 
 const messageSeverity = computed(() =>
-  totalDiscount.value >= 20000 ? 'success' : 'warn'
+  totalDiscount.value >= businessMinimumDiscountThreshold.value ? 'success' : 'warn'
 );
 
 
