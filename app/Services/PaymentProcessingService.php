@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Models\Invoice;
+use App\Models\MarketProduct;
 use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Services\RevenueDistributionService;
 use Illuminate\Support\Str;
 use Exception;
 
@@ -51,8 +53,16 @@ class PaymentProcessingService
         // Step 4: Record MercadoPago transaction details
         $this->recordMercadoPagoTransaction($invoice, $payment);
 
-        // Step 5: Create and return the purchase record
-        return $this->createPurchaseFromPayment($reference, $invoice->id);
+        // Step 5: Mark marketplace product as sold if applicable
+        $this->markMarketProductAsSold($reference['product_id']);
+
+        // Step 6: Create and return the purchase record
+        $purchase = $this->createPurchaseFromPayment($reference, $invoice->id);
+
+        // Step 7: Distribute revenue after all entities are created
+        $this->distributeRevenue($invoice);
+
+        return $purchase;
     }
 
     /**
@@ -112,26 +122,68 @@ class PaymentProcessingService
         }
 
         // Get seller person from product's business
-        $product = Product::with(['business.people'])->find($reference['product_id']);
+        $product = Product::with(['business.people', 'business.alfaModule'])->find($reference['product_id']);
         if (!$product || !$product->business) {
             throw new Exception('Product not found or has no associated business');
         }
         
-        // Get the first person associated with this business (business owner)
-        $sellerPerson = $product->business->people()->first();
-        if (!$sellerPerson) {
-            throw new Exception('Product business has no associated person');
-        }
+        // Check if this is a marketplace product
+        $marketProduct = MarketProduct::where('product_id', $reference['product_id'])
+            ->where('status', 'available')
+            ->first();
         
-        $sellerPersonId = $sellerPerson->id;
+        // Determine invoice type and seller based on whether it's a marketplace product
+        if ($marketProduct) {
+            // For marketplace products, the seller is the person who listed it (marketplace seller)
+            $marketSellerUser = User::find($marketProduct->user_id);
+            if (!$marketSellerUser || !$marketSellerUser->person_id) {
+                throw new Exception('Marketplace seller not found or has no associated person');
+            }
+            $sellerPersonId = $marketSellerUser->person_id;
+            $invoiceType = 'marketplace_product_purchase';
+        } else {
+            // For local products, the seller is the business owner
+            $sellerPerson = $product->business->people()->first();
+            if (!$sellerPerson) {
+                throw new Exception('Product business has no associated person');
+            }
+            $sellerPersonId = $sellerPerson->id;
+            $invoiceType = 'local_product_purchase';
+        }
 
-        return Invoice::create([
+        // Calculate financial breakdown for marketplace purchases
+        $invoiceData = [
             'total_price' => $reference['total_price'],
             'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
             'buyer_person_id' => $buyerPersonId,
             'seller_person_id' => $sellerPersonId,
-            'invoice_type' => 'local_product_purchase',
-        ]);
+            'invoice_type' => $invoiceType,
+        ];
+
+        if ($marketProduct) {
+            // For marketplace products: platform reduces the discount, customer pays more
+            $originalPrice = $product->price;
+            $businessDiscountPercent = $product->discount;
+            $businessExpectedPrice = $originalPrice * (1 - $businessDiscountPercent / 100);
+            
+            // Get platform markup percentage from business's alfa module
+            $alfaModule = $product->business->alfaModule;
+            $platformMarkupPercent = $alfaModule ? $alfaModule->market_markup : 50; // Default to 50%
+            
+            // Platform reduces the discount: new discount = original discount × (1 - markup%)
+            $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);
+            $customerPaysPrice = $originalPrice * (1 - $marketplaceDiscountPercent / 100);
+            
+            // Platform gets the difference between what customer pays and what business expects
+            $platformMarkupAmount = $customerPaysPrice - $businessExpectedPrice;
+            
+            $invoiceData['business_expected_price'] = $businessExpectedPrice;    // Business gets what they want
+            $invoiceData['platform_markup_amount'] = $platformMarkupAmount;     // Platform gets the extra
+            $invoiceData['original_price'] = $originalPrice;
+            $invoiceData['business_discount_amount'] = $originalPrice - $businessExpectedPrice;
+        }
+
+        return Invoice::create($invoiceData);
     }
 
     /**
@@ -203,5 +255,35 @@ class PaymentProcessingService
 
         // Additional business rule validations can be added here
         // e.g., product availability, user permissions, etc.
+    }
+
+    /**
+     * Mark marketplace product as sold after successful purchase
+     * 
+     * This prevents the product from appearing in marketplace listings
+     * and ensures it can't be purchased again.
+     */
+    private function markMarketProductAsSold(int $productId): void
+    {
+        MarketProduct::where('product_id', $productId)
+            ->where('status', 'available')
+            ->update(['status' => 'sold']);
+    }
+
+    /**
+     * Distribute revenue after all purchase entities are created
+     * 
+     * This ensures purchases exist when revenue distribution tries to
+     * resolve alfa_module_id from invoice->purchases->product->business
+     */
+    private function distributeRevenue(Invoice $invoice): void
+    {
+        try {
+            $revenueService = new RevenueDistributionService();
+            $revenueService->distributeRevenue($invoice);
+        } catch (Exception $e) {
+            // Log but don't fail the entire payment process
+            \Log::error("Revenue distribution failed for invoice {$invoice->id}: " . $e->getMessage());
+        }
     }
 }

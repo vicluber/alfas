@@ -195,9 +195,11 @@ class RevenueDistributionService
         }
 
         // Check if invoice has purchases, get from first product
-        $purchase = $invoice->purchases()->with('product')->first();
+        $purchase = $invoice->purchases()->with('product.business')->first();
         if ($purchase && $purchase->product) {
-            return $purchase->product->alfa_module_id;
+            // Try product's alfa_module_id first, then fall back to business's alfa_module_id
+            return $purchase->product->alfa_module_id 
+                ?? $purchase->product->business->alfa_module_id;
         }
 
         // For direct plan purchases, check buyer's alfa_module
