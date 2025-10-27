@@ -138,74 +138,10 @@
             </div>
           </div>
 
-          <!-- Marketplace Filters -->
-          <div class="marketplace-filters">
-            <div class="filters-header">
-              <h3 class="filters-title">
-                <i class="pi pi-filter filters-icon"></i>
-                Encuentra tu oferta perfecta
-              </h3>
-            </div>
-            <div class="filters-grid">
-              <div class="filter-item">
-                <label class="filter-label">Buscar</label>
-                <InputText 
-                  v-model="searchQuery" 
-                  placeholder="Buscar productos..." 
-                  class="filter-input"
-                />
-              </div>
-              <div class="filter-item">
-                <label class="filter-label">Categoría</label>
-                <Dropdown 
-                  v-model="selectedCategory" 
-                  :options="categories" 
-                  placeholder="Todas las categorías"
-                  class="filter-input"
-                />
-              </div>
-              <div class="filter-item">
-                <label class="filter-label">Ciudad</label>
-                <Dropdown 
-                  v-model="selectedCity" 
-                  :options="cities" 
-                  placeholder="Todas las ciudades"
-                  class="filter-input"
-                />
-              </div>
-              <div class="filter-item">
-                <label class="filter-label">Ordenar</label>
-                <Dropdown 
-                  v-model="sortBy" 
-                  :options="sortOptions" 
-                  placeholder="Ordenar por"
-                  class="filter-input"
-                />
-              </div>
-            </div>
-          </div>
 
           <!-- Marketplace Products Grid -->
           <div class="marketplace-grid">
-            <div class="products-container">
-              <div class="row g-4">
-                <div class="col-lg-4 col-md-6" v-for="product in filteredProducts" :key="product.id">
-                  <div class="product-wrapper">
-                    <ProductItem :product="product" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Load More Button -->
-          <div class="load-more-section" v-if="hasMoreProducts">
-            <Button 
-              label="Descubrir Más Ofertas" 
-              icon="pi pi-plus-circle" 
-              class="load-more-btn"
-              @click="loadMoreProducts"
-            />
+            <MarketProducts />
           </div>
         </div>
       </div>
@@ -215,7 +151,6 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Card, Button, InputText, Dropdown } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useUserStore } from '@/js/stores/user'
 import { useBusinessStore } from '@/js/stores/business'
@@ -223,7 +158,6 @@ import { useCityStore } from '@/js/stores/city'
 import { storeToRefs } from 'pinia'
 import api from '@/js/services/api'
 import AlfasPlanCard from '@/js/components/common/AlfasPlanCard.vue'
-import ProductItem from '@/js/components/common/ProductItem.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
 
 const toast = useToast()
@@ -257,183 +191,7 @@ const fetchPlanStatus = async () => {
 const businesses = computed(() => businessStore.businesses)
 const activeView = ref('businesses')
 
-// External-style features (when no active plan)
-const searchQuery = ref('')
-const selectedCategory = ref(null)
-const selectedCity = ref(null)
-const sortBy = ref(null)
-const hasMoreProducts = ref(true)
-
-// Filter options
-const categories = ref([
-  { label: 'Restaurantes', value: 'restaurants' },
-  { label: 'Entretenimiento', value: 'entertainment' },
-  { label: 'Compras', value: 'shopping' },
-  { label: 'Transporte', value: 'transport' },
-  { label: 'Actividades', value: 'activities' }
-])
-
-const cities = computed(() => 
-  cityStore.cities.map(city => ({ 
-    label: city.name, 
-    value: city.id 
-  }))
-)
-
-const sortOptions = ref([
-  { label: 'Precio: Menor a Mayor', value: 'price_asc' },
-  { label: 'Precio: Mayor a Menor', value: 'price_desc' },
-  { label: 'Descuento: Mayor a Menor', value: 'discount_desc' },
-  { label: 'Más Recientes', value: 'newest' }
-])
-
-// Mock marketplace products data
-const marketplaceProducts = ref([
-  {
-    id: 1,
-    name: 'Cena para 2 en Restaurante Gourmet',
-    description: 'Experiencia gastronómica única con menú degustación de 5 tiempos',
-    price: 120,
-    discount: 38,
-    category: 'restaurants',
-    seller: 'María González',
-    file: null,
-    business: {
-      name: 'Restaurante Gourmet',
-      city: { name: 'Buenos Aires' },
-      state: { name: 'Argentina' }
-    }
-  },
-  {
-    id: 2,
-    name: 'Tour Guiado por el Centro Histórico',
-    description: 'Recorrido de 3 horas por los sitios más emblemáticos de la ciudad',
-    price: 45,
-    discount: 33,
-    category: 'activities',
-    seller: 'Carlos Rivera',
-    file: null,
-    business: {
-      name: 'Tours Madrid',
-      city: { name: 'Madrid' },
-      state: { name: 'España' }
-    }
-  },
-  {
-    id: 3,
-    name: 'Spa Day Completo',
-    description: 'Día de relajación con masajes, sauna y tratamientos faciales',
-    price: 180,
-    discount: 45,
-    category: 'entertainment',
-    seller: 'Ana López',
-    file: null,
-    business: {
-      name: 'Spa Barcelona',
-      city: { name: 'Barcelona' },
-      state: { name: 'España' }
-    }
-  },
-  {
-    id: 4,
-    name: 'Shopping en Centro Comercial Premium',
-    description: 'Voucher de $100 para usar en cualquier tienda del centro comercial',
-    price: 100,
-    discount: 30,
-    category: 'shopping',
-    seller: 'Roberto Sánchez',
-    file: null,
-    business: {
-      name: 'Mall Premium',
-      city: { name: 'México DF' },
-      state: { name: 'México' }
-    }
-  },
-  {
-    id: 5,
-    name: 'Transporte Privado Aeropuerto',
-    description: 'Traslado privado desde/hacia el aeropuerto en vehículo premium',
-    price: 60,
-    discount: 33,
-    category: 'transport',
-    seller: 'Luis Fernández',
-    file: null,
-    business: {
-      name: 'Lima Transport',
-      city: { name: 'Lima' },
-      state: { name: 'Perú' }
-    }
-  },
-  {
-    id: 6,
-    name: 'Clase de Cocina Local',
-    description: 'Aprende a cocinar platos tradicionales con chef profesional',
-    price: 80,
-    discount: 31,
-    category: 'activities',
-    seller: 'Carmen Valdez',
-    file: null,
-    business: {
-      name: 'Cocina Cusco',
-      city: { name: 'Cusco' },
-      state: { name: 'Perú' }
-    }
-  }
-])
-
-// Computed filtered products
-const filteredProducts = computed(() => {
-  let filtered = marketplaceProducts.value
-
-  // Filter by search query
-  if (searchQuery.value) {
-    filtered = filtered.filter(product => 
-      product.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchQuery.value.toLowerCase())
-    )
-  }
-
-  // Filter by category
-  if (selectedCategory.value) {
-    filtered = filtered.filter(product => product.category === selectedCategory.value)
-  }
-
-  // Filter by city (simplified, in real app would match city IDs)
-  if (selectedCity.value) {
-    const selectedCityName = cities.value.find(c => c.value === selectedCity.value)?.label
-    if (selectedCityName) {
-      filtered = filtered.filter(product => product.business?.city?.name === selectedCityName)
-    }
-  }
-
-  // Sort products
-  if (sortBy.value) {
-    switch (sortBy.value) {
-      case 'price_asc':
-        filtered.sort((a, b) => {
-          const priceA = a.price - (a.price * a.discount / 100)
-          const priceB = b.price - (b.price * b.discount / 100)
-          return priceA - priceB
-        })
-        break
-      case 'price_desc':
-        filtered.sort((a, b) => {
-          const priceA = a.price - (a.price * a.discount / 100)
-          const priceB = b.price - (b.price * b.discount / 100)
-          return priceB - priceA
-        })
-        break
-      case 'discount_desc':
-        filtered.sort((a, b) => b.discount - a.discount)
-        break
-      case 'newest':
-        filtered.sort((a, b) => b.id - a.id)
-        break
-    }
-  }
-
-  return filtered
-})
+// External-style features (when no active plan) - filters handled by MarketProducts component
 
 // Actions
 const handlePlanPurchase = (planData) => {
@@ -445,16 +203,6 @@ const handlePlanPurchase = (planData) => {
   })
 }
 
-const loadMoreProducts = () => {
-  toast.add({
-    severity: 'info',
-    summary: 'Cargando',
-    detail: 'Cargando más productos...',
-    life: 3000
-  })
-  // In real app, would load more products from API
-  hasMoreProducts.value = false
-}
 
 onMounted(async () => {
   await fetchPlanStatus()
@@ -807,65 +555,6 @@ onMounted(async () => {
   margin: 0;
 }
 
-/* Filters Section */
-.marketplace-filters {
-  background: white;
-  border-radius: 20px;
-  padding: 2.5rem;
-  margin-bottom: 3rem;
-  box-shadow: 0 10px 40px rgba(50, 145, 161, 0.1);
-  border: 1px solid rgba(50, 145, 161, 0.1);
-  animation: fadeInUp 0.6s ease-out;
-}
-
-.filters-header {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.filters-title {
-  font-size: 1.5rem;
-  color: #2c3e50;
-  font-weight: 600;
-  margin: 0;
-}
-
-.filters-icon {
-  color: #3291a1;
-  margin-right: 0.75rem;
-}
-
-.filters-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-}
-
-.filter-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.filter-label {
-  font-weight: 600;
-  color: #495057;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.filter-input {
-  width: 100%;
-  border-radius: 12px;
-  border: 2px solid #e9ecef;
-  transition: all 0.3s ease;
-}
-
-.filter-input:focus {
-  border-color: #3291a1;
-  box-shadow: 0 0 0 3px rgba(50, 145, 161, 0.1);
-}
 
 /* Products Grid */
 .marketplace-grid {
@@ -886,29 +575,6 @@ onMounted(async () => {
   transform: translateY(-5px);
 }
 
-/* Load More Section */
-.load-more-section {
-  text-align: center;
-  padding: 2rem;
-}
-
-.load-more-btn {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  border: none;
-  border-radius: 50px;
-  padding: 1rem 2.5rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: white;
-  box-shadow: 0 8px 25px rgba(50, 145, 161, 0.3);
-  transition: all 0.3s ease;
-}
-
-.load-more-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 35px rgba(50, 145, 161, 0.4);
-  background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
-}
 
 /* Animations */
 @keyframes fadeInUp {
@@ -978,13 +644,5 @@ onMounted(async () => {
     font-size: 2rem;
   }
   
-  .marketplace-filters {
-    padding: 2rem 1.5rem;
-  }
-  
-  .filters-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
 }
 </style>
