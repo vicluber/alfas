@@ -17,6 +17,7 @@ class StoreAlfaModuleRequest extends FormRequest
             'name' => 'required|unique:alfa_modules,name|max:255',
             'price' => 'required|numeric|min:0|max:999999.99',
             'market_markup' => 'required|numeric|min:0|max:100',
+            'minimum_discount_threshold' => 'required|numeric|min:0|max:999999999.99',
         ];
     }
 }

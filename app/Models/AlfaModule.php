@@ -13,11 +13,13 @@ class AlfaModule extends Model
         'name',
         'price',
         'market_markup',
+        'minimum_discount_threshold',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'market_markup' => 'decimal:2',
+        'minimum_discount_threshold' => 'decimal:2',
     ];
 
     public function states()
