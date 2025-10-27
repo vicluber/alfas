@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Purchase;
 use App\Models\Invoice;
+use App\Models\MarketProduct;
 use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
 use App\Models\User;
@@ -45,16 +46,35 @@ class PurchaseController extends Controller
         $totalPrice = $product->getTotalPrice($quantity);
 
         if (empty($data['invoice_id'])) {
-            // Get buyer and seller persons for product purchase
+            // Get buyer person
             $buyerPersonId = auth()->user()->person_id;
-            $sellerPersonId = $product->business->person_id;
+            
+            // Check if this is a marketplace product
+            $marketProduct = MarketProduct::where('product_id', $data['product_id'])
+                ->where('status', 'available')
+                ->first();
+            
+            // Determine invoice type and seller based on whether it's a marketplace product
+            if ($marketProduct) {
+                // For marketplace products, the seller is the person who listed it
+                $marketSellerUser = User::find($marketProduct->user_id);
+                if (!$marketSellerUser || !$marketSellerUser->person_id) {
+                    return response()->json(['message' => 'Marketplace seller not found'], 400);
+                }
+                $sellerPersonId = $marketSellerUser->person_id;
+                $invoiceType = 'marketplace_product_purchase';
+            } else {
+                // For local products, the seller is the business owner
+                $sellerPersonId = $product->business->person_id;
+                $invoiceType = 'local_product_purchase';
+            }
 
             $invoice = Invoice::create([
                 'total_price' => $totalPrice, // Use SERVER-calculated price
                 'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
                 'buyer_person_id' => $buyerPersonId,
                 'seller_person_id' => $sellerPersonId,
-                'invoice_type' => 'local_product_purchase',
+                'invoice_type' => $invoiceType,
             ]);
             $data['invoice_id'] = $invoice->id;
         }
@@ -74,9 +94,29 @@ class PurchaseController extends Controller
         }
 
         // SECURITY: Calculate price server-side for MercadoPago
-        $product = Product::findOrFail($data['product_id']);
+        $product = Product::with('business.alfaModule')->findOrFail($data['product_id']);
         $quantity = $data['quantity'];
-        $totalPrice = $product->getTotalPrice($quantity);
+        
+        // Check if this is a marketplace product to calculate correct price
+        $marketProduct = MarketProduct::where('product_id', $data['product_id'])
+            ->where('status', 'available')
+            ->first();
+            
+        if ($marketProduct) {
+            // For marketplace products, calculate marketplace price (business expected + platform markup)
+            $businessExpectedPrice = $product->getTotalPrice($quantity);
+            $alfaModule = $product->business->alfaModule;
+            $platformMarkupPercent = $alfaModule ? $alfaModule->market_markup : 50;
+            
+            // Platform reduces discount, customer pays more
+            $originalPrice = $product->price * $quantity;
+            $businessDiscountPercent = $product->discount;
+            $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);
+            $totalPrice = $originalPrice * (1 - $marketplaceDiscountPercent / 100);
+        } else {
+            // For local products, use normal business price
+            $totalPrice = $product->getTotalPrice($quantity);
+        }
         
         // Add calculated price to data for MercadoPago
         $data['total_price'] = $totalPrice;
