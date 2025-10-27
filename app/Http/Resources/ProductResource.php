@@ -22,7 +22,8 @@ class ProductResource extends JsonResource
             'business' => $this->business ? [
                 'id' => $this->business->id,
                 'name' => $this->business->name
-            ] : null
+            ] : null,
+            'categories' => CategoryResource::collection($this->whenLoaded('categories'))
         ];
     }
 }

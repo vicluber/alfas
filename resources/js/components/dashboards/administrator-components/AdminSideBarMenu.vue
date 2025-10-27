@@ -163,6 +163,31 @@
               </div>
             </div>
 
+            <!-- Categories Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-tags"></i>
+                  <h3>Gestión de Categorías</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra las categorías de productos del sistema. Crea, edita y organiza categorías con colores e iconos para una mejor experiencia visual.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/categories" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Gestionar Categorías" 
+                        @click="navigate" 
+                        icon="pi pi-tags"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Revenue Distribution Rules Card -->
             <div class="grid-item">
               <div class="modern-card">
@@ -181,6 +206,40 @@
                         @click="navigate" 
                         icon="pi pi-percentage"
                         class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Examples Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-code"></i>
+                  <h3>Ejemplos de Formularios</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Compara los dos enfoques de formularios: Custom FormFields vs PrimeVue Default. Ve las diferencias visuales y de funcionalidad.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/form-examples/custom" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Custom FormFields" 
+                        @click="navigate" 
+                        icon="pi pi-code"
+                        class="action-btn mb-2" 
+                      />
+                    </router-link>
+                    <router-link to="/admin/form-examples/primevue" custom v-slot="{ navigate }">
+                      <Button 
+                        label="PrimeVue Default" 
+                        @click="navigate" 
+                        icon="pi pi-wrench"
+                        class="action-btn" 
+                        severity="secondary"
                       />
                     </router-link>
                   </div>

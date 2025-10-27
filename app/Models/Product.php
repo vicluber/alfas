@@ -39,6 +39,15 @@ class Product extends Model
     }
 
     /**
+     * Many-to-many relationship with categories
+     */
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class)
+                    ->withTimestamps();
+    }
+
+    /**
      * Calculate the final price after applying discount
      * 
      * @return float

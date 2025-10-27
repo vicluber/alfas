@@ -52,9 +52,14 @@ class ProductController extends Controller
 
             $product = Product::create($validatedData);
 
+            // Attach categories if provided
+            if (isset($validatedData['categories']) && is_array($validatedData['categories'])) {
+                $product->categories()->attach($validatedData['categories']);
+            }
+
             \DB::commit();
 
-            return (new ProductResource($product->load('file')))->response()->setStatusCode(201);
+            return (new ProductResource($product->load(['file', 'categories'])))->response()->setStatusCode(201);
         } catch (\Exception $e) {
             \DB::rollBack();
             \Log::error('Fallo al crear el producto: ' . $e->getMessage());
@@ -65,7 +70,7 @@ class ProductController extends Controller
     public function show($id)
     {
         $product = Product::findOrFail($id);
-        return new ProductResource($product->load('file'));
+        return new ProductResource($product->load(['file', 'categories']));
     }
 
     public function update(UpdateProductRequest $request, $id)
@@ -86,8 +91,14 @@ class ProductController extends Controller
             }
 
             $product->update($validatedData);
+
+            // Sync categories if provided
+            if (isset($validatedData['categories']) && is_array($validatedData['categories'])) {
+                $product->categories()->sync($validatedData['categories']);
+            }
+
             \DB::commit();
-            return new ProductResource($product->load('file'));
+            return new ProductResource($product->load(['file', 'categories']));
         } catch (\Exception $e) {
             \DB::rollBack();
             \Log::error('Fallo al actualizar el producto: ' . $e->getMessage());

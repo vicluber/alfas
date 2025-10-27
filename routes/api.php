@@ -21,6 +21,7 @@ use App\Http\Controllers\AlfaModuleController;
 use App\Http\Controllers\RevenueDistributionRuleController;
 use App\Http\Controllers\ModuleAssignmentController;
 use App\Http\Controllers\CreditController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -67,6 +68,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('neighborhoods', NeighborhoodController::class);
     Route::apiResource('alfa-modules', AlfaModuleController::class);
     Route::apiResource('revenue-distribution-rules', RevenueDistributionRuleController::class);
+    Route::apiResource('categories', CategoryController::class);
     Route::get('/revenue-distribution-rules-options', [RevenueDistributionRuleController::class, 'getOptions']);
     // COMMENTED OUT: Feature may not be needed anymore
     // Route::get('/module-assignments', [ModuleAssignmentController::class, 'index']);
@@ -150,6 +152,10 @@ Route::middleware('auth:sanctum', 'verified')->group(function () {
     // Shared lookup data
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::get('/alfa-modules', [AlfaModuleController::class, 'index']);
+    // Categories - read-only access for all authenticated users
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/categories/active', [CategoryController::class, 'active']);
+    Route::get('/categories/{category}', [CategoryController::class, 'show']);
     // File upload accessible by any authenticated user
     Route::post('/upload', [FileUploadController::class, 'upload']);
 });

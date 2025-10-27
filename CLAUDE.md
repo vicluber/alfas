@@ -1,6 +1,10 @@
 # CLAUDE.md - Alfas Project Development Guidelines
 
-## 🚨 CRITICAL INTERACTION RULE 🚨
+## 🚨 CRITICAL INTERACTION RULES 🚨
+
+**NEVER AUTOMATICALLY COMMIT CHANGES - ALWAYS WAIT FOR USER REQUEST**
+
+Do NOT commit changes automatically. Only commit when explicitly asked by the user. Always wait for explicit instruction like "commit the changes" or "create a commit".
 
 **WHEN USER ASKS A QUESTION - JUST ANSWER, DON'T EDIT FILES!**
 
@@ -12,104 +16,40 @@ Examples:
 - "Fix this CSS" → READ files, then EDIT to fix
 - "Implement this feature" → READ files, then EDIT to implement
 
-## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
+**🚨 CRITICAL FORM FIELD RULE 🚨**
 
-**🚨 VERY IMPORTANT: User vs People vs Business Store Separation (December 2024)**
+**ALWAYS USE CUSTOM FORM-FIELDS - NEVER USE RAW PRIMEVUE COMPONENTS!**
 
-**BREAKING CHANGE**: Person and business data have been separated into dedicated stores:
+NEVER create forms using raw PrimeVue components (InputText, Dropdown, etc.). ALWAYS use our custom FormField components from `/resources/js/components/common/form-fields/`:
 
-**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
-```javascript
-const userStore = useUserStore();
-const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(userStore);
+✅ **CORRECT - Use Custom FormFields:**
+```vue
+<Form v-slot="$form" :resolver="resolver" @submit="onSubmit">
+  <TextField name="firstName" label="Nombre" />
+  <EmailField />
+  <PriceField />
+  <SelectField name="category" label="Categoría" :options="options" />
+</Form>
 ```
 
-**✅ NEW (REQUIRED):**
-```javascript
-const userStore = useUserStore();       // Auth data only
-const peopleStore = usePeopleStore();   // Person data only  
-const businessStore = useBusinessStore(); // Business data only (for business users)
-
-const { role, email } = storeToRefs(userStore);
-const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(peopleStore);
-const { businessName, businessAddress, businessCityName } = storeToRefs(businessStore);
+❌ **WRONG - Raw PrimeVue:**
+```vue
+<form @submit.prevent="submitForm">
+  <InputText v-model="formData.firstName" />
+  <Dropdown v-model="formData.category" :options="options" />
+</form>
 ```
 
-**Key Changes:**
-- `useUserStore()`: Only handles `user`, `userId`, `role`, `isLoggedIn`, `email`
-- `usePeopleStore()`: Handles all person data via `currentPerson` object + computed properties
-- `useBusinessStore()`: Handles current business data via `currentBusiness` object + computed properties
-- `hydrateStores.js`: Updated to use `peopleStore.businessId` and `peopleStore.agencyId`
-- Person and business data are set/cleared automatically when user logs in/out
+**Why Custom FormFields:**
+- FloatLabel animations for modern UX
+- Automatic validation with Yup resolvers
+- Consistent styling and behavior
+- Less code, more maintainable
+- Built-in error handling and accessibility
 
-**If you see errors about missing properties like `firstName`, `businessId`, `businessName`, etc.:**
-1. Check if component imports the correct stores (`usePeopleStore`, `useBusinessStore`)
-2. Verify it's using `peopleStore` for person data, not `userStore`
-3. Verify it's using `businessStore` for business data (name, address, etc.)
-4. Update any remaining `userStore.businessId` → `peopleStore.businessId`
-5. Business users automatically get their business data in `businessStore.currentBusiness`
+**Available FormFields:** TextField, EmailField, PasswordField, PriceField, NumberField, SelectField, DateField, DescriptionField, CheckboxField, FileUploadField, and many more.
 
-## ⚠️ CRITICAL ARCHITECTURE CHANGE - UNIFIED CLIENT ROLE ⚠️
-
-**🚨 VERY IMPORTANT: Tourist and External User Role Unification (September 2024)**
-
-**BREAKING CHANGE**: The `tourist` and `external_user` roles have been unified into a single `client` role with plan-based feature access:
-
-**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
-```javascript
-// Role switching logic
-if (userRole === 'tourist') {
-  // Show local businesses + marketplace
-} else if (userRole === 'external_user') {
-  // Show only marketplace + plan teaser
-}
-```
-
-**✅ NEW (REQUIRED):**
-```javascript
-// Plan-based feature access
-if (planStatus.is_currently_active) {
-  // Show local businesses + marketplace (tourist features)
-} else {
-  // Show marketplace + plan teaser (external features)
-}
-```
-
-**Key Changes:**
-- **Single Role**: All end users are now `client` role regardless of plan status
-- **Plan-Based Access**: Features determined by runtime plan status check, not role
-- **No Role Switching**: Users stay `client` when buying/expiring plans
-- **Unified Dashboard**: Single `/client` route with conditional rendering
-- **API Compatibility**: Client role uses legacy `/tourist/*` endpoints for backwards compatibility
-
-**Migration Summary:**
-- All existing `tourist` and `external_user` accounts converted to `client`
-- Routes updated from `/tourist` and `/external` to `/client`
-- Controllers updated to check for `client` role instead of `tourist`
-- Plan expiration command updated to mark plans inactive (not change roles)
-- Unified dashboard component with conditional plan-based rendering
-
-## ⚠️ RECENT ENHANCEMENT - INVOICE SYSTEM ⚠️
-
-**🚨 IMPORTANT: Enhanced Invoice Tracking (September 2024)**
-
-**NEW FEATURES**: All invoices now properly track transaction parties and types:
-
-**Invoice Fields Added:**
-- `buyer_person_id`: Links to Person making the purchase  
-- `seller_person_id`: Links to Person providing the service/product
-- `invoice_type`: Categorizes transaction type
-
-**Invoice Types:**
-- `plan_purchase`: User buys plan directly → Buyer: User, Seller: Alfas (person_id 1)
-- `product_purchase`: User buys discounted product → Buyer: User, Seller: Business owner
-- `agency_sale`: Agency sells plan to client → Buyer: Client, Seller: Agency
-- `marketplace_sale`: User buys resold discount → Buyer: User, Seller: Original discount owner
-
-**Updated Controllers:**
-- All invoice creation now includes proper buyer/seller tracking
-- Provides complete audit trail for financial transactions
-- Enables proper revenue sharing calculations
+**DONT BE AFRAID OF USING TOKENS TO CONSULT THE DATABASE WITH DDEV MYSQL, I HAVE ENOUGH TOKENS AND THE DATABASE IS ALWAYS A DEV ENV SO ITS FULL OF DUMMY DATA SO FEEL FREE OF EDITING AND COUSLTING**
 
 ## Project Overview
 
@@ -193,9 +133,14 @@ alfas/
 │       │   └── views/         # Public pages (auth, landing)
 │       ├── stores/            # Pinia state management
 │       │   ├── user.js        # User authentication store
+│       │   ├── people.js      # Person data store
+│       │   ├── business.js    # Business data store
 │       │   ├── city.js        # Geographic data store
 │       │   ├── state.js       # State/province data store
-│       │   └── [entity].js    # Entity-specific stores
+│       │   ├── agency.js      # Agency data store
+│       │   ├── product.js     # Product data store
+│       │   ├── invoice.js     # Invoice data store
+│       │   └── [entity].js    # Other entity-specific stores
 │       ├── services/          # API and utility services
 │       │   ├── api.js         # Centralized API service
 │       │   └── hydrateStores.js # Data hydration logic
@@ -222,20 +167,12 @@ alfas/
 $brand-primary: #3291a1;
 $brand-gradient: linear-gradient(135deg, #{$brand-primary} 0%, ...);
 
-// components.scss - Reusable component patterns
-.general-background {
-  background: $brand-gradient;
-  position: relative;
-  
-  &::before {
-    // SVG dot pattern overlay
-    background: url('data:image/svg+xml,...');
-    opacity: 0.3;
-    pointer-events: none;
-  }
-}
-
-// Page-specific styles imported as needed
+// Modular SCSS files for different patterns
+// layouts.scss - Layout patterns and dashboard structures
+// patterns.scss - Background patterns and decorative elements
+// buttons.scss - Button styling patterns
+// forms.scss - Form field styling
+// Component-specific files as needed
 ```
 
 ### API Architecture & Authentication
@@ -424,6 +361,203 @@ const loadData = async (force = false) => {
 - Store hydration loads role-appropriate data
 - **Client role**: Uses legacy `/tourist/*` API endpoints for backwards compatibility
 
+## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
+
+**🚨 VERY IMPORTANT: User vs People vs Business Store Separation (December 2024)**
+
+**BREAKING CHANGE**: Person and business data have been separated into dedicated stores:
+
+**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
+```javascript
+const userStore = useUserStore();
+const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(userStore);
+```
+
+**✅ NEW (REQUIRED):**
+```javascript
+const userStore = useUserStore();       // Auth data only
+const peopleStore = usePeopleStore();   // Person data only  
+const businessStore = useBusinessStore(); // Business data only (for business users)
+
+const { role, email } = storeToRefs(userStore);
+const { firstName, lastName, address, businessId, agencyId, cityId } = storeToRefs(peopleStore);
+const { businessName, businessAddress, businessCityName } = storeToRefs(businessStore);
+```
+
+**Key Changes:**
+- `useUserStore()`: Only handles `user`, `userId`, `role`, `isLoggedIn`, `email`
+- `usePeopleStore()`: Handles all person data via `currentPerson` object + computed properties
+- `useBusinessStore()`: Handles current business data via `currentBusiness` object + computed properties
+- `hydrateStores.js`: Updated to use `peopleStore.businessId` and `peopleStore.agencyId`
+- Person and business data are set/cleared automatically when user logs in/out
+
+**If you see errors about missing properties like `firstName`, `businessId`, `businessName`, etc.:**
+1. Check if component imports the correct stores (`usePeopleStore`, `useBusinessStore`)
+2. Verify it's using `peopleStore` for person data, not `userStore`
+3. Verify it's using `businessStore` for business data (name, address, etc.)
+4. Update any remaining `userStore.businessId` → `peopleStore.businessId`
+5. Business users automatically get their business data in `businessStore.currentBusiness`
+
+## ⚠️ CRITICAL ARCHITECTURE CHANGE - UNIFIED CLIENT ROLE ⚠️
+
+**🚨 VERY IMPORTANT: Tourist and External User Role Unification (September 2024)**
+
+**BREAKING CHANGE**: The `tourist` and `external_user` roles have been unified into a single `client` role with plan-based feature access:
+
+**❌ OLD (DEPRECATED - WILL CAUSE ERRORS):**
+```javascript
+// Role switching logic
+if (userRole === 'tourist') {
+  // Show local businesses + marketplace
+} else if (userRole === 'external_user') {
+  // Show only marketplace + plan teaser
+}
+```
+
+**✅ NEW (REQUIRED):**
+```javascript
+// Plan-based feature access
+if (planStatus.is_currently_active) {
+  // Show local businesses + marketplace (tourist features)
+} else {
+  // Show marketplace + plan teaser (external features)
+}
+```
+
+**Key Changes:**
+- **Single Role**: All end users are now `client` role regardless of plan status
+- **Plan-Based Access**: Features determined by runtime plan status check, not role
+- **No Role Switching**: Users stay `client` when buying/expiring plans
+- **Unified Dashboard**: Single `/client` route with conditional rendering
+- **API Compatibility**: Client role uses legacy `/tourist/*` endpoints for backwards compatibility
+
+**Migration Summary:**
+- All existing `tourist` and `external_user` accounts converted to `client`
+- Routes updated from `/tourist` and `/external` to `/client`
+- Controllers updated to check for `client` role instead of `tourist`
+- Plan expiration command updated to mark plans inactive (not change roles)
+- Unified dashboard component with conditional plan-based rendering
+
+## ⚠️ RECENT ENHANCEMENT - INVOICE SYSTEM ⚠️
+
+**🚨 IMPORTANT: Enhanced Invoice Tracking (September 2024)**
+
+**NEW FEATURES**: All invoices now properly track transaction parties and types:
+
+**Invoice Fields Added:**
+- `buyer_person_id`: Links to Person making the purchase  
+- `seller_person_id`: Links to Person providing the service/product
+- `invoice_type`: Categorizes transaction type
+
+**Invoice Types:**
+- `plan_purchase`: User buys plan directly → Buyer: User, Seller: Alfas (person_id 1)
+- `product_purchase`: User buys discounted product → Buyer: User, Seller: Business owner
+- `agency_sale`: Agency sells plan to client → Buyer: Client, Seller: Agency
+- `marketplace_sale`: User buys resold discount → Buyer: User, Seller: Original discount owner
+
+**Updated Controllers:**
+- All invoice creation now includes proper buyer/seller tracking
+- Provides complete audit trail for financial transactions
+- Enables proper revenue sharing calculations
+
+## ⚠️ RECENT ENHANCEMENT - ALFA MODULES SYSTEM ⚠️
+
+**🚨 IMPORTANT: Dynamic Module System (October 2024)**
+
+**NEW FEATURES**: Alfa Modules system for managing different business sectors:
+
+**Module Fields:**
+- `name`: Module identifier (e.g., "Turismo", "Cosmética", "Gastronomía")
+- `price`: Plan price for this specific module
+- `market_markup`: Platform percentage taken from original discount in marketplace
+- `minimum_discount_threshold`: Minimum total discount value required for businesses to publish
+
+**Business Integration:**
+- Each business belongs to an alfa_module
+- Businesses must meet minimum discount threshold to publish products
+- Different modules can have different pricing and requirements
+- Centralized admin management via AlfaModulesTable component
+
+**Key Components:**
+- `AlfaModulesTable.vue`: Admin interface for CRUD operations on modules
+- Business dashboard shows compliance with module requirements
+- Dynamic pricing based on selected module
+
+## ⚠️ RECENT ENHANCEMENT - REVENUE DISTRIBUTION SYSTEM ⚠️
+
+**🚨 IMPORTANT: Complete Revenue Sharing Implementation (October 2024)**
+
+**COMPREHENSIVE SYSTEM**: Revenue distribution across all stakeholders:
+
+**Distribution Rules:**
+- **Plan Purchases**: Revenue shared between Alfas platform and referring agencies
+- **Product Purchases**: Revenue distributed to business owners, agencies, and accommodations
+- **Marketplace Sales**: Complex distribution including original business, platform, and referring parties
+- **Agency Sales**: Revenue split between selling agency and platform
+
+**Key Features:**
+- Amount-source based revenue calculation (total purchase amount vs discount amount)
+- Configurable distribution percentages per transaction type
+- Automatic revenue distribution on payment completion
+- Full audit trail with revenue distribution records
+- Integration with invoice system for complete financial tracking
+
+**Services:**
+- `RevenueDistributionService`: Handles all distribution calculations and processing
+- `PaymentProcessingService`: Integrates revenue distribution with payment flow
+- Complete MercadoPago webhook integration for automatic processing
+
+**Documentation:**
+- `MARKETPLACE_REVENUE_DISTRIBUTION_SYSTEM.md`: Complete technical documentation
+- `markup_distribution.md`: Business rules and distribution logic explanation
+
+## ⚠️ RECENT ENHANCEMENT - SERVICE LAYER ARCHITECTURE ⚠️
+
+**🚨 IMPORTANT: Controller Refactoring with Service Layer (October 2024)**
+
+**NEW PATTERN**: Business logic extracted from controllers into dedicated services:
+
+**Service Layer Benefits:**
+- **Separation of Concerns**: Controllers handle HTTP, Services handle business logic
+- **Testability**: Business logic can be unit tested independently
+- **Reusability**: Services can be used across multiple controllers
+- **Maintainability**: Clear separation makes code easier to maintain
+
+**Current Services:**
+- `PlanService`: Handles plan pricing, payment processing, invitation acceptance
+- `RevenueDistributionService`: Manages revenue sharing calculations
+- `PaymentProcessingService`: Handles MercadoPago integration
+
+**Service Pattern:**
+```php
+// Example: PlanService
+class PlanService {
+    public function __construct(
+        private RevenueDistributionService $revenueService,
+        private MercadoPagoService $mercadoPagoService
+    ) {}
+    
+    public function createPlanFromStore(array $data): Plan {
+        // Business logic here
+    }
+    
+    public function processPlanPayment(Plan $plan, array $paymentData): array {
+        // Complex payment processing logic
+    }
+}
+
+// Controller usage
+class PlanController extends Controller {
+    public function __construct(private PlanService $planService) {}
+    
+    public function store(Request $request): JsonResponse {
+        $validated = $request->validate($this->rules());
+        $plan = $this->planService->createPlanFromStore($validated);
+        return response()->json($plan, 201);
+    }
+}
+```
+
 ## Development Conventions
 
 ### Code Style & Patterns
@@ -472,25 +606,22 @@ const loadData = async (force = false) => {
    - **Performance benefits**: Single CSS bundle, better browser caching, no style duplication
    - **Maintainability**: Each component's styles are isolated and easy to manage
    
-   **Structure:**
+   **Actual Structure:**
    ```
    resources/css/
    ├── app.scss              # Main entry point with all imports
    ├── variables.scss         # Brand colors & design tokens  
-   ├── components.scss        # Shared component patterns
-   ├── plan-status.scss       # Plan status component styles
-   ├── user-settings.scss     # User settings component styles
-   └── landing.scss           # Landing page styles
-   ```
-   
-   **Import pattern in app.scss:**
-   ```scss
-   @import 'variables';
-   @import 'bootstrap/scss/bootstrap'; 
-   @import 'components';
-   @import 'plan-status';        // Component-specific styles
-   @import 'user-settings';     // Component-specific styles
-   @import 'landing';
+   ├── animations.scss        # Animation definitions
+   ├── buttons.scss           # Button styling patterns
+   ├── forms.scss            # Form component styles
+   ├── layouts.scss          # Layout patterns
+   ├── patterns.scss         # Background patterns
+   ├── utilities.scss        # Utility classes
+   ├── plan-status.scss      # Plan status component styles
+   ├── user-settings.scss    # User settings component styles
+   ├── landing.scss          # Landing page styles
+   ├── login.scss           # Login page styles
+   └── [component].scss     # Component-specific files
    ```
 
 ### Database Conventions
@@ -512,6 +643,8 @@ npm run dev
 ```
 
 **IMPORTANT**: The development server (`npm run dev`) is always running in the background during development. Do not attempt to start it again or check if it's running - it's persistent throughout the development session.
+
+**DDEV Usage**: This project uses DDEV for local development. Always prefix PHP commands with `ddev exec` (e.g., `ddev exec php artisan migrate` instead of `php artisan migrate`).
 
 ### Data Loading Guidelines
 
@@ -898,122 +1031,48 @@ npm run dev
 
 ### CSS Architecture & DRY Principles
 
-**CRITICAL: Always use centralized CSS classes from `components.scss`**
+**CRITICAL: Use modular SCSS files for component patterns**
 
-#### Centralized Class System
+#### Current Modular System
 
-All reusable styles are defined in `/resources/css/components.scss`. **Never duplicate CSS across components.**
+Reusable styles are organized across multiple SCSS files in `/resources/css/`:
 
-**Dashboard Components:**
-```scss
-// Dashboard Layout
-.dashboard-container     // Main container with padding
-.dashboard-background    // Gradient background with pattern overlay
-.dashboard-content      // Centered content wrapper
+**Layout & Structure:**
+- `layouts.scss`: Dashboard layouts, containers, and grid systems
+- `patterns.scss`: Background patterns and decorative elements  
+- `utilities.scss`: Utility classes for spacing, colors, etc.
 
-// Dashboard Headers
-.dashboard-header       // Header section styling
-.dashboard-header-content // Header content wrapper with animation
-.dashboard-header-icon  // Circular icon container with glass effect
-.dashboard-title        // Main dashboard title
-.dashboard-subtitle     // Subtitle text
-.dashboard-body         // Body content with animation
-```
+**Component Patterns:**
+- `buttons.scss`: Button styling patterns and states
+- `forms.scss`: Form field styling and validation states
+- `animations.scss`: Reusable animation definitions
 
-**Card Components:**
-```scss
-// Modern Cards (Dashboard Style)
-.modern-card           // Base card with hover effects
-.modern-card-header    // Card header with gradient and pattern
-.modern-card-body      // Card content area
-
-// Form Sections (Settings Style)
-.form-section          // Basic form section container
-.section-header        // Section header with icon
-.section-icon          // Icon styling in sections
-.section-title         // Section title text
-.section-body          // Section content area
-```
-
-**Product & Grid Components:**
-```scss
-.products-grid         // Responsive product grid layout
-.product-item          // Product grid item
-.product-card          // Product card with hover effects
-.product-image         // Product image styling
-.original-price        // Strikethrough original price
-.discounted-price      // Highlighted discount price
-```
-
-**Action Components:**
-```scss
-.create-action-btn     // Primary action buttons (create, save, etc.)
-.btn-primary          // General primary buttons
-.btn-secondary        // Secondary buttons
-```
+**Component-Specific:**
+- `plan-status.scss`: Plan status component styles
+- `user-settings.scss`: User settings component styles
+- `agency-table.scss`: Agency table component styles
+- `business-table.scss`: Business table component styles
+- etc.
 
 #### Implementation Rules
 
-1. **Always check components.scss first** before creating new styles
-2. **Use centralized classes** - never duplicate dashboard, card, or grid styles
+1. **Check existing SCSS files first** before creating new styles
+2. **Use appropriate modular files** - don't duplicate patterns across components
 3. **Component-specific styles only** - limit scoped styles to unique component needs
-4. **Example of proper usage:**
+4. **Import in app.scss** - all modular files are imported in the main app.scss
 
-```vue
-<!-- CORRECT: Using centralized classes -->
-<template>
-  <div class="dashboard-container">
-    <div class="dashboard-background">
-      <div class="dashboard-content">
-        <div class="modern-card">
-          <div class="modern-card-header">
-            <h3>My Section</h3>
-          </div>
-          <div class="modern-card-body">
-            Content here
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
-<style lang="scss" scoped>
-// Only component-specific styles here
-.unique-component-element {
-  color: red; // Only styles that don't exist in components.scss
-}
-</style>
-```
-
-```vue
-<!-- WRONG: Duplicating existing styles -->
-<style lang="scss" scoped>
-.my-card {
-  background: white;                          // ❌ Use .modern-card
-  border-radius: 20px;                       // ❌ Use .modern-card
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15); // ❌ Use .modern-card
-}
-
-.my-dashboard {
-  background: linear-gradient(...);          // ❌ Use .dashboard-background
-  min-height: 100vh;                        // ❌ Use .dashboard-container
-}
-</style>
-```
-
-#### Adding New Centralized Classes
+#### Adding New Patterns
 
 When you need a new reusable pattern:
-1. Add it to `/resources/css/components.scss`
-2. Use semantic, reusable class names
-3. Follow existing naming conventions
-4. Update this documentation
+1. Add it to the appropriate modular SCSS file (buttons.scss, forms.scss, etc.)
+2. If it's a new category, create a new modular file
+3. Import the file in `app.scss`
+4. Follow existing naming conventions
 
 ### Quick Reference for New Components
 
 When creating new components, ensure:
-- [ ] **Uses centralized classes from `components.scss`** for layouts, cards, and common elements
+- [ ] **Uses appropriate modular SCSS files** for layouts, buttons, and common patterns
 - [ ] Uses brand color `#3291a1` in primary elements
 - [ ] Includes hover effects with `translateY` transforms
 - [ ] Has proper border-radius (12px+)

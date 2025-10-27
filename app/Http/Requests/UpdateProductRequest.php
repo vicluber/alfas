@@ -29,6 +29,8 @@ class UpdateProductRequest extends FormRequest
             'price' => 'sometimes|required|numeric|min:0',
             'discount' => 'sometimes|nullable|numeric|min:0|max:100',
             'file' => 'sometimes|nullable|array',
+            'categories' => 'sometimes|nullable|array',
+            'categories.*' => 'exists:categories,id'
         ];
     }
 }

@@ -23,6 +23,9 @@ import UsersTable from '@/js/components/dashboards/administrator-components/User
 import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
 import AlfaModulesTable from '@/js/components/dashboards/administrator-components/AlfaModulesTable.vue'
 import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
+import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
+import FormFieldsExample from '@/js/components/dashboards/administrator-components/FormFieldsExample.vue'
+import PrimeVueExample from '@/js/components/dashboards/administrator-components/PrimeVueExample.vue'
 // COMMENTED OUT: Feature may not be needed anymore
 // import ModuleAssignments from '@/js/components/dashboards/administrator-components/ModuleAssignments.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
@@ -111,8 +114,23 @@ const routes = [
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {
+    path: '/admin/categories',
+    component: CategoriesTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
     path: '/admin/revenue-distribution-rules',
     component: RevenueDistributionRulesTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/form-examples/custom',
+    component: FormFieldsExample,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/form-examples/primevue',
+    component: PrimeVueExample,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

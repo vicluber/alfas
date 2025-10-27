@@ -143,6 +143,29 @@ export default {
             return apiClient.delete(`${ADMIN_PREFIX}/alfa-modules/${id}`);
         });
     },
+
+    // Category management (admin CRUD + public read)
+    getCategories() {
+        return apiClient.get('/categories'); // Available to all authenticated users
+    },
+    getCategoriesActive() {
+        return apiClient.get('/categories/active'); // Available to all authenticated users
+    },
+    createCategory(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/categories`, data);
+        });
+    },
+    updateCategory(id, data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/categories/${id}`, data);
+        });
+    },
+    deleteCategory(id) {
+        return getCsrfCookie().then(() => {
+            return apiClient.delete(`${ADMIN_PREFIX}/categories/${id}`);
+        });
+    },
     
     // Revenue Distribution Rules
     getRevenueDistributionRules() {
