@@ -67,6 +67,11 @@ export const resolver = yup.object({
     .typeError('El descuento es obligatorio')
     .required('El descuento es obligatorio'),
 
+  categories: yup
+    .array()
+    .of(yup.number())
+    .optional(),
+
   address: yup
     .string()
     .max(20, 'Máximo 20 caracteres')

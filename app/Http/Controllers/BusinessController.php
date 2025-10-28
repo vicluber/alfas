@@ -19,7 +19,7 @@ class BusinessController extends Controller
     }
     public function index()
     {
-        return BusinessResource::collection(Business::with(['logo', 'city', 'state', 'people'])->get());
+        return BusinessResource::collection(Business::with(['logo', 'city', 'state', 'people', 'products.categories', 'products.file'])->get());
     }
 
     public function store(StoreBusinessRequest $request)

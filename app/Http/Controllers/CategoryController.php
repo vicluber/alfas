@@ -86,7 +86,7 @@ class CategoryController extends Controller
      */
     public function active()
     {
-        $categories = Category::active()->get(['id', 'name', 'slug', 'color', 'icon']);
+        $categories = Category::active()->get(['id', 'name', 'slug', 'color', 'icon', 'is_active', 'created_at', 'updated_at']);
         
         return CategoryResource::collection($categories);
     }

@@ -24,6 +24,10 @@
                   <DescriptionField />
                 </div>
 
+                <div class="form-group">
+                  <CategoriesField />
+                </div>
+
                 <div class="form-row">
                   <div class="form-col">
                     <PriceField />
@@ -66,7 +70,7 @@ import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted, reactive, provide } from 'vue';
 import { useProductStore } from '@/js/stores/product.js';
-import { TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField } from '@/js/components/common/form-fields';
+import { TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField, CategoriesField } from '@/js/components/common/form-fields';
 
 const router = useRouter();
 const route = useRoute();
@@ -112,6 +116,7 @@ const fetchProduct = async () => {
         description: fetchedProduct.description,
         price: Number(fetchedProduct.price),
         priceDiscount: Number(fetchedProduct.discount),
+        categories: fetchedProduct.categories ? fetchedProduct.categories.map(cat => cat.id) : [],
         filePath: fetchedProduct.file ? `/storage/${fetchedProduct.file.file_path}` : null,
     };
     isLoading.value = false;

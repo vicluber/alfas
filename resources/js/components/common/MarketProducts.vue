@@ -1,5 +1,27 @@
 <template>
   <div class="market-products-container">
+    <!-- Category Filter -->
+    <div class="filters-section">
+      <div class="filter-container">
+        <div class="filter-group">
+          <label class="filter-label">Filtrar por categoría:</label>
+          <Select
+            v-model="selectedCategory"
+            :options="categoryOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Todas las categorías"
+            class="category-filter"
+            @change="filterProducts"
+          />
+        </div>
+        <div class="filter-info">
+          {{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }} 
+          {{ selectedCategory ? 'en esta categoría' : 'disponibles' }}
+        </div>
+      </div>
+    </div>
+
     <div v-if="isLoading" class="loading-state">
       <div class="spinner-container">
         <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #3291a1;"></i>
@@ -7,17 +29,25 @@
       </div>
     </div>
     
-    <div v-else-if="marketProducts.length === 0" class="empty-state">
+    <div v-else-if="filteredProducts.length === 0 && marketProducts.length === 0" class="empty-state">
       <div class="empty-icon">
         <i class="pi pi-shopping-bag"></i>
       </div>
       <h3>No hay productos disponibles</h3>
       <p>Actualmente no hay productos en el marketplace global. ¡Vuelve pronto para ver nuevas ofertas!</p>
     </div>
+
+    <div v-else-if="filteredProducts.length === 0 && selectedCategory" class="empty-state">
+      <div class="empty-icon">
+        <i class="pi pi-filter"></i>
+      </div>
+      <h3>No hay productos en esta categoría</h3>
+      <p>No se encontraron productos para la categoría seleccionada. Prueba con otra categoría o explora todas las opciones.</p>
+    </div>
     
     <div v-else class="products-grid">
       <div class="row g-4">
-        <div class="col-lg-4 col-md-6" v-for="mp in marketProducts" :key="mp.id">
+        <div class="col-lg-4 col-md-6" v-for="mp in filteredProducts" :key="mp.id">
           <div class="product-wrapper">
             <ProductItem :product="mp.product" />
           </div>
@@ -28,14 +58,50 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { Select } from 'primevue';
 import ProductItem from './ProductItem.vue';
 import api from '@/js/services/api';
+import { useCategoriesStore } from '@/js/stores/categories';
 
+const categoriesStore = useCategoriesStore();
 const marketProducts = ref([]);
 const isLoading = ref(false);
+const selectedCategory = ref(null);
+
+// Computed property for category options
+const categoryOptions = computed(() => {
+  const options = [{ label: 'Todas las categorías', value: null }];
+  return options.concat(categoriesStore.categoriesForSelect);
+});
+
+// Computed property for filtered products
+const filteredProducts = computed(() => {
+  if (!selectedCategory.value) {
+    return marketProducts.value;
+  }
+  
+  return marketProducts.value.filter(mp => {
+    const product = mp.product;
+    if (!product.categories || product.categories.length === 0) {
+      return false;
+    }
+    return product.categories.some(category => category.id === selectedCategory.value);
+  });
+});
+
+const filterProducts = () => {
+  // Filtering is handled by computed property, this method can be used for additional logic if needed
+  console.log('Filter changed to:', selectedCategory.value);
+};
 
 onMounted(async () => {
+  // Load categories first
+  if (!categoriesStore.isLoaded) {
+    await categoriesStore.loadActiveCategories();
+  }
+  
+  // Load market products
   isLoading.value = true;
   try {
     const res = await api.getMarketProducts();
@@ -52,6 +118,69 @@ onMounted(async () => {
 <style scoped>
 .market-products-container {
   padding: 2rem 0;
+}
+
+/* Filter Section */
+.filters-section {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(50, 145, 161, 0.1);
+  border: 1px solid rgba(50, 145, 161, 0.1);
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+}
+
+.filter-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.filter-label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.category-filter {
+  min-width: 200px;
+}
+
+.filter-info {
+  color: #6c757d;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .filter-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  
+  .category-filter {
+    min-width: unset;
+    width: 100%;
+  }
+  
+  .filter-info {
+    text-align: center;
+  }
 }
 
 /* Loading State */

@@ -105,6 +105,17 @@
                   
                   <template #content>
                     <p class="mb-2">{{ product.description }}</p>
+                    <div v-if="product.categories && product.categories.length > 0" class="product-categories mb-2">
+                      <div class="category-tags">
+                        <span 
+                          v-for="category in product.categories" 
+                          :key="category.id" 
+                          class="category-tag"
+                        >
+                          {{ category.name }}
+                        </span>
+                      </div>
+                    </div>
                     <small class="text-muted">Added: {{ product.created_at }}</small>
                   </template>
                   
@@ -170,7 +181,6 @@ const messageSeverity = computed(() =>
 onMounted(() => {
   if (peopleStore.businessId) {
     productStore.loadProductsForBusiness(peopleStore.businessId);
-    console.log('Products:', products.value)
   }
 });
 
@@ -211,6 +221,27 @@ const handleEdit = (productId) => {
   width: 100%;
   height: 180px;
   object-fit: cover;
+}
+
+.product-categories {
+  margin-bottom: 0.5rem;
+}
+
+.category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.category-tag {
+  display: inline-block;
+  background: #f8f9fa;
+  color: #6c757d;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+  font-weight: 500;
 }
 
 .original-price {

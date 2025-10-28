@@ -24,6 +24,10 @@
                 <DescriptionField />
               </div>
 
+              <div class="form-group">
+                <CategoriesField />
+              </div>
+
               <div class="form-group form-row">
                 <div class="form-col">
                   <PriceField />
@@ -87,7 +91,7 @@ import { useProductStore } from '@/js/stores/product.js'
 import { useRouter, useRoute } from 'vue-router';
 
 import {
-  TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField
+  TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField, CategoriesField
 } from '@/js/components/common/form-fields';
 
 const productStore = useProductStore()

@@ -8,6 +8,7 @@ use App\Http\Resources\FileResource;
 use App\Http\Resources\CityResource;
 use App\Http\Resources\StateResource;
 use App\Http\Resources\PersonResource;
+use App\Http\Resources\ProductResource;
 
 class BusinessResource extends JsonResource
 {

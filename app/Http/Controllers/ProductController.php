@@ -36,8 +36,8 @@ class ProductController extends Controller
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
         }
 
-        // Carga la relación 'file' para asegurar que se incluya en la respuesta.
-        return ProductResource::collection($products->load('file'));
+        // Carga las relaciones 'file' y 'categories' para asegurar que se incluyan en la respuesta.
+        return ProductResource::collection($products->load(['file', 'categories']));
     }
 
     public function store(StoreProductRequest $request)
@@ -145,7 +145,7 @@ class ProductController extends Controller
             $query->where('user_id', $user->id);
         })->get();
 
-        return ProductResource::collection($products->load('file'));
+        return ProductResource::collection($products->load(['file', 'categories']));
     }
 
     public function productsForClientBusiness(Business $business)
@@ -177,6 +177,6 @@ class ProductController extends Controller
             })
             ->get();
 
-        return ProductResource::collection($products->load('file'));
+        return ProductResource::collection($products->load(['file', 'categories']));
     }
 }

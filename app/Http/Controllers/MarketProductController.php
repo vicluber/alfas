@@ -25,7 +25,7 @@ class MarketProductController extends Controller
     public function index()
     {
         return MarketProductResource::collection(
-            MarketProduct::with(['product.file'])->where('status', 'available')->get()
+            MarketProduct::with(['product.file', 'product.categories'])->where('status', 'available')->get()
         );
     }
 
@@ -41,7 +41,7 @@ class MarketProductController extends Controller
             'price' => $product->price,
             'status' => 'available',
         ]);
-        return new MarketProductResource($marketProduct->load(['product.file', 'user']));
+        return new MarketProductResource($marketProduct->load(['product.file', 'product.categories', 'user']));
     }
 
     /**
