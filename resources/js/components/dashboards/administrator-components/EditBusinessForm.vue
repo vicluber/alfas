@@ -1,7 +1,7 @@
 <template>
   <BaseForm @submit="onSubmit" :initialValues="initialValues" :validation-schema="businessValidationSchema" autocomplete="off">
     <div class="form-row">
-      <BusinessNameField />
+      <TextField name="businessName" label="Nombre del Negocio" />
       <TaxNumberField />
     </div>
     <LocationDisplay 
@@ -34,7 +34,7 @@ import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import * as yup from 'yup';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { BusinessNameField, TaxNumberField } from '@/js/components/common/form-fields';
+import { TextField, TaxNumberField } from '@/js/components/common/form-fields';
 import LocationDisplay from '@/js/components/common/form-fields/LocationDisplay.vue';
 import api from '@/js/services/api';
 

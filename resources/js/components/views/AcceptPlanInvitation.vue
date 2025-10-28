@@ -62,8 +62,8 @@
               </div>
               <div class="form-fields">
                 <div class="form-row">
-                  <FirstNameField className="form-field-half" />
-                  <LastNameField className="form-field-half" />
+                  <TextField name="firstName" label="Nombre" className="form-field-half" />
+                  <TextField name="lastName" label="Apellido" className="form-field-half" />
                 </div>
                 <Location className="form-field-full" />
               </div>
@@ -108,8 +108,7 @@ import { ref } from 'vue'
 import {
   EmailField,
   PasswordConfirmationField,
-  FirstNameField,
-  LastNameField,
+  TextField,
   Location,
 } from '@/js/components/common/form-fields'
 

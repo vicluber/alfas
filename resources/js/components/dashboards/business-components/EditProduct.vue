@@ -17,7 +17,7 @@
             <div class="modern-card-body">
               <BaseForm @submit="onFormSubmit" :initialValues="product" class="w-100">
                 <div class="form-group">
-                  <NameProductField />
+                  <TextField name="nameProduct" label="Nombre del Producto" />
                 </div>
 
                 <div class="form-group">
@@ -66,7 +66,7 @@ import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted, reactive, provide } from 'vue';
 import { useProductStore } from '@/js/stores/product.js';
-import { NameProductField, DescriptionField, PriceField, DiscountPriceField, FileUploadField } from '@/js/components/common/form-fields';
+import { TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField } from '@/js/components/common/form-fields';
 
 const router = useRouter();
 const route = useRoute();

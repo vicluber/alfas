@@ -92,7 +92,7 @@
           <div class="modern-card-body">
             <BaseForm @submit="onFormSubmit" autocomplete="off">
               <div class="form-row">
-                <BusinessNameField />
+                <TextField name="businessName" label="Nombre del Negocio" />
                 <TaxNumberField />
                 <Location />
               </div>
@@ -143,7 +143,7 @@ import api from '../../../services/api';
 import BusinessSearch from './BusinessSearch.vue';
 import EditBusinessForm from './EditBusinessForm.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { BusinessNameField, TaxNumberField, Location } from '@/js/components/common/form-fields';
+import { TextField, TaxNumberField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 const confirm = useConfirm();

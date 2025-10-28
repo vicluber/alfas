@@ -64,8 +64,8 @@
               </div>
               <div class="form-fields">
                 <div class="form-row">
-                  <FirstNameField className="form-field-half" />
-                  <LastNameField className="form-field-half" />
+                  <TextField name="firstName" label="Nombre" className="form-field-half" />
+                  <TextField name="lastName" label="Apellido" className="form-field-half" />
                 </div>
               </div>
             </div>
@@ -144,10 +144,8 @@ import { Button, Dialog } from 'primevue'
 import {
   EmailField,
   PasswordConfirmationField,
-  FirstNameField,
-  LastNameField,
-  Location,
   TextField,
+  Location,
   TaxNumberField,
   CheckboxField,
   HiddenField,

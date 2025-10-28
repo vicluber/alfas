@@ -9,8 +9,8 @@
         <NumberField name="personId" label="Person ID" className="col-12" :disabled="true"/>
       </div>
       <div class="row">
-        <FirstNameField className="col-6"/>
-        <LastNameField className="col-6"/>
+        <TextField name="firstName" label="Nombre" className="col-6"/>
+        <TextField name="lastName" label="Apellido" className="col-6"/>
       </div>
       <div class="row">
         <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
@@ -52,7 +52,7 @@ import { Button } from 'primevue';
 import { computed } from 'vue';
 import * as yup from 'yup';
 import { roles } from '@/js/enums/roles';
-import { SelectField, DateField, NumberField, EmailField, LastNameField, FirstNameField } from '@/js/components/common/form-fields';
+import { SelectField, DateField, NumberField, EmailField, TextField } from '@/js/components/common/form-fields';
 import LocationDisplay from '@/js/components/common/form-fields/LocationDisplay.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import api from '@/js/services/api';

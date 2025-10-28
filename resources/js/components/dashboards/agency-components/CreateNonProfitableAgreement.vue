@@ -25,8 +25,8 @@
             </div>
             <div class="modern-card-body">
               <div class="form-row">
-                <FirstNameField className="form-field-half"/>
-                <LastNameField className="form-field-half"/>
+                <TextField name="firstName" label="Nombre" className="form-field-half"/>
+                <TextField name="lastName" label="Apellido" className="form-field-half"/>
               </div>
               <EmailField className="form-field-full"/>
               <TaxNumberField className="form-field-full"/>
@@ -86,7 +86,7 @@ import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 import {
   DateRangeField, TextField,
-  FirstNameField, LastNameField, EmailField, TaxNumberField,
+  EmailField, TaxNumberField,
   Location
 } from '@/js/components/common/form-fields';
 import BaseForm from '@/js/components/common/BaseForm.vue';

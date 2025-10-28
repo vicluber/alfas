@@ -26,12 +26,14 @@
             <Form v-slot="$form" :resolver="resolver" @submit="onFormSubmit" ref="formRef" class="rule-form">
               <div class="form-grid">
                 <!-- Invoice Type -->
-                <div class="form-field">
-                  <SelectField 
-                    name="invoice_type"
-                    label="Tipo de Factura"
-                    :options="invoiceTypeOptions"
-                  />
+                <div class="form-field-with-tooltip">
+                  <div class="form-field-content">
+                    <SelectField 
+                      name="invoice_type"
+                      label="Tipo de Factura"
+                      :options="invoiceTypeOptions"
+                    />
+                  </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Determina el tipo de transacción:\n• Plan Purchase: Usuario compra plan directo\n• Product Purchase: Usuario compra producto con descuento\n• Agency Sale: Agencia vende plan a cliente\n• Marketplace Sale: Usuario compra descuento revendido'"></i>
@@ -39,27 +41,30 @@
                 </div>
 
                 <!-- Alfa Module -->
-                <div class="form-field">
-                  <SelectField 
-                    name="alfa_module_id"
-                    label="Módulo Alfa"
-                    :options="moduleOptionsFormatted"
-                    :required="false"
-                  />
+                <div class="form-field-with-tooltip">
+                  <div class="form-field-content">
+                    <SelectField 
+                      name="alfa_module_id"
+                      label="Módulo Alfa"
+                      :options="moduleOptionsFormatted"
+                      :required="false"
+                    />
+                  </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Especifica para qué módulo de negocio aplica esta regla:\n• Turismo: Para planes y productos turísticos\n• Cosmética: Para productos de belleza\n• Vacío (Global): Se usa cuando no hay reglas específicas del módulo\n\nREGLA: Las reglas específicas del módulo SIEMPRE tienen prioridad sobre las globales'"></i>
                   </div>
-                  <small class="field-help">Deja vacío para reglas globales de respaldo</small>
                 </div>
 
                 <!-- Receiver Role -->
-                <div class="form-field">
-                  <SelectField 
-                    name="receiver_role"
-                    label="Receptor"
-                    :options="receiverRoleOptions"
-                  />
+                <div class="form-field-with-tooltip">
+                  <div class="form-field-content">
+                    <SelectField 
+                      name="receiver_role"
+                      label="Receptor"
+                      :options="receiverRoleOptions"
+                    />
+                  </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Quién recibe este porcentaje de ingresos:\n• Platform: Alfas (siempre Persona ID 1)\n• Business: Dueños de negocios que ofrecen servicios\n• Agent: Representantes de agencias que hacen ventas\n• Reseller: Dueño original del descuento en marketplace\n• Host: Socios de alojamiento (uso futuro)\n\nNOTA: Para roles geográficos, el sistema divide el porcentaje entre TODOS los stakeholders encontrados en la ubicación'"></i>
@@ -67,12 +72,14 @@
                 </div>
 
                 <!-- Amount Source -->
-                <div class="form-field">
-                  <SelectField 
-                    name="amount_source"
-                    label="Fuente del Monto"
-                    :options="amountSourceOptions"
-                  />
+                <div class="form-field-with-tooltip">
+                  <div class="form-field-content">
+                    <SelectField 
+                      name="amount_source"
+                      label="Fuente del Monto"
+                      :options="amountSourceOptions"
+                    />
+                  </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Paid: Monto total que pagó el cliente\n• Business Expected: Lo que el negocio espera recibir\n• Platform Markup: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Tax Amount: Monto de impuestos\n• Business Discount: Descuento dado por el negocio\n• Original Price: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Business Expected → Business\n• 70% de Platform Markup → Platform\n• 30% de Platform Markup → Agentes'"></i>
@@ -80,11 +87,13 @@
                 </div>
 
                 <!-- Percentage -->
-                <div class="form-field">
-                  <PercentageField 
-                    name="percentage"
-                    label="Porcentaje"
-                  />
+                <div class="form-field-with-tooltip">
+                  <div class="form-field-content">
+                    <PercentageField 
+                      name="percentage"
+                      label="Porcentaje"
+                    />
+                  </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon" 
                        v-tooltip.top="'Qué porcentaje de la fuente del monto recibe este stakeholder.\n\n⚠️ REGLA CRÍTICA: Todas las reglas para la misma combinación de Tipo de Factura + Módulo + Fuente del Monto deben sumar EXACTAMENTE 100%\n\nEjemplo: Para Marketplace + Platform Markup:\n• 70% Platform + 30% Agent = 100%\n\nSi hay múltiples stakeholders geográficos, este porcentaje se divide entre todos ellos'"></i>
@@ -111,13 +120,15 @@
                 <!-- Geographic Fields (conditionally shown) -->
                 <div v-if="showGeographicFields" class="geographic-fields">
                   <!-- Location Context -->
-                  <div class="form-field">
-                    <SelectField 
-                      name="location_context"
-                      label="Contexto de Ubicación"
-                      :options="locationContextOptions"
-                      :required="false"
-                    />
+                  <div class="form-field-with-tooltip">
+                    <div class="form-field-content">
+                      <SelectField 
+                        name="location_context"
+                        label="Contexto de Ubicación"
+                        :options="locationContextOptions"
+                        :required="false"
+                      />
+                    </div>
                     <div class="tooltip-container">
                       <i class="pi pi-info-circle tooltip-icon" 
                          v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar stakeholders:\n\n• Client Location: Ciudad donde vive el cliente/comprador\n• Plan Location: Ciudad destino del plan (donde se usará)\n• Product Location: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Client Location.\nPara encontrar negocios destino usa Plan Location.'"></i>
@@ -125,13 +136,15 @@
                   </div>
 
                   <!-- Geographic Scope -->
-                  <div class="form-field">
-                    <SelectField 
-                      name="geographic_scope"
-                      label="Alcance Geográfico"
-                      :options="geographicScopeOptions"
-                      :required="false"
-                    />
+                  <div class="form-field-with-tooltip">
+                    <div class="form-field-content">
+                      <SelectField 
+                        name="geographic_scope"
+                        label="Alcance Geográfico"
+                        :options="geographicScopeOptions"
+                        :required="false"
+                      />
+                    </div>
                     <div class="tooltip-container">
                       <i class="pi pi-info-circle tooltip-icon" 
                          v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Neighborhood: Buscar stakeholders en el mismo barrio exacto\n• City: Buscar stakeholders en la misma ciudad exacta\n• State: Buscar stakeholders en el mismo estado/provincia\n• Country: Buscar stakeholders en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran stakeholders, el sistema prueba automáticamente los siguientes niveles (ej: Neighborhood → City → State)'"></i>
@@ -607,32 +620,42 @@ onMounted(async () => {
     margin-bottom: 1.5rem;
   }
 
-  .form-field {
-    position: relative;
-    
-    label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-      color: #2c3e50;
-    }
+  .form-field-with-tooltip {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-field-content {
+    flex: 1;
+    min-width: 0; // Allows flex item to shrink below content size
   }
 
   .tooltip-container {
-    position: absolute;
-    top: 0;
-    right: 0;
+    flex-shrink: 0;
+    padding-bottom: 1.25rem; // Aligns with the center of the input field
     
     .tooltip-icon {
       color: #3291a1;
-      font-size: 0.875rem;
+      font-size: 1rem;
       cursor: help;
       opacity: 0.7;
-      transition: opacity 0.2s ease;
+      transition: all 0.2s ease;
+      padding: 0.5rem;
+      border-radius: 50%;
+      background: rgba(50, 145, 161, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
       
       &:hover {
         opacity: 1;
         color: #2c7d8c;
+        background: rgba(50, 145, 161, 0.2);
+        transform: scale(1.1);
       }
     }
   }

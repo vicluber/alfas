@@ -224,8 +224,8 @@
           <div class="modern-card-body">
             <BaseForm @submit="onFormSubmit" autocomplete="off">
               <div class="form-row">
-                <FirstNameField />
-                <LastNameField />
+                <TextField name="firstName" label="Nombre" />
+                <TextField name="lastName" label="Apellido" />
               </div>
               <Location />
               <div class="form-actions">
@@ -275,7 +275,7 @@ import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { FirstNameField, LastNameField, Location } from '@/js/components/common/form-fields';
+import { TextField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 const confirm = useConfirm();

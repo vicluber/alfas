@@ -97,7 +97,7 @@
           <div class="modern-card-body">
             <BaseForm @submit="onFormSubmit" autocomplete="off">
               <div class="form-row">
-                <AgencyNameField />
+                <TextField name="agencyName" label="Nombre de la Agencia" />
                 <EmailField />
               </div>
               <div class="form-row">
@@ -148,7 +148,7 @@ import api from '../../../services/api';
 import AgencySearch from './AgencySearch.vue';
 import EditAgencyForm from './EditAgencyForm.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
-import { AgencyNameField, EmailField, TaxNumberField, Location } from '@/js/components/common/form-fields';
+import { TextField, EmailField, TaxNumberField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 const confirm = useConfirm();

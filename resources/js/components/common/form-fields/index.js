@@ -1,6 +1,4 @@
-export { default as AgencyNameField } from './AgencyNameField.vue';
 export { default as AlfaModuleField } from './AlfaModuleField.vue';
-export { default as BusinessNameField } from './BusinessNameField.vue';
 export { default as CitiesSelect } from './CitiesSelect.vue';
 export { default as DateField } from './DateField.vue'
 export { default as DateRangeField } from './DateRangeField.vue';
@@ -9,11 +7,8 @@ export { default as DescriptionField } from './DescriptionField.vue';
 export { default as DiscountPriceField } from './DiscountPriceField.vue';
 export { default as EmailField } from './EmailField.vue';
 export { default as FileUploadField } from './FileUploadField.vue';
-export { default as FirstNameField } from './FirstNameField.vue';
 export { default as HiddenField } from './HiddenField.vue';
-export { default as LastNameField } from './LastNameField.vue';
 export { default as Location } from './Location.vue';
-export { default as NameProductField } from './NameProductField.vue';
 export { default as PasswordField } from './PasswordField.vue';
 export { default as PasswordConfirmationField } from './PasswordConfirmationField.vue';
 export { default as NumberField } from './NumberField.vue';

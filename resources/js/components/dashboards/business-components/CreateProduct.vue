@@ -17,7 +17,7 @@
             <div class="form-content">
               
               <div class="form-group">
-                <NameProductField/> 
+                <TextField name="nameProduct" label="Nombre del Producto" /> 
               </div>
 
               <div class="form-group">
@@ -87,7 +87,7 @@ import { useProductStore } from '@/js/stores/product.js'
 import { useRouter, useRoute } from 'vue-router';
 
 import {
-  NameProductField, DescriptionField, PriceField, DiscountPriceField, FileUploadField
+  TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField
 } from '@/js/components/common/form-fields';
 
 const productStore = useProductStore()
