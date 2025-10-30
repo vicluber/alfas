@@ -297,8 +297,8 @@ const isTableLoading = ref(false)
 const editingRule = ref(null)
 const formRef = ref(null)
 
-// Yup validation schema
-const resolver = yup.object({
+// Yup validation schema - must be a function that returns a schema
+const resolver = () => yup.object({
   invoice_type: yup.string().required('El tipo de factura es requerido'),
   alfa_module_id: yup.number().nullable(),
   receiver_role: yup.string().required('El receptor es requerido'),
