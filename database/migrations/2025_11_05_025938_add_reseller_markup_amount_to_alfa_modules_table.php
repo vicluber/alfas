@@ -24,6 +24,8 @@ return new class extends Migration
         Schema::table('alfa_modules', function (Blueprint $table) {
             // Add agent_price after client_price rename is done
             $table->decimal('agent_price', 8, 2)->nullable()->after('client_price');
+            // Add plan_duration in days
+            $table->integer('plan_duration')->nullable()->after('second_market_markup');
         });
     }
 
@@ -33,6 +35,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('alfa_modules', function (Blueprint $table) {
+            // Drop plan_duration
+            $table->dropColumn('plan_duration');
             // Drop agent_price
             $table->dropColumn('agent_price');
             // Rename client_price back to price

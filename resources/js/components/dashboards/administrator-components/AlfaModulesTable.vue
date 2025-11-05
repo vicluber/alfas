@@ -128,6 +128,22 @@
                 <small class="field-help">Monto mínimo en descuentos que debe ofrecer un negocio para poder publicar sus productos</small>
               </div>
               
+              <div class="form-field">
+                <label for="planDuration">Duración del Plan (días)</label>
+                <InputText
+                  id="planDuration"
+                  v-model="formData.plan_duration"
+                  type="number"
+                  min="1"
+                  max="365"
+                  placeholder=""
+                  :class="{ 'p-invalid': formErrors.plan_duration }"
+                  class="form-input"
+                />
+                <small v-if="formErrors.plan_duration" class="field-error">{{ formErrors.plan_duration }}</small>
+                <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
+              </div>
+              
               <div class="form-actions">
                 <Button 
                   type="submit" 
@@ -201,6 +217,12 @@
                   <span class="threshold-value">${{ formatPrice(data.minimum_discount_threshold) }}</span>
                 </template>
               </Column>
+              
+              <Column field="plan_duration" header="Duración Plan">
+                <template #body="{ data }">
+                  <span class="duration-value">{{ data.plan_duration ? data.plan_duration + ' días' : '-' }}</span>
+                </template>
+              </Column>
 
               <Column field="created_at" header="Fecha de Creación">
                 <template #body="{ data }">
@@ -263,7 +285,8 @@ const formData = ref({
   agent_price: null,
   first_market_markup: null,
   second_market_markup: null,
-  minimum_discount_threshold: null
+  minimum_discount_threshold: null,
+  plan_duration: null
 })
 
 const formErrors = ref({})
@@ -309,6 +332,11 @@ const submitForm = async () => {
   
   if (!formData.value.minimum_discount_threshold || formData.value.minimum_discount_threshold < 0) {
     formErrors.value.minimum_discount_threshold = 'El mínimo de descuentos debe ser mayor o igual a 0'
+    return
+  }
+  
+  if (formData.value.plan_duration !== null && (formData.value.plan_duration < 1 || formData.value.plan_duration > 365)) {
+    formErrors.value.plan_duration = 'La duración del plan debe estar entre 1 y 365 días'
     return
   }
 
@@ -364,7 +392,8 @@ const editModule = (module) => {
     agent_price: module.agent_price ? parseFloat(module.agent_price) : null,
     first_market_markup: module.first_market_markup ? parseFloat(module.first_market_markup) : null,
     second_market_markup: module.second_market_markup ? parseFloat(module.second_market_markup) : null,
-    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || null
+    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || null,
+    plan_duration: module.plan_duration ? parseInt(module.plan_duration) : null
   }
 }
 
@@ -380,7 +409,8 @@ const resetForm = () => {
     agent_price: null,
     first_market_markup: null,
     second_market_markup: null,
-    minimum_discount_threshold: null
+    minimum_discount_threshold: null,
+    plan_duration: null
   }
   formErrors.value = {}
 }
@@ -491,6 +521,12 @@ onMounted(() => {
 .threshold-value {
   font-weight: 600;
   color: #27ae60;
+  font-size: 1.1rem;
+}
+
+.duration-value {
+  font-weight: 600;
+  color: #8e44ad;
   font-size: 1.1rem;
 }
 

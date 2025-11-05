@@ -20,6 +20,7 @@ class StoreAlfaModuleRequest extends FormRequest
             'first_market_markup' => 'nullable|numeric|min:0|max:100',
             'second_market_markup' => 'nullable|numeric|min:0|max:100',
             'minimum_discount_threshold' => 'required|numeric|min:0|max:999999999.99',
+            'plan_duration' => 'nullable|integer|min:1|max:365',
         ];
     }
 }

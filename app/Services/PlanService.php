@@ -59,7 +59,7 @@ class PlanService
      */
     public function getPlanPricingData(string $userType = 'client'): array
     {
-        $modules = AlfaModule::all(['id', 'name', 'client_price', 'agent_price']);
+        $modules = AlfaModule::all(['id', 'name', 'client_price', 'agent_price', 'plan_duration']);
         
         $prices = [];
         $defaultPrice = 0;
@@ -160,8 +160,22 @@ class PlanService
             $data['alfa_module_id'] = 1; // Tourism module as default
         }
 
+        // Get module for duration calculation
+        $module = AlfaModule::find($data['alfa_module_id']);
+        if (!$module) {
+            $module = AlfaModule::first(); // Fallback to first module
+            if (!$module) {
+                throw new \Exception('No AlfaModule found');
+            }
+        }
+
         // SECURITY: Calculate price server-side based on module
         $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
+
+        // Calculate dates automatically based on module duration
+        $startDate = Carbon::today(); // Plan starts today
+        $duration = $module->plan_duration ?? 30; // Default to 30 days if not set
+        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
 
         // Create a mock plan product for MercadoPago
         $planProduct = (object) [
@@ -174,8 +188,8 @@ class PlanService
             'total_price' => $serverPrice, // Use SERVER-calculated price
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
-            'starting_date' => Carbon::parse($data['startDate'])->format('Y-m-d'),
-            'ending_date' => Carbon::parse($data['finishDate'])->format('Y-m-d'),
+            'starting_date' => $startDate->format('Y-m-d'),
+            'ending_date' => $endDate->format('Y-m-d'),
             'plan_type' => 'external_purchase'
         ];
 

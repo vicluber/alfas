@@ -3,10 +3,7 @@
     <FormField v-slot="$field" :name="name">
       <div class="checkbox-container">
         <Checkbox 
-          :modelValue="$field.value" 
-          @update:modelValue="$field.onInput"
-          @blur="$field.onBlur"
-          :invalid="$field.invalid"
+          v-bind="$field"
           :binary="true" 
           :inputId="name" 
         />

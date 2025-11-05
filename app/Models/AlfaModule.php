@@ -16,6 +16,7 @@ class AlfaModule extends Model
         'first_market_markup',
         'second_market_markup',
         'minimum_discount_threshold',
+        'plan_duration',
     ];
 
     protected $casts = [

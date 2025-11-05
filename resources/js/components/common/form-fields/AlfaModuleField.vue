@@ -4,6 +4,7 @@
       <FloatLabel variant="in">
         <Select
           v-bind="$field"
+          @update:modelValue="(value) => $emit('update:modelValue', value)"
           :options="alfaModules"
           optionLabel="name"
           optionValue="id"
@@ -28,6 +29,8 @@ import api from '@/js/services/api'
 
 const alfaModules = ref([])
 const isLoading = ref(false)
+
+const emit = defineEmits(['update:modelValue'])
 
 const loadAlfaModules = async () => {
   isLoading.value = true

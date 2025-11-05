@@ -39,22 +39,28 @@
         <div v-if="showDateSelection" class="date-selection-panel mt-4">
           <div class="panel-header mb-3">
             <h5>Configurar tu plan</h5>
-            <p class="text-muted">Elige tu destino y período de actividad</p>
+            <p class="text-muted">Elige tu destino y módulo</p>
           </div>
-          <BaseForm @submit="handlePurchaseWithDates" autocomplete="off">
-            <AlfaModuleField @update:modelValue="(value) => selectedModule = value" />
+          <BaseForm @submit="handlePurchase" autocomplete="off" ref="formRef">
+            <AlfaModuleField @update:modelValue="handleModuleSelection" />
             <DestinationSelect />
-            <DateRangeField className="mb-3" />
             
-            <!-- Dynamic Price Display -->
-            <div v-if="planPricing?.modules" class="price-preview mb-3 p-3 border rounded">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="text-muted">Precio del plan:</span>
-                <span class="fw-bold text-primary">{{ formatPrice(currentPrice) }}</span>
+            <!-- Dynamic Price Display - Show based on form state -->
+            <div class="price-preview mb-3 p-3 border rounded" style="min-height: 80px; display: flex; align-items: center; justify-content: center;">
+              <div v-if="selectedModule && planPricing?.modules" class="w-100">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="text-muted">Precio del plan:</span>
+                  <span class="fw-bold text-primary">{{ formatPrice(currentPrice) }}</span>
+                </div>
+                <small class="text-muted">
+                  Módulo: {{ planPricing.modules.find(m => m.id === selectedModule)?.name }}<br>
+                  Duración: {{ planPricing.modules.find(m => m.id === selectedModule)?.plan_duration }} días
+                </small>
               </div>
-              <small class="text-muted">
-                Módulo: {{ planPricing.modules.find(m => m.id === selectedModule)?.name || 'Turismo' }}
-              </small>
+              <div v-else class="text-muted text-center">
+                <i class="pi pi-info-circle mb-2" style="font-size: 1.5rem;"></i><br>
+                Selecciona un módulo para ver el precio
+              </div>
             </div>
             <div class="purchase-actions mt-4">
               <Button 
@@ -81,9 +87,9 @@
 <script setup>
 import { Card, Button } from 'primevue'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, watch, nextTick } from 'vue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { DateRangeField, DestinationSelect, AlfaModuleField } from '@/js/components/common/form-fields'
+import { DestinationSelect, AlfaModuleField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
 
@@ -117,10 +123,13 @@ const showDateSelection = ref(false)
 const processing = ref(false)
 const serverPrice = ref(0) // No hardcoded defaults
 const planPricing = ref(null)
-const selectedModule = ref(null)
+const selectedModule = ref(null) // Start with no module selected
+const formRef = ref(null)
 
 // Computed price based on selected module or server data or override
 const currentPrice = computed(() => {
+  console.log('Computing price - selectedModule:', selectedModule.value, 'planPricing:', planPricing.value) // Debug
+  
   if (props.priceOverride) {
     return props.priceOverride
   }
@@ -128,6 +137,7 @@ const currentPrice = computed(() => {
   // If a module is selected and we have pricing data, use that module's price
   if (selectedModule.value && planPricing.value?.modules) {
     const module = planPricing.value.modules.find(m => m.id === selectedModule.value)
+    console.log('Found module:', module) // Debug
     if (module) {
       return parseFloat(module.client_price || 0)
     }
@@ -139,6 +149,11 @@ const currentPrice = computed(() => {
 
 const formatPrice = (price) => {
   return `$${price.toFixed(2)}`
+}
+
+const handleModuleSelection = (value) => {
+  console.log('Module selected:', value) // Debug log
+  selectedModule.value = value
 }
 
 const toggleDateSelection = () => {
@@ -153,13 +168,16 @@ const cancelDateSelection = () => {
   showDateSelection.value = false
 }
 
-const handlePurchaseWithDates = async (formValues) => {
+const handlePurchase = async (formValues) => {
   processing.value = true
   
   try {
     // Validate required fields
-    if (!formValues.alfa_module_id || !formValues.destination || !formValues.startDate || !formValues.finishDate) {
-      throw new Error('Por favor completa todos los campos requeridos')
+    if (!formValues.alfa_module_id) {
+      throw new Error('Por favor selecciona un módulo')
+    }
+    if (!formValues.destination) {
+      throw new Error('Por favor selecciona un destino')
     }
 
     // Get user email from store
@@ -172,9 +190,8 @@ const handlePurchaseWithDates = async (formValues) => {
       user_email: userEmail,
       // SECURITY: Removed price - calculated server-side based on module
       alfa_module_id: formValues.alfa_module_id,
-      destination: formValues.destination,
-      startDate: formValues.startDate,
-      finishDate: formValues.finishDate
+      destination: formValues.destination
+      // Dates will be calculated server-side based on module duration
     }
     
     // Call MercadoPago API
@@ -225,8 +242,8 @@ onMounted(async () => {
     const response = await api.getPlanPricing()
     planPricing.value = response.data
     serverPrice.value = response.data.default_price
-    // Set default module
-    selectedModule.value = 1 // Tourism as default
+    // Don't set default module - let user choose
+    // selectedModule.value = 1 // Tourism as default
   } catch (error) {
     console.error('Failed to fetch plan pricing:', error)
     // Keep default fallback price

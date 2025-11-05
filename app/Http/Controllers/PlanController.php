@@ -97,8 +97,6 @@ class PlanController extends Controller
             'destination' => 'required|array',
             'destination.id' => 'required|integer|exists:cities,id',
             'destination.name' => 'required|string',
-            'startDate' => 'required|date',
-            'finishDate' => 'required|date|after:startDate',
         ]);
 
         try {
