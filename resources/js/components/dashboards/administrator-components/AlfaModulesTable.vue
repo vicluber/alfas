@@ -23,135 +23,55 @@
             <h3>{{ editingModule ? 'Editar Módulo' : 'Crear Nuevo Módulo' }}</h3>
           </div>
           <div class="modern-card-body">
-            <form @submit.prevent="submitForm" class="module-form">
-              <div class="form-field">
-                <label for="moduleName">Nombre del Módulo</label>
-                <InputText
-                  id="moduleName"
-                  v-model="formData.name"
-                  placeholder="Ej: Turismo, Cosmética, Gastronomía"
-                  :class="{ 'p-invalid': formErrors.name }"
-                  class="form-input"
-                />
-                <small v-if="formErrors.name" class="field-error">{{ formErrors.name }}</small>
-              </div>
+            <BaseForm 
+              @submit="submitForm"
+              class="module-form" 
+              :reset-on-submit="false" 
+              :initial-values="initialValues" 
+              ref="formRef"
+            >
+              <TextField name="name" label="Nombre del Módulo" className="form-field" />
               
               <div class="form-row">
                 <div class="form-field">
-                  <label for="clientPrice">Precio del Plan para Clientes ($)</label>
-                  <InputText
-                    id="clientPrice"
-                    v-model="formData.client_price"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder=""
-                    :class="{ 'p-invalid': formErrors.client_price }"
-                    class="form-input"
-                  />
-                  <small v-if="formErrors.client_price" class="field-error">{{ formErrors.client_price }}</small>
+                  <PriceField name="client_price" label="Precio del Plan para Clientes" className="form-field" />
                   <small class="field-help">Precio del plan cuando lo compran clientes directamente</small>
                 </div>
                 
                 <div class="form-field">
-                  <label for="agentPrice">Precio del Plan para Agentes ($)</label>
-                  <InputText
-                    id="agentPrice"
-                    v-model="formData.agent_price"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder=""
-                    :class="{ 'p-invalid': formErrors.agent_price }"
-                    class="form-input"
-                  />
-                  <small v-if="formErrors.agent_price" class="field-error">{{ formErrors.agent_price }}</small>
+                  <PriceField name="agent_price" label="Precio del Plan para Agentes" className="form-field" />
                   <small class="field-help">Precio del plan cuando lo venden agentes a sus clientes</small>
                 </div>
               </div>
               
               <div class="form-row">
                 <div class="form-field">
-                  <label for="firstMarketMarkup">Primer Markup de Marketplace (%)</label>
-                  <div class="percentage-input-container">
-                    <InputText
-                      id="firstMarketMarkup"
-                      v-model="formData.first_market_markup"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="100"
-                      placeholder=""
-                      :class="{ 'p-invalid': formErrors.first_market_markup }"
-                      class="form-input percentage-input"
-                    />
-                    <span class="percentage-suffix">%</span>
-                  </div>
-                  <small v-if="formErrors.first_market_markup" class="field-error">{{ formErrors.first_market_markup }}</small>
+                  <NumberField name="first_market_markup" label="Primer Markup de Marketplace (%)" className="form-field" />
                   <small class="field-help">Primer porcentaje de markup en el marketplace</small>
                 </div>
                 
                 <div class="form-field">
-                  <label for="secondMarketMarkup">Segundo Markup de Marketplace (%)</label>
-                  <div class="percentage-input-container">
-                    <InputText
-                      id="secondMarketMarkup"
-                      v-model="formData.second_market_markup"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="100"
-                      placeholder=""
-                      :class="{ 'p-invalid': formErrors.second_market_markup }"
-                      class="form-input percentage-input"
-                    />
-                    <span class="percentage-suffix">%</span>
-                  </div>
-                  <small v-if="formErrors.second_market_markup" class="field-error">{{ formErrors.second_market_markup }}</small>
+                  <NumberField name="second_market_markup" label="Segundo Markup de Marketplace (%)" className="form-field" />
                   <small class="field-help">Segundo porcentaje de markup en el marketplace</small>
                 </div>
               </div>
               
-              <div class="form-field">
-                <label for="minimumDiscountThreshold">Mínimo de Descuentos Requerido ($)</label>
-                <InputText
-                  id="minimumDiscountThreshold"
-                  v-model="formData.minimum_discount_threshold"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder=""
-                  :class="{ 'p-invalid': formErrors.minimum_discount_threshold }"
-                  class="form-input"
-                />
-                <small v-if="formErrors.minimum_discount_threshold" class="field-error">{{ formErrors.minimum_discount_threshold }}</small>
-                <small class="field-help">Monto mínimo en descuentos que debe ofrecer un negocio para poder publicar sus productos</small>
-              </div>
+              <PriceField name="minimum_discount_threshold" label="Mínimo de Descuentos Requerido" className="form-field" />
+              <small class="field-help">Monto mínimo en descuentos que debe ofrecer un negocio para poder publicar sus productos</small>
               
-              <div class="form-field">
-                <label for="planDuration">Duración del Plan (días)</label>
-                <InputText
-                  id="planDuration"
-                  v-model="formData.plan_duration"
-                  type="number"
-                  min="1"
-                  max="365"
-                  placeholder=""
-                  :class="{ 'p-invalid': formErrors.plan_duration }"
-                  class="form-input"
-                />
-                <small v-if="formErrors.plan_duration" class="field-error">{{ formErrors.plan_duration }}</small>
-                <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
-              </div>
+              <NumberField name="plan_duration" label="Duración del Plan (días)" className="form-field" />
+              <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
               
               <div class="form-actions">
-                <Button 
+                <button 
                   type="submit" 
-                  :label="editingModule ? 'Actualizar' : 'Crear'"
-                  :loading="isLoading"
-                  icon="pi pi-save"
-                  class="create-action-btn"
-                />
+                  :disabled="isLoading"
+                  class="btn-primary create-action-btn"
+                >
+                  <i class="pi pi-save"></i>
+                  <span>{{ editingModule ? 'Actualizar' : 'Crear' }}</span>
+                  <i v-if="isLoading" class="pi pi-spin pi-spinner ml-2"></i>
+                </button>
                 <Button 
                   v-if="editingModule"
                   type="button" 
@@ -161,7 +81,7 @@
                   class="btn-secondary"
                 />
               </div>
-            </form>
+            </BaseForm>
           </div>
         </div>
 
@@ -263,10 +183,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { DataTable, Column, Button, InputText, ConfirmDialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
+import BaseForm from '@/js/components/common/BaseForm.vue'
+import { TextField, NumberField, PriceField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 
 const toast = useToast()
@@ -278,18 +200,32 @@ const isLoading = ref(false)
 const isTableLoading = ref(false)
 const editingModule = ref(null)
 
-// Form data
-const formData = ref({
-  name: '',
-  client_price: null,
-  agent_price: null,
-  first_market_markup: null,
-  second_market_markup: null,
-  minimum_discount_threshold: null,
-  plan_duration: null
-})
-
+const formRef = ref(null)
 const formErrors = ref({})
+
+// Computed initial values for the form
+const initialValues = computed(() => {
+  if (editingModule.value) {
+    return {
+      name: editingModule.value.name || '',
+      client_price: editingModule.value.client_price || '',
+      agent_price: editingModule.value.agent_price || '',
+      first_market_markup: editingModule.value.first_market_markup || '',
+      second_market_markup: editingModule.value.second_market_markup || '',
+      minimum_discount_threshold: editingModule.value.minimum_discount_threshold || '',
+      plan_duration: editingModule.value.plan_duration || ''
+    }
+  }
+  return {
+    name: '',
+    client_price: '',
+    agent_price: '',
+    first_market_markup: '',
+    second_market_markup: '',
+    minimum_discount_threshold: '',
+    plan_duration: ''
+  }
+})
 
 // Methods
 const loadModules = async () => {
@@ -310,41 +246,17 @@ const loadModules = async () => {
   }
 }
 
-const submitForm = async () => {
+const submitForm = async (formValues) => {
+  // Prevent double submission
+  if (isLoading.value) {
+    return
+  }
+  
   formErrors.value = {}
-  
-  // Basic validation
-  if (!formData.value.name?.trim()) {
-    formErrors.value.name = 'El nombre del módulo es requerido'
-    return
-  }
-  
-  
-  if (formData.value.first_market_markup !== null && (formData.value.first_market_markup < 0 || formData.value.first_market_markup > 100)) {
-    formErrors.value.first_market_markup = 'El primer markup debe estar entre 0 y 100'
-    return
-  }
-  
-  if (formData.value.second_market_markup !== null && (formData.value.second_market_markup < 0 || formData.value.second_market_markup > 100)) {
-    formErrors.value.second_market_markup = 'El segundo markup debe estar entre 0 y 100'
-    return
-  }
-  
-  if (!formData.value.minimum_discount_threshold || formData.value.minimum_discount_threshold < 0) {
-    formErrors.value.minimum_discount_threshold = 'El mínimo de descuentos debe ser mayor o igual a 0'
-    return
-  }
-  
-  if (formData.value.plan_duration !== null && (formData.value.plan_duration < 1 || formData.value.plan_duration > 365)) {
-    formErrors.value.plan_duration = 'La duración del plan debe estar entre 1 y 365 días'
-    return
-  }
-
   isLoading.value = true
   try {
     if (editingModule.value) {
-      // Update existing module
-      await api.updateAlfaModule(editingModule.value.id, formData.value)
+      await api.updateAlfaModule(editingModule.value.id, formValues)
       toast.add({ 
         severity: 'success', 
         summary: 'Éxito', 
@@ -352,8 +264,7 @@ const submitForm = async () => {
         life: 3000 
       })
     } else {
-      // Create new module
-      await api.createAlfaModule(formData.value)
+      await api.createAlfaModule(formValues)
       toast.add({ 
         severity: 'success', 
         summary: 'Éxito', 
@@ -386,15 +297,7 @@ const submitForm = async () => {
 
 const editModule = (module) => {
   editingModule.value = module
-  formData.value = {
-    name: module.name,
-    client_price: module.client_price ? parseFloat(module.client_price) : null,
-    agent_price: module.agent_price ? parseFloat(module.agent_price) : null,
-    first_market_markup: module.first_market_markup ? parseFloat(module.first_market_markup) : null,
-    second_market_markup: module.second_market_markup ? parseFloat(module.second_market_markup) : null,
-    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || null,
-    plan_duration: module.plan_duration ? parseInt(module.plan_duration) : null
-  }
+  // The form will be populated automatically via initialValues computed property
 }
 
 const cancelEdit = () => {
@@ -403,16 +306,10 @@ const cancelEdit = () => {
 
 const resetForm = () => {
   editingModule.value = null
-  formData.value = {
-    name: '',
-    client_price: null,
-    agent_price: null,
-    first_market_markup: null,
-    second_market_markup: null,
-    minimum_discount_threshold: null,
-    plan_duration: null
-  }
   formErrors.value = {}
+  
+  // Form will reset automatically via initialValues computed property
+  // when editingModule becomes null
 }
 
 const confirmDelete = (module) => {
@@ -572,5 +469,35 @@ onMounted(() => {
   margin-top: 0.25rem;
   display: block;
   font-style: italic;
+}
+
+.required {
+  color: #ef4444;
+  font-weight: bold;
+}
+
+.create-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.create-action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
+}
+
+.create-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 </style>

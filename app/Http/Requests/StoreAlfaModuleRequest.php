@@ -15,12 +15,12 @@ class StoreAlfaModuleRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:alfa_modules,name|max:255',
-            'client_price' => 'nullable|numeric|min:0|max:999999.99',
-            'agent_price' => 'nullable|numeric|min:0|max:999999.99',
-            'first_market_markup' => 'nullable|numeric|min:0|max:100',
-            'second_market_markup' => 'nullable|numeric|min:0|max:100',
+            'client_price' => 'required|numeric|min:0|max:999999.99',
+            'agent_price' => 'required|numeric|min:0|max:999999.99',
+            'first_market_markup' => 'required|numeric|min:0|max:100',
+            'second_market_markup' => 'required|numeric|min:0|max:100',
             'minimum_discount_threshold' => 'required|numeric|min:0|max:999999999.99',
-            'plan_duration' => 'nullable|integer|min:1|max:365',
+            'plan_duration' => 'required|integer|min:1|max:365',
         ];
     }
 }

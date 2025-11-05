@@ -135,4 +135,53 @@ export const resolver = yup.object({
     .boolean()
     .oneOf([true], 'Debes aceptar los términos y condiciones')
     .required('Debes aceptar los términos y condiciones'),
+
+  // AlfaModule validation fields
+  name: yup
+    .string()
+    .max(255, 'Máximo 255 caracteres')
+    .required('El nombre del módulo es obligatorio'),
+
+  client_price: yup
+    .number()
+    .min(0, 'El precio debe ser mayor o igual a 0')
+    .max(999999.99, 'El precio no puede exceder $999,999.99')
+    .typeError('El precio del cliente es obligatorio')
+    .required('El precio del cliente es obligatorio'),
+
+  agent_price: yup
+    .number()
+    .min(0, 'El precio debe ser mayor o igual a 0')
+    .max(999999.99, 'El precio no puede exceder $999,999.99')
+    .typeError('El precio del agente es obligatorio')
+    .required('El precio del agente es obligatorio'),
+
+  first_market_markup: yup
+    .number()
+    .min(0, 'El markup debe ser mayor o igual a 0')
+    .max(100, 'El markup no puede exceder 100%')
+    .typeError('El primer markup es obligatorio')
+    .required('El primer markup es obligatorio'),
+
+  second_market_markup: yup
+    .number()
+    .min(0, 'El markup debe ser mayor o igual a 0')
+    .max(100, 'El markup no puede exceder 100%')
+    .typeError('El segundo markup es obligatorio')
+    .required('El segundo markup es obligatorio'),
+
+  minimum_discount_threshold: yup
+    .number()
+    .min(0, 'El mínimo debe ser mayor o igual a 0')
+    .max(999999999.99, 'El mínimo no puede exceder $999,999,999.99')
+    .typeError('El mínimo de descuentos es obligatorio')
+    .required('El mínimo de descuentos es obligatorio'),
+
+  plan_duration: yup
+    .number()
+    .integer('La duración debe ser un número entero')
+    .min(1, 'La duración debe ser al menos 1 día')
+    .max(365, 'La duración no puede exceder 365 días')
+    .typeError('La duración del plan es obligatoria')
+    .required('La duración del plan es obligatoria'),
 })

@@ -45,22 +45,16 @@
             <AlfaModuleField @update:modelValue="handleModuleSelection" />
             <DestinationSelect />
             
-            <!-- Dynamic Price Display - Show based on form state -->
-            <div class="price-preview mb-3 p-3 border rounded" style="min-height: 80px; display: flex; align-items: center; justify-content: center;">
-              <div v-if="selectedModule && planPricing?.modules" class="w-100">
-                <div class="d-flex justify-content-between align-items-center">
-                  <span class="text-muted">Precio del plan:</span>
-                  <span class="fw-bold text-primary">{{ formatPrice(currentPrice) }}</span>
-                </div>
-                <small class="text-muted">
-                  Módulo: {{ planPricing.modules.find(m => m.id === selectedModule)?.name }}<br>
-                  Duración: {{ planPricing.modules.find(m => m.id === selectedModule)?.plan_duration }} días
-                </small>
+            <!-- Dynamic Price Display - Only show when module is selected -->
+            <div v-if="selectedModule && planPricing?.modules" class="price-preview mb-3 p-3 border rounded">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Precio del plan:</span>
+                <span class="fw-bold text-primary">{{ formatPrice(currentPrice) }}</span>
               </div>
-              <div v-else class="text-muted text-center">
-                <i class="pi pi-info-circle mb-2" style="font-size: 1.5rem;"></i><br>
-                Selecciona un módulo para ver el precio
-              </div>
+              <small class="text-muted">
+                Módulo: {{ planPricing.modules.find(m => m.id === selectedModule)?.name }}<br>
+                Duración: {{ planPricing.modules.find(m => m.id === selectedModule)?.plan_duration }} días
+              </small>
             </div>
             <div class="purchase-actions mt-4">
               <Button 
