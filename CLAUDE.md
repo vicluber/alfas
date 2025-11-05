@@ -353,12 +353,14 @@ const loadData = async (force = false) => {
 2. **Agency User**: Creates sales, manages agreements, handles invoices
 3. **Business User**: Manages products, uploads business logos
 4. **Host User**: Views agreements, creates plan invitations
-5. **Client**: Unified end-user role with plan-based feature access. Local businesses and purchases available when plan is active, marketplace always available
+5. **External User**: Identifies valuable clients for free plan recommendations, submits business proof documents
+6. **Client**: Unified end-user role with plan-based feature access. Local businesses and purchases available when plan is active, marketplace always available
 
 ### Role-Based Data Access:
-- Each role has specific API endpoints (`/admin/*`, `/agency/*`, `/business/*`, `/host/*`, `/client/*`)
+- Each role has specific API endpoints (`/admin/*`, `/agency/*`, `/business/*`, `/host/*`, `/external/*`, `/client/*`)
 - Route guards enforce role-based navigation
 - Store hydration loads role-appropriate data
+- **External User role**: Uses `/external/*` API endpoints for business proof submissions
 - **Client role**: Uses legacy `/tourist/*` API endpoints for backwards compatibility
 
 ## ⚠️ CRITICAL ARCHITECTURE CHANGE - STORE SEPARATION ⚠️
@@ -557,6 +559,64 @@ class PlanController extends Controller {
     }
 }
 ```
+
+## ⚠️ RECENT ENHANCEMENT - EXTERNAL USER SYSTEM ⚠️
+
+**🚨 IMPORTANT: Complete External User Business Proof System (November 2024)**
+
+**NEW FUNCTIONALITY**: External users can now submit business proof documents to recommend clients for free plans:
+
+**External User Flow:**
+1. **Admin Invitation**: Admins invite external users via dedicated invitation system
+2. **Business Proof Submission**: External users submit client emails with supporting documents
+3. **Admin Notification**: Automated emails to `externaluser@alfas.com.ar` with download links
+4. **Direct Plan Invitation**: Admins can create free plan invitations directly from emails
+5. **Client Registration**: Invited clients register and receive active plans
+
+**Key Components:**
+- `StoreExternalUserInvitationRequest`: Validation for external user invitations
+- `ExternalUserInvitationMail`: Custom email template explaining external user role
+- `BusinessProofController`: Handles file uploads and admin notifications
+- `BusinessProofSubmissionMail`: Email notifications with download and invitation links
+- `External.vue`: Dashboard with business proof submission form
+- `RegisterInvited.vue`: Generic registration for non-entity roles
+
+**Form Fields:**
+- **Client Email**: Email of person to recommend for free plan
+- **Client Location**: State, city, neighborhood (for revenue distribution)
+- **Plan Destination**: City where client will use the plan
+- **Business Proof**: Document demonstrating client value (receipt, business card, etc.)
+
+**Validation Rules:**
+- All fields mandatory except neighborhood (optional)
+- Client location determines revenue distribution
+- Plan destination determines available businesses/products
+- File upload required for business proof
+
+**Email Integration:**
+```php
+// Admin receives notification email with:
+- External user information
+- Client email and location details
+- Download link for business proof document
+- Direct "Invite Client to Plan" button
+```
+
+**Plan Creation:**
+```php
+// Creates free 1-year plans with:
+'acquisition_method' => 'admin_invitation'
+'total_amount' => 0.00
+'file_id' => [business_proof_file_id]
+'city_id' => [destination_city_id]
+'temp_*_id' => [client_location_for_revenue]
+```
+
+**Security Features:**
+- Signed URLs for email links
+- Role-based access control
+- File storage in secure directories
+- Validation at both frontend and backend levels
 
 ## Development Conventions
 
