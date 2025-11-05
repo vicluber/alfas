@@ -22,6 +22,7 @@ use App\Http\Controllers\RevenueDistributionRuleController;
 use App\Http\Controllers\ModuleAssignmentController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\BusinessProofController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -75,6 +76,8 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     // Route::post('/module-assignments', [ModuleAssignmentController::class, 'store']);
     // Route::delete('/module-assignments/{id}', [ModuleAssignmentController::class, 'destroy']);
     Route::post('/invitations', [InvitationController::class, 'send']);
+    Route::post('/invitations/external-user', [InvitationController::class, 'sendExternalUser']);
+    Route::get('/download-business-proof/{file}', [BusinessProofController::class, 'adminDownload'])->name('admin.download-business-proof');
 });
 
 // Agency user routes (requires 'agency_user' role)
@@ -132,11 +135,28 @@ Route::middleware('auth:sanctum', 'verified', 'role:client')
     Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 
+// External user routes (requires 'external_user' role)
+Route::middleware('auth:sanctum', 'verified', 'role:external_user')
+    ->prefix('external')
+    ->group(function () {
+    Route::post('/submit-business-proof', [BusinessProofController::class, 'submit']);
+});
+
 Route::get('/mercadopago/purchase/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.purchase.callback');
 Route::get('/plans/pricing', [PlanController::class, 'getPlanPricing']);
 Route::post('/plans/mercadopago', [PlanController::class, 'startMercadoPagoPlanPurchase']);
 Route::post('/plans/check-status', [PlanController::class, 'checkStatus']);
 Route::get('/mercadopago/plan/callback', [PlanController::class, 'mercadoPagoPlanCallback'])->name('mercadopago.plan.callback');
+
+// Public signed route for downloading business proof files from email links
+Route::get('/download-business-proof/{file}', [BusinessProofController::class, 'download'])
+    ->middleware('signed')
+    ->name('download-business-proof');
+
+// Public signed route for inviting client from email link
+Route::get('/invite-client-from-email', [BusinessProofController::class, 'inviteClientFromEmail'])
+    ->middleware('signed')
+    ->name('invite-client-from-email');
 
 // Public marketplace routes
 Route::get('/market-products', [MarketProductController::class, 'index']);

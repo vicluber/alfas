@@ -13,6 +13,7 @@ import CheckAgreementStatus from '@/js/components/dashboards/host-components/Che
 import CreatePlanInvitation from '@/js/components/dashboards/host-components/CreatePlanInvitation.vue'
 import BusinessDashboard from '@/js/components/dashboards/Business.vue'
 import TouristDashboard from '@/js/components/dashboards/Tourist.vue'
+import ClientDashboard from '@/js/components/dashboards/Client.vue'
 import ExternalDashboard from '@/js/components/dashboards/External.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import BusinessTable from '@/js/components/dashboards/administrator-components/BusinessTable.vue'
@@ -36,6 +37,7 @@ import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue
 import AcceptAgreementInvitation from '@/js/components/views/AcceptAgreementInvitation.vue'
 import RegisterAgencyInvitation from '@/js/components/views/RegisterAgencyInvitation.vue'
 import RegisterBusinessInvitation from '@/js/components/views/RegisterBusinessInvitation.vue'
+import RegisterInvited from '@/js/components/views/RegisterInvited.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
 import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
@@ -61,6 +63,7 @@ const routes = [
   { path: '/agreement-invitation', component: AcceptAgreementInvitation, meta: { requiresAuth: false } },
   { path: '/register-agency', component: RegisterAgencyInvitation, meta: { requiresAuth: false } },
   { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
+  { path: '/register-invited', component: RegisterInvited, meta: { requiresAuth: false } },
   { path: '/plan-purchase-success', component: PlanPurchaseSuccess, meta: { requiresAuth: false } },
   {
     path: '/admin',
@@ -197,8 +200,13 @@ const routes = [
   },
   {
     path: '/client',
-    component: ExternalDashboard,
+    component: ClientDashboard,
     meta: { requiresAuth: true, roles: ['client'] },
+  },
+  {
+    path: '/external',
+    component: ExternalDashboard,
+    meta: { requiresAuth: true, roles: ['external_user'] },
   },
   {
     path: '/client/business/:id/products',
@@ -237,6 +245,11 @@ const routes = [
     path: '/client/user-settings',
     component: UserSettings,
     meta: { requiresAuth: true, roles: ['client'] }
+  },
+  {
+    path: '/external/user-settings',
+    component: UserSettings,
+    meta: { requiresAuth: true, roles: ['external_user'] }
   },
   
   { path: '/restricted', component: RestrictedAccess, meta: { requiresAuth: false } },

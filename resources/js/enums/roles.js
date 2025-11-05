@@ -4,6 +4,7 @@ export const roles = {
   business_user: { label: 'Business User', value: 'business_user' },
   host_user: { label: 'Host User', value: 'host_user' },
   client: { label: 'Client', value: 'client' },
+  external_user: { label: 'External User', value: 'external_user' },
 };
 
 export function getRoleLabel(value) {

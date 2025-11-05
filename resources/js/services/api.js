@@ -374,6 +374,18 @@ export default {
         });
     },
 
+    sendExternalUserInvitation(invitationData) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/invitations/external-user`, invitationData);
+        });
+    },
+
+    submitBusinessProof(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/external/submit-business-proof', data);
+        });
+    },
+
     acceptInvitation(data) {
         return apiClient.post('/invitations/accept', data);
     },

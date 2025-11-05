@@ -185,3 +185,17 @@ export const resolver = yup.object({
     .typeError('La duración del plan es obligatoria')
     .required('La duración del plan es obligatoria'),
 })
+
+// External User Invitation Validation Schema
+export const externalUserInvitationValidation = yup.object({
+  email: yup
+    .string()
+    .email('Email no es válido')
+    .matches(/\.[a-zA-Z]{2,}$/, 'Email no es válido')
+    .required('El email es obligatorio'),
+  
+  alfa_module_id: yup
+    .number()
+    .typeError('El módulo alfa es obligatorio')
+    .required('El módulo alfa es obligatorio'),
+})

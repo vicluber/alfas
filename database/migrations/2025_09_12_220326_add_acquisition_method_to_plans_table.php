@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('plans', function (Blueprint $table) {
-            $table->enum('acquisition_method', ['purchase', 'invitation'])->default('invitation')->after('active');
+            $table->enum('acquisition_method', ['purchase', 'invitation', 'admin_invitation'])->default('invitation')->after('active');
         });
     }
 

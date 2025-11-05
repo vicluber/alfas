@@ -1,148 +1,131 @@
 <template>
-  <div class="client-dashboard-wrapper">
-    <!-- With Active Plan: Show Tourist-style dashboard -->
-    <div v-if="planStatus.is_currently_active" class="dashboard-container">
+  <div class="external-user-dashboard">
+    <div class="dashboard-container">
       <div class="dashboard-content">
         
         <!-- Dashboard Header -->
         <div class="dashboard-header">
           <div class="dashboard-header-content">
             <div class="dashboard-header-icon">
-              <i class="pi pi-compass"></i>
+              <i class="pi pi-send"></i>
             </div>
-            <h1 class="dashboard-title">Explorar</h1>
-            <p class="dashboard-subtitle">Descubre negocios locales y el mercado global</p>
+            <h1 class="dashboard-title">Usuario Externo</h1>
+            <p class="dashboard-subtitle">Identifica clientes valiosos que deberían recibir planes gratuitos</p>
           </div>
         </div>
 
-        <!-- Creative Tab Switching -->
-        <div class="tab-switcher">
-          <div class="tab-container">
-            <div 
-              class="tab-item"
-              :class="{ active: activeView === 'businesses' }"
-              @click="activeView = 'businesses'"
-            >
-              <div class="tab-icon">
-                <i class="pi pi-shop"></i>
-              </div>
-              <div class="tab-content">
-                <h3 class="tab-title">Alfas</h3>
-                <p class="tab-description">Aprovecha tu plan de ahorro infinito</p>
-              </div>
-              <div class="tab-indicator"></div>
-            </div>
-            
-            <div 
-              class="tab-item"
-              :class="{ active: activeView === 'market' }"
-              @click="activeView = 'market'"
-            >
-              <div class="tab-icon">
-                <i class="pi pi-globe"></i>
-              </div>
-              <div class="tab-content">
-                <h3 class="tab-title">Marketplace</h3>
-                <p class="tab-description">Reventa</p>
-              </div>
-              <div class="tab-indicator"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dashboard Body -->
+        <!-- Main Content -->
         <div class="dashboard-body">
           
-          <!-- Businesses View -->
-          <div v-if="activeView === 'businesses'" class="view-content">
-            <div class="modern-card">
-              <div class="modern-card-header">
-                <i class="pi pi-shop"></i>
-                <h3>Negocios Disponibles</h3>
+          <!-- Business Proof Submission Form -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-upload"></i>
+              <h3>Enviar Comprobante de Negocio</h3>
+            </div>
+            <div class="modern-card-body">
+              <div class="form-description">
+                <p>
+                  <strong>Tu función:</strong> Ayudas a expandir Alfas identificando clientes que realmente comprarán productos y deberían recibir planes gratuitos.
+                </p>
+                <p>
+                  <strong>Proceso:</strong> Envía el email del cliente junto con un documento que compruebe que es un cliente potencial valioso 
+                  (comprobante de compra, tarjeta de presentación, etc.). Nuestro equipo revisará la información y podrá asignar un plan gratuito.
+                </p>
               </div>
-              <div class="modern-card-body">
-                <div class="content-grid">
-                  <router-link
-                    v-for="business in businesses"
-                    :key="business.id"
-                    :to="`/client/business/${business.id}/products`"
-                    class="grid-item business-link"
+
+              <BaseForm 
+                @submit="submitBusinessProof"
+                class="business-proof-form" 
+                :reset-on-submit="true"
+              >
+                <div class="form-fields">
+                  <EmailField 
+                    name="client_email"
+                    label="Email del Cliente a Recomendar"
+                    className="form-field-full"
+                    placeholder="cliente@ejemplo.com"
+                  />
+                  
+                  <div class="form-field-full location-section">
+                    <h4 class="location-subtitle">Ubicación del Cliente</h4>
+                    <p class="location-help">Donde vive el cliente (para distribución de ingresos)</p>
+                    <Location className="form-field-full" />
+                  </div>
+                  
+                  <div class="form-field-full destination-section">
+                    <h4 class="location-subtitle">Destino del Plan</h4>
+                    <p class="location-help">Donde el cliente usará el plan (ciudad de viaje)</p>
+                    <DestinationSelect className="form-field-full" />
+                  </div>
+                  
+                  <div class="form-field-full">
+                    <label class="form-label">
+                      Documento Comprobante <span class="required-asterisk">*</span>
+                    </label>
+                    <FileUploadField 
+                      folder="business_proofs" 
+                      @upload-success="onFileUpload" 
+                      @file-removed="onFileRemoved"
+                    />
+                    <small class="field-help">Sube un comprobante de compra, tarjeta de presentación, o cualquier documento que demuestre que es un cliente valioso</small>
+                  </div>
+                </div>
+                
+                <div class="form-actions">
+                  <button 
+                    type="submit" 
+                    :disabled="isLoading"
+                    class="btn-primary submit-btn"
                   >
-                    <div class="business-card">
-                      <div class="business-logo-container">
-                        <img
-                          v-if="business.logo"
-                          :src="`/storage/${business.logo.file_path}`"
-                          :alt="`${business.name} logo`"
-                          class="business-logo"
-                        />
-                        <div v-else class="business-logo-placeholder">
-                          <i class="pi pi-shop"></i>
-                        </div>
-                      </div>
-                      <div class="business-info">
-                        <h5 class="business-name">{{ business.name }}</h5>
-                        <div class="business-action">
-                          <i class="pi pi-arrow-right"></i>
-                          Ver Productos
-                        </div>
-                      </div>
+                    <i class="pi pi-send"></i>
+                    <span>{{ isLoading ? 'Enviando...' : 'Enviar Comprobante' }}</span>
+                    <i v-if="isLoading" class="pi pi-spin pi-spinner ml-2"></i>
+                  </button>
+                </div>
+              </BaseForm>
+            </div>
+          </div>
+
+          <!-- Submission History -->
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="pi pi-history"></i>
+              <h3>Historial de Envíos</h3>
+            </div>
+            <div class="modern-card-body">
+              <div v-if="submissions.length === 0" class="empty-state">
+                <i class="pi pi-inbox"></i>
+                <p>No has enviado comprobantes aún</p>
+                <small>Tus envíos aparecerán aquí después de completar el formulario</small>
+              </div>
+              
+              <div v-else class="submissions-list">
+                <div 
+                  v-for="submission in submissions" 
+                  :key="submission.id"
+                  class="submission-item"
+                >
+                  <div class="submission-info">
+                    <div class="submission-email">
+                      <i class="pi pi-envelope"></i>
+                      <span>{{ submission.client_email }}</span>
                     </div>
-                  </router-link>
+                    <div class="submission-date">
+                      <i class="pi pi-calendar"></i>
+                      <span>{{ formatDate(submission.created_at) }}</span>
+                    </div>
+                  </div>
+                  <div class="submission-status">
+                    <span class="status-badge" :class="submission.status">
+                      {{ getStatusLabel(submission.status) }}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Market View -->
-          <div v-else class="view-content">
-            <MarketProducts />
-          </div>
-          
-        </div>
-      </div>
-    </div>
-
-    <!-- Without Active Plan: Show External-style dashboard with plan purchase -->
-    <div v-else class="external-dashboard">
-      <!-- Hero Section with Plan Card -->
-      <div class="hero-section">
-        <div class="hero-content">
-          <div class="hero-text">
-            <h1 class="hero-title">
-              <i class="pi pi-star hero-icon"></i>
-              Descubre el Mundo con Alfas
-            </h1>
-            <p class="hero-subtitle">
-              Accede a descuentos exclusivos y vive experiencias únicas en tus destinos favoritos
-            </p>
-          </div>
-          <div class="plan-section">
-            <AlfasPlanCard @purchase="handlePlanPurchase" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Global Marketplace Section -->
-      <div class="marketplace-section">
-        <div class="marketplace-container">
-          <div class="section-header">
-            <div class="section-header-content">
-              <h2 class="section-title">
-                <i class="pi pi-shopping-bag section-icon"></i>
-                Marketplace Global de Descuentos
-              </h2>
-              <p class="section-subtitle">
-                Descubre ofertas exclusivas de otros usuarios o encuentra el descuento perfecto para tu próximo viaje
-              </p>
-            </div>
-          </div>
-
-
-          <!-- Marketplace Products Grid -->
-          <div class="marketplace-grid">
-            <MarketProducts />
-          </div>
         </div>
       </div>
     </div>
@@ -150,499 +133,338 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useUserStore } from '@/js/stores/user'
-import { useBusinessStore } from '@/js/stores/business'
-import { useCityStore } from '@/js/stores/city'
-import { storeToRefs } from 'pinia'
+import BaseForm from '@/js/components/common/BaseForm.vue'
+import { EmailField, FileUploadField, Location, DestinationSelect } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
-import AlfasPlanCard from '@/js/components/common/AlfasPlanCard.vue'
-import MarketProducts from '@/js/components/common/MarketProducts.vue'
 
 const toast = useToast()
-const userStore = useUserStore()
-const businessStore = useBusinessStore()
-const cityStore = useCityStore()
-const { email } = storeToRefs(userStore)
+const isLoading = ref(false)
+const submissions = ref([])
+const uploadedFile = ref(null)
 
-// Plan status management
-const planStatus = ref({ has_plan: false, is_currently_active: false })
-const planStatusLoading = ref(false)
+const onFileUpload = (fileData) => {
+  console.log('File uploaded:', fileData)
+  uploadedFile.value = fileData
+}
 
-const fetchPlanStatus = async () => {
-  if (!email.value) return
+const onFileRemoved = () => {
+  uploadedFile.value = null
+}
+
+const submitBusinessProof = async (formValues) => {
+  if (isLoading.value) return
   
-  planStatusLoading.value = true
+  // Validate all required fields (except neighborhood which is optional)
+  const validationErrors = []
+  
+  if (!formValues.client_email) {
+    validationErrors.push('El email del cliente es obligatorio.')
+  }
+  
+  if (!formValues.state?.id) {
+    validationErrors.push('La provincia es obligatoria.')
+  }
+  
+  if (!formValues.city?.id) {
+    validationErrors.push('La ciudad es obligatoria.')
+  }
+  
+  if (!formValues.destination?.id) {
+    validationErrors.push('El destino del plan es obligatorio.')
+  }
+  
+  if (!uploadedFile.value) {
+    validationErrors.push('El documento comprobante es obligatorio.')
+  }
+  
+  if (validationErrors.length > 0) {
+    toast.add({
+      severity: 'error',
+      summary: 'Campos obligatorios',
+      detail: validationErrors.join(' '),
+      life: 6000
+    })
+    return
+  }
+  
+  isLoading.value = true
+  
   try {
-    console.log(email.value)
-    const response = await api.checkPlanStatus(email.value)
-    planStatus.value = response.data
-    console.log(planStatus.value)
+    console.log('Uploaded file data:', uploadedFile.value)
+    const submitData = {
+      client_email: formValues.client_email,
+      file: uploadedFile.value,
+      state_id: formValues.state?.id,
+      city_id: formValues.city?.id,
+      neighborhood_id: formValues.neighborhood?.id,
+      destination_city_id: formValues.destination?.id
+    }
+    console.log('Submit data:', submitData)
+    
+    const response = await api.submitBusinessProof(submitData)
+    
+    toast.add({
+      severity: 'success',
+      summary: 'Comprobante Enviado',
+      detail: `Hemos recibido tu recomendación para ${formValues.client_email}. Nuestro equipo la revisará pronto.`,
+      life: 5000
+    })
+    
+    // Add to local submissions list
+    submissions.value.unshift({
+      id: Date.now(), // Temporary ID
+      client_email: formValues.client_email,
+      status: 'pending',
+      created_at: new Date().toISOString()
+    })
+    
   } catch (error) {
-    console.error('Error fetching plan status:', error)
-    planStatus.value = { has_plan: false, is_currently_active: false }
+    console.error('Error submitting business proof:', error)
+    
+    const errorMessage = error.response?.data?.message || 
+                        'Error al enviar el comprobante. Por favor intenta nuevamente.'
+    
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: errorMessage,
+      life: 5000
+    })
   } finally {
-    planStatusLoading.value = false
+    isLoading.value = false
   }
 }
 
-// Tourist-style features (when plan is active)
-const businesses = computed(() => businessStore.businesses)
-const activeView = ref('businesses')
+const getStatusLabel = (status) => {
+  const labels = {
+    'pending': 'Pendiente',
+    'reviewed': 'Revisado', 
+    'contacted': 'Contactado',
+    'rejected': 'Rechazado'
+  }
+  return labels[status] || status
+}
 
-// External-style features (when no active plan) - filters handled by MarketProducts component
-
-// Actions
-const handlePlanPurchase = (planData) => {
-  toast.add({
-    severity: 'info',
-    summary: 'Plan de Compra',
-    detail: `Procesando compra del plan: $${planData.price}/${planData.period}`,
-    life: 3000
+const formatDate = (dateString) => {
+  return new Date(dateString).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short', 
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
   })
 }
 
-
+// Load submission history on mount
 onMounted(async () => {
-  await fetchPlanStatus()
-  await cityStore.loadCities()
-  // Load businesses if plan is active (replaces hydrateStores logic)
-  if (planStatus.value.is_currently_active) {
-    await businessStore.loadBusinessesForCity()
-  }
+  // TODO: Implement API call to get submission history
+  // For now, keeping empty array
 })
 </script>
 
-<style scoped>
-/* Tourist-style Dashboard Styles (when plan is active) */
+<style lang="scss" scoped>
+.external-user-dashboard {
+  min-height: 100vh;
+}
 
-/* Creative Tab Switcher */
-.tab-switcher {
-  margin: 2rem 0 3rem;
+.form-description {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border-left: 4px solid #3291a1;
+  
+  p {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  strong {
+    color: #2c3e50;
+  }
+}
+
+.business-proof-form {
+  .form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  
+  .form-field-full {
+    grid-column: 1 / -1;
+  }
+  
+  .form-field-half {
+    grid-column: span 1;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.submit-btn {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  min-width: 180px;
   justify-content: center;
 }
 
-.tab-container {
-  display: flex;
-  gap: 1.5rem;
-  max-width: 800px;
-  width: 100%;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-  }
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
 }
 
-.tab-item {
-  flex: 1;
-  background: white;
-  border-radius: 20px;
-  padding: 2rem;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.4s ease;
-  border: 2px solid rgba(50, 145, 161, 0.1);
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(50, 145, 161, 0.2);
-  }
-  
-  &.active {
-    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-    color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(50, 145, 161, 0.3);
-    
-    .tab-indicator {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.tab-icon {
+.empty-state {
   text-align: center;
-  margin-bottom: 1.5rem;
+  padding: 3rem 1rem;
+  color: #6c757d;
   
   i {
     font-size: 3rem;
-    color: #3291a1;
-    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+    color: #dee2e6;
   }
   
-  .tab-item.active & i {
-    color: white;
-    transform: scale(1.1);
+  p {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
   }
-}
-
-.tab-content {
-  text-align: center;
-}
-
-.tab-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: #2c3e50;
-  transition: color 0.3s ease;
   
-  .tab-item.active & {
-    color: white;
+  small {
+    font-size: 0.9rem;
   }
 }
 
-.tab-description {
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin: 0;
-  transition: color 0.3s ease;
-  
-  .tab-item.active & {
-    color: rgba(255, 255, 255, 0.9);
-  }
-}
-
-.tab-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #ffd700, #ffed4a);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: all 0.3s ease;
-  border-radius: 20px 20px 0 0;
-}
-
-/* View Content Animation */
-.view-content {
-  animation: fadeInUp 0.6s ease-out;
-}
-
-/* Business Cards */
-.business-link {
-  text-decoration: none;
-  color: inherit;
-}
-
-.business-card {
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(50, 145, 161, 0.1);
-  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.1);
-  height: 100%;
+.submissions-list {
   display: flex;
   flex-direction: column;
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(50, 145, 161, 0.2);
-    
-    .business-action {
-      background: #3291a1;
-      color: white;
-      
-      i {
-        transform: translateX(5px);
-      }
-    }
-  }
+  gap: 1rem;
 }
 
-.business-logo-container {
-  height: 160px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+.submission-item {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
 }
 
-.business-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-  
-  .business-card:hover & {
-    transform: scale(1.05);
-  }
-}
-
-.business-logo-placeholder {
-  width: 80px;
-  height: 80px;
-  background: rgba(50, 145, 161, 0.1);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  
-  i {
-    font-size: 2rem;
-    color: #3291a1;
-  }
-}
-
-.business-info {
-  padding: 1.5rem;
-  flex: 1;
+.submission-info {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
-.business-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #2c3e50;
-  margin-bottom: 1rem;
-  text-align: center;
-}
-
-.business-action {
-  background: rgba(50, 145, 161, 0.1);
-  color: #3291a1;
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: center;
-  transition: all 0.3s ease;
-  margin-top: auto;
+.submission-email, .submission-date {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
   
   i {
-    transition: transform 0.3s ease;
+    color: #6c757d;
   }
 }
 
-/* External-style Dashboard Styles (when no active plan) */
-
-/* Main Container */
-.external-dashboard {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
-}
-
-/* Hero Section */
-.hero-section {
-  padding: 2rem 2rem 3rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
-  opacity: 0.3;
-}
-
-.hero-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: center;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-text {
-  color: white;
-  animation: slideInLeft 0.8s ease-out;
-}
-
-.hero-title {
-  font-size: 3.5rem;
-  font-weight: 800;
-  margin-bottom: 1.5rem;
-  line-height: 1.2;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-.hero-icon {
-  color: #ffd700;
-  margin-right: 1rem;
-  text-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
-}
-
-.hero-subtitle {
-  font-size: 1.3rem;
-  opacity: 0.95;
-  line-height: 1.6;
-  margin: 0;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-.plan-section {
-  animation: slideInRight 0.8s ease-out;
-}
-
-/* Marketplace Section */
-.marketplace-section {
-  background: #f8f9fa;
-  min-height: 60vh;
-  position: relative;
-}
-
-.marketplace-section::before {
-  content: '';
-  position: absolute;
-  top: -50px;
-  left: 0;
-  right: 0;
-  height: 100px;
-  background: linear-gradient(135deg, #3291a1 0%, #f8f9fa 100%);
-  clip-path: polygon(0 50px, 100% 0, 100% 100%, 0 100%);
-}
-
-.marketplace-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 5rem 2rem 2rem;
-  position: relative;
-  z-index: 1;
-}
-
-/* Section Header */
-.section-header {
-  text-align: center;
-  margin-bottom: 4rem;
-}
-
-.section-header-content {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.section-title {
-  font-size: 2.5rem;
+.submission-email {
+  font-weight: 600;
   color: #2c3e50;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  position: relative;
 }
 
-.section-icon {
-  color: #3291a1;
-  margin-right: 1rem;
-}
-
-.section-subtitle {
-  font-size: 1.1rem;
+.submission-date {
+  font-size: 0.9rem;
   color: #6c757d;
-  line-height: 1.6;
-  margin: 0;
 }
 
-
-/* Products Grid */
-.marketplace-grid {
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.products-container {
-  margin-bottom: 3rem;
-}
-
-.product-wrapper {
-  height: 100%;
-  animation: fadeInUp 0.6s ease-out;
-  transition: transform 0.3s ease;
-}
-
-.product-wrapper:hover {
-  transform: translateY(-5px);
-}
-
-
-/* Animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Grid Layout for smaller screens */
-@media (max-width: 1024px) {
-  .hero-content {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-    text-align: center;
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  
+  &.pending {
+    background: #fff3cd;
+    color: #856404;
   }
   
-  .hero-title {
-    font-size: 2.8rem;
+  &.reviewed {
+    background: #d4edda;
+    color: #155724;
   }
+  
+  &.contacted {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+  
+  &.rejected {
+    background: #f8d7da;
+    color: #721c24;
+  }
+}
+
+:deep(.form-field-full) {
+  width: 100%;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.required-asterisk {
+  color: #ef4444;
+}
+
+.field-help {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  display: block;
+  line-height: 1.5;
 }
 
 @media (max-width: 768px) {
-  .hero-section {
-    padding: 1.5rem 1rem 2rem;
+  .form-description {
+    padding: 1rem;
   }
   
-  .hero-title {
-    font-size: 2.2rem;
+  .submission-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
   }
   
-  .hero-subtitle {
-    font-size: 1.1rem;
+  .submit-btn {
+    width: 100%;
   }
-  
-  .marketplace-container {
-    padding: 2rem 1rem 1rem;
-  }
-  
-  .section-title {
-    font-size: 2rem;
-  }
-  
 }
 </style>

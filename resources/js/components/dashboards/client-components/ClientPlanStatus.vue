@@ -45,6 +45,16 @@
           
           <div class="plan-detail-item">
             <div class="detail-icon">
+              <i class="pi pi-tag"></i>
+            </div>
+            <div class="detail-content">
+              <div class="detail-label">Módulo</div>
+              <div class="detail-value">{{ planStatus.plan.alfa_module?.name || 'No especificado' }}</div>
+            </div>
+          </div>
+          
+          <div class="plan-detail-item">
+            <div class="detail-icon">
               <i class="pi pi-play"></i>
             </div>
             <div class="detail-content">

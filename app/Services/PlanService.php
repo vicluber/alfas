@@ -102,6 +102,44 @@ class PlanService
     }
 
     /**
+     * Create a plan invitation (admin initiated)
+     */
+    public function createPlanInvitation(array $data): Plan
+    {
+        // Set default values for plan invitation
+        $planData = [
+            'user_email' => $data['user_email'],
+            'alfa_module_id' => $data['alfa_module_id'],
+            'starting_date' => Carbon::now()->format('Y-m-d'),
+            'ending_date' => Carbon::now()->addDays(365)->format('Y-m-d'), // 1 year plan
+            'total_amount' => 0.00, // Free plan
+            'token' => Str::random(64),
+            'active' => false,
+            'acquisition_method' => 'admin_invitation',
+            'invoice_id' => null, // No invoice for free plans
+            'file_id' => $data['file_id'] ?? null, // Business proof document from external user
+            // Plan destination (where it will be used)
+            'city_id' => $data['destination_city_id'] ?? null,
+            // Geographic info for revenue distribution (if provided)
+            'temp_state_id' => $data['temp_state_id'] ?? null,
+            'temp_city_id' => $data['temp_city_id'] ?? null,
+            'temp_neighborhood_id' => $data['temp_neighborhood_id'] ?? null,
+        ];
+
+        // Add any additional context data
+        if (isset($data['external_user_id'])) {
+            $planData['notes'] = 'Recommended by external user ID: ' . $data['external_user_id'];
+        }
+
+        $plan = Plan::create($planData);
+
+        // Send invitation email
+        Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+        return $plan;
+    }
+
+    /**
      * Accept plan invitation and create user account
      */
     public function acceptPlanInvitation(array $data): array
@@ -286,7 +324,7 @@ class PlanService
     public function checkPlanStatus(string $email): array
     {
         $plan = Plan::where('user_email', $email)
-            ->with(['city', 'invoice'])
+            ->with(['city', 'invoice', 'alfaModule'])
             ->orderBy('created_at', 'desc')
             ->first();
 

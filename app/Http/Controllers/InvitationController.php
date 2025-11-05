@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Models\Agency;
 use App\Models\Business;
 use App\Mail\UserInvitationMail;
+use App\Mail\ExternalUserInvitationMail;
+use App\Http\Requests\StoreExternalUserInvitationRequest;
 
 class InvitationController extends Controller
 {
@@ -19,7 +21,7 @@ class InvitationController extends Controller
     {
         $data = $request->validate([
             'email' => 'required|email',
-            'role' => 'required|in:agency_user,business_user',
+            'role' => 'required|in:agency_user,business_user,external_user',
             'alfa_module_id' => 'required|exists:alfa_modules,id',
         ]);
 
@@ -34,6 +36,26 @@ class InvitationController extends Controller
         Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
 
         return response()->json(['message' => 'Invitation sent']);
+    }
+
+    public function sendExternalUser(StoreExternalUserInvitationRequest $request)
+    {
+        $data = $request->validated();
+
+        $invitation = Invitation::create([
+            'email' => $data['email'],
+            'role' => 'external_user',
+            'token' => Str::random(64),
+            'used' => false,
+            'alfa_module_id' => $data['alfa_module_id'],
+        ]);
+
+        Mail::to($invitation->email)->send(new ExternalUserInvitationMail($invitation));
+
+        return response()->json([
+            'message' => 'External user invitation sent successfully',
+            'invitation_id' => $invitation->id
+        ]);
     }
 
     public function accept(Request $request)
@@ -87,6 +109,11 @@ class InvitationController extends Controller
             ]);
         }
 
+        if ($invitation->role === 'external_user') {
+            // External users don't need additional validation
+            // They will use the first_name and last_name from invitation
+        }
+
         \DB::beginTransaction();
         try {
             $person = Person::create([
@@ -123,6 +150,11 @@ class InvitationController extends Controller
                 ]);
                 $person->business_id = $business->id;
                 $person->save();
+            }
+
+            if ($invitation->role === 'external_user') {
+                // External users don't need agency or business entities
+                // They just need person and user records
             }
 
 

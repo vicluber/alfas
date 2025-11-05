@@ -88,6 +88,8 @@ onMounted(() => {
         router.push('/business')
     } else if (userStore.role === roles.client.value) {
         router.push('/client')
+    } else if (userStore.role === roles.external_user.value) {
+        router.push('/external')
     }
 })
 </script>

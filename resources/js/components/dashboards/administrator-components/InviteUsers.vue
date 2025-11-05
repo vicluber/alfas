@@ -53,4 +53,26 @@ const onInviteAgency = async (values) => {
 const onInviteBusiness = async (values) => {
   await sendInvite(values.email, 'business_user', values.alfa_module_id)
 }
+
+const onInviteExternalUser = async (values) => {
+  try {
+    await api.sendExternalUserInvitation({ 
+      email: values.email, 
+      alfa_module_id: values.alfa_module_id 
+    })
+    toast.add({ 
+      severity: 'success', 
+      summary: 'Éxito', 
+      detail: 'Invitación de usuario externo enviada correctamente', 
+      life: 3000 
+    })
+  } catch (err) {
+    toast.add({ 
+      severity: 'error', 
+      summary: 'Error', 
+      detail: 'No se pudo enviar la invitación de usuario externo', 
+      life: 3000 
+    })
+  }
+}
 </script>
