@@ -29,7 +29,7 @@ class PlanService
     /**
      * Get server-side plan price from AlfaModule
      */
-    public function getPlanPrice(?int $alfaModuleId): float
+    public function getPlanPrice(?int $alfaModuleId, string $userType = 'client'): float
     {
         // Default to first module if none specified
         if (!$alfaModuleId) {
@@ -39,30 +39,39 @@ class PlanService
         $module = AlfaModule::find($alfaModuleId);
         
         if (!$module) {
-            // Fallback to first available module or default price
+            // Fallback to first available module
             $module = AlfaModule::first();
             if (!$module) {
-                return 29.99; // Hard fallback
+                throw new \Exception('No AlfaModule found for pricing');
             }
         }
         
-        return (float) $module->price;
+        // Return appropriate price based on user type
+        if ($userType === 'agent') {
+            return (float) ($module->agent_price ?? $module->client_price ?? 0);
+        }
+        
+        return (float) ($module->client_price ?? 0);
     }
 
     /**
      * Get plan pricing information for frontend display
      */
-    public function getPlanPricingData(): array
+    public function getPlanPricingData(string $userType = 'client'): array
     {
-        $modules = AlfaModule::all(['id', 'name', 'price']);
+        $modules = AlfaModule::all(['id', 'name', 'client_price', 'agent_price']);
         
         $prices = [];
-        $defaultPrice = 29.99; // Fallback
+        $defaultPrice = 0;
         
         foreach ($modules as $module) {
-            $prices[strtolower($module->name)] = (float) $module->price;
+            $price = $userType === 'agent' 
+                ? ($module->agent_price ?? $module->client_price ?? 0)
+                : ($module->client_price ?? 0);
+                
+            $prices[strtolower($module->name)] = (float) $price;
             if ($module->id == 1) { // Tourism module as default
-                $defaultPrice = (float) $module->price;
+                $defaultPrice = (float) $price;
             }
         }
         

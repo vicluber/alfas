@@ -115,7 +115,7 @@ const userStore = useUserStore()
 // Reactive state
 const showDateSelection = ref(false)
 const processing = ref(false)
-const serverPrice = ref(29.99) // Default fallback
+const serverPrice = ref(0) // No hardcoded defaults
 const planPricing = ref(null)
 const selectedModule = ref(null)
 
@@ -129,7 +129,7 @@ const currentPrice = computed(() => {
   if (selectedModule.value && planPricing.value?.modules) {
     const module = planPricing.value.modules.find(m => m.id === selectedModule.value)
     if (module) {
-      return parseFloat(module.price)
+      return parseFloat(module.client_price || 0)
     }
   }
   

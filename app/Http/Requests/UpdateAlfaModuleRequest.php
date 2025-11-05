@@ -15,8 +15,10 @@ class UpdateAlfaModuleRequest extends FormRequest
     {
         return [
             'name' => 'required|max:255|unique:alfa_modules,name,' . $this->route('alfa_module'),
-            'price' => 'required|numeric|min:0|max:999999.99',
-            'market_markup' => 'required|numeric|min:0|max:100',
+            'client_price' => 'nullable|numeric|min:0|max:999999.99',
+            'agent_price' => 'nullable|numeric|min:0|max:999999.99',
+            'first_market_markup' => 'nullable|numeric|min:0|max:100',
+            'second_market_markup' => 'nullable|numeric|min:0|max:100',
             'minimum_discount_threshold' => 'required|numeric|min:0|max:999999999.99',
         ];
     }

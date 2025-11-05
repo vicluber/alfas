@@ -12,8 +12,10 @@ class AlfaModuleResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'price' => $this->price,
-            'market_markup' => $this->market_markup,
+            'client_price' => $this->client_price,
+            'agent_price' => $this->agent_price,
+            'first_market_markup' => $this->first_market_markup,
+            'second_market_markup' => $this->second_market_markup,
             'minimum_discount_threshold' => $this->minimum_discount_threshold,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

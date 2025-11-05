@@ -36,40 +36,80 @@
                 <small v-if="formErrors.name" class="field-error">{{ formErrors.name }}</small>
               </div>
               
-              <div class="form-field">
-                <label for="modulePrice">Precio del Plan ($)</label>
-                <InputText
-                  id="modulePrice"
-                  v-model="formData.price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="29.99"
-                  :class="{ 'p-invalid': formErrors.price }"
-                  class="form-input"
-                />
-                <small v-if="formErrors.price" class="field-error">{{ formErrors.price }}</small>
-                <small class="field-help">Este será el precio del plan para este módulo</small>
-              </div>
-              
-              <div class="form-field">
-                <label for="marketMarkup">Markup de Marketplace (%)</label>
-                <div class="percentage-input-container">
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="clientPrice">Precio del Plan para Clientes ($)</label>
                   <InputText
-                    id="marketMarkup"
-                    v-model="formData.market_markup"
+                    id="clientPrice"
+                    v-model="formData.client_price"
                     type="number"
                     step="0.01"
                     min="0"
-                    max="100"
-                    placeholder="50.00"
-                    :class="{ 'p-invalid': formErrors.market_markup }"
-                    class="form-input percentage-input"
+                    placeholder=""
+                    :class="{ 'p-invalid': formErrors.client_price }"
+                    class="form-input"
                   />
-                  <span class="percentage-suffix">%</span>
+                  <small v-if="formErrors.client_price" class="field-error">{{ formErrors.client_price }}</small>
+                  <small class="field-help">Precio del plan cuando lo compran clientes directamente</small>
                 </div>
-                <small v-if="formErrors.market_markup" class="field-error">{{ formErrors.market_markup }}</small>
-                <small class="field-help">Porcentaje que la plataforma toma del descuento original en el marketplace</small>
+                
+                <div class="form-field">
+                  <label for="agentPrice">Precio del Plan para Agentes ($)</label>
+                  <InputText
+                    id="agentPrice"
+                    v-model="formData.agent_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder=""
+                    :class="{ 'p-invalid': formErrors.agent_price }"
+                    class="form-input"
+                  />
+                  <small v-if="formErrors.agent_price" class="field-error">{{ formErrors.agent_price }}</small>
+                  <small class="field-help">Precio del plan cuando lo venden agentes a sus clientes</small>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="firstMarketMarkup">Primer Markup de Marketplace (%)</label>
+                  <div class="percentage-input-container">
+                    <InputText
+                      id="firstMarketMarkup"
+                      v-model="formData.first_market_markup"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      placeholder=""
+                      :class="{ 'p-invalid': formErrors.first_market_markup }"
+                      class="form-input percentage-input"
+                    />
+                    <span class="percentage-suffix">%</span>
+                  </div>
+                  <small v-if="formErrors.first_market_markup" class="field-error">{{ formErrors.first_market_markup }}</small>
+                  <small class="field-help">Primer porcentaje de markup en el marketplace</small>
+                </div>
+                
+                <div class="form-field">
+                  <label for="secondMarketMarkup">Segundo Markup de Marketplace (%)</label>
+                  <div class="percentage-input-container">
+                    <InputText
+                      id="secondMarketMarkup"
+                      v-model="formData.second_market_markup"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      placeholder=""
+                      :class="{ 'p-invalid': formErrors.second_market_markup }"
+                      class="form-input percentage-input"
+                    />
+                    <span class="percentage-suffix">%</span>
+                  </div>
+                  <small v-if="formErrors.second_market_markup" class="field-error">{{ formErrors.second_market_markup }}</small>
+                  <small class="field-help">Segundo porcentaje de markup en el marketplace</small>
+                </div>
               </div>
               
               <div class="form-field">
@@ -80,7 +120,7 @@
                   type="number"
                   step="0.01"
                   min="0"
-                  placeholder="20000.00"
+                  placeholder=""
                   :class="{ 'p-invalid': formErrors.minimum_discount_threshold }"
                   class="form-input"
                 />
@@ -132,15 +172,27 @@
                 </template>
               </Column>
               
-              <Column field="price" header="Precio del Plan">
+              <Column field="client_price" header="Precio Cliente">
                 <template #body="{ data }">
-                  <span class="module-price">${{ formatPrice(data.price) }}</span>
+                  <span class="module-price">{{ data.client_price ? '$' + formatPrice(data.client_price) : '-' }}</span>
                 </template>
               </Column>
               
-              <Column field="market_markup" header="Markup Marketplace">
+              <Column field="agent_price" header="Precio Agente">
                 <template #body="{ data }">
-                  <span class="markup-value">{{ formatPrice(data.market_markup) }}%</span>
+                  <span class="module-price">{{ data.agent_price ? '$' + formatPrice(data.agent_price) : '-' }}</span>
+                </template>
+              </Column>
+              
+              <Column field="first_market_markup" header="Primer Markup">
+                <template #body="{ data }">
+                  <span class="markup-value">{{ data.first_market_markup ? formatPrice(data.first_market_markup) + '%' : '-' }}</span>
+                </template>
+              </Column>
+              
+              <Column field="second_market_markup" header="Segundo Markup">
+                <template #body="{ data }">
+                  <span class="markup-value">{{ data.second_market_markup ? formatPrice(data.second_market_markup) + '%' : '-' }}</span>
                 </template>
               </Column>
               
@@ -207,9 +259,11 @@ const editingModule = ref(null)
 // Form data
 const formData = ref({
   name: '',
-  price: 29.99,
-  market_markup: 50.00,
-  minimum_discount_threshold: 20000.00
+  client_price: null,
+  agent_price: null,
+  first_market_markup: null,
+  second_market_markup: null,
+  minimum_discount_threshold: null
 })
 
 const formErrors = ref({})
@@ -242,13 +296,14 @@ const submitForm = async () => {
     return
   }
   
-  if (!formData.value.price || formData.value.price <= 0) {
-    formErrors.value.price = 'El precio debe ser mayor a 0'
+  
+  if (formData.value.first_market_markup !== null && (formData.value.first_market_markup < 0 || formData.value.first_market_markup > 100)) {
+    formErrors.value.first_market_markup = 'El primer markup debe estar entre 0 y 100'
     return
   }
   
-  if (formData.value.market_markup < 0 || formData.value.market_markup > 100) {
-    formErrors.value.market_markup = 'El markup debe estar entre 0 y 100'
+  if (formData.value.second_market_markup !== null && (formData.value.second_market_markup < 0 || formData.value.second_market_markup > 100)) {
+    formErrors.value.second_market_markup = 'El segundo markup debe estar entre 0 y 100'
     return
   }
   
@@ -305,9 +360,11 @@ const editModule = (module) => {
   editingModule.value = module
   formData.value = {
     name: module.name,
-    price: parseFloat(module.price) || 29.99,
-    market_markup: parseFloat(module.market_markup) || 50.00,
-    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || 20000.00
+    client_price: module.client_price ? parseFloat(module.client_price) : null,
+    agent_price: module.agent_price ? parseFloat(module.agent_price) : null,
+    first_market_markup: module.first_market_markup ? parseFloat(module.first_market_markup) : null,
+    second_market_markup: module.second_market_markup ? parseFloat(module.second_market_markup) : null,
+    minimum_discount_threshold: parseFloat(module.minimum_discount_threshold) || null
   }
 }
 
@@ -319,9 +376,11 @@ const resetForm = () => {
   editingModule.value = null
   formData.value = {
     name: '',
-    price: 29.99,
-    market_markup: 50.00,
-    minimum_discount_threshold: 20000.00
+    client_price: null,
+    agent_price: null,
+    first_market_markup: null,
+    second_market_markup: null,
+    minimum_discount_threshold: null
   }
   formErrors.value = {}
 }
@@ -382,6 +441,18 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .module-form {
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+  
   .form-field {
     margin-bottom: 1.5rem;
     

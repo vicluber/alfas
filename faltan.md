@@ -1,0 +1,4 @@
+- La regla de distribución no contempla que el porcentaje distribuido varia después de los siete días.
+- Una nueva entidad convenios para dejar degistrado con quien firmamos contrato.
+- Varios precios de planes
+- Crear un usuario externo para imobiliarias del modulo "hogares" con solo un formulario en el que adjunten un documento que valíde la transacción y que dispare un email a nosotros para solicitar la asignación de un plan "hogares" a un cliente nuevo.

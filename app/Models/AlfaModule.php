@@ -11,14 +11,18 @@ class AlfaModule extends Model
 
     protected $fillable = [
         'name',
-        'price',
-        'market_markup',
+        'client_price',
+        'agent_price',
+        'first_market_markup',
+        'second_market_markup',
         'minimum_discount_threshold',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
-        'market_markup' => 'decimal:2',
+        'client_price' => 'decimal:2',
+        'agent_price' => 'decimal:2',
+        'first_market_markup' => 'decimal:2',
+        'second_market_markup' => 'decimal:2',
         'minimum_discount_threshold' => 'decimal:2',
     ];
 

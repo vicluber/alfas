@@ -168,7 +168,7 @@ class PaymentProcessingService
             
             // Get platform markup percentage from business's alfa module
             $alfaModule = $product->business->alfaModule;
-            $platformMarkupPercent = $alfaModule ? $alfaModule->market_markup : 50; // Default to 50%
+            $platformMarkupPercent = $alfaModule?->first_market_markup ?? 0;
             
             // Platform reduces the discount: new discount = original discount × (1 - markup%)
             $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);
