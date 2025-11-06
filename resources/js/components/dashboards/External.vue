@@ -199,7 +199,8 @@ const submitBusinessProof = async (formValues) => {
       state_id: formValues.state?.id,
       city_id: formValues.city?.id,
       neighborhood_id: formValues.neighborhood?.id,
-      destination_city_id: formValues.destination?.id
+      destination_city_id: formValues.destination?.id,
+      destination_neighborhood_id: formValues.destination_neighborhood?.id
     }
     console.log('Submit data:', submitData)
     

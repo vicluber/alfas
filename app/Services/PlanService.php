@@ -120,6 +120,7 @@ class PlanService
             'file_id' => $data['file_id'] ?? null, // Business proof document from external user
             // Plan destination (where it will be used)
             'city_id' => $data['destination_city_id'] ?? null,
+            'neighborhood_id' => $data['destination_neighborhood_id'] ?? null,
             // Geographic info for revenue distribution (if provided)
             'temp_state_id' => $data['temp_state_id'] ?? null,
             'temp_city_id' => $data['temp_city_id'] ?? null,

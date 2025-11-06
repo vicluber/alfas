@@ -31,6 +31,7 @@ class BusinessProofController extends Controller
             'city_id' => 'required|exists:cities,id',
             'neighborhood_id' => 'nullable|exists:neighborhoods,id',
             'destination_city_id' => 'required|exists:cities,id',
+            'destination_neighborhood_id' => 'nullable|exists:neighborhoods,id',
         ], [
             'client_email.required' => 'El email del cliente es obligatorio.',
             'client_email.email' => 'El email del cliente debe ser válido.',
@@ -76,7 +77,8 @@ class BusinessProofController extends Controller
                     'state_id' => $validated['state_id'],
                     'city_id' => $validated['city_id'],
                     'neighborhood_id' => $validated['neighborhood_id'],
-                    'destination_city_id' => $validated['destination_city_id']
+                    'destination_city_id' => $validated['destination_city_id'],
+                    'destination_neighborhood_id' => $validated['destination_neighborhood_id']
                 ]),
             ];
 
@@ -149,6 +151,7 @@ class BusinessProofController extends Controller
             'city_id' => 'required|exists:cities,id',
             'neighborhood_id' => 'nullable|exists:neighborhoods,id',
             'destination_city_id' => 'required|exists:cities,id',
+            'destination_neighborhood_id' => 'nullable|exists:neighborhoods,id',
         ]);
 
         try {
@@ -169,6 +172,7 @@ class BusinessProofController extends Controller
                 'temp_neighborhood_id' => $validated['neighborhood_id'],
                 // Destination where the plan will be used
                 'destination_city_id' => $validated['destination_city_id'],
+                'destination_neighborhood_id' => $validated['destination_neighborhood_id'],
             ];
 
             // Use PlanService to create the invitation

@@ -65,7 +65,16 @@ class BusinessController extends Controller
             return response()->json(['message' => 'Plan activo no encontrado.'], 404);
         }
 
-        $businesses = Business::where('city_id', $plan->city_id)->with('logo')->get();
+        // Filter businesses based on plan alfa_module and location (neighborhood-specific or city-wide)
+        $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id);
+        
+        if ($plan->neighborhood_id) {
+            // Plan is neighborhood-specific, show only businesses in that neighborhood
+            $businesses = $businessQuery->where('neighborhood_id', $plan->neighborhood_id)->with('logo')->get();
+        } else {
+            // Plan is city-wide, show all businesses in the city
+            $businesses = $businessQuery->where('city_id', $plan->city_id)->with('logo')->get();
+        }
 
         return BusinessResource::collection($businesses);
     }

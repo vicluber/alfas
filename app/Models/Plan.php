@@ -21,6 +21,7 @@ class Plan extends Model
         'starting_date',
         'ending_date',
         'city_id',
+        'neighborhood_id',
         'alfa_module_id',
         // Temporary address fields for client location (used for revenue distribution)
         'temp_state_id',
@@ -52,6 +53,11 @@ class Plan extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
     }
 
     public function alfaModule()
