@@ -618,6 +618,87 @@ class PlanController extends Controller {
 - File storage in secure directories
 - Validation at both frontend and backend levels
 
+## ⚠️ RECENT ENHANCEMENT - NEIGHBORHOOD-LEVEL PLANS ⚠️
+
+**🚨 IMPORTANT: Granular Plan Location Control (November 2024)**
+
+**PROBLEM IDENTIFIED**: Plans could only operate at city level, limiting business access control. Additionally, business filtering was missing critical alfa module validation, allowing clients to see businesses from wrong modules.
+
+**MISSING FUNCTIONALITY:**
+- Plans couldn't target specific neighborhoods within cities
+- No way to create "Belgrano-only" or "Palermo-only" plans in C.A.B.A.
+- Business filtering ignored alfa_module_id completely
+- Clients with Tourism plans could see Beauty businesses (wrong module)
+- No granular control for neighborhood-specific business partnerships
+
+**SOLUTION IMPLEMENTED:**
+
+**1. Database Schema Enhancement:**
+```sql
+-- Added neighborhood support to plans
+ALTER TABLE plans ADD COLUMN neighborhood_id BIGINT UNSIGNED NULL;
+ALTER TABLE plans ADD FOREIGN KEY (neighborhood_id) REFERENCES neighborhoods(id);
+```
+
+**2. Plan Location Logic:**
+```php
+// Neighborhood-specific plan
+if ($plan->neighborhood_id) {
+    // Show only businesses in specific neighborhood + alfa module
+    $businesses = Business::where('neighborhood_id', $plan->neighborhood_id)
+                         ->where('alfa_module_id', $plan->alfa_module_id)
+                         ->get();
+} else {
+    // City-wide plan  
+    $businesses = Business::where('city_id', $plan->city_id)
+                         ->where('alfa_module_id', $plan->alfa_module_id)
+                         ->get();
+}
+```
+
+**3. External User Form Enhancement:**
+- Added DestinationSelect with neighborhood support
+- Captures `destination_neighborhood_id` for plan creation
+- Supports both city-wide and neighborhood-specific plan invitations
+
+**4. Business Access Control:**
+```php
+// Fixed missing alfa module validation
+if ($business->alfa_module_id !== $plan->alfa_module_id) {
+    return response()->json(['message' => 'Negocio no pertenece al módulo del plan.'], 404);
+}
+
+// Enhanced location validation
+if ($plan->neighborhood_id && $business->neighborhood_id !== $plan->neighborhood_id) {
+    return response()->json(['message' => 'Negocio no pertenece al barrio del plan.'], 404);
+}
+```
+
+**NEW CAPABILITIES:**
+- **Neighborhood Plans**: Create plans limited to specific neighborhoods (e.g., "Belgrano Tourism Plan")
+- **City Plans**: Traditional city-wide plans (e.g., "Buenos Aires Beauty Plan") 
+- **Module Isolation**: Tourism clients never see Beauty businesses and vice versa
+- **Granular Partnerships**: Businesses can partner for specific neighborhoods only
+- **Revenue Precision**: Revenue distribution based on exact plan scope
+
+**REAL-WORLD EXAMPLES:**
+- **"Belgrano Tourism Plan"**: Access only tourism businesses in Belgrano neighborhood
+- **"C.A.B.A. Beauty Plan"**: Access all beauty businesses across Buenos Aires
+- **"Palermo Gastronomy Plan"**: Access only restaurants/food businesses in Palermo
+
+**TECHNICAL COMPONENTS:**
+- `Plan` model: Added `neighborhood_id` field and relationship
+- `BusinessController`: Enhanced filtering with alfa_module + location validation
+- `ProductController`: Consistent filtering across all product access points
+- `PlanService`: Neighborhood support in plan creation methods
+- `BusinessProofController`: Captures neighborhood data from external users
+- `External.vue`: DestinationSelect integration for neighborhood selection
+
+**BACKWARD COMPATIBILITY:**
+- Existing city-only plans continue working (neighborhood_id = null)
+- No breaking changes to existing functionality
+- Gradual migration path for businesses to add neighborhood data
+
 ## Development Conventions
 
 ### Code Style & Patterns
