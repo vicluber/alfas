@@ -27,6 +27,32 @@ class PlanService
     }
 
     /**
+     * Calculate plan dates based on alfa module duration
+     */
+    private function calculatePlanDates(int $alfaModuleId, ?string $startDateStr = null): array
+    {
+        // Get module for duration calculation
+        $module = AlfaModule::find($alfaModuleId);
+        if (!$module) {
+            $module = AlfaModule::first(); // Fallback to first module
+            if (!$module) {
+                throw new \Exception('No AlfaModule found');
+            }
+        }
+
+        // Calculate dates automatically based on module duration
+        $startDate = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
+        $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
+        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
+
+        return [
+            'starting_date' => $startDate->format('Y-m-d'),
+            'ending_date' => $endDate->format('Y-m-d'),
+            'duration_days' => $duration
+        ];
+    }
+
+    /**
      * Get server-side plan price from AlfaModule
      */
     public function getPlanPrice(?int $alfaModuleId, string $userType = 'client'): float
@@ -87,8 +113,10 @@ class PlanService
      */
     public function createPlanFromStore(array $data): Plan
     {
-        $data['starting_date'] = Carbon::parse($data['starting_date'])->format('Y-m-d');
-        $data['ending_date'] = Carbon::parse($data['ending_date'])->format('Y-m-d');
+        // Calculate dates automatically based on module duration and provided start date
+        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_date']);
+        $data['starting_date'] = $dates['starting_date'];
+        $data['ending_date'] = $dates['ending_date'];
         $data['token'] = Str::random(64);
         $data['active'] = $data['active'] ?? false;
         $data['acquisition_method'] = 'invitation'; // Plans created via store() are always invitations from agencies/hosts
@@ -106,12 +134,15 @@ class PlanService
      */
     public function createPlanInvitation(array $data): Plan
     {
+        // Calculate dates automatically based on module duration (starts now)
+        $dates = $this->calculatePlanDates($data['alfa_module_id']);
+
         // Set default values for plan invitation
         $planData = [
             'user_email' => $data['user_email'],
             'alfa_module_id' => $data['alfa_module_id'],
-            'starting_date' => Carbon::now()->format('Y-m-d'),
-            'ending_date' => Carbon::now()->addDays(365)->format('Y-m-d'), // 1 year plan
+            'starting_date' => $dates['starting_date'],
+            'ending_date' => $dates['ending_date'],
             'total_amount' => 0.00, // Free plan
             'token' => Str::random(64),
             'active' => false,
@@ -199,22 +230,11 @@ class PlanService
             $data['alfa_module_id'] = 1; // Tourism module as default
         }
 
-        // Get module for duration calculation
-        $module = AlfaModule::find($data['alfa_module_id']);
-        if (!$module) {
-            $module = AlfaModule::first(); // Fallback to first module
-            if (!$module) {
-                throw new \Exception('No AlfaModule found');
-            }
-        }
-
         // SECURITY: Calculate price server-side based on module
         $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
 
         // Calculate dates automatically based on module duration
-        $startDate = Carbon::today(); // Plan starts today
-        $duration = $module->plan_duration ?? 30; // Default to 30 days if not set
-        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
+        $dates = $this->calculatePlanDates($data['alfa_module_id']);
 
         // Create a mock plan product for MercadoPago
         $planProduct = (object) [
@@ -227,8 +247,8 @@ class PlanService
             'total_price' => $serverPrice, // Use SERVER-calculated price
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
-            'starting_date' => $startDate->format('Y-m-d'),
-            'ending_date' => $endDate->format('Y-m-d'),
+            'starting_date' => $dates['starting_date'],
+            'ending_date' => $dates['ending_date'],
             'plan_type' => 'external_purchase'
         ];
 

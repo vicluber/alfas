@@ -513,6 +513,39 @@ if (planStatus.is_currently_active) {
 - `MARKETPLACE_REVENUE_DISTRIBUTION_SYSTEM.md`: Complete technical documentation
 - `markup_distribution.md`: Business rules and distribution logic explanation
 
+**CRITICAL UPDATE (November 2024)**: Revenue distribution system enhanced with platform-only fallback:
+
+**New Invoice Type**: `platform_marketplace_sale` - For expired plan allocations sold by platform
+**Stakeholder Fallback Rule**: All missing revenue percentages go to platform only (no redistribution to other stakeholders)
+**Rules-Based Architecture**: All revenue distribution driven by formal `RevenueDistributionRule` records in database
+
+## ⚠️ RECENT ENHANCEMENT - EXPIRED PLAN MARKETPLACE AUTOMATION ⚠️
+
+**🚨 IMPORTANT: Automated Expired Plan to Marketplace System (November 2024)**
+
+**FEATURE COMPLETE**: When plans expire, unused product allocations automatically become platform-sold marketplace items:
+
+**Core Functionality:**
+1. **Plan Expiration Detection**: Daily cron job identifies expired plans via `plans:expire` command
+2. **Unused Allocation Identification**: System finds products client was eligible for but didn't purchase
+3. **Automatic Marketplace Listing**: Products auto-listed with `seller_type = 'platform'`
+4. **Revenue Distribution**: Platform marketplace sales use formal distribution rules (70% platform, 20% businesses, 10% agencies)
+
+**Key Components:**
+- **Database Schema**: `seller_type` enum in `market_products` table ('client' vs 'platform')
+- **Enhanced ExpirePlans Command**: `autoListUnusedProductAllocations()` method
+- **Purchase Logic Updates**: Platform vs client marketplace sale differentiation
+- **Revenue Distribution Rules**: Formal rules for `platform_marketplace_sale` invoice type
+
+**Plan Duration Standardization**: All plan creation methods now use alfa module duration settings automatically
+
+**Architecture Principles:**
+- **Rules-Based System**: All revenue distribution uses formal `RevenueDistributionRule` records
+- **Standard Geographic Distribution**: Platform marketplace sales follow same flow as other invoice types
+- **Platform Fallback**: Missing stakeholder revenue goes to platform only
+
+**Documentation**: Complete implementation details in `EXPIRED_PLAN_MARKETPLACE_AUTOMATION.md`
+
 ## ⚠️ RECENT ENHANCEMENT - SERVICE LAYER ARCHITECTURE ⚠️
 
 **🚨 IMPORTANT: Controller Refactoring with Service Layer (October 2024)**

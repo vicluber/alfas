@@ -56,13 +56,19 @@ class PurchaseController extends Controller
             
             // Determine invoice type and seller based on whether it's a marketplace product
             if ($marketProduct) {
-                // For marketplace products, the seller is the person who listed it
-                $marketSellerUser = User::find($marketProduct->user_id);
-                if (!$marketSellerUser || !$marketSellerUser->person_id) {
-                    return response()->json(['message' => 'Marketplace seller not found'], 400);
+                if ($marketProduct->seller_type === 'platform') {
+                    // For platform-sold marketplace products (expired plan allocations)
+                    $sellerPersonId = 1; // Platform (admin person_id)
+                    $invoiceType = 'platform_marketplace_sale';
+                } else {
+                    // For client-sold marketplace products (manual listings)
+                    $marketSellerUser = User::find($marketProduct->user_id);
+                    if (!$marketSellerUser || !$marketSellerUser->person_id) {
+                        return response()->json(['message' => 'Marketplace seller not found'], 400);
+                    }
+                    $sellerPersonId = $marketSellerUser->person_id;
+                    $invoiceType = 'marketplace_product_purchase';
                 }
-                $sellerPersonId = $marketSellerUser->person_id;
-                $invoiceType = 'marketplace_product_purchase';
             } else {
                 // For local products, the seller is the business owner
                 $sellerPersonId = $product->business->person_id;

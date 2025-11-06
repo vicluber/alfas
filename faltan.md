@@ -1,3 +1,3 @@
 - La regla de distribución no contempla que el porcentaje distribuido varia después de los siete días.
 - Una nueva entidad convenios para dejar degistrado con quien firmamos contrato.
-- Varios precios de planes
+- Ya no faltan varios precios de planes. Ahora hay dos, solo hay que usarlos creo.

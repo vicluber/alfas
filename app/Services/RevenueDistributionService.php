@@ -54,6 +54,7 @@ class RevenueDistributionService
             return $this->distributeToplatformOnly($invoice);
         }
 
+
         // Agency sales use geographic distribution regardless of client location
         // Argentina individual purchases also use geographic distribution
         $planLocation = $this->getPlanLocation($invoice);
@@ -137,18 +138,37 @@ class RevenueDistributionService
                 }
             }
 
-            // Redistribute missing percentages proportionally for this amount_source
-            if ($missingPercentage > 0 && !empty($amountSourceDistributions)) {
-                Log::info("Redistributing {$missingPercentage}% among " . count($amountSourceDistributions) . " distributions for amount_source '{$amountSource}'");
+            // Send missing percentages to platform (no redistribution to other stakeholders)
+            if ($missingPercentage > 0) {
+                Log::info("Missing {$missingPercentage}% from stakeholders for invoice {$invoice->id} amount_source '{$amountSource}' - allocating to platform");
                 
-                $currentTotalPercentage = array_sum(array_column($amountSourceDistributions, 'percentage'));
+                // Add platform distribution for missing percentage
+                $missingAmount = ($baseAmount * $missingPercentage) / 100;
                 
-                for ($i = 0; $i < count($amountSourceDistributions); $i++) {
-                    $proportionalShare = ($amountSourceDistributions[$i]['percentage'] / $currentTotalPercentage) * $missingPercentage;
-                    $additionalAmount = ($baseAmount * $proportionalShare) / 100;
-                    
-                    $amountSourceDistributions[$i]['percentage'] += $proportionalShare;
-                    $amountSourceDistributions[$i]['amount'] += $additionalAmount;
+                // Check if platform already has a distribution for this amount_source
+                $platformDistributionIndex = null;
+                foreach ($amountSourceDistributions as $index => $dist) {
+                    if ($dist['receiver_person_id'] == 1 && $dist['receiver_role'] == 'platform') {
+                        $platformDistributionIndex = $index;
+                        break;
+                    }
+                }
+                
+                if ($platformDistributionIndex !== null) {
+                    // Add to existing platform distribution
+                    $amountSourceDistributions[$platformDistributionIndex]['percentage'] += $missingPercentage;
+                    $amountSourceDistributions[$platformDistributionIndex]['amount'] += $missingAmount;
+                } else {
+                    // Create new platform distribution for missing amount
+                    $amountSourceDistributions[] = [
+                        'invoice_id' => $invoice->id,
+                        'revenue_distribution_rule_id' => null, // No specific rule for missing percentage
+                        'receiver_person_id' => 1, // Platform
+                        'receiver_role' => 'platform',
+                        'percentage' => $missingPercentage,
+                        'amount' => $missingAmount,
+                        'status' => 'pending',
+                    ];
                 }
             }
 
@@ -274,6 +294,7 @@ class RevenueDistributionService
             return false;
         }
     }
+
 
     /**
      * Get plan's target location (where plan will be used)
