@@ -79,7 +79,7 @@ class AgencyController extends Controller
                 'price' => $request->input('price'),
                 'invoiceNumber' => $request->input('invoiceNumber'),
                 'startDate' => $request->input('startDate'),
-                'finishDate' => $request->input('finishDate'),
+                // finishDate removed - calculated automatically from alfa module duration
                 'destination' => $request->input('destination', []),
                 'clientAddress' => $request->input('clientAddress', []),
                 'file' => $request->input('file'),

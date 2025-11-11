@@ -55,7 +55,12 @@
                 </div>
               </div>
               <div class="field-wrapper">
-                <DateRangeField />
+                <DateField 
+                  name="startDate"
+                  label="Fecha de inicio del plan"
+                  className="col-12 col-md-6"
+                  :minDate="new Date()"
+                />
               </div>
             </div>
           </div>
@@ -110,7 +115,7 @@ import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
 import {
-  FileUploadField, InvoiceNumberField, PriceField, DateRangeField,
+  FileUploadField, InvoiceNumberField, PriceField, DateField,
   EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
 import { ref, provide } from 'vue';

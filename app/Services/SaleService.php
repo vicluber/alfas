@@ -6,6 +6,7 @@ use App\Models\File;
 use App\Models\Invoice;
 use App\Models\Plan;
 use App\Models\User;
+use App\Models\AlfaModule;
 use App\Mail\PlanInvitationMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -125,16 +126,17 @@ class SaleService
      */
     private function createPlanFromSale(array $saleData, int $invoiceId, ?int $fileId, int $agencyPersonId): Plan
     {
-        // Format dates for database storage
-        $startDate = Carbon::parse($saleData['startDate'])->format('Y-m-d');
-        $endDate = Carbon::parse($saleData['finishDate'])->format('Y-m-d');
+        // Get the agent's user module to determine the plan type
+        $agentUser = User::where('person_id', $agencyPersonId)->first();
+        $userModuleId = $agentUser ? $agentUser->alfa_module_id : 1; // Default to tourism if not found
+        
+        // Calculate end date automatically based on alfa module duration
+        $planDates = $this->calculatePlanDates($userModuleId, $saleData['startDate']);
+        $startDate = $planDates['starting_date'];
+        $endDate = $planDates['ending_date'];
         
         // Extract client address data for revenue distribution
         $clientAddress = $saleData['clientAddress'] ?? [];
-        
-        // Get the agent's user module to assign to the plan
-        $agentUser = User::where('person_id', $agencyPersonId)->first();
-        $userModuleId = $agentUser ? $agentUser->alfa_module_id : null;
 
         return Plan::create([
             'user_email' => $saleData['email'],
@@ -178,16 +180,40 @@ class SaleService
             throw new Exception("Valid price is required");
         }
 
-        if (empty($saleData['startDate']) || empty($saleData['finishDate'])) {
-            throw new Exception("Start and end dates are required");
+        if (empty($saleData['startDate'])) {
+            throw new Exception("Start date is required");
         }
 
-        // Validate date order
+        // Validate start date is not in the past
         $startDate = Carbon::parse($saleData['startDate']);
-        $endDate = Carbon::parse($saleData['finishDate']);
-        
-        if ($endDate->lte($startDate)) {
-            throw new Exception("End date must be after start date");
+        if ($startDate->lt(Carbon::today())) {
+            throw new Exception("Start date cannot be in the past");
         }
+    }
+
+    /**
+     * Calculate plan dates based on alfa module duration
+     */
+    private function calculatePlanDates(int $alfaModuleId, ?string $startDateStr = null): array
+    {
+        // Get module for duration calculation
+        $module = AlfaModule::find($alfaModuleId);
+        if (!$module) {
+            $module = AlfaModule::first(); // Fallback to first module
+            if (!$module) {
+                throw new Exception('No AlfaModule found');
+            }
+        }
+
+        // Calculate dates automatically based on module duration
+        $startDate = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
+        $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
+        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
+
+        return [
+            'starting_date' => $startDate->format('Y-m-d'),
+            'ending_date' => $endDate->format('Y-m-d'),
+            'duration_days' => $duration
+        ];
     }
 }
