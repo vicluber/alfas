@@ -76,13 +76,9 @@ class AgencyController extends Controller
             // Extract and validate sale data from request
             $saleData = [
                 'email' => $request->input('email'),
-                'price' => $request->input('price'),
-                'invoiceNumber' => $request->input('invoiceNumber'),
                 'startDate' => $request->input('startDate'),
-                // finishDate removed - calculated automatically from alfa module duration
                 'destination' => $request->input('destination', []),
                 'clientAddress' => $request->input('clientAddress', []),
-                'file' => $request->input('file'),
             ];
 
             // Validate sale data

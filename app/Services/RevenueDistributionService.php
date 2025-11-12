@@ -365,6 +365,9 @@ class RevenueDistributionService
                 if (is_null($rule->location_context)) {
                     return [$invoice->seller_person_id];
                 }
+                if ($rule->location_context === 'client_location') {
+                    return $this->findAllBusinessesWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                }
                 if ($rule->location_context === 'plan_location') {
                     return $this->findAllBusinessesWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
                 }
@@ -378,11 +381,33 @@ class RevenueDistributionService
                 if ($rule->location_context === 'client_location') {
                     return $this->findAllAgenciesWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
                 }
+                if ($rule->location_context === 'plan_location') {
+                    return $this->findAllAgenciesWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                }
+                if ($rule->location_context === 'product_location') {
+                    return $this->findAllAgenciesWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                }
                 return [];
 
             case 'reseller':
                 // Marketplace sale: reseller gets a share — use seller_person_id (original owner)
                 return [$invoice->seller_person_id];
+
+            case 'host':
+                // Host/accommodation partners - similar to businesses but for hospitality
+                if (is_null($rule->location_context)) {
+                    return [$invoice->seller_person_id];
+                }
+                if ($rule->location_context === 'client_location') {
+                    return $this->findAllHostsWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                }
+                if ($rule->location_context === 'plan_location') {
+                    return $this->findAllHostsWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                }
+                if ($rule->location_context === 'product_location') {
+                    return $this->findAllHostsWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                }
+                return [];
 
             default:
                 return [];
@@ -533,6 +558,16 @@ class RevenueDistributionService
             $ids = $this->findAllBusinessesInLocation($location, $tryScope, $alfaModuleId);
             if (!empty($ids)) return $ids;
         }
+        return [];
+    }
+
+    /**
+     * NOTE: Host rules might not be necessary - consider if this receiver role is actually needed
+     * Hosts could probably be handled as businesses or have their own simplified logic
+     */
+    private function findAllHostsWithFallback($location, $scope, $alfaModuleId = null)
+    {
+        // Host functionality not implemented - returns empty for now
         return [];
     }
 

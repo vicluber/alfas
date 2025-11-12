@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\File;
 use App\Models\Invoice;
 use App\Models\Plan;
 use App\Models\User;
@@ -47,14 +46,15 @@ class SaleService
         DB::beginTransaction();
 
         try {
-            // Step 1: Handle file upload if provided
-            $fileId = $this->handleFileUpload($saleData['file'] ?? null);
+            // Step 1: Get agent's alfa module for pricing and plan type
+            $agentUser = User::where('person_id', $agencyPersonId)->first();
+            $alfaModuleId = $agentUser ? $agentUser->alfa_module_id : 1; // Default to tourism
 
             // Step 2: Create invoice with proper buyer/seller assignment
-            $invoice = $this->createSaleInvoice($saleData, $agencyPersonId);
+            $invoice = $this->createSaleInvoice($saleData, $agencyPersonId, $alfaModuleId);
 
             // Step 3: Create plan linked to the invoice
-            $plan = $this->createPlanFromSale($saleData, $invoice->id, $fileId, $agencyPersonId);
+            $plan = $this->createPlanFromSale($saleData, $invoice->id, $agencyPersonId, $alfaModuleId);
 
             // Step 4: Process revenue distribution
             $this->revenueService->distributeRevenue($invoice);
@@ -66,7 +66,7 @@ class SaleService
 
             // Return both entities with their relationships loaded
             $invoice->load(['plan.city']);
-            $plan->load(['city', 'file']);
+            $plan->load(['city', 'alfaModule']);
 
             return [
                 'invoice' => $invoice,
@@ -79,40 +79,27 @@ class SaleService
         }
     }
 
-    /**
-     * Handle file upload and create File record
-     * 
-     * Moved from AgencyController::createSale() lines 61-70
-     */
-    private function handleFileUpload(?array $fileData): ?int
-    {
-        if (!$fileData) {
-            return null;
-        }
-
-        $file = File::create([
-            'file_name' => $fileData['original_file_name'],
-            'mime_type' => $fileData['mime_type'],
-            'file_path' => $fileData['stored_file_name'],
-        ]);
-
-        return $file->id;
-    }
 
     /**
      * Create invoice for the sale with proper buyer/seller assignment
-     * 
-     * Moved from AgencyController::createSale() lines 72-83
+     * Uses alfa module pricing instead of agent's external price
      */
-    private function createSaleInvoice(array $saleData, int $agencyPersonId): Invoice
+    private function createSaleInvoice(array $saleData, int $agencyPersonId, int $alfaModuleId): Invoice
     {
         // Find client person for buyer assignment
         $clientUser = User::where('email', $saleData['email'])->first();
         $clientPersonId = $clientUser ? $clientUser->person_id : null;
 
+        // Get the alfa module pricing
+        $alfaModule = AlfaModule::find($alfaModuleId);
+        $planPrice = $alfaModule ? ($alfaModule->agent_price ?? $alfaModule->client_price ?? 0) : 0;
+
+        // Generate internal invoice ID
+        $invoiceId = 'AGT-' . date('Ymd') . '-' . str_pad($agencyPersonId, 4, '0', STR_PAD_LEFT) . '-' . time();
+
         return Invoice::create([
-            'total_price' => $saleData['price'],
-            'invoice_id' => $saleData['invoiceNumber'],
+            'total_price' => $planPrice,
+            'invoice_id' => $invoiceId,
             'buyer_person_id' => $clientPersonId,
             'seller_person_id' => $agencyPersonId,
             'invoice_type' => 'agency_plan_sale',
@@ -121,17 +108,11 @@ class SaleService
 
     /**
      * Create plan from sale data with proper date formatting and configuration
-     * 
-     * Moved from AgencyController::createSale() lines 85-109
      */
-    private function createPlanFromSale(array $saleData, int $invoiceId, ?int $fileId, int $agencyPersonId): Plan
+    private function createPlanFromSale(array $saleData, int $invoiceId, int $agencyPersonId, int $alfaModuleId): Plan
     {
-        // Get the agent's user module to determine the plan type
-        $agentUser = User::where('person_id', $agencyPersonId)->first();
-        $userModuleId = $agentUser ? $agentUser->alfa_module_id : 1; // Default to tourism if not found
-        
         // Calculate end date automatically based on alfa module duration
-        $planDates = $this->calculatePlanDates($userModuleId, $saleData['startDate']);
+        $planDates = $this->calculatePlanDates($alfaModuleId, $saleData['startDate']);
         $startDate = $planDates['starting_date'];
         $endDate = $planDates['ending_date'];
         
@@ -145,9 +126,11 @@ class SaleService
             'starting_date' => $startDate,
             'ending_date' => $endDate,
             'invoice_id' => $invoiceId,
-            'file_id' => $fileId,
+            'file_id' => null, // No file upload needed anymore
             'city_id' => $saleData['destination']['id'] ?? null,
-            'alfa_module_id' => $userModuleId,
+            'neighborhood_id' => $saleData['destination']['neighborhood_id'] ?? null,
+            'alfa_module_id' => $alfaModuleId,
+            'acquisition_method' => 'invitation',
             // Store temporary client address for revenue distribution
             'temp_state_id' => $clientAddress['state_id'] ?? null,
             'temp_city_id' => $clientAddress['city_id'] ?? null,
@@ -174,10 +157,6 @@ class SaleService
     {
         if (empty($saleData['email'])) {
             throw new Exception("Client email is required");
-        }
-
-        if (empty($saleData['price']) || $saleData['price'] <= 0) {
-            throw new Exception("Valid price is required");
         }
 
         if (empty($saleData['startDate'])) {

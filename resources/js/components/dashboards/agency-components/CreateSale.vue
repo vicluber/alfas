@@ -30,8 +30,8 @@
                 <p class="mb-3 text-muted">Dirección donde vive el cliente (para distribución de ingresos):</p>
                 <Location 
                   ref="clientLocationRef"
-                  stateClassName="col-12 col-md-6"
-                  cityClassName="col-12 col-md-6"
+                  stateClassName="col-12"
+                  cityClassName="col-12"
                   neighborhoodClassName="col-12"
                   @country-selected="onClientCountrySelect"
                   @state-selected="onClientStateSelect"
@@ -58,44 +58,19 @@
                 <DateField 
                   name="startDate"
                   label="Fecha de inicio del plan"
-                  className="col-12 col-md-6"
+                  className="col-12"
                   :minDate="new Date()"
                 />
               </div>
             </div>
           </div>
 
-          <!-- Package Information Section -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <i class="pi pi-briefcase"></i>
-              <h3>Datos del Paquete</h3>
-            </div>
-            <div class="modern-card-body">
-              <div class="form-row">
-                <InvoiceNumberField className="form-field-full"/>
-                <PriceField className="form-field-full"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- File Upload Section -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <i class="pi pi-file"></i>
-              <h3>Adjuntar Factura</h3>
-            </div>
-            <div class="modern-card-body">
-              <FileUploadField name="file" @upload-success="onFileUpload"/>
-            </div>
-          </div>
 
           <!-- Submit Section -->
           <div class="form-actions">
             <Button
               type="submit"
               label="Crear Venta"
-              :disabled="!fileUploadedSuccessfully"
               class="create-action-btn"
               icon="pi pi-check"
             />
@@ -115,18 +90,11 @@ import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
 import {
-  FileUploadField, InvoiceNumberField, PriceField, DateField,
-  EmailField, DestinationSelect, Location
+  DateField, EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
-import { ref, provide } from 'vue';
+import { ref } from 'vue';
 import { useInvoiceStore } from '@/js/stores/invoice';
 
-const fileUploadedSuccessfully = ref(false);
-provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
-const uploadedFileData = ref(null);
-const onFileUpload = (data) => {
-  uploadedFileData.value = data;
-};
 
 // Client location tracking
 const clientLocationRef = ref(null);
@@ -176,7 +144,6 @@ const onFormSubmit = async (formValues) => {
 
     const saleResponse = await api.createPlanSale({
       ...formValues,
-      file: uploadedFileData.value,
       clientAddress: {
         state_id: clientLocation.value.state?.id,
         city_id: clientLocation.value.city?.id,

@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             CitySeeder::class,
             NeighborhoodSeeder::class,
-            AdminUserSeeder::class,
+            // AdminUserSeeder::class,
             // CategorySeeder::class,
             // AlfaModuleSeeder::class,
             // BusinessesSeeder::class,

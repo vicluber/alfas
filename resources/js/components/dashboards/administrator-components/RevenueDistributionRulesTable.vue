@@ -24,6 +24,7 @@
           </div>
           <div class="modern-card-body">
             <Form v-slot="$form" :resolver="resolver" @submit="onFormSubmit" ref="formRef" class="rule-form">
+              <!-- Main Fields Grid -->
               <div class="form-grid">
                 <!-- Invoice Type -->
                 <div class="form-field-with-tooltip">
@@ -100,58 +101,64 @@
                   </div>
                 </div>
 
-                <!-- Geographic Distribution Toggle -->
-                <div class="geographic-toggle">
-                  <div class="toggle-header">
-                    <CheckboxField 
-                      name="enableGeographic"
-                      label="Distribución Geográfica"
-                      :required="false"
-                    />
-                    <div class="toggle-description">
-                      <span class="toggle-subtitle">Filtrar receptores por ubicación geográfica</span>
-                      <span class="toggle-subtitle">Ejemplo: Si se "vendío un producto local" en el módulo "hogar" y se quiere mandar el "20%" repartido entre todos los "negosios" que hayan en el barrio donde se vendió el producto. Contexto sería "product location" y alcance sería "barrio"</span>
-                    </div>
-                    <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Controla si esta regla utiliza filtros geográficos.\n\n✅ Habilitado: Los receptores se filtran por ubicación (ciudad, estado, etc.)\n❌ Deshabilitado: La regla se aplica globalmente\n\n💡 GUÍA RÁPIDA:\n• Platform: Siempre deshabilitado (global)\n• Agent/Business: Normalmente habilitado (por ubicación)'"></i>
-                  </div>
-                </div>
-
-                <!-- Geographic Fields (conditionally shown) -->
-                <div v-if="showGeographicFields" class="geographic-fields">
-                  <!-- Location Context -->
-                  <div class="form-field-with-tooltip">
-                    <div class="form-field-content">
-                      <SelectField 
-                        name="location_context"
-                        label="Contexto de Ubicación"
-                        :options="locationContextOptions"
-                        :required="false"
-                      />
-                    </div>
-                    <div class="tooltip-container">
-                      <i class="pi pi-info-circle tooltip-icon" 
-                         v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar stakeholders:\n\n• Client Location: Ciudad donde vive el cliente/comprador\n• Plan Location: Ciudad destino del plan (donde se usará)\n• Product Location: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Client Location.\nPara encontrar negocios destino usa Plan Location.'"></i>
-                    </div>
-                  </div>
-
-                  <!-- Geographic Scope -->
-                  <div class="form-field-with-tooltip">
-                    <div class="form-field-content">
-                      <SelectField 
-                        name="geographic_scope"
-                        label="Alcance Geográfico"
-                        :options="geographicScopeOptions"
-                        :required="false"
-                      />
-                    </div>
-                    <div class="tooltip-container">
-                      <i class="pi pi-info-circle tooltip-icon" 
-                         v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Neighborhood: Buscar stakeholders en el mismo barrio exacto\n• City: Buscar stakeholders en la misma ciudad exacta\n• State: Buscar stakeholders en el mismo estado/provincia\n• Country: Buscar stakeholders en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran stakeholders, el sistema prueba automáticamente los siguientes niveles (ej: Neighborhood → City → State)'"></i>
-                    </div>
-                  </div>
+                <!-- Geographic Toggle Button -->
+                <div class="geographic-toggle-wrapper">
+                  <Button 
+                    type="button"
+                    :label="showGeographic ? 'Ocultar Distribución Geográfica' : 'Mostrar Distribución Geográfica'"
+                    :icon="showGeographic ? 'pi pi-eye-slash' : 'pi pi-map-marker'"
+                    @click="showGeographic = !showGeographic"
+                    class="geographic-toggle-btn"
+                    :severity="showGeographic ? 'info' : 'secondary'"
+                  />
+                  <small class="geographic-hint">
+                    {{ showGeographic ? '' : 'Configurar distribución por ubicación (opcional)' }}
+                  </small>
                 </div>
               </div>
+
+              <!-- Geographic Fields Row (Conditional) -->
+              <transition name="slide-down">
+                <div v-show="showGeographic" class="geographic-fields">
+                  <h4 class="geographic-title">
+                    <i class="pi pi-map-marker"></i>
+                    Distribución Geográfica
+                  </h4>
+                  <div class="geographic-grid">
+                    <!-- Location Context -->
+                    <div class="form-field-with-tooltip">
+                      <div class="form-field-content">
+                        <SelectField 
+                          name="location_context"
+                          label="Contexto de Ubicación"
+                          :options="locationContextOptions"
+                          :required="false"
+                        />
+                      </div>
+                      <div class="tooltip-container">
+                        <i class="pi pi-info-circle tooltip-icon" 
+                           v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar stakeholders:\n\n• Client Location: Ciudad donde vive el cliente/comprador\n• Plan Location: Ciudad destino del plan (donde se usará)\n• Product Location: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Client Location.\nPara encontrar negocios destino usa Plan Location.'"></i>
+                      </div>
+                    </div>
+
+                    <!-- Geographic Scope -->
+                    <div class="form-field-with-tooltip">
+                      <div class="form-field-content">
+                        <SelectField 
+                          name="geographic_scope"
+                          label="Alcance Geográfico"
+                          :options="geographicScopeOptions"
+                          :required="false"
+                        />
+                      </div>
+                      <div class="tooltip-container">
+                        <i class="pi pi-info-circle tooltip-icon" 
+                           v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Neighborhood: Buscar stakeholders en el mismo barrio exacto\n• City: Buscar stakeholders en la misma ciudad exacta\n• State: Buscar stakeholders en el mismo estado/provincia\n• Country: Buscar stakeholders en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran stakeholders, el sistema prueba automáticamente los siguientes niveles (ej: Neighborhood → City → State)'"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </transition>
 
               
               <div class="form-actions">
@@ -278,14 +285,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed, watch, nextTick } from 'vue'
 import { DataTable, Column, Button, Tag, ConfirmDialog } from 'primevue'
 import { Form } from '@primevue/forms'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import * as yup from 'yup'
 import api from '@/js/services/api'
-import { SelectField, PercentageField, CheckboxField } from '@/js/components/common/form-fields'
+import { SelectField, PercentageField } from '@/js/components/common/form-fields'
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -296,6 +303,7 @@ const options = ref({})
 const isTableLoading = ref(false)
 const editingRule = ref(null)
 const formRef = ref(null)
+const showGeographic = ref(false)
 
 // Yup validation schema - must be a function that returns a schema
 const resolver = () => yup.object({
@@ -304,13 +312,8 @@ const resolver = () => yup.object({
   receiver_role: yup.string().required('El receptor es requerido'),
   amount_source: yup.string().required('La fuente del monto es requerida'),
   percentage: yup.number().min(0.01, 'El porcentaje debe ser mayor a 0').max(100, 'El porcentaje no puede ser mayor a 100').required('El porcentaje es requerido'),
-  enableGeographic: yup.boolean(),
-  location_context: yup.string().nullable().when('enableGeographic', ([enableGeographic], schema) => {
-    return enableGeographic ? schema.required('El contexto de ubicación es requerido cuando la distribución geográfica está habilitada') : schema
-  }),
-  geographic_scope: yup.string().nullable().when('enableGeographic', ([enableGeographic], schema) => {
-    return enableGeographic ? schema.required('El alcance geográfico es requerido cuando la distribución geográfica está habilitada') : schema
-  })
+  location_context: yup.string().nullable(),
+  geographic_scope: yup.string().nullable()
 })
 
 // Computed options for SelectField components
@@ -357,13 +360,6 @@ const geographicScopeOptions = computed(() =>
   }))
 )
 
-// Watch for geographic fields visibility
-const showGeographicFields = computed(() => {
-  if (!formRef.value) return false
-  const formState = formRef.value.getState()
-  return formState?.enableGeographic?.value || false
-})
-
 // Methods
 const loadRules = async () => {
   isTableLoading.value = true
@@ -403,15 +399,15 @@ const onFormSubmit = async (form) => {
     formValues[key] = state.value
   }
 
-  // Transform enableGeographic back to geographic fields
+  // Include geographic fields (can be null if not filled)
   const submitData = {
     invoice_type: formValues.invoice_type,
     alfa_module_id: formValues.alfa_module_id,
     receiver_role: formValues.receiver_role,
     amount_source: formValues.amount_source,
     percentage: formValues.percentage,
-    location_context: formValues.enableGeographic ? formValues.location_context : null,
-    geographic_scope: formValues.enableGeographic ? formValues.geographic_scope : null
+    location_context: formValues.location_context || null,
+    geographic_scope: formValues.geographic_scope || null
   }
 
   try {
@@ -453,17 +449,17 @@ const onFormSubmit = async (form) => {
 const editRule = (rule) => {
   editingRule.value = rule
   
+  // Show geographic section if rule has geographic data
+  showGeographic.value = !!(rule.location_context || rule.geographic_scope)
+  
   // Set form values through the form ref
   if (formRef.value) {
-    const enableGeographic = !!(rule.location_context && rule.geographic_scope)
-    
     formRef.value.setValues({
       invoice_type: rule.invoice_type,
       alfa_module_id: rule.alfa_module_id,
       receiver_role: rule.receiver_role,
       amount_source: rule.amount_source,
       percentage: rule.percentage,
-      enableGeographic: enableGeographic,
       location_context: rule.location_context,
       geographic_scope: rule.geographic_scope
     })
@@ -476,6 +472,7 @@ const cancelEdit = () => {
 
 const resetForm = () => {
   editingRule.value = null
+  showGeographic.value = false
   if (formRef.value) {
     formRef.value.reset()
   }
@@ -705,13 +702,53 @@ onMounted(async () => {
     }
   }
 
+  .geographic-toggle-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 1rem;
+    
+    .geographic-toggle-btn {
+      width: 100%;
+      font-size: 0.9rem;
+    }
+    
+    .geographic-hint {
+      color: #6c757d;
+      font-size: 0.75rem;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+
   .geographic-fields {
-    padding: 1.25rem;
+    padding: 1.5rem;
     background: rgba(50, 145, 161, 0.05);
     border-radius: 12px;
     border-left: 4px solid #3291a1;
+    margin-top: 1.5rem;
     margin-bottom: 1rem;
-    animation: slideDown 0.3s ease-out;
+    
+    .geographic-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 1.5rem 0;
+      color: #3291a1;
+      font-size: 1.1rem;
+      font-weight: 600;
+      
+      i {
+        font-size: 1rem;
+      }
+    }
+    
+    .geographic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
     
     .form-field {
       margin-bottom: 1rem;
@@ -720,6 +757,26 @@ onMounted(async () => {
         margin-bottom: 0;
       }
     }
+  }
+
+  .slide-down-enter-active,
+  .slide-down-leave-active {
+    transition: all 0.4s ease;
+    overflow: hidden;
+  }
+
+  .slide-down-enter-from,
+  .slide-down-leave-to {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+  }
+
+  .slide-down-enter-to,
+  .slide-down-leave-from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 500px;
   }
 
   @keyframes slideDown {

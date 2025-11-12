@@ -36,11 +36,15 @@
             inputId="city_in_label"
             :forceSelection="true"
             dropdown
-            :disabled="!selectedState"
+            :disabled="!selectedState || isCABAState"
+            :modelValue="selectedCity"
             @item-select="onCitySelect"
           />
           <label for="city_in_label">Ciudad</label>
         </FloatLabel>
+        <Message v-if="isCABAState" class="mt-2" severity="info" size="small" variant="simple">
+          Ciudad seleccionada automáticamente para CABA
+        </Message>
         <Message v-if="cityField?.invalid" class="mt-3" severity="error" size="small" variant="simple">
           {{ cityField?.error?.message }}
         </Message>
@@ -104,6 +108,9 @@ const filteredNeighborhoods = ref([])
 const selectedState = ref(null)
 const selectedCity = ref(null)
 
+// Check if selected state is CABA (state_id = 1)
+const isCABAState = computed(() => selectedState.value?.id === 1)
+
 const showState = ref(false)
 const showCity = ref(false)
 const showNeighborhood = ref(false)
@@ -160,7 +167,20 @@ const onStateSelect = (event) => {
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
   showCity.value = true
   showNeighborhood.value = false
-  selectedCity.value = null
+  
+  // If CABA state is selected, automatically select the C.A.B.A. city
+  if (event.value.id === 1) { // CABA state
+    const cabaCity = cities.value.find(city => city.id === 2755) // C.A.B.A. city
+    if (cabaCity) {
+      selectedCity.value = cabaCity
+      // Trigger city selection logic and emit event
+      emit('city-selected', cabaCity)
+      onCitySelect({ value: cabaCity })
+    }
+  } else {
+    selectedCity.value = null
+  }
+  
   emit('state-selected', event.value)
 }
 
