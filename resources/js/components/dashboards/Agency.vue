@@ -110,6 +110,9 @@
           <!-- Credit Management Section -->
           <CreditManagement />
 
+          <!-- Sales List Section -->
+          <SalesList />
+
         </div>
       </div>
     </div>
@@ -119,6 +122,7 @@
 <script setup>
 import { Button } from 'primevue';
 import CreditManagement from '@/js/components/common/CreditManagement.vue';
+import SalesList from './agency-components/SalesList.vue';
 
 </script>
 

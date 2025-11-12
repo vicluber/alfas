@@ -11,7 +11,20 @@ class InvoiceController extends Controller
 {
     public function index()
     {
-        return InvoiceResource::collection(Invoice::all());
+        // For agency users, only show their agency's invoices
+        if (auth()->user()->role === 'agency_user') {
+            $currentPersonId = auth()->user()->person_id;
+            $invoices = Invoice::with(['plan.city', 'buyer'])
+                ->where('seller_person_id', $currentPersonId)
+                ->where('invoice_type', 'agency_plan_sale')
+                ->orderBy('created_at', 'desc')
+                ->get();
+            
+            return InvoiceResource::collection($invoices);
+        }
+        
+        // For admin users, show all invoices
+        return InvoiceResource::collection(Invoice::with(['plan.city', 'buyer'])->get());
     }
 
     public function store(StoreInvoiceRequest $request)
