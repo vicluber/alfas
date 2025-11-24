@@ -4,50 +4,58 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-use App\Models\Person;
 use Illuminate\Support\Facades\Hash;
 
 class UsersSeeder extends Seeder
 {
     public function run()
     {
-        $people = Person::all(); // Get seeded people
-        
-        // Check if we have enough people (need 21 users + 1 admin = 22 total)
-        if ($people->count() < 22) {
-            throw new \Exception("Not enough people seeded. Expected at least 22, got {$people->count()}. Run PeopleSeeder first.");
-        }
+        $this->command->info('Creating users...');
 
-        // Skip first person (admin person created by AdminUserSeeder)
         $users = [
-            ['email' => 'hostuser@alfas.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => null, 'person_id' => $people[1]->id, 'role' => 'host_user', 'alfa_module_id' => 1],
-            ['email' => 'bjohnson@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[2]->id, 'role' => 'agency_user', 'alfa_module_id' => 1],
-            ['email' => 'edavis@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[3]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            ['email' => 'mbrown@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[4]->id, 'role' => 'admin', 'alfa_module_id' => null], // Admin can manage all modules
-            ['email' => 'business@alfas.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => null, 'person_id' => $people[5]->id, 'role' => 'business_user', 'alfa_module_id' => 1],
-            ['email' => 'dmartinez@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[6]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            ['email' => 'etaylor@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[7]->id, 'role' => 'agency_user', 'alfa_module_id' => 1],
-            ['email' => 'danderson@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[8]->id, 'role' => 'client', 'alfa_module_id' => 2], // Cosmetics user
-            ['email' => 'othomas@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[9]->id, 'role' => 'admin', 'alfa_module_id' => null], // Admin can manage all modules
-            ['email' => 'jlopez@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[10]->id, 'role' => 'host_user', 'alfa_module_id' => 1],
-            ['email' => 'rlee@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[11]->id, 'role' => 'host_user', 'alfa_module_id' => 2], // Cosmetics host
-            ['email' => 'kwhite@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[12]->id, 'role' => 'host_user', 'alfa_module_id' => 1],
-            // additional tourist users for testing plan expirations
-            ['email' => 'tjackson@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => '2025-03-27 19:10:52', 'person_id' => $people[13]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            ['email' => 'wtorres@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => null, 'person_id' => $people[14]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            // additional verified external users
-            ['email' => 'exuser1@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[15]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            ['email' => 'exuser2@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[16]->id, 'role' => 'client', 'alfa_module_id' => 2], // Cosmetics user
-            ['email' => 'exuser3@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[17]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            // additional verified tourist users
-            ['email' => 'tourist1@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[18]->id, 'role' => 'client', 'alfa_module_id' => 1],
-            ['email' => 'tourist2@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[19]->id, 'role' => 'client', 'alfa_module_id' => 2], // Cosmetics tourist
-            ['email' => 'tourist3@example.com', 'password' => Hash::make('Luthiers1.*'), 'email_verified_at' => now(), 'person_id' => $people[20]->id, 'role' => 'client', 'alfa_module_id' => 1],
+            // Agency users (IDs 1-10) - All Turismo
+            ['id' => 1, 'person_id' => 1, 'email' => 'agency_1@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 2, 'person_id' => 2, 'email' => 'agency_2@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 3, 'person_id' => 3, 'email' => 'agency_3@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 4, 'person_id' => 4, 'email' => 'agency_4@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 5, 'person_id' => 5, 'email' => 'agency_5@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 6, 'person_id' => 6, 'email' => 'agency_6@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 7, 'person_id' => 7, 'email' => 'agency_7@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 8, 'person_id' => 8, 'email' => 'agency_8@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 9, 'person_id' => 9, 'email' => 'agency_9@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+            ['id' => 10, 'person_id' => 10, 'email' => 'agency_10@alfas.com.ar', 'role' => 'agency_user', 'alfa_module_id' => 5],
+
+            // Business users (IDs 11-20) - All Turismo
+            ['id' => 11, 'person_id' => 11, 'email' => 'business_1@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 12, 'person_id' => 12, 'email' => 'business_2@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 13, 'person_id' => 13, 'email' => 'business_3@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 14, 'person_id' => 14, 'email' => 'business_4@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 15, 'person_id' => 15, 'email' => 'business_5@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 16, 'person_id' => 16, 'email' => 'business_6@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 17, 'person_id' => 17, 'email' => 'business_7@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 18, 'person_id' => 18, 'email' => 'business_8@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 19, 'person_id' => 19, 'email' => 'business_9@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
+            ['id' => 20, 'person_id' => 20, 'email' => 'business_10@alfas.com.ar', 'role' => 'business_user', 'alfa_module_id' => 5],
         ];
 
-        foreach ($users as $user) {
-            $user['username'] = $user['email'];
-            User::create($user);
+        foreach ($users as $userData) {
+            User::create([
+                'id' => $userData['id'],
+                'person_id' => $userData['person_id'],
+                'username' => $userData['email'],
+                'email' => $userData['email'],
+                'password' => Hash::make('Luthiers1.*'),
+                'role' => $userData['role'],
+                'alfa_module_id' => $userData['alfa_module_id'],
+                'email_verified_at' => now(),
+            ]);
+
+            $role = $userData['role'] === 'agency_user' ? 'agency' : 'business';
+            $this->command->info("   ✓ Created {$role} user: {$userData['email']} (ID: {$userData['id']})");
         }
+
+        $this->command->info("✅ Created 20 users total (10 agency users, 10 business users)");
+        $this->command->info('   - All users belong to Turismo module (ID 5)');
+        $this->command->info('   📧 All users can login with password: Luthiers1.*');
     }
 }

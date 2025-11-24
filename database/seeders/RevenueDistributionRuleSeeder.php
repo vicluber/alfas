@@ -2,151 +2,116 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use App\Models\RevenueDistributionRule;
 
 class RevenueDistributionRuleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
+        $this->command->info('Creating Revenue Distribution Rules from production backup...');
+
         // Clear existing rules first (delete children first to avoid foreign key issues)
         DB::table('revenue_distributions')->delete();
         DB::table('revenue_distribution_rules')->delete();
 
-        // Note: Removed global default rule - all rules now require a specific module
+        $rules = [
+            [
+                'id' => 1,
+                'invoice_type' => 'agency_plan_sale',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'platform',
+                'percentage' => 100.00,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'total_paid',
+            ],
+            [
+                'id' => 2,
+                'invoice_type' => 'direct_plan_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'platform',
+                'percentage' => 100.00,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'total_paid',
+            ],
+            [
+                'id' => 3,
+                'invoice_type' => 'local_product_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'business',
+                'percentage' => 100.00,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'business_expected_price',
+            ],
+            [
+                'id' => 4,
+                'invoice_type' => 'marketplace_product_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'business',
+                'percentage' => 100.00,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'business_expected_price',
+            ],
+            [
+                'id' => 5,
+                'invoice_type' => 'marketplace_product_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'business',
+                'percentage' => 33.30,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'business_discount_amount',
+            ],
+            [
+                'id' => 6,
+                'invoice_type' => 'marketplace_product_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'platform',
+                'percentage' => 66.60,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'platform_markup_amount',
+            ],
+            [
+                'id' => 7,
+                'invoice_type' => 'marketplace_product_purchase',
+                'alfa_module_id' => 2,
+                'receiver_role' => 'agent',
+                'percentage' => 33.30,
+                'location_context' => null,
+                'geographic_scope' => null,
+                'amount_source' => 'tax_amount',
+            ],
+        ];
 
-        // 2. AGENCY SALES: 25% agent + 50% platform + 25% business (Tourism)
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'agent',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 25.00,
-        ]);
+        foreach ($rules as $rule) {
+            RevenueDistributionRule::create($rule);
+            $this->command->info("   ✓ Rule {$rule['id']}: {$rule['invoice_type']} → {$rule['percentage']}% to {$rule['receiver_role']} (from {$rule['amount_source']})");
+        }
 
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'platform',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 50.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'business',
-            'location_context' => 'plan_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        // 3. AGENCY SALES: 25% agent + 50% platform + 25% business (Cosmetics)
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'agent',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 25.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'platform',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 50.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'agency_plan_sale',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'business',
-            'location_context' => 'plan_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        $this->command->info('✅ Agency sales rules created: 25% agent + 50% platform + 25% business (both modules)');
-
-        // 4. INDIVIDUAL PURCHASES: 50% platform + 25% business + 25% agencies (Tourism)
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'platform',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 50.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'business',
-            'location_context' => 'plan_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 1, // Tourism
-            'receiver_role' => 'agent',
-            'location_context' => 'client_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        // 5. INDIVIDUAL PURCHASES: 50% platform + 25% business + 25% agencies (Cosmetics)
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'platform',
-            'location_context' => null,
-            'geographic_scope' => null,
-            'percentage' => 50.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'business',
-            'location_context' => 'plan_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        RevenueDistributionRule::create([
-            'invoice_type' => 'direct_plan_purchase',
-            'alfa_module_id' => 2, // Cosmetics
-            'receiver_role' => 'agent',
-            'location_context' => 'client_location',
-            'geographic_scope' => 'city',
-            'percentage' => 25.00,
-        ]);
-
-        $this->command->info('✅ Individual purchase rules created: 50% platform + 25% business + 25% agencies (both modules)');
-
+        $this->command->info("✅ Created 7 Revenue Distribution Rules");
         $this->command->info('');
-        $this->command->info('🎯 CLEAN REVENUE DISTRIBUTION RULES SUMMARY:');
+        $this->command->info('📋 REVENUE RULES SUMMARY (All for Cosmética Module):');
         $this->command->info('');
-        $this->command->info('📋 GLOBAL DEFAULT:');
-        $this->command->info('   • Plan purchases (no module): 100% → Platform');
+        $this->command->info('🏢 AGENCY PLAN SALE:');
+        $this->command->info('   • 100% → Platform (from total_paid)');
         $this->command->info('');
-        $this->command->info('🏢 AGENCY SALES (when agent creates sale):');
-        $this->command->info('   • Tourism & Cosmetics: 25% → Agent, 50% → Platform, 25% → Business (plan location)');
+        $this->command->info('👤 DIRECT PLAN PURCHASE:');
+        $this->command->info('   • 100% → Platform (from total_paid)');
         $this->command->info('');
-        $this->command->info('👤 INDIVIDUAL PURCHASES (when user buys directly):');
-        $this->command->info('   • Tourism & Cosmetics: 50% → Platform, 25% → Business (plan location), 25% → Agencies (user location)');
+        $this->command->info('🛍️ LOCAL PRODUCT PURCHASE:');
+        $this->command->info('   • 100% → Business (from business_expected_price)');
+        $this->command->info('');
+        $this->command->info('🌐 MARKETPLACE PRODUCT PURCHASE:');
+        $this->command->info('   • 100% → Business (from business_expected_price)');
+        $this->command->info('   • 33.3% → Business (from business_discount_amount)');
+        $this->command->info('   • 66.6% → Platform (from platform_markup_amount)');
+        $this->command->info('   • 33.3% → Agent (from tax_amount) ⚠️ WARNING: Using tax_amount seems unusual');
         $this->command->info('');
     }
 }
