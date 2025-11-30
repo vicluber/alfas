@@ -542,7 +542,7 @@ const getReceiverRoleLabel = (role) => {
     'business': 'Negocios',
     'agent': 'Agente',
     'reseller': 'Revendedor',
-    'host': 'Locatario'
+    'host': 'Locatario (Hotel/Hostel/Airbnb)'
   }
   return roleMap[role] || role
 }
