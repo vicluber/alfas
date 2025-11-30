@@ -55,11 +55,6 @@
                       <Tag v-else value="Sin plan" severity="secondary" icon="pi pi-times-circle" />
                     </template>
                   </Column>
-                  <Column field="created_at" header="Fecha Creación">
-                    <template #body="{ data }">
-                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
-                    </template>
-                  </Column>
                   <Column class="w-24 text-end">
                     <template #body="{ data }">
                       <div class="table-actions">
@@ -91,11 +86,6 @@
                     <template #body="{ data }">
                       <span v-if="data.business">{{ data.business.name }}</span>
                       <span v-else class="text-muted">-</span>
-                    </template>
-                  </Column>
-                  <Column field="created_at" header="Fecha Creación">
-                    <template #body="{ data }">
-                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
                     </template>
                   </Column>
                   <Column class="w-24 text-end">
@@ -131,11 +121,6 @@
                       <span v-else class="text-muted">-</span>
                     </template>
                   </Column>
-                  <Column field="created_at" header="Fecha Creación">
-                    <template #body="{ data }">
-                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
-                    </template>
-                  </Column>
                   <Column class="w-24 text-end">
                     <template #body="{ data }">
                       <div class="table-actions">
@@ -161,11 +146,6 @@
                     <template #body="{ data }">
                       <span v-if="data.user?.email">{{ data.user.email }}</span>
                       <span v-else class="text-muted">Sin usuario</span>
-                    </template>
-                  </Column>
-                  <Column field="created_at" header="Fecha Creación">
-                    <template #body="{ data }">
-                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
                     </template>
                   </Column>
                   <Column class="w-24 text-end">
@@ -195,11 +175,6 @@
                       <span v-else class="text-muted">Sin usuario</span>
                     </template>
                   </Column>
-                  <Column field="created_at" header="Fecha Creación">
-                    <template #body="{ data }">
-                      {{ new Date(data.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) }}
-                    </template>
-                  </Column>
                   <Column class="w-24 text-end">
                     <template #body="{ data }">
                       <div class="table-actions">
@@ -226,8 +201,6 @@
           <p><strong>Fecha de creacion:</strong> {{ new Date(selectedPerson?.created_at).toLocaleDateString('es-AR') }}</p>
           <p v-if="selectedPerson?.city"><strong>Ciudad:</strong> {{ selectedPerson?.city?.name }}</p>
           <p v-if="selectedPerson?.state"><strong>Provincia:</strong> {{ selectedPerson?.state?.name }}</p>
-          <p v-if="selectedPerson?.business"><strong>Negocio:</strong> {{ selectedPerson?.business?.name }}</p>
-          <p v-if="selectedPerson?.agency"><strong>Agencia:</strong> {{ selectedPerson?.agency?.name }}</p>
 
           <div v-if="selectedPerson?.user" class="user-info-section">
             <h5>Informacion de Usuario</h5>
