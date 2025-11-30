@@ -15,7 +15,7 @@ const formatBusinessNodes = (businesses) => {
     key: index.toString(),
     data: {
       name: business.name,
-      size: 'N/A',
+      size: 'S/D',
       type: 'Business',
     },
     children: business.products.map((product, pIndex) => ({

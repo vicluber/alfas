@@ -46,13 +46,13 @@
               
               <div class="form-row">
                 <div class="form-field">
-                  <NumberField name="first_market_markup" label="Primer Markup de Marketplace (%)" className="form-field" />
-                  <small class="field-help">Primer porcentaje de markup en el marketplace</small>
+                  <NumberField name="first_market_markup" label="Primer Sobrecargo de Marketplace (%)" className="form-field" />
+                  <small class="field-help">Primer porcentaje de sobrecargo en el marketplace</small>
                 </div>
-                
+
                 <div class="form-field">
-                  <NumberField name="second_market_markup" label="Segundo Markup de Marketplace (%)" className="form-field" />
-                  <small class="field-help">Segundo porcentaje de markup en el marketplace</small>
+                  <NumberField name="second_market_markup" label="Segundo Sobrecargo de Marketplace (%)" className="form-field" />
+                  <small class="field-help">Segundo porcentaje de sobrecargo en el marketplace</small>
                 </div>
               </div>
               
@@ -120,13 +120,13 @@
                 </template>
               </Column>
               
-              <Column field="first_market_markup" header="Primer Markup">
+              <Column field="first_market_markup" header="Primer Sobrecargo">
                 <template #body="{ data }">
                   <span class="markup-value">{{ data.first_market_markup ? formatPrice(data.first_market_markup) + '%' : '-' }}</span>
                 </template>
               </Column>
-              
-              <Column field="second_market_markup" header="Segundo Markup">
+
+              <Column field="second_market_markup" header="Segundo Sobrecargo">
                 <template #body="{ data }">
                   <span class="markup-value">{{ data.second_market_markup ? formatPrice(data.second_market_markup) + '%' : '-' }}</span>
                 </template>

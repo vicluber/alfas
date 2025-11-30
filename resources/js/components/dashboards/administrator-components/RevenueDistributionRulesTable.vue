@@ -36,8 +36,8 @@
                     />
                   </div>
                   <div class="tooltip-container">
-                    <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Determina el tipo de transacción:\n• Plan Purchase: Usuario compra plan directo\n• Product Purchase: Usuario compra producto con descuento\n• Agency Sale: Agencia vende plan a cliente\n• Marketplace Sale: Usuario compra descuento revendido'"></i>
+                    <i class="pi pi-info-circle tooltip-icon"
+                       v-tooltip.top="'Determina el tipo de transacción:\n• Compra de Plan Directa: Usuario compra plan directo\n• Compra de Producto: Usuario compra producto con descuento\n• Venta de Agencia: Agencia vende plan a cliente\n• Venta en Marketplace: Usuario compra descuento revendido'"></i>
                   </div>
                 </div>
 
@@ -67,8 +67,8 @@
                     />
                   </div>
                   <div class="tooltip-container">
-                    <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Quién recibe este porcentaje de ingresos:\n• Platform: Alfas (siempre Persona ID 1)\n• Business: Dueños de negocios que ofrecen servicios\n• Agent: Representantes de agencias que hacen ventas\n• Reseller: Dueño original del descuento en marketplace\n• Host: Socios de alojamiento (uso futuro)\n\nNOTA: Para roles geográficos, el sistema divide el porcentaje entre TODOS los stakeholders encontrados en la ubicación'"></i>
+                    <i class="pi pi-info-circle tooltip-icon"
+                       v-tooltip.top="'Quién recibe este porcentaje de ingresos:\n• Alfas: La plataforma (siempre Persona ID 1)\n• Negocios: Dueños de negocios que ofrecen servicios\n• Agente: Representantes de agencias que hacen ventas\n• Revendedor: Dueño original del descuento en marketplace\n• Locatario: Socios de alojamiento (uso futuro)\n\nNOTA: Para roles geográficos, el sistema divide el porcentaje entre TODOS los interesados encontrados en la ubicación'"></i>
                   </div>
                 </div>
 
@@ -82,8 +82,8 @@
                     />
                   </div>
                   <div class="tooltip-container">
-                    <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Paid: Monto total que pagó el cliente\n• Business Expected: Lo que el negocio espera recibir\n• Platform Markup: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Tax Amount: Monto de impuestos\n• Business Discount: Descuento dado por el negocio\n• Original Price: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Business Expected → Business\n• 70% de Platform Markup → Platform\n• 30% de Platform Markup → Agentes'"></i>
+                    <i class="pi pi-info-circle tooltip-icon"
+                       v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Pagado: Monto total que pagó el cliente\n• Precio Esperado del Negocio: Lo que el negocio espera recibir\n• Sobrecargo de Alfas: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Impuestos: Monto de impuestos\n• Descuento del Negocio: Descuento dado por el negocio\n• Precio Original: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Precio Esperado del Negocio → Negocios\n• 70% de Sobrecargo de Alfas → Alfas\n• 30% de Sobrecargo de Alfas → Agentes'"></i>
                   </div>
                 </div>
 
@@ -136,8 +136,8 @@
                         />
                       </div>
                       <div class="tooltip-container">
-                        <i class="pi pi-info-circle tooltip-icon" 
-                           v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar stakeholders:\n\n• Client Location: Ciudad donde vive el cliente/comprador\n• Plan Location: Ciudad destino del plan (donde se usará)\n• Product Location: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Client Location.\nPara encontrar negocios destino usa Plan Location.'"></i>
+                        <i class="pi pi-info-circle tooltip-icon"
+                           v-tooltip.top="'De dónde obtener la ubicación geográfica para encontrar interesados:\n\n• Ubicación del Cliente: Ciudad donde vive el cliente/comprador\n• Ubicación del Plan: Ciudad destino del plan (donde se usará)\n• Ubicación del Producto: Ciudad donde está el negocio del producto\n\nEjemplo: Para encontrar agencias locales usa Ubicación del Cliente.\nPara encontrar negocios destino usa Ubicación del Plan.'"></i>
                       </div>
                     </div>
 
@@ -152,8 +152,8 @@
                         />
                       </div>
                       <div class="tooltip-container">
-                        <i class="pi pi-info-circle tooltip-icon" 
-                           v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Neighborhood: Buscar stakeholders en el mismo barrio exacto\n• City: Buscar stakeholders en la misma ciudad exacta\n• State: Buscar stakeholders en el mismo estado/provincia\n• Country: Buscar stakeholders en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran stakeholders, el sistema prueba automáticamente los siguientes niveles (ej: Neighborhood → City → State)'"></i>
+                        <i class="pi pi-info-circle tooltip-icon"
+                           v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Barrio: Buscar interesados en el mismo barrio exacto\n• Ciudad: Buscar interesados en la misma ciudad exacta\n• Provincia: Buscar interesados en la misma provincia\n• País: Buscar interesados en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran interesados, el sistema prueba automáticamente los siguientes niveles (ej: Barrio → Ciudad → Provincia)'"></i>
                       </div>
                     </div>
                   </div>
@@ -537,11 +537,11 @@ const getInvoiceTypeSeverity = (type) => {
 
 const getReceiverRoleLabel = (role) => {
   const roleMap = {
-    'platform': 'Platform',
-    'business': 'Business',
-    'agent': 'Agent',
-    'reseller': 'Reseller',
-    'host': 'Host'
+    'platform': 'Alfas',
+    'business': 'Negocios',
+    'agent': 'Agente',
+    'reseller': 'Revendedor',
+    'host': 'Locatario'
   }
   return roleMap[role] || role
 }
@@ -559,19 +559,19 @@ const getReceiverRoleSeverity = (role) => {
 
 const getLocationContextLabel = (context) => {
   const contextMap = {
-    'client_location': 'Client Location',
-    'plan_location': 'Plan Location',
-    'product_location': 'Product Location'
+    'client_location': 'Ubicación del Cliente',
+    'plan_location': 'Ubicación del Plan',
+    'product_location': 'Ubicación del Producto'
   }
   return contextMap[context] || context
 }
 
 const getGeographicScopeLabel = (scope) => {
   const scopeMap = {
-    'neighborhood': 'Neighborhood',
-    'city': 'City',
-    'state': 'State',
-    'country': 'Country'
+    'neighborhood': 'Barrio',
+    'city': 'Ciudad',
+    'state': 'Provincia',
+    'country': 'País'
   }
   return scopeMap[scope] || scope
 }
@@ -579,11 +579,11 @@ const getGeographicScopeLabel = (scope) => {
 const getAmountSourceLabel = (source) => {
   const sourceMap = {
     'total_paid': 'Total Pagado',
-    'business_expected_price': 'Esperado Negocio',
-    'platform_markup_amount': 'Markup Plataforma',
+    'business_expected_price': 'Precio Esperado del Negocio',
+    'platform_markup_amount': 'Sobrecargo de Alfas',
     'subtotal': 'Subtotal',
     'tax_amount': 'Impuestos',
-    'business_discount_amount': 'Descuento Negocio',
+    'business_discount_amount': 'Descuento del Negocio',
     'original_price': 'Precio Original'
   }
   return sourceMap[source] || source
