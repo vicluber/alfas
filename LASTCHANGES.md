@@ -1,65 +1,65 @@
-# Last Changes - Alfas Project
+# Last Changes
 
-## Recent Updates (September 2024)
+## 2025-11-30 - UI Translation to Spanish & Revenue Distribution Rules Cleanup
 
-### Neighborhood Entity Documentation Update
-**Commit**: `ca98a36 - docs: update CLAUDE.md with Neighborhood entity in geographic hierarchy`
+### Admin UI Translation to Spanish 
 
-- Updated CLAUDE.md to include Neighborhood entity in the geographic hierarchy documentation
-- Geographic hierarchy now documented as: States â†’ Cities â†’ Neighborhoods
-- Enhanced project documentation to reflect complete geographic data structure
+**What we did:**
+- Translated ALL English labels visible to admin users to Spanish
+- **"Platform" ’ "Alfas"** everywhere (labels, dropdowns, tooltips)
+- **"Markup" ’ "Sobrecargo"** in all contexts
+- User role labels translated:
+  - Business ’ Negocios
+  - Agent ’ Agente
+  - Reseller ’ Revendedor
+  - Host ’ Locatario
+- Location context labels: Client Location ’ Ubicación del Cliente, etc.
+- Geographic scope labels: Neighborhood ’ Barrio, City ’ Ciudad, State ’ Provincia, Country ’ País
+- Amount source labels: platform_markup_amount ’ Sobrecargo de Alfas, etc.
+- Standardized all N/A and N/D placeholders to S/D (Sin Datos)
 
-### New Entity: AlfaModule
-**Date**: September 6, 2024
+**Files modified:**
+- Backend dropdown options: `app/Http/Controllers/RevenueDistributionRuleController.php`
+- Frontend components:
+  - `RevenueDistributionRulesTable.vue`
+  - `RevenueDistributionsTable.vue` (with BIG WARNING comment - temporary table translations)
+  - `AlfaModulesTable.vue`
+  - `ProductsTable.vue`
 
-Created complete AlfaModule entity with the following components:
+### Revenue Distribution Rules - Frontend Cleanup   PARTIAL
 
-#### Database
-- **Migration**: `2025_09_06_222340_create_alfa_modules_table.php`
-  - Table: `alfa_modules`
-  - Fields: `id`, `name`, `created_at`, `updated_at`
-  - Name field is required and unique
+**What we did:**
 
-#### Backend Components
-- **Model**: `app/Models/AlfaModule.php`
-  - Fillable attributes: `name`
-  - Includes HasFactory trait
+1. **Alfa Module dropdown - Made Required**
+   - Removed "Global (Sin módulo específico)" null option
+   - Made `alfa_module_id` mandatory in frontend validation
+   - Users must now select a specific Alfa Module
 
-- **Controller**: `app/Http/Controllers/AlfaModuleController.php`
-  - Full CRUD operations (index, store, show, update, destroy)
-  - Uses form request validation
-  - Returns API resources
+2. **Amount Source dropdown - Filtered Options**
+   - Removed from frontend dropdown:
+     - Subtotal
+     - Impuestos (tax_amount)
+     - Descuento del Negocio (business_discount_amount)
+     - Precio Original (original_price)
+   - Only showing:
+     - Total Pagado (total_paid)
+     - Precio Esperado del Negocio (business_expected_price)
+     - Sobrecargo de Alfas (platform_markup_amount)
 
-- **Form Requests**:
-  - `app/Http/Requests/StoreAlfaModuleRequest.php` - Creation validation
-  - `app/Http/Requests/UpdateAlfaModuleRequest.php` - Update validation
-  - Name field required, unique, max 255 characters
+**  IMPORTANT - PENDING BACKEND CLEANUP:**
 
-- **API Resource**: `app/Http/Resources/AlfaModuleResource.php`
-  - Returns: id, name, created_at, updated_at
+All changes above are **FRONTEND ONLY**. The backend still has:
+- Backend validation allows null `alfa_module_id`
+- Backend still returns all 7 amount_source options
+- Backend database/migrations may still reference removed options
 
-#### API Endpoints
-All endpoints require admin role authentication (`auth:sanctum`, `verified`, `role:admin`)
-- `GET /api/admin/alfa-modules` - List all modules
-- `POST /api/admin/alfa-modules` - Create new module
-- `GET /api/admin/alfa-modules/{id}` - Show specific module
-- `PUT /api/admin/alfa-modules/{id}` - Update module
-- `DELETE /api/admin/alfa-modules/{id}` - Delete module
+**TODO - Backend Cleanup Needed:**
+- [ ] Update backend validation for `alfa_module_id` (require it or decide on null strategy)
+- [ ] Remove or deprecate unused amount_source options from backend
+- [ ] Check database for existing rules using removed amount_source values
+- [ ] Update backend options endpoint to only return filtered options
+- [ ] Decide on migration strategy for existing data using removed options
+- [ ] Update any backend logic that references subtotal, tax_amount, business_discount_amount, original_price
 
-#### Seeder Data
-- **Seeder**: `database/seeders/AlfaModuleSeeder.php`
-- Initial data:
-  - "tourism"
-  - "cosmetics"
-
-#### Configuration
-- **Routes**: Added to `routes/api.php` in admin section
-- **Import**: Added AlfaModuleController import to routes file
-
----
-
-## Summary
-- Enhanced geographic hierarchy documentation
-- Added new AlfaModule entity for modular business categorization
-- All components follow established project patterns and conventions
-- Admin-only access control implemented for AlfaModule management
+**Files modified (frontend only):**
+- `resources/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue`

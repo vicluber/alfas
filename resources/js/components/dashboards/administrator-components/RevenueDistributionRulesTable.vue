@@ -44,16 +44,16 @@
                 <!-- Alfa Module -->
                 <div class="form-field-with-tooltip">
                   <div class="form-field-content">
-                    <SelectField 
+                    <SelectField
                       name="alfa_module_id"
                       label="Módulo Alfa"
                       :options="moduleOptionsFormatted"
-                      :required="false"
+                      :required="true"
                     />
                   </div>
                   <div class="tooltip-container">
-                    <i class="pi pi-info-circle tooltip-icon" 
-                       v-tooltip.top="'Especifica para qué módulo de negocio aplica esta regla:\n• Turismo: Para planes y productos turísticos\n• Cosmética: Para productos de belleza\n• Vacío (Global): Se usa cuando no hay reglas específicas del módulo\n\nREGLA: Las reglas específicas del módulo SIEMPRE tienen prioridad sobre las globales'"></i>
+                    <i class="pi pi-info-circle tooltip-icon"
+                       v-tooltip.top="'Especifica para qué módulo de negocio aplica esta regla:\n• Turismo: Para planes y productos turísticos\n• Cosmética: Para productos de belleza\n• Etc.\n\nDebes seleccionar un módulo específico.'"></i>
                   </div>
                 </div>
 
@@ -83,7 +83,7 @@
                   </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon"
-                       v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Pagado: Monto total que pagó el cliente\n• Precio Esperado del Negocio: Lo que el negocio espera recibir\n• Sobrecargo de Alfas: Sobrecargo de la plataforma\n• Subtotal: Monto antes de impuestos\n• Impuestos: Monto de impuestos\n• Descuento del Negocio: Descuento dado por el negocio\n• Precio Original: Precio original antes de descuentos\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Precio Esperado del Negocio → Negocios\n• 70% de Sobrecargo de Alfas → Alfas\n• 30% de Sobrecargo de Alfas → Agentes'"></i>
+                       v-tooltip.top="'Especifica a qué cantidad de la factura se aplica el porcentaje:\n\n• Total Pagado: Monto total que pagó el cliente\n• Precio Esperado del Negocio: Lo que el negocio espera recibir\n• Sobrecargo de Alfas: Sobrecargo de la plataforma\n\n💡 EJEMPLO MARKETPLACE:\n• 100% de Precio Esperado del Negocio → Negocios\n• 70% de Sobrecargo de Alfas → Alfas\n• 30% de Sobrecargo de Alfas → Agentes'"></i>
                   </div>
                 </div>
 
@@ -308,7 +308,7 @@ const showGeographic = ref(false)
 // Yup validation schema - must be a function that returns a schema
 const resolver = () => yup.object({
   invoice_type: yup.string().required('El tipo de factura es requerido'),
-  alfa_module_id: yup.number().nullable(),
+  alfa_module_id: yup.number().required('El módulo alfa es requerido'),
   receiver_role: yup.string().required('El receptor es requerido'),
   amount_source: yup.string().required('La fuente del monto es requerida'),
   percentage: yup.number().min(0.01, 'El porcentaje debe ser mayor a 0').max(100, 'El porcentaje no puede ser mayor a 100').required('El porcentaje es requerido'),
@@ -324,13 +324,12 @@ const invoiceTypeOptions = computed(() =>
   }))
 )
 
-const moduleOptionsFormatted = computed(() => [
-  { label: 'Global (Sin módulo específico)', value: null },
-  ...(options.value.alfa_modules || []).map(module => ({
+const moduleOptionsFormatted = computed(() =>
+  (options.value.alfa_modules || []).map(module => ({
     label: module.name,
     value: module.id
   }))
-])
+)
 
 const receiverRoleOptions = computed(() => 
   (options.value.receiver_roles || []).map(item => ({
@@ -339,11 +338,13 @@ const receiverRoleOptions = computed(() =>
   }))
 )
 
-const amountSourceOptions = computed(() => 
-  (options.value.amount_sources || []).map(item => ({
-    label: item.label,
-    value: item.value
-  }))
+const amountSourceOptions = computed(() =>
+  (options.value.amount_sources || [])
+    .filter(item => !['subtotal', 'tax_amount', 'business_discount_amount', 'original_price'].includes(item.value))
+    .map(item => ({
+      label: item.label,
+      value: item.value
+    }))
 )
 
 const locationContextOptions = computed(() => 
