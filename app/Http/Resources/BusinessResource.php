@@ -17,6 +17,8 @@ class BusinessResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'company_email' => $this->company_email,
+            'address' => $this->address,
             'city' => new CityResource($this->whenLoaded('city')),
             'state' => new StateResource($this->whenLoaded('state')),
             'tax_number' => $this->tax_number,

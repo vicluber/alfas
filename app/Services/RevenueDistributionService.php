@@ -109,8 +109,8 @@ class RevenueDistributionService
 
                 if (empty($receiverPersonIds)) {
                     if ($rule->receiver_role === 'platform') {
-                        // Platform always works (Person ID 1)
-                        $receiverPersonIds = [1];
+                        // Platform always works (configured platform person)
+                        $receiverPersonIds = [$this->getPlatformPersonId()];
                     } else {
                         // Missing stakeholders - track for redistribution
                         $missingPercentage += $rule->percentage;
@@ -148,7 +148,7 @@ class RevenueDistributionService
                 // Check if platform already has a distribution for this amount_source
                 $platformDistributionIndex = null;
                 foreach ($amountSourceDistributions as $index => $dist) {
-                    if ($dist['receiver_person_id'] == 1 && $dist['receiver_role'] == 'platform') {
+                    if ($dist['receiver_person_id'] == $this->getPlatformPersonId() && $dist['receiver_role'] == 'platform') {
                         $platformDistributionIndex = $index;
                         break;
                     }
@@ -163,7 +163,7 @@ class RevenueDistributionService
                     $amountSourceDistributions[] = [
                         'invoice_id' => $invoice->id,
                         'revenue_distribution_rule_id' => null, // No specific rule for missing percentage
-                        'receiver_person_id' => 1, // Platform
+                        'receiver_person_id' => $this->getPlatformPersonId(), // Platform
                         'receiver_role' => 'platform',
                         'percentage' => $missingPercentage,
                         'amount' => $missingAmount,
@@ -182,7 +182,7 @@ class RevenueDistributionService
             $distributions[] = [
                 'invoice_id' => $invoice->id,
                 'revenue_distribution_rule_id' => null,
-                'receiver_person_id' => 1,
+                'receiver_person_id' => $this->getPlatformPersonId(),
                 'receiver_role' => 'platform',
                 'percentage' => 100.00,
                 'amount' => $invoice->total_paid ?? $invoice->total_price,
@@ -201,6 +201,24 @@ class RevenueDistributionService
         Log::info("Revenue distribution completed for invoice {$invoice->id}: {$totalDistributions} distributions totaling {$totalAmount}");
 
         return true;
+    }
+
+    /**
+     * Resolve the person_id used to represent the platform.
+     * Prefers config('app.platform_person_id'), falls back to the first admin user person_id, then 1.
+     */
+    private function getPlatformPersonId(): int
+    {
+        $configured = (int) config('app.platform_person_id', 0);
+        if ($configured > 0) {
+            return $configured;
+        }
+
+        $adminPerson = Person::whereHas('user', function ($query) {
+            $query->where('role', 'admin');
+        })->orderBy('id')->first();
+
+        return $adminPerson?->id ?? 1;
     }
 
 

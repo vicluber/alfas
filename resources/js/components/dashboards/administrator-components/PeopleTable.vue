@@ -211,8 +211,131 @@
         </div>
       </Dialog>
 
-      <Dialog v-model:visible="visibleEditDetails" header="Editar Persona" :draggable="false" :modal="true" :style="{ width: '30rem' }">
-        <EditPersonForm :person="selectedPerson.data" @saved="onPersonSaved" />
+      <Dialog v-model:visible="visibleEditDetails" header="Editar Datos" :draggable="false" :modal="true" :style="{ width: '40rem' }">
+        <div class="accordion" id="personAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" :class="{ collapsed: !accordionOpen.person }" type="button" @click="toggleAccordion('person')">
+                Datos de Persona
+              </button>
+            </h2>
+            <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.person }]">
+              <div class="accordion-body">
+                <BaseForm :initialValues="personInitialValues" :resetOnSubmit="false" @submit="onPersonSubmit">
+                  <div class="row">
+                    <NumberField name="personId" label="ID Persona" className="col-12" :disabled="true" />
+                  </div>
+                  <div class="row">
+                    <TextField name="firstName" label="Nombre" className="col-6" />
+                    <TextField name="lastName" label="Apellido" className="col-6" />
+                  </div>
+                  <div class="row">
+                    <TextField name="cityName" label="Ciudad" className="col-6" :disabled="true" />
+                    <TextField name="stateName" label="Provincia" className="col-6" :disabled="true" />
+                  </div>
+                  <div class="row">
+                    <TextField name="createdAt" label="Creado el" className="col-12" :disabled="true" />
+                  </div>
+                  <div class="d-flex justify-content-end mt-3">
+                    <Button type="submit" label="Guardar persona" severity="secondary" />
+                  </div>
+                </BaseForm>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" v-if="selectedPerson?.user">
+            <h2 class="accordion-header">
+              <button class="accordion-button" :class="{ collapsed: !accordionOpen.user }" type="button" @click="toggleAccordion('user')">
+                Datos de Usuario
+              </button>
+            </h2>
+            <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.user }]">
+              <div class="accordion-body">
+                <BaseForm :initialValues="userInitialValues" :resetOnSubmit="false" @submit="onUserSubmit">
+                  <div class="row">
+                    <NumberField name="userId" label="ID Usuario" className="col-12" :disabled="true" />
+                  </div>
+                  <div class="row">
+                    <EmailField name="email" label="Email" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <SelectField name="role" label="Rol" :options="roleOptions" className="col-12" />
+                  </div>
+                  <div class="d-flex justify-content-end mt-3">
+                    <Button type="submit" label="Guardar usuario" severity="secondary" />
+                  </div>
+                </BaseForm>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" v-if="selectedPerson?.business">
+            <h2 class="accordion-header">
+              <button class="accordion-button" :class="{ collapsed: !accordionOpen.business }" type="button" @click="toggleAccordion('business')">
+                Datos de Negocio
+              </button>
+            </h2>
+            <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.business }]">
+              <div class="accordion-body">
+                <BaseForm :initialValues="businessInitialValues" :resetOnSubmit="false" @submit="onBusinessSubmit">
+                  <div class="row">
+                    <NumberField name="businessId" label="ID Negocio" className="col-12" :disabled="true" />
+                  </div>
+                  <div class="row">
+                    <TextField name="businessName" label="Nombre" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <EmailField name="businessEmail" label="Email" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <TextField name="businessAddress" label="Dirección" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <TextField name="businessCity" label="Ciudad" className="col-6" :disabled="true" />
+                    <TextField name="businessState" label="Provincia" className="col-6" :disabled="true" />
+                  </div>
+                  <div class="d-flex justify-content-end mt-3">
+                    <Button type="submit" label="Guardar negocio" severity="secondary" />
+                  </div>
+                </BaseForm>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" v-if="selectedPerson?.agency">
+            <h2 class="accordion-header">
+              <button class="accordion-button" :class="{ collapsed: !accordionOpen.agency }" type="button" @click="toggleAccordion('agency')">
+                Datos de Agencia
+              </button>
+            </h2>
+            <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.agency }]">
+              <div class="accordion-body">
+                <BaseForm :initialValues="agencyInitialValues" :resetOnSubmit="false" @submit="onAgencySubmit">
+                  <div class="row">
+                    <NumberField name="agencyId" label="ID Agencia" className="col-12" :disabled="true" />
+                  </div>
+                  <div class="row">
+                    <TextField name="agencyName" label="Nombre" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <EmailField name="agencyEmail" label="Email" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <TextField name="agencyAddress" label="Dirección" className="col-12" />
+                  </div>
+                  <div class="row">
+                    <TextField name="agencyCity" label="Ciudad" className="col-6" :disabled="true" />
+                    <TextField name="agencyState" label="Provincia" className="col-6" :disabled="true" />
+                  </div>
+                  <div class="d-flex justify-content-end mt-3">
+                    <Button type="submit" label="Guardar agencia" severity="secondary" />
+                  </div>
+                </BaseForm>
+              </div>
+            </div>
+          </div>
+        </div>
       </Dialog>
 
   <ConfirmDialog></ConfirmDialog>
@@ -225,14 +348,21 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
-import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
+import BaseForm from '@/js/components/common/BaseForm.vue';
+import { EmailField, NumberField, SelectField, TextField } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 const confirm = useConfirm();
 
 const people = ref([])
 const activeTab = ref(0)
+const accordionOpen = ref({
+  person: true,
+  user: false,
+  business: false,
+  agency: false,
+})
 
 const roleMapping = [
   'client',       // Tab 0: Clientes
@@ -250,6 +380,7 @@ const currentRolePeople = computed(() => {
 const selectedPerson = ref(null);
 const visibleDetails = ref(false);
 const visibleEditDetails = ref(false);
+const roleOptions = Object.values(roles);
 
 const viewDetails = (data) => {
   selectedPerson.value = data;
@@ -260,8 +391,14 @@ const viewDetails = (data) => {
 const editDetails = async (data) => {
   const res = await api.getPerson(data.id)
   
-  selectedPerson.value = res.data;
+  selectedPerson.value = res.data?.data ?? res.data;
   console.log(selectedPerson);
+  accordionOpen.value = {
+    person: true,
+    user: false,
+    business: false,
+    agency: false,
+  };
   visibleEditDetails.value = true;
 };
 
@@ -303,11 +440,118 @@ const deletePerson = async (person) => {
   }
 };
 
-const onPersonSaved = async () => {
-  visibleEditDetails.value = false;
-  await loadTableData();
+onMounted(loadTableData);
+
+const personInitialValues = computed(() => ({
+  personId: selectedPerson.value?.id ?? '',
+  firstName: selectedPerson.value?.first_name ?? '',
+  lastName: selectedPerson.value?.last_name ?? '',
+  cityName: selectedPerson.value?.city?.name ?? '',
+  stateName: selectedPerson.value?.state?.name ?? '',
+  createdAt: selectedPerson.value?.created_at
+    ? new Date(selectedPerson.value.created_at).toLocaleDateString('es-AR')
+    : '',
+}));
+
+const userInitialValues = computed(() => ({
+  userId: selectedPerson.value?.user?.id ?? '',
+  email: selectedPerson.value?.user?.email ?? '',
+  role: selectedPerson.value?.user?.role ?? '',
+}));
+
+const businessInitialValues = computed(() => ({
+  businessId: selectedPerson.value?.business?.id ?? '',
+  businessName: selectedPerson.value?.business?.name ?? '',
+  businessEmail: selectedPerson.value?.business?.company_email ?? '',
+  businessAddress: selectedPerson.value?.business?.address ?? '',
+  businessCity: selectedPerson.value?.business?.city?.name ?? '',
+  businessState: selectedPerson.value?.business?.state?.name ?? '',
+}));
+
+const agencyInitialValues = computed(() => ({
+  agencyId: selectedPerson.value?.agency?.id ?? '',
+  agencyName: selectedPerson.value?.agency?.name ?? '',
+  agencyEmail: selectedPerson.value?.agency?.company_email ?? '',
+  agencyAddress: selectedPerson.value?.agency?.address ?? '',
+  agencyCity: selectedPerson.value?.agency?.city?.name ?? '',
+  agencyState: selectedPerson.value?.agency?.state?.name ?? '',
+}));
+
+const toggleAccordion = (section) => {
+  accordionOpen.value = {
+    ...accordionOpen.value,
+    [section]: !accordionOpen.value[section],
+  };
 };
 
-onMounted(loadTableData);
+const refreshSelectedPerson = async () => {
+  if (!selectedPerson.value?.id) return;
+  const res = await api.getPerson(selectedPerson.value.id);
+  selectedPerson.value = res.data?.data ?? res.data;
+};
+
+const onPersonSubmit = async (values) => {
+  if (!selectedPerson.value?.id) return;
+  try {
+    await api.editPerson(selectedPerson.value.id, {
+      first_name: values.firstName,
+      last_name: values.lastName,
+      city_id: selectedPerson.value.city?.id ?? selectedPerson.value.city_id,
+      state_id: selectedPerson.value.state?.id ?? selectedPerson.value.state_id,
+    });
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Persona actualizada', life: 3000 });
+    await refreshSelectedPerson();
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar la persona', life: 3000 });
+  }
+};
+
+const onUserSubmit = async (values) => {
+  if (!selectedPerson.value?.user?.id) return;
+  try {
+    await api.updateUser(selectedPerson.value.user.id, {
+      email: values.email,
+      role: values.role,
+    });
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Usuario actualizado', life: 3000 });
+    await refreshSelectedPerson();
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el usuario', life: 3000 });
+  }
+};
+
+const onBusinessSubmit = async (values) => {
+  if (!selectedPerson.value?.business?.id) return;
+  try {
+    await api.updateBusiness(selectedPerson.value.business.id, {
+      name: values.businessName,
+      company_email: values.businessEmail,
+      address: values.businessAddress,
+    });
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Negocio actualizado', life: 3000 });
+    await refreshSelectedPerson();
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el negocio', life: 3000 });
+  }
+};
+
+const onAgencySubmit = async (values) => {
+  if (!selectedPerson.value?.agency?.id) return;
+  try {
+    await api.updateAgency(selectedPerson.value.agency.id, {
+      name: values.agencyName,
+      company_email: values.agencyEmail,
+      address: values.agencyAddress,
+    });
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Agencia actualizada', life: 3000 });
+    await refreshSelectedPerson();
+    await loadTableData();
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar la agencia', life: 3000 });
+  }
+};
 
 </script>

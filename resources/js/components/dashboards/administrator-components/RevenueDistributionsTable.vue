@@ -150,6 +150,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import Button from 'primevue/button';
+import Column from 'primevue/column';
+import DataTable from 'primevue/datatable';
+import Dropdown from 'primevue/dropdown';
+import InputText from 'primevue/inputtext';
+import Tag from 'primevue/tag';
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
 
@@ -167,15 +173,17 @@ const statusOptions = [
 ];
 
 const stats = computed(() => ({
-  total: distributions.value.length,
-  pending: distributions.value.filter((d) => d.status === 'pending').length,
-  processed: distributions.value.filter((d) => d.status === 'processed').length,
-  failed: distributions.value.filter((d) => d.status === 'failed').length,
+  total: Array.isArray(distributions.value) ? distributions.value.length : 0,
+  pending: Array.isArray(distributions.value) ? distributions.value.filter((d) => d.status === 'pending').length : 0,
+  processed: Array.isArray(distributions.value) ? distributions.value.filter((d) => d.status === 'processed').length : 0,
+  failed: Array.isArray(distributions.value) ? distributions.value.filter((d) => d.status === 'failed').length : 0,
 }));
 
 const filteredDistributions = computed(() => {
   const term = (globalFilter.value || '').toLowerCase();
-  return distributions.value.filter((distribution) => {
+  const list = Array.isArray(distributions.value) ? distributions.value : [];
+
+  return list.filter((distribution) => {
     const statusMatch = selectedStatus.value ? distribution.status === selectedStatus.value : true;
     const textMatch = term
       ? [
@@ -309,7 +317,17 @@ const loadDistributions = async () => {
   isLoading.value = true;
   try {
     const response = await api.getRevenueDistributions();
-    distributions.value = Array.isArray(response.data?.data) ? response.data.data : [];
+    const payload = response.data;
+    // Handle common shapes: { data: [...] } or already an array
+    if (Array.isArray(payload)) {
+      distributions.value = payload;
+    } else if (Array.isArray(payload?.data)) {
+      distributions.value = payload.data;
+    } else if (Array.isArray(payload?.data?.data)) {
+      distributions.value = payload.data.data;
+    } else {
+      distributions.value = [];
+    }
   } catch (error) {
     console.error('Error cargando distribuciones:', error);
     toast.add({

@@ -11,6 +11,7 @@ class Agency extends Model
 
     protected $fillable = [
         'name',
+        'address',
         'city_id',
         'state_id',
         'neighborhood_id',

@@ -15,6 +15,7 @@ class StoreBusinessRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'address' => 'nullable|string|max:255',
             'tax_number' => 'nullable|string|max:50',
             'city_id' => 'nullable|exists:cities,id',
             'state_id' => 'nullable|exists:states,id',
@@ -23,4 +24,3 @@ class StoreBusinessRequest extends FormRequest
         ];
     }
 }
-

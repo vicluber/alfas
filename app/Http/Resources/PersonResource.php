@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\CityResource;
 use App\Http\Resources\StateResource;
+use App\Http\Resources\BusinessResource;
+use App\Http\Resources\AgencyResource;
 
 class PersonResource extends JsonResource
 {
@@ -17,8 +19,8 @@ class PersonResource extends JsonResource
             'last_name' => $this->last_name,
             'city' => new CityResource($this->whenLoaded('city')),
             'state' => new StateResource($this->whenLoaded('state')),
-            'business' => $this->whenLoaded('business'),
-            'agency' => $this->whenLoaded('agency'),
+            'business' => new BusinessResource($this->whenLoaded('business')),
+            'agency' => new AgencyResource($this->whenLoaded('agency')),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'user' => $this->user ? [
                 'id' => $this->user->id,

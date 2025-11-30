@@ -312,6 +312,18 @@ export default {
         return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },
 
+    updateUser(userId, userData) {
+        return apiClient.put(`${ADMIN_PREFIX}/users/${userId}`, userData);
+    },
+
+    updateBusiness(businessId, businessData) {
+        return apiClient.put(`${ADMIN_PREFIX}/businesses/${businessId}`, businessData);
+    },
+
+    updateAgency(agencyId, agencyData) {
+        return apiClient.put(`${ADMIN_PREFIX}/agencies/${agencyId}`, agencyData);
+    },
+
     deletePerson(personId) {
         return apiClient.delete(`${ADMIN_PREFIX}/people/${personId}`);
     },

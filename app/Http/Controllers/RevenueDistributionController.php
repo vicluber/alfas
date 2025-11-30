@@ -19,7 +19,6 @@ class RevenueDistributionController extends Controller
             'receiverPerson',
         ])
             ->orderByDesc('created_at')
-            ->limit(500)
             ->get();
 
         return RevenueDistributionResource::collection($distributions);

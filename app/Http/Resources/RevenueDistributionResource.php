@@ -14,9 +14,11 @@ class RevenueDistributionResource extends JsonResource
     {
         $invoice = $this->whenLoaded('invoice');
         $rule = $this->whenLoaded('rule');
-        $receiverName = $this->receiverPerson
-            ? trim(($this->receiverPerson->first_name ?? '') . ' ' . ($this->receiverPerson->last_name ?? ''))
-            : 'Platform';
+        $receiverName = $this->receiver_role === 'platform'
+            ? 'Alfas'
+            : ($this->receiverPerson
+                ? trim(($this->receiverPerson->first_name ?? '') . ' ' . ($this->receiverPerson->last_name ?? ''))
+                : null);
 
         return [
             'id' => $this->id,

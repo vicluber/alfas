@@ -15,6 +15,7 @@ class StoreAgencyRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'address' => 'nullable|string|max:255',
             'company_email' => 'required|email|max:255',
             'tax_number' => 'nullable|string|max:50',
             'city_id' => 'nullable|exists:cities,id',

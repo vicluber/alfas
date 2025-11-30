@@ -15,6 +15,7 @@ class UpdateAgencyRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|string|max:255',
+            'address' => 'sometimes|nullable|string|max:255',
             'company_email' => 'sometimes|email|max:255',
             'tax_number' => 'sometimes|nullable|string|max:50',
             'city_id' => 'sometimes|nullable|exists:cities,id',
