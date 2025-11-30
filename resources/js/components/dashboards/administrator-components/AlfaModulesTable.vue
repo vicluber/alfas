@@ -20,15 +20,13 @@
         <div class="modern-card">
           <div class="modern-card-header">
             <i class="pi pi-plus"></i>
-            <h3>{{ editingModule ? 'Editar Módulo' : 'Crear Nuevo Módulo' }}</h3>
+            <h3>Crear Nuevo Módulo</h3>
           </div>
           <div class="modern-card-body">
-            <BaseForm 
+            <BaseForm
               @submit="submitForm"
-              class="module-form" 
-              :reset-on-submit="false" 
-              :initial-values="initialValues" 
-              ref="formRef"
+              class="module-form"
+              :reset-on-submit="true"
             >
               <TextField name="name" label="Nombre del Módulo" className="form-field" />
               
@@ -63,23 +61,15 @@
               <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
               
               <div class="form-actions">
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   :disabled="isLoading"
                   class="btn-primary create-action-btn"
                 >
                   <i class="pi pi-save"></i>
-                  <span>{{ editingModule ? 'Actualizar' : 'Crear' }}</span>
+                  <span>Crear</span>
                   <i v-if="isLoading" class="pi pi-spin pi-spinner ml-2"></i>
                 </button>
-                <Button 
-                  v-if="editingModule"
-                  type="button" 
-                  label="Cancelar"
-                  @click="cancelEdit"
-                  icon="pi pi-times"
-                  class="btn-secondary"
-                />
               </div>
             </BaseForm>
           </div>
@@ -177,18 +167,24 @@
       </div>
     </div>
 
+    <!-- Edit Module Dialog -->
+    <Dialog v-model:visible="visibleEditDialog" header="Editar Módulo Alfa" :draggable="false" :modal="true" :style="{ width: '40rem' }">
+      <EditAlfaModuleForm v-if="selectedModule" :module="selectedModule" @saved="onModuleSaved" />
+    </Dialog>
+
     <!-- Delete Confirmation Dialog -->
     <ConfirmDialog />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { DataTable, Column, Button, InputText, ConfirmDialog } from 'primevue'
+import { ref, onMounted } from 'vue'
+import { DataTable, Column, Button, ConfirmDialog, Dialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { TextField, NumberField, PriceField } from '@/js/components/common/form-fields'
+import EditAlfaModuleForm from './EditAlfaModuleForm.vue'
 import api from '@/js/services/api'
 
 const toast = useToast()
@@ -198,34 +194,8 @@ const confirm = useConfirm()
 const modules = ref([])
 const isLoading = ref(false)
 const isTableLoading = ref(false)
-const editingModule = ref(null)
-
-const formRef = ref(null)
-const formErrors = ref({})
-
-// Computed initial values for the form
-const initialValues = computed(() => {
-  if (editingModule.value) {
-    return {
-      name: editingModule.value.name || '',
-      client_price: editingModule.value.client_price || '',
-      agent_price: editingModule.value.agent_price || '',
-      first_market_markup: editingModule.value.first_market_markup || '',
-      second_market_markup: editingModule.value.second_market_markup || '',
-      minimum_discount_threshold: editingModule.value.minimum_discount_threshold || '',
-      plan_duration: editingModule.value.plan_duration || ''
-    }
-  }
-  return {
-    name: '',
-    client_price: '',
-    agent_price: '',
-    first_market_markup: '',
-    second_market_markup: '',
-    minimum_discount_threshold: '',
-    plan_duration: ''
-  }
-})
+const visibleEditDialog = ref(false)
+const selectedModule = ref(null)
 
 // Methods
 const loadModules = async () => {
@@ -251,65 +221,40 @@ const submitForm = async (formValues) => {
   if (isLoading.value) {
     return
   }
-  
-  formErrors.value = {}
+
   isLoading.value = true
   try {
-    if (editingModule.value) {
-      await api.updateAlfaModule(editingModule.value.id, formValues)
-      toast.add({ 
-        severity: 'success', 
-        summary: 'Éxito', 
-        detail: 'Módulo actualizado correctamente', 
-        life: 3000 
-      })
-    } else {
-      await api.createAlfaModule(formValues)
-      toast.add({ 
-        severity: 'success', 
-        summary: 'Éxito', 
-        detail: 'Módulo creado correctamente', 
-        life: 3000 
-      })
-    }
-    
-    // Reset form and reload data
-    resetForm()
+    await api.createAlfaModule(formValues)
+    toast.add({
+      severity: 'success',
+      summary: 'Éxito',
+      detail: 'Módulo creado correctamente',
+      life: 3000
+    })
+
+    // Reload data
     await loadModules()
   } catch (error) {
     console.error('Error submitting form:', error)
-    
-    // Handle validation errors from server
-    if (error.response?.data?.errors) {
-      formErrors.value = error.response.data.errors
-    } else {
-      toast.add({ 
-        severity: 'error', 
-        summary: 'Error', 
-        detail: editingModule.value ? 'Error al actualizar el módulo' : 'Error al crear el módulo', 
-        life: 3000 
-      })
-    }
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Error al crear el módulo',
+      life: 3000
+    })
   } finally {
     isLoading.value = false
   }
 }
 
 const editModule = (module) => {
-  editingModule.value = module
-  // The form will be populated automatically via initialValues computed property
+  selectedModule.value = module
+  visibleEditDialog.value = true
 }
 
-const cancelEdit = () => {
-  resetForm()
-}
-
-const resetForm = () => {
-  editingModule.value = null
-  formErrors.value = {}
-  
-  // Form will reset automatically via initialValues computed property
-  // when editingModule becomes null
+const onModuleSaved = async () => {
+  visibleEditDialog.value = false
+  await loadModules()
 }
 
 const confirmDelete = (module) => {

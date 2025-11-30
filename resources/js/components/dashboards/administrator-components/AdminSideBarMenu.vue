@@ -22,7 +22,7 @@
               <div class="modern-card">
                 <div class="modern-card-header">
                   <i class="pi pi-briefcase"></i>
-                  <h3>Invitar Usuario de Agencia</h3>
+                  <h3>Invitar Agencia</h3>
                 </div>
                 <div class="modern-card-body">
                   <BaseForm @submit="onInviteAgency">
@@ -45,7 +45,7 @@
               <div class="modern-card">
                 <div class="modern-card-header">
                   <i class="pi pi-shop"></i>
-                  <h3>Invitar Usuario de Negocio</h3>
+                  <h3>Invitar Negocio</h3>
                 </div>
                 <div class="modern-card-body">
                   <BaseForm @submit="onInviteBusiness">
@@ -68,7 +68,7 @@
               <div class="modern-card">
                 <div class="modern-card-header">
                   <i class="pi pi-user-plus"></i>
-                  <h3>Invitar Usuario Externo</h3>
+                  <h3>Invitar Excepcional</h3>
                 </div>
                 <div class="modern-card-body">
                   <BaseForm @submit="onInviteExternalUser">
