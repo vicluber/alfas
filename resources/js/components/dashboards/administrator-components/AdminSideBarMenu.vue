@@ -88,56 +88,6 @@
               </div>
             </div>
 
-            <!-- Business Management Card -->
-            <div class="grid-item">
-              <div class="modern-card">
-                <div class="modern-card-header">
-                  <i class="pi pi-building"></i>
-                  <h3>Gestión de Negocios</h3>
-                </div>
-                <div class="modern-card-body">
-                  <p class="card-description">
-                    Administra todos los negocios registrados en el sistema. Visualiza, edita y gestiona información comercial.
-                  </p>
-                  <div class="form-actions">
-                    <router-link to="/admin/business-table" custom v-slot="{ navigate }">
-                      <Button 
-                        label="Gestionar Negocios" 
-                        @click="navigate" 
-                        icon="pi pi-building"
-                        class="action-btn" 
-                      />
-                    </router-link>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Agency Management Card -->
-            <div class="grid-item">
-              <div class="modern-card">
-                <div class="modern-card-header">
-                  <i class="pi pi-briefcase"></i>
-                  <h3>Gestión de Agencias</h3>
-                </div>
-                <div class="modern-card-body">
-                  <p class="card-description">
-                    Administra todas las agencias registradas en el sistema. Visualiza, edita y gestiona datos corporativos.
-                  </p>
-                  <div class="form-actions">
-                    <router-link to="/admin/agency-table" custom v-slot="{ navigate }">
-                      <Button 
-                        label="Gestionar Agencias" 
-                        @click="navigate" 
-                        icon="pi pi-briefcase"
-                        class="action-btn" 
-                      />
-                    </router-link>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <!-- Alfa Modules Management Card -->
             <div class="grid-item">
               <div class="modern-card">
@@ -228,6 +178,31 @@
                         label="Gestionar Reglas" 
                         @click="navigate" 
                         icon="pi pi-percentage"
+                        class="action-btn" 
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Revenue Distributions Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-chart-line"></i>
+                  <h3>Distribuciones</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Vista de solo lectura para depurar cómo se repartieron los ingresos en cada factura.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/revenue-distributions" custom v-slot="{ navigate }">
+                      <Button 
+                        label="Ver distribuciones" 
+                        @click="navigate" 
+                        icon="pi pi-chart-line"
                         class="action-btn" 
                       />
                     </router-link>

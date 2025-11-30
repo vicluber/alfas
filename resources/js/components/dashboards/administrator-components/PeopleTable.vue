@@ -215,26 +215,6 @@
           </div>
         </div>
 
-        <!-- Create Person Section -->
-        <div class="modern-card">
-          <div class="modern-card-header">
-            <i class="pi pi-user-plus"></i>
-            <h3>Crear Nueva Persona</h3>
-          </div>
-          <div class="modern-card-body">
-            <BaseForm @submit="onFormSubmit" autocomplete="off">
-              <div class="form-row">
-                <TextField name="firstName" label="Nombre" />
-                <TextField name="lastName" label="Apellido" />
-              </div>
-              <Location />
-              <div class="form-actions">
-                <Button type="submit" label="Crear Persona" icon="pi pi-plus" class="create-action-btn" />
-              </div>
-            </BaseForm>
-          </div>
-        </div>
-        
       </div>
     </div>
   </div>
@@ -274,8 +254,6 @@ import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import EditPersonForm from './EditPersonForm.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
-import BaseForm from '@/js/components/common/BaseForm.vue';
-import { TextField, Location } from '@/js/components/common/form-fields';
 
 const toast = useToast();
 const confirm = useConfirm();
@@ -355,24 +333,6 @@ const deletePerson = async (person) => {
 const onPersonSaved = async () => {
   visibleEditDetails.value = false;
   await loadTableData();
-};
-
-const onFormSubmit = async (values) => {
-  const payload = {
-    first_name: values.firstName,
-    last_name: values.lastName,
-    city_id: values.city?.id,
-    state_id: values.state?.id,
-    neighborhood_id: values.neighborhood?.id,
-  };
-  try {
-    await api.createPerson(payload);
-    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Persona creada', life: 3000 });
-    await loadTableData();
-  } catch (error) {
-    console.error('Error creating person:', error);
-    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la persona', life: 3000 });
-  }
 };
 
 onMounted(loadTableData);
