@@ -7,7 +7,6 @@ import { useCityStore } from '@/js/stores/city';
 import { useStateStore } from '@/js/stores/state';
 import { useNeighborhoodStore } from '@/js/stores/neighborhood';
 import { useDestinationStore } from '@/js/stores/destination';
-import { useAgencyStore } from '@/js/stores/agency';
 import { useBusinessStore } from '@/js/stores/business';
 import { useCategoriesStore } from '@/js/stores/categories';
 import { useLoadingStore } from '@/js/stores/useLoadingStore';
@@ -79,10 +78,7 @@ export async function hydrateStores() {
     // Load role-specific data in parallel with common data
     const roleSpecificTasks = [destinationTask];
 
-    if (userStore.role === 'admin') {
-      const agencyStore = useAgencyStore();
-      roleSpecificTasks.push(agencyStore.loadAgencies());
-    } else if (peopleStore.agencyId && userStore.role === 'agency_user') {
+    if (peopleStore.agencyId && userStore.role === 'agency_user') {
       const invoiceStore = useInvoiceStore();
       const agreementStore = useAgreementStore();
       roleSpecificTasks.push(

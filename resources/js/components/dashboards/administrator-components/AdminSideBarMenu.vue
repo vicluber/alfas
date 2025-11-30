@@ -63,6 +63,29 @@
               </div>
             </div>
 
+            <!-- External User Invitation Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-user-plus"></i>
+                  <h3>Invitar Usuario Externo</h3>
+                </div>
+                <div class="modern-card-body">
+                  <BaseForm @submit="onInviteExternalUser">
+                    <div class="form-group">
+                      <EmailField />
+                    </div>
+                    <div class="form-group">
+                      <AlfaModuleField />
+                    </div>
+                    <div class="form-actions">
+                      <Button type="submit" label="Enviar Invitación" class="action-btn" />
+                    </div>
+                  </BaseForm>
+                </div>
+              </div>
+            </div>
+
             <!-- People Management Card -->
             <div class="grid-item">
               <div class="modern-card">
@@ -109,29 +132,6 @@
                       />
                     </router-link>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- External User Invitation Card -->
-            <div class="grid-item">
-              <div class="modern-card">
-                <div class="modern-card-header">
-                  <i class="pi pi-user-plus"></i>
-                  <h3>Invitar Usuario Externo</h3>
-                </div>
-                <div class="modern-card-body">
-                  <BaseForm @submit="onInviteExternalUser">
-                    <div class="form-group">
-                      <EmailField />
-                    </div>
-                    <div class="form-group">
-                      <AlfaModuleField />
-                    </div>
-                    <div class="form-actions">
-                      <Button type="submit" label="Enviar Invitación" class="action-btn" />
-                    </div>
-                  </BaseForm>
                 </div>
               </div>
             </div>
