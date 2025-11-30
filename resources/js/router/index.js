@@ -24,6 +24,7 @@ import UsersTable from '@/js/components/dashboards/administrator-components/User
 import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
 import AlfaModulesTable from '@/js/components/dashboards/administrator-components/AlfaModulesTable.vue'
 import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
+import RevenueDistributionsTable from '@/js/components/dashboards/administrator-components/RevenueDistributionsTable.vue'
 import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
 import FormFieldsExample from '@/js/components/dashboards/administrator-components/FormFieldsExample.vue'
 import PrimeVueExample from '@/js/components/dashboards/administrator-components/PrimeVueExample.vue'
@@ -124,6 +125,11 @@ const routes = [
   {
     path: '/admin/revenue-distribution-rules',
     component: RevenueDistributionRulesTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/revenue-distributions',
+    component: RevenueDistributionsTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

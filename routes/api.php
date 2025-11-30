@@ -19,6 +19,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MarketProductController;
 use App\Http\Controllers\AlfaModuleController;
 use App\Http\Controllers\RevenueDistributionRuleController;
+use App\Http\Controllers\RevenueDistributionController;
 use App\Http\Controllers\ModuleAssignmentController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\CategoryController;
@@ -69,6 +70,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('neighborhoods', NeighborhoodController::class);
     Route::apiResource('alfa-modules', AlfaModuleController::class);
     Route::apiResource('revenue-distribution-rules', RevenueDistributionRuleController::class);
+    Route::get('/revenue-distributions', [RevenueDistributionController::class, 'index']);
     Route::apiResource('categories', CategoryController::class);
     Route::get('/revenue-distribution-rules-options', [RevenueDistributionRuleController::class, 'getOptions']);
     // COMMENTED OUT: Feature may not be needed anymore

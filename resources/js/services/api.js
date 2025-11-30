@@ -189,6 +189,11 @@ export default {
     getRevenueDistributionRuleOptions() {
         return apiClient.get(`${ADMIN_PREFIX}/revenue-distribution-rules-options`);
     },
+
+    // Revenue Distributions (admin read-only)
+    getRevenueDistributions() {
+        return apiClient.get(`${ADMIN_PREFIX}/revenue-distributions`);
+    },
     // COMMENTED OUT: Feature may not be needed anymore
     // getModuleAssignments() {
     //     return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);
