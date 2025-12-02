@@ -323,6 +323,9 @@ class PlanService
                 'alfa_module_id' => $reference['alfa_module_id'],
             ]);
 
+            // Update invoice with plan_id to establish two-way relationship
+            $invoice->update(['plan_id' => $plan->id]);
+
             // Send purchase confirmation email (plan is already active)
             Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));
 

@@ -56,6 +56,9 @@ class SaleService
             // Step 3: Create plan linked to the invoice
             $plan = $this->createPlanFromSale($saleData, $invoice->id, $agencyPersonId, $alfaModuleId);
 
+            // Update invoice with plan_id to establish two-way relationship
+            $invoice->update(['plan_id' => $plan->id]);
+
             // Step 4: Process revenue distribution
             $this->revenueService->distributeRevenue($invoice);
 
