@@ -83,7 +83,15 @@ onMounted(async () => {
     // Check plan status to determine if user can sell products
     if (email.value) {
       const planRes = await api.checkPlanStatus(email.value);
-      canSellProducts.value = planRes.data.acquisition_method === 'purchase';
+      const plan = planRes.data.plan;
+
+      // Users can sell products only if:
+      // 1. They purchased their plan (not received via invitation/agency)
+      // 2. Their plan is for "Turismo" module (alfa_module_id = 5)
+      // NOTE: Turismo module ID is hardcoded as 5 - this is intentional and should remain fixed
+      canSellProducts.value =
+        planRes.data.acquisition_method === 'purchase' &&
+        plan?.alfa_module_id === 5;
     }
   } catch (err) {
     console.error('Failed to load products or plan status', err);

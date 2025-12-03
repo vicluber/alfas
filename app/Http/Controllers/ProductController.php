@@ -143,7 +143,7 @@ class ProductController extends Controller
         $products = Product::whereHas('business', function ($query) use ($plan) {
             // Always filter by plan's alfa_module first
             $query->where('alfa_module_id', $plan->alfa_module_id);
-            
+
             if ($plan->neighborhood_id) {
                 // Plan is neighborhood-specific, show only products from businesses in that neighborhood
                 $query->where('neighborhood_id', $plan->neighborhood_id);
@@ -151,7 +151,8 @@ class ProductController extends Controller
                 // Plan is city-wide, show products from all businesses in the city
                 $query->where('city_id', $plan->city_id);
             }
-        })->whereDoesntHave('purchases', function ($query) use ($user) {
+        })->whereDoesntHave('marketProduct') // Exclude products already listed to marketplace
+          ->whereDoesntHave('purchases', function ($query) use ($user) {
             $query->where('user_id', $user->id);
         })->get();
 
