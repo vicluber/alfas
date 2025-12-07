@@ -31,17 +31,23 @@ class MarketProductController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
-        ]);
-        $product = Product::findOrFail($request->product_id);
-        $marketProduct = MarketProduct::create([
-            'product_id' => $product->id,
-            'user_id' => auth()->id(),
-            'price' => $product->price,
-            'status' => 'available',
-        ]);
-        return new MarketProductResource($marketProduct->load(['product.file', 'product.categories', 'user']));
+        // FEATURE DISABLED - Manual marketplace selling temporarily disabled
+        return response()->json([
+            'message' => 'Esta funcionalidad está temporalmente deshabilitada.'
+        ], 403);
+
+        // Original code (disabled):
+        // $request->validate([
+        //     'product_id' => 'required|exists:products,id',
+        // ]);
+        // $product = Product::findOrFail($request->product_id);
+        // $marketProduct = MarketProduct::create([
+        //     'product_id' => $product->id,
+        //     'user_id' => auth()->id(),
+        //     'price' => $product->price,
+        //     'status' => 'available',
+        // ]);
+        // return new MarketProductResource($marketProduct->load(['product.file', 'product.categories', 'user']));
     }
 
     /**

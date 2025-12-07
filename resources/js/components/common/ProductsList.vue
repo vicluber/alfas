@@ -89,9 +89,12 @@ onMounted(async () => {
       // 1. They purchased their plan (not received via invitation/agency)
       // 2. Their plan is for "Turismo" module (alfa_module_id = 5)
       // NOTE: Turismo module ID is hardcoded as 5 - this is intentional and should remain fixed
-      canSellProducts.value =
-        planRes.data.acquisition_method === 'purchase' &&
-        plan?.alfa_module_id === 5;
+      // FEATURE DISABLED - Manual marketplace selling temporarily disabled
+      canSellProducts.value = false;
+      // Original logic (disabled):
+      // canSellProducts.value =
+      //   planRes.data.acquisition_method === 'purchase' &&
+      //   plan?.alfa_module_id === 5;
     }
   } catch (err) {
     console.error('Failed to load products or plan status', err);

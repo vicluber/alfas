@@ -88,6 +88,18 @@
                       <span v-else class="text-muted">-</span>
                     </template>
                   </Column>
+                  <Column header="Ciudad Negocio">
+                    <template #body="{ data }">
+                      <span v-if="data.business?.city?.name">{{ data.business.city.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
+                  <Column header="Barrio Negocio">
+                    <template #body="{ data }">
+                      <span v-if="data.business?.neighborhood?.name">{{ data.business.neighborhood.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
                   <Column class="w-24 text-end">
                     <template #body="{ data }">
                       <div class="table-actions">
@@ -118,6 +130,18 @@
                   <Column header="Agencia">
                     <template #body="{ data }">
                       <span v-if="data.agency">{{ data.agency.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
+                  <Column header="Ciudad Agencia">
+                    <template #body="{ data }">
+                      <span v-if="data.agency?.city?.name">{{ data.agency.city.name }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </Column>
+                  <Column header="Barrio Agencia">
+                    <template #body="{ data }">
+                      <span v-if="data.agency?.neighborhood?.name">{{ data.agency.neighborhood.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
                   </Column>
