@@ -71,9 +71,11 @@ export async function hydrateStores() {
 
     // Load destinations for users with roles that need it
     const destinationStore = useDestinationStore();
-    const destinationTask = userStore.user?.alfa_module_id 
-      ? destinationStore.loadDestinations(userStore.user.alfa_module_id)
-      : destinationStore.loadDestinations(null);
+    const userModuleId =
+      peopleStore.currentPerson?.agency?.alfa_module_id ??
+      peopleStore.currentPerson?.business?.alfa_module_id ??
+      null;
+    const destinationTask = destinationStore.loadDestinations(userModuleId);
 
     // Load role-specific data in parallel with common data
     const roleSpecificTasks = [destinationTask];

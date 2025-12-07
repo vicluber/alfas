@@ -22,7 +22,7 @@ class AgreementInvitationMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Invitación a Convenio de Alojamiento')
+        return $this->subject('Invitación a Convenio')
                     ->markdown('emails.agreement_invitation', [
                         'url' => $this->url,
                         'agreement' => $this->agreement

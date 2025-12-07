@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\AlfaModuleResource;
 
 class AgencyResource extends JsonResource
 {
@@ -32,6 +33,10 @@ class AgencyResource extends JsonResource
                 'first_name' => $this->owner->first_name,
                 'last_name' => $this->owner->last_name,
             ] : null,
+            'alfa_module_id' => $this->alfa_module_id,
+            'alfa_module' => $this->whenLoaded('alfaModule', function () {
+                return new AlfaModuleResource($this->alfaModule);
+            }),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }

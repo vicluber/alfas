@@ -169,33 +169,6 @@
                 </DataTable>
               </TabPanel>
 
-              <!-- Admin Tab -->
-              <TabPanel header="Administradores">
-                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
-                  <Column field="id" header="ID"></Column>
-                  <Column header="Nombre">
-                    <template #body="{ data }">
-                      {{ data.last_name }} {{ data.first_name }}
-                    </template>
-                  </Column>
-                  <Column header="Email">
-                    <template #body="{ data }">
-                      <span v-if="data.user?.email">{{ data.user.email }}</span>
-                      <span v-else class="text-muted">Sin usuario</span>
-                    </template>
-                  </Column>
-                  <Column class="w-24 text-end">
-                    <template #body="{ data }">
-                      <div class="table-actions">
-                        <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
-                        <Button icon="pi pi-pencil" @click="editDetails(data)" severity="success" rounded class="table-action-btn" />
-                        <Button icon="pi pi-trash" @click="confirmDelete(data)" severity="danger" rounded class="table-action-btn" />
-                      </div>
-                    </template>
-                  </Column>
-                </DataTable>
-              </TabPanel>
-
               <!-- Host Tab -->
               <TabPanel header="Hosts">
                 <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
@@ -243,6 +216,27 @@
             <p><strong>ID Usuario:</strong> {{ selectedPerson?.user?.id }}</p>
             <p><strong>Email:</strong> {{ selectedPerson?.user?.email }}</p>
             <p><strong>Rol:</strong> {{ getRoleLabel(selectedPerson?.user?.role) }}</p>
+            <p v-if="userModuleLabel"><strong>Alfa Módulo:</strong> {{ userModuleLabel }}</p>
+          </div>
+
+          <div v-if="selectedPerson?.business" class="user-info-section">
+            <h5>Información de Negocio</h5>
+            <p><strong>ID Negocio:</strong> {{ selectedPerson?.business?.id }}</p>
+            <p><strong>Nombre:</strong> {{ selectedPerson?.business?.name }}</p>
+            <p><strong>Email:</strong> {{ selectedPerson?.business?.company_email || 'Sin email' }}</p>
+            <p v-if="selectedPerson?.business?.city"><strong>Ciudad:</strong> {{ selectedPerson?.business?.city?.name }}</p>
+            <p v-if="selectedPerson?.business?.state"><strong>Provincia:</strong> {{ selectedPerson?.business?.state?.name }}</p>
+            <p v-if="businessModuleLabel"><strong>Alfa Módulo:</strong> {{ businessModuleLabel }}</p>
+          </div>
+
+          <div v-if="selectedPerson?.agency" class="user-info-section">
+            <h5>Información de Agencia</h5>
+            <p><strong>ID Agencia:</strong> {{ selectedPerson?.agency?.id }}</p>
+            <p><strong>Nombre:</strong> {{ selectedPerson?.agency?.name }}</p>
+            <p><strong>Email:</strong> {{ selectedPerson?.agency?.company_email || 'Sin email' }}</p>
+            <p v-if="selectedPerson?.agency?.city"><strong>Ciudad:</strong> {{ selectedPerson?.agency?.city?.name }}</p>
+            <p v-if="selectedPerson?.agency?.state"><strong>Provincia:</strong> {{ selectedPerson?.agency?.state?.name }}</p>
+            <p v-if="agencyModuleLabel"><strong>Alfa Módulo:</strong> {{ agencyModuleLabel }}</p>
           </div>
         </div>
       </Dialog>
@@ -415,8 +409,7 @@ const roleMapping = [
   'client',       // Tab 0: Clientes
   'business_user', // Tab 1: Negocios
   'agency_user',   // Tab 2: Agencias
-  'admin',         // Tab 3: Administradores
-  'host_user'      // Tab 4: Hosts
+  'host_user'      // Tab 3: Hosts
 ]
 
 const currentRolePeople = computed(() => {
@@ -429,9 +422,25 @@ const visibleDetails = ref(false);
 const visibleEditDetails = ref(false);
 const roleOptions = Object.values(roles);
 
-const viewDetails = (data) => {
-  selectedPerson.value = data;
-  console.log(selectedPerson);
+const getModuleLabel = (entity) => {
+  if (!entity) return null;
+  const moduleName = entity.alfa_module?.name || entity.alfaModule?.name || null;
+  const moduleId = entity.alfa_module_id ?? entity.alfaModuleId ?? null;
+
+  if (moduleName && moduleId) return `${moduleName} (ID ${moduleId})`;
+  if (moduleName) return moduleName;
+  if (moduleId) return `ID ${moduleId}`;
+  return null;
+};
+
+const userModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.user));
+const businessModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.business));
+const agencyModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.agency));
+
+const viewDetails = async (data) => {
+  // Always refresh from API so we include related data like alfa_module_id/name
+  const res = await api.getPerson(data.id);
+  selectedPerson.value = res.data?.data ?? res.data ?? data;
   visibleDetails.value = true;
 };
 

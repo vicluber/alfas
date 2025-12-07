@@ -40,7 +40,7 @@
           <div class="modern-card">
             <div class="modern-card-header">
               <i class="pi pi-building"></i>
-              <h3>Datos del Alojamiento</h3>
+              <h3>Datos de la institución</h3>
             </div>
             <div class="modern-card-body">
               <TextField name="name" label="Nombre del alojamiento" className="form-field-full" />

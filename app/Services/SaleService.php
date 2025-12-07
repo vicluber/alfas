@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Exception;
+use App\Models\Person;
 
 /**
  * SaleService handles the complex business logic for creating plan sales
@@ -47,8 +48,8 @@ class SaleService
 
         try {
             // Step 1: Get agent's alfa module for pricing and plan type
-            $agentUser = User::where('person_id', $agencyPersonId)->first();
-            $alfaModuleId = $agentUser ? $agentUser->alfa_module_id : 1; // Default to tourism
+            $agentPerson = Person::with('agency')->find($agencyPersonId);
+            $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1; // Default to tourism
 
             // Step 2: Create invoice with proper buyer/seller assignment
             $invoice = $this->createSaleInvoice($saleData, $agencyPersonId, $alfaModuleId);

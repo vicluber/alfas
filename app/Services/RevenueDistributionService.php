@@ -240,11 +240,6 @@ class RevenueDistributionService
                 ?? $purchase->product->business->alfa_module_id;
         }
 
-        // For direct plan purchases, check buyer's alfa_module
-        if ($invoice->buyer && $invoice->buyer->user) {
-            return $invoice->buyer->user->alfa_module_id;
-        }
-
         return null; // Will fallback to global defaults
     }
 

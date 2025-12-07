@@ -78,7 +78,8 @@ import { ref, computed, onMounted, nextTick } from 'vue';
 import { AutoComplete, FloatLabel, Message } from 'primevue';
 import { FormField } from '@primevue/forms';
 import { useDestinationStore } from '@/js/stores/destination';
-import { useUserStore } from '@/js/stores/user';
+import { usePeopleStore } from '@/js/stores/people';
+import { storeToRefs } from 'pinia';
 
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
@@ -89,7 +90,8 @@ const props = defineProps({
 const emit = defineEmits(['state-selected', 'city-selected', 'neighborhood-selected']);
 
 const destinationStore = useDestinationStore();
-const userStore = useUserStore();
+const peopleStore = usePeopleStore();
+const { currentPerson } = storeToRefs(peopleStore);
 
 const states = computed(() => destinationStore.states);
 const cities = computed(() => destinationStore.cities);
@@ -201,16 +203,14 @@ defineExpose({
   resetForm
 });
 
-// Load destinations based on user's alfa module
+// Load destinations based on associated agency/business alfa module (fallback to all)
 onMounted(async () => {
   try {
-    const userAlfaModuleId = userStore.user?.alfa_module_id;
-    if (userAlfaModuleId) {
-      await destinationStore.loadDestinations(userAlfaModuleId);
-    } else {
-      console.warn('User alfa_module_id not found, loading all destinations');
-      await destinationStore.loadDestinations(null);
-    }
+    const moduleId =
+      currentPerson.value?.agency?.alfa_module_id ??
+      currentPerson.value?.business?.alfa_module_id ??
+      null;
+    await destinationStore.loadDestinations(moduleId);
   } catch (error) {
     console.error('Error loading destinations:', error);
   }

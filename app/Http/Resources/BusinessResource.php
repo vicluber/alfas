@@ -9,6 +9,7 @@ use App\Http\Resources\CityResource;
 use App\Http\Resources\StateResource;
 use App\Http\Resources\PersonResource;
 use App\Http\Resources\ProductResource;
+use App\Http\Resources\AlfaModuleResource;
 
 class BusinessResource extends JsonResource
 {
@@ -31,6 +32,8 @@ class BusinessResource extends JsonResource
             'products' => ProductResource::collection($this->products),
             'logo' => new FileResource($this->whenLoaded('logo')),
             'people' => PersonResource::collection($this->whenLoaded('people')),
+            'alfa_module_id' => $this->alfa_module_id,
+            'alfa_module' => new AlfaModuleResource($this->whenLoaded('alfaModule')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

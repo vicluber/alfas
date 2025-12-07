@@ -10,7 +10,7 @@
               <i class="pi pi-briefcase"></i>
             </div>
             <h1 class="agency-title">Panel de Agencia</h1>
-            <p class="agency-subtitle">Gestiona ventas, convenios y acuerdos de tu agencia de turismo</p>
+            <p class="agency-subtitle">Invitar planes, crear convenios y acuerdos de tu agencia con alojamientos e instituciones.</p>
           </div>
         </div>
 
@@ -21,21 +21,20 @@
           <div class="service-card">
             <div class="card-header">
               <div class="card-header-content">
-                <i class="pi pi-shopping-cart card-icon"></i>
-                <h3 class="card-title">Gestión de Ventas</h3>
+                <i class="pi pi-user card-icon"></i>
+                <h3 class="card-title">Invitar Planes</h3>
               </div>
             </div>
             <div class="card-body">
               <div class="service-content">
                 <div class="service-info">
                   <p class="service-description">
-                    Crea una nueva venta para un paquete de viaje. Completa los datos del cliente y del paquete, 
-                    y registra la operación. La información será almacenada en el sistema.
+                    Invita planes a tus clientes para registar ganancias de sus consumos en otros negocios o servicios.
                   </p>
                   <div class="service-actions">
                     <router-link to="/sales/create-sale" custom v-slot="{ navigate }">
                       <Button 
-                        label="Registrar Venta" 
+                        label="Invitar" 
                         @click="navigate" 
                         icon="pi pi-plus"
                         class="action-btn primary-btn" 
@@ -48,19 +47,18 @@
           </div>
 
           <!-- Agreements Section -->
-          <div class="service-card">
+          <div v-if="isTourismAgency" class="service-card">
             <div class="card-header">
               <div class="card-header-content">
                 <i class="pi pi-file card-icon"></i>
-                <h3 class="card-title">Convenios de Hospedaje</h3>
+                <h3 class="card-title">Convenios con Hospedaje</h3>
               </div>
             </div>
             <div class="card-body">
               <div class="service-content">
                 <div class="service-info">
                   <p class="service-description">
-                    Crea un nuevo convenio con un hospedaje. Completa los datos del establecimiento y los términos 
-                    del acuerdo para recibir la bonificación correspondiente.
+                    Crea un nuevo convenio con un hospedaje. Completa los datos del establecimiento y dale al alojamiento permiso a invitar planes para registrar ganancias de los consumos de sus clientes.
                   </p>
                   <div class="service-actions">
                     <router-link to="/sales/create-accommodation-agreement" custom v-slot="{ navigate }">
@@ -82,7 +80,7 @@
             <div class="card-header">
               <div class="card-header-content">
                 <i class="pi pi-heart card-icon"></i>
-                <h3 class="card-title">Convenios Sin Fines de Lucro</h3>
+                <h3 class="card-title">Convenios con instituciones sin fines de lucro</h3>
               </div>
             </div>
             <div class="card-body">
@@ -121,9 +119,21 @@
 
 <script setup>
 import { Button } from 'primevue';
+import { computed } from 'vue';
+import { storeToRefs } from 'pinia';
+import { usePeopleStore } from '@/js/stores/people';
 import CreditManagement from '@/js/components/common/CreditManagement.vue';
 import SalesList from './agency-components/SalesList.vue';
 
+const TURISMO_MODULE_ID = 5;
+
+const peopleStore = usePeopleStore();
+const { currentPerson } = storeToRefs(peopleStore);
+
+const isTourismAgency = computed(() => {
+  const agencyModuleId = currentPerson.value?.agency?.alfa_module_id ?? null;
+  return agencyModuleId === TURISMO_MODULE_ID;
+});
 </script>
 
 <style lang="scss" scoped>
