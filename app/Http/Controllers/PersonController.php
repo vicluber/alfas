@@ -17,8 +17,10 @@ class PersonController extends Controller
             'state',
             'business.city',
             'business.state',
+            'business.neighborhood',
             'agency.city',
             'agency.state',
+            'agency.neighborhood',
         ])->get();
         return PersonResource::collection($people);
     }
@@ -37,8 +39,10 @@ class PersonController extends Controller
             'state',
             'business.city',
             'business.state',
+            'business.neighborhood',
             'agency.city',
             'agency.state',
+            'agency.neighborhood',
         ])->findOrFail($id);
         return new PersonResource($person);
     }

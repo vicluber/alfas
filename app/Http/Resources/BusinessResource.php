@@ -21,6 +21,12 @@ class BusinessResource extends JsonResource
             'address' => $this->address,
             'city' => new CityResource($this->whenLoaded('city')),
             'state' => new StateResource($this->whenLoaded('state')),
+            'neighborhood' => $this->whenLoaded('neighborhood', function() {
+                return $this->neighborhood ? [
+                    'id' => $this->neighborhood->id,
+                    'name' => $this->neighborhood->name,
+                ] : null;
+            }),
             'tax_number' => $this->tax_number,
             'products' => ProductResource::collection($this->products),
             'logo' => new FileResource($this->whenLoaded('logo')),

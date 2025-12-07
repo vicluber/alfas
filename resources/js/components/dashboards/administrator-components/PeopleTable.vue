@@ -69,38 +69,44 @@
 
               <!-- Business Tab -->
               <TabPanel header="Negocios">
-                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
-                  <Column field="id" header="ID"></Column>
-                  <Column header="Nombre">
+                <DataTable :value="currentRolePeople" v-model:filters="businessFilters" filterDisplay="row" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID" :showFilterMenu="false"></Column>
+                  <Column header="Nombre" :showFilterMenu="false">
                     <template #body="{ data }">
                       {{ data.last_name }} {{ data.first_name }}
                     </template>
                   </Column>
-                  <Column header="Email">
+                  <Column header="Email" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.user?.email">{{ data.user.email }}</span>
                       <span v-else class="text-muted">Sin usuario</span>
                     </template>
                   </Column>
-                  <Column header="Negocio">
+                  <Column header="Negocio" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.business">{{ data.business.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
                   </Column>
-                  <Column header="Ciudad Negocio">
+                  <Column field="business.city.name" header="Ciudad Negocio" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.business?.city?.name">{{ data.business.city.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
+                    <template #filter="{ filterModel, filterCallback }">
+                      <InputText v-model="filterModel.value" @input="filterCallback()" placeholder="Buscar ciudad" class="p-column-filter" />
+                    </template>
                   </Column>
-                  <Column header="Barrio Negocio">
+                  <Column field="business.neighborhood.name" header="Barrio Negocio" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.business?.neighborhood?.name">{{ data.business.neighborhood.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
+                    <template #filter="{ filterModel, filterCallback }">
+                      <InputText v-model="filterModel.value" @input="filterCallback()" placeholder="Buscar barrio" class="p-column-filter" />
+                    </template>
                   </Column>
-                  <Column class="w-24 text-end">
+                  <Column class="w-24 text-end" :showFilterMenu="false">
                     <template #body="{ data }">
                       <div class="table-actions">
                         <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
@@ -114,38 +120,44 @@
 
               <!-- Agency Tab -->
               <TabPanel header="Agencias">
-                <DataTable :value="currentRolePeople" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
-                  <Column field="id" header="ID"></Column>
-                  <Column header="Nombre">
+                <DataTable :value="currentRolePeople" v-model:filters="agencyFilters" filterDisplay="row" paginator :rows="10" :rowsPerPageOptions="[10, 20]" tableStyle="min-width: 50rem">
+                  <Column field="id" header="ID" :showFilterMenu="false"></Column>
+                  <Column header="Nombre" :showFilterMenu="false">
                     <template #body="{ data }">
                       {{ data.last_name }} {{ data.first_name }}
                     </template>
                   </Column>
-                  <Column header="Email">
+                  <Column header="Email" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.user?.email">{{ data.user.email }}</span>
                       <span v-else class="text-muted">Sin usuario</span>
                     </template>
                   </Column>
-                  <Column header="Agencia">
+                  <Column header="Agencia" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.agency">{{ data.agency.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
                   </Column>
-                  <Column header="Ciudad Agencia">
+                  <Column field="agency.city.name" header="Ciudad Agencia" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.agency?.city?.name">{{ data.agency.city.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
+                    <template #filter="{ filterModel, filterCallback }">
+                      <InputText v-model="filterModel.value" @input="filterCallback()" placeholder="Buscar ciudad" class="p-column-filter" />
+                    </template>
                   </Column>
-                  <Column header="Barrio Agencia">
+                  <Column field="agency.neighborhood.name" header="Barrio Agencia" :showFilterMenu="false">
                     <template #body="{ data }">
                       <span v-if="data.agency?.neighborhood?.name">{{ data.agency.neighborhood.name }}</span>
                       <span v-else class="text-muted">-</span>
                     </template>
+                    <template #filter="{ filterModel, filterCallback }">
+                      <InputText v-model="filterModel.value" @input="filterCallback()" placeholder="Buscar barrio" class="p-column-filter" />
+                    </template>
                   </Column>
-                  <Column class="w-24 text-end">
+                  <Column class="w-24 text-end" :showFilterMenu="false">
                     <template #body="{ data }">
                       <div class="table-actions">
                         <Button icon="pi pi-search" @click="viewDetails(data)" severity="secondary" rounded class="table-action-btn" />
@@ -366,7 +378,7 @@
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog, TabView, TabPanel } from 'primevue';
+import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog, TabView, TabPanel, InputText } from 'primevue';
 import { onMounted, ref, computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
@@ -386,6 +398,17 @@ const accordionOpen = ref({
   user: false,
   business: false,
   agency: false,
+})
+
+// Filters for Business and Agency tabs
+const businessFilters = ref({
+  'business.city.name': { value: null, matchMode: 'contains' },
+  'business.neighborhood.name': { value: null, matchMode: 'contains' }
+})
+
+const agencyFilters = ref({
+  'agency.city.name': { value: null, matchMode: 'contains' },
+  'agency.neighborhood.name': { value: null, matchMode: 'contains' }
 })
 
 const roleMapping = [
@@ -579,3 +602,21 @@ const onAgencySubmit = async (values) => {
 };
 
 </script>
+
+<style scoped>
+:deep(.p-column-filter) {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+:deep(.p-datatable-thead > tr > th) {
+  background: #f8f9fa;
+  color: #495057;
+  font-weight: 600;
+}
+
+:deep(.p-datatable-thead > tr:nth-child(2) > th) {
+  padding: 0.5rem;
+}
+</style>

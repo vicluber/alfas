@@ -23,6 +23,10 @@ class AgencyResource extends JsonResource
                 'id' => $this->state->id,
                 'name' => $this->state->name,
             ] : null,
+            'neighborhood' => $this->neighborhood ? [
+                'id' => $this->neighborhood->id,
+                'name' => $this->neighborhood->name,
+            ] : null,
             'owner' => $this->owner ? [
                 'id' => $this->owner->id,
                 'first_name' => $this->owner->first_name,
