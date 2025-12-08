@@ -1,9 +1,7 @@
 <template>
   <div>
-    <CountrySelect @select="onCountrySelect" />
-
-    <transition name="slide-down">
-      <FormField v-if="showState" v-slot="stateField" name="state" :class="`${stateClassName} mb-3`">
+    <!-- Country is always Argentina, no selection needed -->
+    <FormField v-slot="stateField" name="state" :class="`${stateClassName} mb-3`">
         <FloatLabel variant="in">
           <AutoComplete
             v-bind="stateField"
@@ -22,7 +20,6 @@
           {{ stateField?.error?.message }}
         </Message>
       </FormField>
-    </transition>
 
     <transition name="slide-down">
       <FormField v-if="showCity" v-slot="cityField" name="city" :class="`${cityClassName} mb-3`">
@@ -36,15 +33,11 @@
             inputId="city_in_label"
             :forceSelection="true"
             dropdown
-            :disabled="!selectedState || isCABAState"
-            :modelValue="selectedCity"
+            :disabled="!selectedState"
             @item-select="onCitySelect"
           />
           <label for="city_in_label">Ciudad</label>
         </FloatLabel>
-        <Message v-if="isCABAState" class="mt-2" severity="info" size="small" variant="simple">
-          Ciudad seleccionada automáticamente para CABA
-        </Message>
         <Message v-if="cityField?.invalid" class="mt-3" severity="error" size="small" variant="simple">
           {{ cityField?.error?.message }}
         </Message>
@@ -84,7 +77,6 @@ import { FormField } from '@primevue/forms'
 import { useStateStore } from '@/js/stores/state'
 import { useCityStore } from '@/js/stores/city'
 import { useNeighborhoodStore } from '@/js/stores/neighborhood'
-import CountrySelect from './CountrySelect.vue'
 
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
@@ -92,7 +84,7 @@ const props = defineProps({
   neighborhoodClassName: { type: String, default: 'col-12' },
 })
 
-const emit = defineEmits(['country-selected', 'state-selected', 'city-selected', 'neighborhood-selected'])
+const emit = defineEmits(['state-selected', 'city-selected', 'neighborhood-selected'])
 
 const stateStore = useStateStore()
 const cityStore = useCityStore()
@@ -108,22 +100,8 @@ const filteredNeighborhoods = ref([])
 const selectedState = ref(null)
 const selectedCity = ref(null)
 
-// Check if selected state is CABA (state_id = 1)
-const isCABAState = computed(() => selectedState.value?.id === 1)
-
-const showState = ref(false)
 const showCity = ref(false)
 const showNeighborhood = ref(false)
-
-const onCountrySelect = (country) => {
-  const isArgentina = country && (country.id === 7 || country.country_name === 'Argentina')
-  showState.value = isArgentina
-  showCity.value = false
-  showNeighborhood.value = false
-  selectedState.value = null
-  selectedCity.value = null
-  emit('country-selected', country)
-}
 
 // Function to normalize text by removing accents and converting to lowercase
 const normalizeText = (text) => {
@@ -167,20 +145,7 @@ const onStateSelect = (event) => {
   filteredCities.value = cities.value.filter(city => city.state_id === event.value.id)
   showCity.value = true
   showNeighborhood.value = false
-  
-  // If CABA state is selected, automatically select the C.A.B.A. city
-  if (event.value.id === 1) { // CABA state
-    const cabaCity = cities.value.find(city => city.id === 2755) // C.A.B.A. city
-    if (cabaCity) {
-      selectedCity.value = cabaCity
-      // Trigger city selection logic and emit event
-      emit('city-selected', cabaCity)
-      onCitySelect({ value: cabaCity })
-    }
-  } else {
-    selectedCity.value = null
-  }
-  
+  selectedCity.value = null
   emit('state-selected', event.value)
 }
 
@@ -206,7 +171,6 @@ const resetForm = () => {
   filteredStates.value = []
   filteredCities.value = []
   filteredNeighborhoods.value = []
-  showState.value = false
   showCity.value = false
   showNeighborhood.value = false
 }

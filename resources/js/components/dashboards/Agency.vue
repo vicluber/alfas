@@ -10,7 +10,7 @@
               <i class="pi pi-briefcase"></i>
             </div>
             <h1 class="agency-title">Panel de Agencia</h1>
-            <p class="agency-subtitle">Invitar planes, crear convenios y acuerdos de tu agencia con alojamientos e instituciones.</p>
+            <p class="agency-subtitle">Invitar planes, crear convenios y acuerdos de tu agencia con instituciones.</p>
           </div>
         </div>
 

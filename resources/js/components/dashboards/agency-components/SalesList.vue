@@ -1,8 +1,9 @@
 <template>
-  <div class="service-card p-3">
+  <div class="service-card">
     <div class="card-header">
       <div class="card-header-content">
-        <h3 class="card-title">Mis Ventas</h3>
+        <i class="pi pi-list card-icon"></i>
+        <h3 class="card-title">Registro</h3>
       </div>
     </div>
     <div class="card-body">
@@ -14,14 +15,6 @@
       <div v-else-if="!sales.length" class="empty-state">
         <i class="pi pi-inbox"></i>
         <p>No hay ventas registradas aún</p>
-        <router-link to="/sales/create-sale" custom v-slot="{ navigate }">
-          <Button 
-            label="Crear Primera Venta" 
-            @click="navigate" 
-            icon="pi pi-plus"
-            class="action-btn primary-btn" 
-          />
-        </router-link>
       </div>
 
       <div v-else class="sales-table">
@@ -102,143 +95,221 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.loading-state, .empty-state {
-  text-align: center;
+/* Service Card */
+.service-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15);
+  border: 1px solid rgba(50, 145, 161, 0.1);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+/* Card Header */
+.card-header {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
   padding: 2rem;
-  color: #6c757d;
-  
-  i {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-    color: #3291a1;
-  }
-  
-  p {
-    margin-bottom: 1.5rem;
-    font-size: 1rem;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="registry-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23registry-pattern)"/></svg>');
+    opacity: 0.3;
   }
 }
 
+.card-header-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.card-icon {
+  font-size: 1.5rem;
+  color: #ffd700;
+  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+}
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Card Body */
+.card-body {
+  padding: 2rem;
+}
+
+/* Loading & Empty States */
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: #6c757d;
+
+  i {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    color: #dee2e6;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.loading-state i {
+  color: #3291a1;
+}
+
+/* Sales Table */
 .sales-table {
   .sales-header {
     display: grid;
     grid-template-columns: 2fr 2fr 80px;
     gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 2px solid rgba(50, 145, 161, 0.1);
-    margin-bottom: 0.5rem;
-    
+    padding: 1.25rem 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+
     .header-cell {
       font-weight: 600;
-      color: #3291a1;
+      color: #495057;
       font-size: 0.9rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
   }
-  
+
   .sales-row {
     display: grid;
     grid-template-columns: 2fr 2fr 80px;
     gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid #e9ecef;
-    transition: all 0.2s ease;
-    
+    padding: 1.25rem 1rem;
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    transition: all 0.3s ease;
+
     &:hover {
-      background: rgba(50, 145, 161, 0.05);
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(50, 145, 161, 0.03) 0%, rgba(44, 125, 140, 0.03) 100%);
+      border-color: rgba(50, 145, 161, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(50, 145, 161, 0.1);
     }
-    
+
     .row-cell {
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
-    
+
     .client-info {
-      .client-email {
-        font-weight: 500;
-        color: #2c3e50;
-        font-size: 0.9rem;
-      }
-      
-      .client-name {
-        color: #6c757d;
-        font-size: 0.8rem;
-        margin-top: 0.25rem;
-      }
+      font-weight: 500;
+      color: #2c3e50;
+      font-size: 1rem;
     }
-    
+
     .destination {
       color: #495057;
       font-weight: 500;
     }
-    
-    .amount {
-      color: #3291a1;
-      font-weight: 600;
-      font-size: 1rem;
-    }
-    
+
     .actions {
       justify-content: center;
-      
+
       .view-btn {
         background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
         border: none;
         color: white;
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+
         &:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(50, 145, 161, 0.3);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(50, 145, 161, 0.3);
+          background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
         }
       }
     }
   }
 }
 
-// Responsive design
+/* Responsive Design */
 @media (max-width: 768px) {
+  .card-header {
+    padding: 1.5rem;
+  }
+
+  .card-icon {
+    font-size: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .loading-state,
+  .empty-state {
+    padding: 2rem 1rem;
+
+    i {
+      font-size: 2.5rem;
+    }
+
+    p {
+      font-size: 1rem;
+    }
+  }
+
   .sales-table {
-    .sales-header,
+    .sales-header {
+      display: none;
+    }
+
     .sales-row {
       grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
-    
-    .sales-header {
-      display: none; // Hide headers on mobile
-    }
-    
-    .sales-row {
-      background: #f8f9fa;
-      border-radius: 8px;
-      margin-bottom: 0.5rem;
-      padding: 1rem;
-      border: none;
-      
+      gap: 0.75rem;
+      padding: 1.5rem;
+
       .row-cell {
-        padding: 0.25rem 0;
-        
+        padding: 0.5rem 0;
+
         &::before {
           content: attr(data-label);
           font-weight: 600;
           color: #3291a1;
           margin-right: 0.5rem;
+          font-size: 0.85rem;
         }
       }
-      
+
       .client-info::before { content: "Cliente: "; }
       .destination::before { content: "Destino: "; }
-      .amount::before { content: "Monto: "; }
       .actions::before { content: ""; }
-      
+
       .actions {
-        justify-content: flex-end;
+        justify-content: flex-start;
         margin-top: 0.5rem;
       }
     }

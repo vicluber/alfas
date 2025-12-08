@@ -76,9 +76,9 @@ class BusinessProofController extends Controller
                     'file_id' => $fileRecord->id,
                     'state_id' => $validated['state_id'],
                     'city_id' => $validated['city_id'],
-                    'neighborhood_id' => $validated['neighborhood_id'],
+                    'neighborhood_id' => $validated['neighborhood_id'] ?? null,
                     'destination_city_id' => $validated['destination_city_id'],
-                    'destination_neighborhood_id' => $validated['destination_neighborhood_id']
+                    'destination_neighborhood_id' => $validated['destination_neighborhood_id'] ?? null
                 ]),
             ];
 
@@ -169,10 +169,10 @@ class BusinessProofController extends Controller
                 // Use client's geographic info for revenue distribution
                 'temp_state_id' => $validated['state_id'],
                 'temp_city_id' => $validated['city_id'],
-                'temp_neighborhood_id' => $validated['neighborhood_id'],
+                'temp_neighborhood_id' => $validated['neighborhood_id'] ?? null,
                 // Destination where the plan will be used
                 'destination_city_id' => $validated['destination_city_id'],
-                'destination_neighborhood_id' => $validated['destination_neighborhood_id'],
+                'destination_neighborhood_id' => $validated['destination_neighborhood_id'] ?? null,
             ];
 
             // Use PlanService to create the invitation

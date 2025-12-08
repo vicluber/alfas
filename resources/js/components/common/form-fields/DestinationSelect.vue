@@ -146,31 +146,6 @@ const onStateSelect = (event) => {
   showNeighborhood.value = false;
   selectedCity.value = null;
   emit('state-selected', event.value);
-
-  // Auto-select C.A.B.A city when CABA state is selected (state_id = 1)
-  if (event.value.id === 1) {
-    const cabaCity = filteredCities.value.find(city => city.id === 2755);
-    if (cabaCity) {
-      // Auto-select C.A.B.A city
-      selectedCity.value = cabaCity;
-      
-      // Wait for DOM update then set the AutoComplete value
-      nextTick(() => {
-        if (cityAutoComplete.value) {
-          cityAutoComplete.value.writeValue(cabaCity);
-        }
-      });
-      
-      // Check if CABA has neighborhoods with businesses
-      if (cabaCity.id === 2755) {
-        filteredNeighborhoods.value = destinationStore.neighborhoodsByCity(cabaCity.id);
-        showNeighborhood.value = filteredNeighborhoods.value.length > 0;
-      }
-      
-      // Emit the city selection event
-      emit('city-selected', cabaCity);
-    }
-  }
 };
 
 const onCitySelect = (event) => {

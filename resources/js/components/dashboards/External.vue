@@ -87,8 +87,25 @@
             </div>
           </div>
 
-          <!-- Submission History -->
-          <div class="modern-card">
+          <!--
+            TODO: FEATURE TO IMPLEMENT - Submission History (Historial de Envíos)
+
+            PROBLEM: Business proof submissions are NOT tracked in the database
+            - When external user submits proof, only File record is created
+            - No tracking of which external user submitted which proof
+            - No status tracking (pending/reviewed/contacted/rejected)
+            - No link from external user to their submissions
+
+            SOLUTION NEEDED:
+            1. Create business_proof_submissions table with fields:
+               - id, external_user_id, client_email, file_id, status, created_at, updated_at
+            2. Create API endpoint to retrieve submissions for logged-in external user
+            3. Update BusinessProofController::submit() to create submission record
+            4. Uncomment this section and implement proper data loading
+
+            Current code below adds temporary browser-only entries that disappear on reload.
+          -->
+          <!-- <div class="modern-card">
             <div class="modern-card-header">
               <i class="pi pi-history"></i>
               <h3>Historial de Envíos</h3>
@@ -99,10 +116,10 @@
                 <p>No has enviado comprobantes aún</p>
                 <small>Tus envíos aparecerán aquí después de completar el formulario</small>
               </div>
-              
+
               <div v-else class="submissions-list">
-                <div 
-                  v-for="submission in submissions" 
+                <div
+                  v-for="submission in submissions"
                   :key="submission.id"
                   class="submission-item"
                 >
@@ -124,7 +141,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> -->
 
         </div>
       </div>
@@ -213,14 +230,15 @@ const submitBusinessProof = async (formValues) => {
       life: 5000
     })
     
-    // Add to local submissions list
-    submissions.value.unshift({
-      id: Date.now(), // Temporary ID
-      client_email: formValues.client_email,
-      status: 'pending',
-      created_at: new Date().toISOString()
-    })
-    
+    // TODO: Remove this when proper submission tracking is implemented
+    // Add to local submissions list (browser-only, disappears on reload)
+    // submissions.value.unshift({
+    //   id: Date.now(), // Temporary ID
+    //   client_email: formValues.client_email,
+    //   status: 'pending',
+    //   created_at: new Date().toISOString()
+    // })
+
   } catch (error) {
     console.error('Error submitting business proof:', error)
     

@@ -76,6 +76,9 @@ class PlanController extends Controller
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'password' => 'required|confirmed',
+            'state_id' => 'nullable|exists:states,id',
+            'city_id' => 'nullable|exists:cities,id',
+            'neighborhood_id' => 'nullable|exists:neighborhoods,id',
         ]);
 
         try {
