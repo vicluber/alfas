@@ -282,6 +282,11 @@ class PlanService
             throw new \Exception('Invalid payment reference');
         }
 
+        // Route based on plan type
+        if (($reference['plan_type'] ?? null) === 'agency_sale') {
+            return $this->processAgencyPlanPayment($payment, $reference);
+        }
+
         DB::beginTransaction();
         try {
             // Get buyer person (user who purchased the plan)
@@ -328,6 +333,80 @@ class PlanService
 
             // Send purchase confirmation email (plan is already active)
             Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));
+
+            // Trigger revenue distribution
+            $this->revenueService->distributeRevenue($invoice);
+
+            DB::commit();
+
+            return $plan->load(['city', 'invoice']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Process MercadoPago payment for agency-paid plan sale
+     */
+    private function processAgencyPlanPayment($payment, array $reference): Plan
+    {
+        DB::beginTransaction();
+        try {
+            $agencyPersonId = $reference['agency_person_id'] ?? null;
+            if (!$agencyPersonId) {
+                throw new \Exception('Missing agency person in payment reference');
+            }
+
+            // Buyer is the agency (pays the platform)
+            $buyerPersonId = $agencyPersonId;
+            $sellerPersonId = (int) config('app.platform_person_id', 1);
+
+            // Create invoice
+            $invoice = Invoice::create([
+                'total_price' => $reference['total_price'],
+                'invoice_id' => 'AGT-' . Str::upper(Str::random(8)),
+                'buyer_person_id' => $buyerPersonId,
+                'seller_person_id' => $sellerPersonId,
+                'invoice_type' => 'agency_plan_sale',
+            ]);
+
+            // Record MercadoPago invoice
+            MercadoPagoInvoice::create([
+                'invoice_id' => $invoice->id,
+                'payment_id' => $payment->id,
+                'status' => $payment->status,
+                'status_detail' => $payment->status_detail ?? null,
+                'payment_type_id' => $payment->payment_type_id ?? null,
+                'payment_method_id' => $payment->payment_method_id ?? null,
+                'preference_id' => $payment->order->id ?? null,
+                'external_reference' => $payment->external_reference ?? null,
+            ]);
+
+            // Create the plan for the client (invitation flow)
+            $plan = Plan::create([
+                'user_email' => $reference['user_email'],
+                'token' => Str::random(64),
+                'active' => false, // client must accept invitation
+                'acquisition_method' => 'invitation',
+                'starting_date' => $reference['starting_date'],
+                'ending_date' => $reference['ending_date'],
+                'invoice_id' => $invoice->id,
+                'file_id' => null,
+                'city_id' => $reference['city_id'] ?? null,
+                'neighborhood_id' => $reference['neighborhood_id'] ?? null,
+                'alfa_module_id' => $reference['alfa_module_id'],
+                'temp_state_id' => $reference['temp_state_id'] ?? null,
+                'temp_city_id' => $reference['temp_city_id'] ?? null,
+                'temp_neighborhood_id' => $reference['temp_neighborhood_id'] ?? null,
+            ]);
+
+            // Link invoice to plan
+            $invoice->update(['plan_id' => $plan->id]);
+
+            // Send invitation email to client
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
 
             // Trigger revenue distribution
             $this->revenueService->distributeRevenue($invoice);
