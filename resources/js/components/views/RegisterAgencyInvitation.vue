@@ -67,6 +67,7 @@
                   <TextField name="firstName" label="Nombre" className="form-field-half" />
                   <TextField name="lastName" label="Apellido" className="form-field-half" />
                 </div>
+                <TextField name="mpAlias" label="Alias de MercadoPago" className="form-field-full" required />
               </div>
             </div>
 
@@ -185,6 +186,7 @@ const onSubmit = async (formValues) => {
       password_confirmation: formValues.password_confirmation,
       first_name: formValues.firstName,
       last_name: formValues.lastName,
+      mp_alias: formValues.mpAlias,
       city_id: formValues.city?.id,
       state_id: formValues.state?.id,
       neighborhood_id: formValues.neighborhood?.id,

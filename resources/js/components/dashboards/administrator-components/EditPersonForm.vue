@@ -13,6 +13,9 @@
         <TextField name="lastName" label="Apellido" className="col-6"/>
       </div>
       <div class="row">
+        <TextField name="mpAlias" label="Alias de MercadoPago" className="col-12"/>
+      </div>
+      <div class="row">
         <DateField name="createdAt" label="Fecha de creacion" className='col-12' :disabled="true"/>
       </div>
       <LocationDisplay 
@@ -71,6 +74,7 @@ const formInitialValues = computed(() => {
     'personId': person.id,
     firstName: person.first_name,
     lastName: person.last_name,
+    mpAlias: person.mp_alias,
     createdAt: person.created_at,
     country: person.country,
     city: person.city,
@@ -87,6 +91,7 @@ const onFormSubmit = async (values) => {
     const payload = {
       first_name: values.firstName,
       last_name: values.lastName,
+      mp_alias: values.mpAlias,
       city_id: values.city?.id,
       state_id: values.state?.id,
     };

@@ -53,6 +53,11 @@ Route::get('neighborhoods', [NeighborhoodController::class, 'index']);
 Route::get('neighborhoods/city/{cityId}', [NeighborhoodController::class, 'getByCity']);
 Route::get('businesses/locations', [BusinessController::class, 'getBusinessLocations']);
 
+// Authenticated user routes (all roles except client and external_user)
+Route::middleware('auth:sanctum', 'verified')->group(function () {
+    Route::put('/user/mp-alias', [PersonController::class, 'updateMpAlias']);
+});
+
 // Admin-only routes (requires 'admin' role)
 Route::middleware('auth:sanctum', 'verified', 'role:admin')
     ->prefix('admin')

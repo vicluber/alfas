@@ -51,6 +51,7 @@
                       <TextField name="firstName" label="Nombre" className="form-field-half"/>
                       <TextField name="lastName" label="Apellido" className="form-field-half"/>
                     </div>
+                    <TextField name="mpAlias" label="Alias de MercadoPago (opcional)" className="form-field-full"/>
                     <PasswordConfirmationField className="form-field-full"/>
                     <Location className="form-field-full"/>
                   </div>
@@ -141,6 +142,7 @@ const onFormSubmit = async (formValues) => {
       email: email.value,
       first_name: formValues.firstName,
       last_name: formValues.lastName,
+      mp_alias: formValues.mpAlias,
       password: formValues.password,
       password_confirmation: formValues.password_confirmation,
       state_id: formValues.state ? formValues.state.id : null,

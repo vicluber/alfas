@@ -65,6 +65,7 @@ class InvitationController extends Controller
             'email' => 'required|email',
             'first_name' => 'required|string',
             'last_name' => 'required|string',
+            'mp_alias' => 'nullable|string',
             'password' => 'required|confirmed',
             'tax_number' => 'nullable|string',
             'city_id' => 'nullable|integer',
@@ -119,6 +120,7 @@ class InvitationController extends Controller
             $person = Person::create([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
+                'mp_alias' => $data['mp_alias'] ?? null,
                 'city_id' => $data['city_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
                 'neighborhood_id' => $data['neighborhood_id'] ?? null,

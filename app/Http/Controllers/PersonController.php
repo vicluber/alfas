@@ -60,4 +60,25 @@ class PersonController extends Controller
         $person->delete();
         return response()->json(['message' => 'Person deleted successfully'], 200);
     }
+
+    public function updateMpAlias(\Illuminate\Http\Request $request)
+    {
+        $user = $request->user();
+
+        // Check if user role is allowed to have mp_alias
+        if (in_array($user->role, ['client', 'external_user'])) {
+            return response()->json([
+                'message' => 'MercadoPago alias is not available for this user role.'
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'mp_alias' => 'nullable|string|max:255',
+        ]);
+
+        $person = Person::findOrFail($user->person_id);
+        $person->update(['mp_alias' => $validated['mp_alias']]);
+
+        return new PersonResource($person);
+    }
 }

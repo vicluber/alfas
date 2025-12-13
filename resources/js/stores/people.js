@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import api from '@/js/services/api';
 
 export const usePeopleStore = defineStore('people', () => {
@@ -46,6 +46,7 @@ export const usePeopleStore = defineStore('people', () => {
   // Computed properties for current person data
   const firstName = computed(() => currentPerson.value?.first_name || '');
   const lastName = computed(() => currentPerson.value?.last_name || '');
+  const mpAlias = ref(currentPerson.value?.mp_alias || '');
   const address = computed(() => currentPerson.value?.address || '');
   const postalCode = computed(() => currentPerson.value?.postal_code || '');
   const cityId = computed(() => currentPerson.value?.city_id || null);
@@ -57,16 +58,24 @@ export const usePeopleStore = defineStore('people', () => {
 
   const peopleCount = computed(() => Array.isArray(people.value) ? people.value.length : 0);
 
+  // Watch currentPerson to update mpAlias when person data changes
+  watch(currentPerson, (newPerson) => {
+    if (newPerson) {
+      mpAlias.value = newPerson.mp_alias || '';
+    }
+  });
+
   return {
     // Arrays and bulk data
     people,
     isLoaded,
     isLoading,
-    
+
     // Current user's person data
     currentPerson,
     firstName,
     lastName,
+    mpAlias,
     address,
     postalCode,
     cityId,
@@ -75,14 +84,14 @@ export const usePeopleStore = defineStore('people', () => {
     stateName,
     businessId,
     agencyId,
-    
+
     // Actions
     setPeople,
     setCurrentPerson,
     clearCurrentPerson,
     loadPeople,
     getPersonById,
-    
+
     // Computed
     peopleCount,
   };

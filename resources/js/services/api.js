@@ -468,5 +468,12 @@ export default {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${prefix}/credits/cash-out`, { amount });
         });
+    },
+
+    // User profile management
+    updatePersonMpAlias(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put('/user/mp-alias', data);
+        });
     }
 };

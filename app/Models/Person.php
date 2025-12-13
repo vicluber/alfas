@@ -11,6 +11,7 @@ class Person extends Model
     protected $fillable = [
         'first_name',
         'last_name',
+        'mp_alias',
         'city_id',
         'state_id',
         'neighborhood_id',
