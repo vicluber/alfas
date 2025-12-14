@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Models\AlfaModule;
 use App\Mail\PlanInvitationMail;
+use App\Services\MercadoPagoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -28,10 +29,12 @@ use App\Models\Person;
 class SaleService
 {
     protected RevenueDistributionService $revenueService;
+    protected MercadoPagoService $mercadoPago;
 
-    public function __construct(RevenueDistributionService $revenueService)
+    public function __construct(RevenueDistributionService $revenueService, MercadoPagoService $mercadoPago)
     {
         $this->revenueService = $revenueService;
+        $this->mercadoPago = $mercadoPago;
     }
 
     /**
@@ -81,6 +84,57 @@ class SaleService
             DB::rollBack();
             throw new Exception("Failed to create plan sale: " . $e->getMessage());
         }
+    }
+
+    /**
+     * Create a MercadoPago preference for an agency-paid plan sale
+     */
+    public function createPlanSalePreference(array $saleData, int $agencyPersonId): array
+    {
+        // Step 1: Get agent's alfa module for pricing and plan type
+        $agentPerson = Person::with('agency')->find($agencyPersonId);
+        $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1; // Default to tourism
+
+        // Step 2: Calculate server-side price (agent price)
+        $alfaModule = AlfaModule::find($alfaModuleId);
+        $planPrice = $alfaModule ? ($alfaModule->agent_price ?? $alfaModule->client_price ?? 0) : 0;
+
+        // Step 3: Calculate plan dates based on module duration
+        $planDates = $this->calculatePlanDates($alfaModuleId, $saleData['startDate'] ?? null);
+
+        // Step 4: Build MercadoPago preference
+        $product = (object) [
+            'name' => "Plan de ahorro infinito - " . ($saleData['destination']['name'] ?? 'Destino'),
+            'id' => 'agency_plan_' . time()
+        ];
+
+        $referenceData = [
+            'plan_type' => 'agency_sale',
+            'user_email' => $saleData['email'], // client email
+            'agency_person_id' => $agencyPersonId,
+            'alfa_module_id' => $alfaModuleId,
+            'city_id' => $saleData['destination']['id'] ?? null,
+            'neighborhood_id' => $saleData['destination']['neighborhood_id'] ?? null,
+            'starting_date' => $planDates['starting_date'],
+            'ending_date' => $planDates['ending_date'],
+            'total_price' => $planPrice,
+            'temp_state_id' => $saleData['clientAddress']['state_id'] ?? null,
+            'temp_city_id' => $saleData['clientAddress']['city_id'] ?? null,
+            'temp_neighborhood_id' => $saleData['clientAddress']['neighborhood_id'] ?? null,
+        ];
+
+        $preference = $this->mercadoPago->createPreference($referenceData, $product);
+
+        if (!$preference) {
+            throw new Exception('Failed to create MercadoPago preference for agency sale');
+        }
+
+        $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        return [
+            'payment_url' => $paymentUrl,
+            'preference_id' => $preference->id,
+        ];
     }
 
 

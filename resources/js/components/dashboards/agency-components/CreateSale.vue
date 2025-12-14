@@ -85,7 +85,6 @@
 <script setup>
 import { Button } from 'primevue';
 import { useToast } from 'primevue/usetoast';
-import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
@@ -93,7 +92,6 @@ import {
   DateField, EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
 import { ref } from 'vue';
-import { useInvoiceStore } from '@/js/stores/invoice';
 
 
 // Client location tracking
@@ -122,8 +120,6 @@ const onClientNeighborhoodSelect = (neighborhood) => {
 };
 
 const toast = useToast();
-const router = useRouter();
-const invoiceStore = useInvoiceStore();
 
 
 const onFormSubmit = async (formValues) => {
@@ -151,26 +147,23 @@ const onFormSubmit = async (formValues) => {
       }
     });
 
-    const invoiceData = {
-      ...saleResponse.data.invoice,
-      plan: saleResponse.data.plan,
-    };
-
-    invoiceStore.addInvoice(invoiceData);
-    invoiceStore.selectInvoice(invoiceData);
-
-    const saleId = saleResponse.data?.sale_id;
-    if (saleId) {
+    const paymentUrl = saleResponse.data?.payment_url;
+    if (paymentUrl) {
       toast.add({
         severity: 'success',
         summary: 'Éxito',
-        detail: '¡Venta creada exitosamente! Redirigiendo...',
+        detail: 'Redirigiendo a MercadoPago para completar el pago.',
         life: 3000,
       });
 
-      setTimeout(() => {
-        router.push(`/sale/details/${saleId}`);
-      }, 1000);
+      window.location.href = paymentUrl;
+    } else {
+      toast.add({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'No se pudo generar la preferencia de pago.',
+        life: 3000,
+      });
     }
   } catch (err) {
     if (err.response?.status === 422 && err.response?.data?.message === 'The email already exists in the database.') {
