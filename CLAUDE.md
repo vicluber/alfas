@@ -11,6 +11,8 @@ Only commit changes when explicitly requested by the user. Wait for "commit the 
 - Questions ("Why...", "What does...", "How does...") → READ and EXPLAIN only
 - Requests ("Fix...", "Implement...", "Add...") → READ then EDIT
 
+**IMPORTANT:** When the user asks questions or expresses confusion, they are NOT necessarily saying they're right or that the implementation is wrong. They're asking to UNDERSTAND. Don't assume the current implementation is incorrect just because the user questions it. Explain how it works and why it's designed that way.
+
 ### Always Use Custom Form Fields
 NEVER use raw PrimeVue components (InputText, Dropdown, etc.). ALWAYS use custom FormField components from `/resources/js/components/common/form-fields/`:
 

@@ -238,6 +238,14 @@
             <p v-if="selectedPerson?.agency?.state"><strong>Provincia:</strong> {{ selectedPerson?.agency?.state?.name }}</p>
             <p v-if="agencyModuleLabel"><strong>Alfa Módulo:</strong> {{ agencyModuleLabel }}</p>
           </div>
+
+          <div v-if="creditData && shouldShowCredits" class="user-info-section">
+            <h5>Información de Créditos</h5>
+            <p><strong>Ganancias Totales:</strong> ${{ formatCurrency(creditData.lifetime_earnings) }}</p>
+            <p><strong>Disponible para Retiro:</strong> ${{ formatCurrency(creditData.available_credit) }}</p>
+            <p><strong>Pendiente (En Proceso):</strong> ${{ formatCurrency(creditData.pending_credit) }}</p>
+            <p><strong>Total Retirado:</strong> ${{ formatCurrency(creditData.total_withdrawn) }}</p>
+          </div>
         </div>
       </Dialog>
 
@@ -421,6 +429,7 @@ const selectedPerson = ref(null);
 const visibleDetails = ref(false);
 const visibleEditDetails = ref(false);
 const roleOptions = Object.values(roles);
+const creditData = ref(null);
 
 const getModuleLabel = (entity) => {
   if (!entity) return null;
@@ -437,10 +446,33 @@ const userModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.user
 const businessModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.business));
 const agencyModuleLabel = computed(() => getModuleLabel(selectedPerson.value?.agency));
 
+const formatCurrency = (amount) => {
+  return Number(amount || 0).toFixed(2);
+};
+
+const shouldShowCredits = computed(() => {
+  const role = selectedPerson.value?.user?.role;
+  return role === 'agency_user' || role === 'business_user';
+});
+
 const viewDetails = async (data) => {
   // Always refresh from API so we include related data like alfa_module_id/name
   const res = await api.getPerson(data.id);
   selectedPerson.value = res.data?.data ?? res.data ?? data;
+
+  // Load credits if applicable for this role
+  if (shouldShowCredits.value) {
+    try {
+      const creditRes = await api.getPersonCredits(selectedPerson.value.id);
+      creditData.value = creditRes.data?.data;
+    } catch (error) {
+      console.error('Error loading credits:', error);
+      creditData.value = null;
+    }
+  } else {
+    creditData.value = null;
+  }
+
   visibleDetails.value = true;
 };
 

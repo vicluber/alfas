@@ -308,6 +308,10 @@ export default {
       return apiClient.get(`${ADMIN_PREFIX}/people/${personId}`);
     },
 
+    getPersonCredits(personId) {
+      return apiClient.get(`${ADMIN_PREFIX}/people/${personId}/credits`);
+    },
+
     editPerson(personId, personData) {
         return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },

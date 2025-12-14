@@ -180,4 +180,27 @@ class CreditController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Get credit summary for any person (admin only)
+     *
+     * @param int $personId
+     * @return JsonResponse
+     */
+    public function getPersonCredits(int $personId): JsonResponse
+    {
+        try {
+            $creditSummary = $this->creditService->getCreditSummary($personId);
+
+            return response()->json([
+                'success' => true,
+                'data' => $creditSummary
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving credit information: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

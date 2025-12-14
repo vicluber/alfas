@@ -63,6 +63,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     ->prefix('admin')
     ->group(function () {
     Route::apiResource('people', PersonController::class);
+    Route::get('/people/{personId}/credits', [CreditController::class, 'getPersonCredits']);
     Route::apiResource('products', ProductController::class);
     Route::apiResource('businesses', BusinessController::class);
     Route::apiResource('agencies', AgencyController::class);
