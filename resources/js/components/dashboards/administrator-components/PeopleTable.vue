@@ -253,9 +253,7 @@
 
           <div v-if="creditData && shouldShowCredits" class="user-info-section">
             <h5>Información de Créditos</h5>
-            <p><strong>Ganancias Totales:</strong> ${{ formatCurrency(creditData.lifetime_earnings) }}</p>
-            <p><strong>Disponible para Retiro:</strong> ${{ formatCurrency(creditData.available_credit) }}</p>
-            <p><strong>Pendiente (En Proceso):</strong> ${{ formatCurrency(creditData.pending_credit) }}</p>
+            <p><strong>Disponible:</strong> ${{ formatCurrency(creditData.available_credit) }}</p>
             <p><strong>Total Retirado:</strong> ${{ formatCurrency(creditData.total_withdrawn) }}</p>
 
             <div v-if="selectedPerson?.mp_alias && totalUnwithdrawn > 0" class="mt-3">
@@ -489,7 +487,7 @@ const shouldShowCredits = computed(() => {
 
 const totalUnwithdrawn = computed(() => {
   if (!creditData.value) return 0;
-  return (creditData.value.available_credit || 0) + (creditData.value.pending_credit || 0);
+  return creditData.value.available_credit || 0;
 });
 
 const viewDetails = async (data) => {

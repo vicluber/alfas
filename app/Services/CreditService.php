@@ -11,7 +11,7 @@ class CreditService
     const MINIMUM_CASH_OUT = 50.00;
 
     /**
-     * Get available credit balance for a person (processed revenue - withdrawn)
+     * Get available credit balance for a person (status = 'pending' AND withdrawn_at IS NULL)
      *
      * @param int $personId
      * @return float
@@ -20,7 +20,7 @@ class CreditService
     {
         $result = DB::table('revenue_distributions')
             ->where('receiver_person_id', $personId)
-            ->where('status', 'processed')
+            ->where('status', 'pending')
             ->whereNull('withdrawn_at')
             ->sum('amount');
 
@@ -28,39 +28,7 @@ class CreditService
     }
 
     /**
-     * Get pending credit (distributions that haven't been processed yet)
-     *
-     * @param int $personId
-     * @return float
-     */
-    public function getPendingCredit(int $personId): float
-    {
-        $result = DB::table('revenue_distributions')
-            ->where('receiver_person_id', $personId)
-            ->where('status', 'pending')
-            ->sum('amount');
-
-        return (float) $result;
-    }
-
-    /**
-     * Get lifetime earnings (all processed distributions, including withdrawn)
-     *
-     * @param int $personId
-     * @return float
-     */
-    public function getLifetimeEarnings(int $personId): float
-    {
-        $result = DB::table('revenue_distributions')
-            ->where('receiver_person_id', $personId)
-            ->where('status', 'processed')
-            ->sum('amount');
-
-        return (float) $result;
-    }
-
-    /**
-     * Get total withdrawn amount
+     * Get total withdrawn (status = 'processed' AND withdrawn_at IS NOT NULL)
      *
      * @param int $personId
      * @return float
@@ -108,11 +76,7 @@ class CreditService
     {
         return [
             'available_credit' => $this->getAvailableCredit($personId),
-            'pending_credit' => $this->getPendingCredit($personId),
-            'lifetime_earnings' => $this->getLifetimeEarnings($personId),
             'total_withdrawn' => $this->getTotalWithdrawn($personId),
-            'minimum_cash_out' => self::MINIMUM_CASH_OUT,
-            'can_cash_out' => $this->canCashOut($personId),
         ];
     }
 
@@ -228,7 +192,7 @@ class CreditService
     }
 
     /**
-     * Get total unwithdrawn revenue for a person (includes pending and processed but not withdrawn)
+     * Get total unwithdrawn revenue for a person (status = 'pending' AND withdrawn_at IS NULL)
      *
      * @param int $personId
      * @return float
@@ -237,6 +201,7 @@ class CreditService
     {
         $result = DB::table('revenue_distributions')
             ->where('receiver_person_id', $personId)
+            ->where('status', 'pending')
             ->whereNull('withdrawn_at')
             ->sum('amount');
 
@@ -262,8 +227,9 @@ class CreditService
         DB::beginTransaction();
 
         try {
-            // Get all unwithdrawn distributions (both pending and processed)
+            // Get all unwithdrawn distributions (status = 'pending' AND withdrawn_at IS NULL)
             $distributions = RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'pending')
                 ->whereNull('withdrawn_at')
                 ->orderBy('created_at', 'asc')
                 ->get();
@@ -279,10 +245,9 @@ class CreditService
             $currentTime = now();
 
             foreach ($distributions as $distribution) {
-                // Mark as processed if it was pending, and set withdrawn_at
+                // Mark as processed (withdrawn) and set withdrawn_at timestamp
                 $distribution->update([
                     'status' => 'processed',
-                    'processed_at' => $distribution->processed_at ?? $currentTime,
                     'withdrawn_at' => $currentTime,
                 ]);
             }

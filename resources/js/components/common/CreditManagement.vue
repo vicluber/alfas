@@ -12,8 +12,13 @@
           <!-- Credit Summary -->
           <div class="credit-summary" v-if="creditData">
             <div class="credit-item">
-              <div class="credit-label">Total</div>
-              <div class="credit-value total">${{ formatCurrency(creditData.lifetime_earnings) }}</div>
+              <div class="credit-label">Disponible</div>
+              <div class="credit-value available">${{ formatCurrency(creditData.available_credit) }}</div>
+            </div>
+            <div class="credit-divider"></div>
+            <div class="credit-item">
+              <div class="credit-label">Retirado</div>
+              <div class="credit-value withdrawn">${{ formatCurrency(creditData.total_withdrawn) }}</div>
             </div>
           </div>
 
@@ -127,8 +132,9 @@ onMounted(() => {
 
 .credit-summary {
   display: flex;
-  justify-content: center;
+  justify-content: space-around;
   align-items: center;
+  gap: 2rem;
   padding: 2rem;
   background: linear-gradient(135deg, rgba(50, 145, 161, 0.05) 0%, rgba(44, 125, 140, 0.05) 100%);
   border-radius: 16px;
@@ -137,6 +143,13 @@ onMounted(() => {
 
 .credit-item {
   text-align: center;
+  flex: 1;
+}
+
+.credit-divider {
+  width: 2px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, rgba(50, 145, 161, 0.3), transparent);
 }
 
 .credit-label {
