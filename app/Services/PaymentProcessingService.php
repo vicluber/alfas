@@ -158,6 +158,8 @@ class PaymentProcessingService
             'buyer_person_id' => $buyerPersonId,
             'seller_person_id' => $sellerPersonId,
             'invoice_type' => $invoiceType,
+            'payment_status' => 'completed',
+            'paid_at' => now(),
         ];
 
         if ($marketProduct) {
@@ -165,22 +167,26 @@ class PaymentProcessingService
             $originalPrice = $product->price;
             $businessDiscountPercent = $product->discount;
             $businessExpectedPrice = $originalPrice * (1 - $businessDiscountPercent / 100);
-            
+
             // Get platform markup percentage from business's alfa module
             $alfaModule = $product->business->alfaModule;
             $platformMarkupPercent = $alfaModule?->first_market_markup ?? 0;
-            
+
             // Platform reduces the discount: new discount = original discount × (1 - markup%)
             $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);
             $customerPaysPrice = $originalPrice * (1 - $marketplaceDiscountPercent / 100);
-            
+
             // Platform gets the difference between what customer pays and what business expects
             $platformMarkupAmount = $customerPaysPrice - $businessExpectedPrice;
-            
+
             $invoiceData['business_expected_price'] = $businessExpectedPrice;    // Business gets what they want
             $invoiceData['platform_markup_amount'] = $platformMarkupAmount;     // Platform gets the extra
             $invoiceData['original_price'] = $originalPrice;
             $invoiceData['business_discount_amount'] = $originalPrice - $businessExpectedPrice;
+        } else {
+            // For local products: business gets the full price (no platform markup)
+            $invoiceData['business_expected_price'] = $reference['total_price'];
+            $invoiceData['original_price'] = $product->price;
         }
 
         return Invoice::create($invoiceData);

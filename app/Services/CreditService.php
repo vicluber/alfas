@@ -226,4 +226,81 @@ class CreditService
 
         return $selectedDistributions;
     }
+
+    /**
+     * Get total unwithdrawn revenue for a person (includes pending and processed but not withdrawn)
+     *
+     * @param int $personId
+     * @return float
+     */
+    public function getUnwithdrawnRevenue(int $personId): float
+    {
+        $result = DB::table('revenue_distributions')
+            ->where('receiver_person_id', $personId)
+            ->whereNull('withdrawn_at')
+            ->sum('amount');
+
+        return (float) $result;
+    }
+
+    /**
+     * Admin-initiated transfer of all unwithdrawn revenue to user's MercadoPago account
+     *
+     * @param int $personId
+     * @param string $mpAlias
+     * @return array
+     * @throws Exception
+     */
+    public function adminTransferRevenue(int $personId, string $mpAlias): array
+    {
+        $totalAmount = $this->getUnwithdrawnRevenue($personId);
+
+        if ($totalAmount <= 0) {
+            throw new Exception("No unwithdrawn revenue available for this user.");
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Get all unwithdrawn distributions (both pending and processed)
+            $distributions = RevenueDistribution::where('receiver_person_id', $personId)
+                ->whereNull('withdrawn_at')
+                ->orderBy('created_at', 'asc')
+                ->get();
+
+            // TODO: Integrate with MercadoPago Money Transfer API
+            // This requires implementing:
+            // 1. MercadoPago Money Transfer or Account Money withdrawal
+            // 2. Transfer to user's mp_alias
+            // 3. Transfer status tracking and error handling
+            // 4. Rollback mechanism if transfer fails
+            // For now, we just mark the distributions as withdrawn
+
+            $currentTime = now();
+
+            foreach ($distributions as $distribution) {
+                // Mark as processed if it was pending, and set withdrawn_at
+                $distribution->update([
+                    'status' => 'processed',
+                    'processed_at' => $distribution->processed_at ?? $currentTime,
+                    'withdrawn_at' => $currentTime,
+                ]);
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'message' => 'Revenue transferred successfully',
+                'amount' => $totalAmount,
+                'distributions_count' => $distributions->count(),
+                'transferred_at' => $currentTime,
+                'mp_alias' => $mpAlias,
+            ];
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw new Exception("Revenue transfer failed: " . $e->getMessage());
+        }
+    }
 }

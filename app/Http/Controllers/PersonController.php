@@ -13,6 +13,7 @@ class PersonController extends Controller
     {
         $people = Person::with([
             'user.plans.city',
+            'user.plans.alfaModule',
             'city',
             'state',
             'business.city',
@@ -37,6 +38,7 @@ class PersonController extends Controller
     {
         $person = Person::with([
             'user.plans.city',
+            'user.plans.alfaModule',
             'city',
             'state',
             'business.city',

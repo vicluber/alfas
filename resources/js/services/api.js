@@ -312,6 +312,14 @@ export default {
       return apiClient.get(`${ADMIN_PREFIX}/people/${personId}/credits`);
     },
 
+    transferPersonCredits(personId, mpAlias) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/people/${personId}/credits/transfer`, {
+                mp_alias: mpAlias
+            });
+        });
+    },
+
     editPerson(personId, personData) {
         return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },

@@ -219,6 +219,18 @@
             <p v-if="userModuleLabel"><strong>Alfa Módulo:</strong> {{ userModuleLabel }}</p>
           </div>
 
+          <div v-if="activePlan" class="user-info-section">
+            <h5>Plan Activo</h5>
+            <p><strong>ID Plan:</strong> {{ activePlan.id }}</p>
+            <p><strong>Alfa Módulo:</strong> {{ getPlanModuleLabel(activePlan) }}</p>
+            <p v-if="activePlan.city"><strong>Ciudad:</strong> {{ activePlan.city?.name }}</p>
+            <p v-if="activePlan.neighborhood"><strong>Barrio:</strong> {{ activePlan.neighborhood?.name }}</p>
+            <p><strong>Método de Adquisición:</strong> {{ getAcquisitionMethodLabel(activePlan.acquisition_method) }}</p>
+            <p><strong>Fecha Inicio:</strong> {{ new Date(activePlan.starting_date).toLocaleDateString('es-AR') }}</p>
+            <p><strong>Fecha Fin:</strong> {{ new Date(activePlan.ending_date).toLocaleDateString('es-AR') }}</p>
+            <p><strong>Estado:</strong> <Tag :value="activePlan.active ? 'Activo' : 'Inactivo'" :severity="activePlan.active ? 'success' : 'danger'" /></p>
+          </div>
+
           <div v-if="selectedPerson?.business" class="user-info-section">
             <h5>Información de Negocio</h5>
             <p><strong>ID Negocio:</strong> {{ selectedPerson?.business?.id }}</p>
@@ -245,6 +257,25 @@
             <p><strong>Disponible para Retiro:</strong> ${{ formatCurrency(creditData.available_credit) }}</p>
             <p><strong>Pendiente (En Proceso):</strong> ${{ formatCurrency(creditData.pending_credit) }}</p>
             <p><strong>Total Retirado:</strong> ${{ formatCurrency(creditData.total_withdrawn) }}</p>
+
+            <div v-if="selectedPerson?.mp_alias && totalUnwithdrawn > 0" class="mt-3">
+              <Button
+                label="Transferir a MercadoPago"
+                icon="pi pi-send"
+                severity="success"
+                :loading="isTransferring"
+                @click="confirmTransfer"
+                class="w-100"
+              />
+              <p class="text-muted mt-2" style="font-size: 0.85rem;">
+                Transferir ${{ formatCurrency(totalUnwithdrawn) }} a {{ selectedPerson.mp_alias }}
+              </p>
+            </div>
+            <div v-else-if="!selectedPerson?.mp_alias && totalUnwithdrawn > 0" class="mt-3">
+              <p class="text-warning" style="font-size: 0.9rem;">
+                <i class="pi pi-exclamation-triangle"></i> Usuario no tiene alias de MercadoPago configurado
+              </p>
+            </div>
           </div>
         </div>
       </Dialog>
@@ -430,6 +461,7 @@ const visibleDetails = ref(false);
 const visibleEditDetails = ref(false);
 const roleOptions = Object.values(roles);
 const creditData = ref(null);
+const isTransferring = ref(false);
 
 const getModuleLabel = (entity) => {
   if (!entity) return null;
@@ -453,6 +485,11 @@ const formatCurrency = (amount) => {
 const shouldShowCredits = computed(() => {
   const role = selectedPerson.value?.user?.role;
   return role === 'agency_user' || role === 'business_user';
+});
+
+const totalUnwithdrawn = computed(() => {
+  if (!creditData.value) return 0;
+  return (creditData.value.available_credit || 0) + (creditData.value.pending_credit || 0);
 });
 
 const viewDetails = async (data) => {
@@ -525,6 +562,50 @@ const deletePerson = async (person) => {
     await loadTableData();
   } catch (error) {
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la persona', life: 3000 });
+  }
+};
+
+const confirmTransfer = () => {
+  confirm.require({
+    message: `¿Transferir $${formatCurrency(totalUnwithdrawn.value)} a ${selectedPerson.value.mp_alias}?`,
+    header: 'Confirmar Transferencia',
+    icon: 'pi pi-question-circle',
+    accept: transferRevenue,
+    acceptLabel: 'Transferir',
+    rejectLabel: 'Cancelar',
+    acceptClass: 'p-button-success'
+  });
+};
+
+const transferRevenue = async () => {
+  isTransferring.value = true;
+  try {
+    const response = await api.transferPersonCredits(
+      selectedPerson.value.id,
+      selectedPerson.value.mp_alias
+    );
+
+    toast.add({
+      severity: 'success',
+      summary: 'Transferencia Exitosa',
+      detail: `Se transfirieron $${formatCurrency(response.data.data.amount)} a ${selectedPerson.value.mp_alias}`,
+      life: 5000
+    });
+
+    // Reload credit data to reflect the transfer
+    const creditRes = await api.getPersonCredits(selectedPerson.value.id);
+    creditData.value = creditRes.data?.data;
+
+  } catch (error) {
+    const message = error.response?.data?.message || 'Error al procesar la transferencia';
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: message,
+      life: 5000
+    });
+  } finally {
+    isTransferring.value = false;
   }
 };
 

@@ -21,7 +21,13 @@ class PlanResource extends JsonResource
             'ending_date' => $this->ending_date,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'city' => $this->city
+            'acquisition_method' => $this->acquisition_method,
+            'alfa_module_id' => $this->alfa_module_id,
+            'alfa_module' => $this->whenLoaded('alfaModule'),
+            'city_id' => $this->city_id,
+            'city' => $this->whenLoaded('city'),
+            'neighborhood_id' => $this->neighborhood_id,
+            'neighborhood' => $this->whenLoaded('neighborhood'),
         ];
     }
 }

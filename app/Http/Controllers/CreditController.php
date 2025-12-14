@@ -203,4 +203,36 @@ class CreditController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Admin-initiated transfer of all unwithdrawn revenue to user's MercadoPago account
+     *
+     * @param int $personId
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function adminTransferRevenue(int $personId, Request $request): JsonResponse
+    {
+        $request->validate([
+            'mp_alias' => 'required|string|min:6|max:20',
+        ]);
+
+        try {
+            $result = $this->creditService->adminTransferRevenue(
+                $personId,
+                $request->mp_alias
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => $result['message'],
+                'data' => $result
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
 }
