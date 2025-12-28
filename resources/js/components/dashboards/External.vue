@@ -63,9 +63,10 @@
                     <label class="form-label">
                       Documento Comprobante <span class="required-asterisk">*</span>
                     </label>
-                    <FileUploadField 
-                      folder="business_proofs" 
-                      @upload-success="onFileUpload" 
+                    <FileUploadField
+                      :key="fileUploadKey"
+                      folder="business_proofs"
+                      @upload-success="onFileUpload"
                       @file-removed="onFileRemoved"
                     />
                     <small class="field-help">Sube un comprobante de compra, tarjeta de presentación, o cualquier documento que demuestre que es un cliente valioso</small>
@@ -73,9 +74,9 @@
                 </div>
                 
                 <div class="form-actions">
-                  <button 
-                    type="submit" 
-                    :disabled="isLoading"
+                  <button
+                    type="submit"
+                    :disabled="isLoading || !uploadedFile"
                     class="btn-primary submit-btn"
                   >
                     <i class="pi pi-send"></i>
@@ -160,6 +161,7 @@ const toast = useToast()
 const isLoading = ref(false)
 const submissions = ref([])
 const uploadedFile = ref(null)
+const fileUploadKey = ref(0) // Key to force FileUploadField reset
 
 const onFileUpload = (fileData) => {
   console.log('File uploaded:', fileData)
@@ -222,14 +224,18 @@ const submitBusinessProof = async (formValues) => {
     console.log('Submit data:', submitData)
     
     const response = await api.submitBusinessProof(submitData)
-    
+
+    // Clear the uploaded file and reset the FileUploadField component
+    uploadedFile.value = null
+    fileUploadKey.value++ // Force FileUploadField to reset by changing key
+
     toast.add({
       severity: 'success',
       summary: 'Comprobante Enviado',
       detail: `Hemos recibido tu recomendación para ${formValues.client_email}. Nuestro equipo la revisará pronto.`,
       life: 5000
     })
-    
+
     // TODO: Remove this when proper submission tracking is implemented
     // Add to local submissions list (browser-only, disappears on reload)
     // submissions.value.unshift({
