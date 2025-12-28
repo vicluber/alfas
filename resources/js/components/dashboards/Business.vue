@@ -23,30 +23,26 @@
               <h3>Estado de Descuentos</h3>
             </div>
             <div class="modern-card-body">
-              <Message :severity="messageSeverity" class="discount-message">
-                {{ discountMessage }} - ${{ totalDiscount.toFixed(2) }}
+              <div v-if="totalDiscount < businessMinimumDiscountThreshold" class="discount-comparison">
+                <div class="discount-value">
+                  <span class="label">Tus Descuentos Totales</span>
+                  <span class="amount">
+                    ${{ totalDiscount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                  </span>
+                </div>
+                <div class="discount-separator">
+                  <i class="pi pi-arrow-right"></i>
+                </div>
+                <div class="discount-threshold">
+                  <span class="label">Mínimo Requerido</span>
+                  <span class="amount threshold">
+                    ${{ businessMinimumDiscountThreshold.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                  </span>
+                </div>
+              </div>
+              <Message :severity="messageSeverity" class="discount-message" :class="{ 'mt-3': totalDiscount < businessMinimumDiscountThreshold }">
+                {{ discountMessage }}
               </Message>
-            </div>
-          </div>
-
-          <!-- Actions Card -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <i class="pi pi-plus-circle"></i>
-              <h3>Acciones</h3>
-            </div>
-            <div class="modern-card-body">
-              <router-link to="/business/create-product" custom v-slot="{ navigate }">
-                <Button 
-                  label="Crear Producto" 
-                  @click="navigate" 
-                  icon="pi pi-plus"
-                  class="action-btn"
-                >
-                  <i class="pi pi-plus"></i>
-                  <span>Crear Producto</span>
-                </Button>
-              </router-link>
             </div>
           </div>
 
@@ -127,6 +123,19 @@
                     </template>
                   </Card>
                 </div>
+
+                <!-- Create Product Card -->
+                <router-link to="/business/create-product" class="grid-item create-product-link">
+                  <Card class="product-card create-product-card">
+                    <template #content>
+                      <div class="create-product-content">
+                        <i class="pi pi-plus-circle"></i>
+                        <h5>Crear Producto</h5>
+                        <p>Agrega un nuevo producto a tu catálogo</p>
+                      </div>
+                    </template>
+                  </Card>
+                </router-link>
               </div>
             </div>
           </div>
@@ -169,8 +178,8 @@ const totalDiscount = computed(() => {
 const discountMessage = computed(() => {
   const threshold = businessMinimumDiscountThreshold.value;
   return totalDiscount.value >= threshold
-    ? 'Ya estás cumpliendo con el minimo solicitado'
-    : `Sus ofertas no serán publicadas hasta que el total en descuentos sea de $${threshold.toLocaleString()}`;
+    ? '¡Excelente! Ya estás cumpliendo con el mínimo solicitado. Tus productos están disponibles para los clientes.'
+    : 'Tus ofertas no serán publicadas hasta que alcances el mínimo de descuentos requerido.';
 });
 
 const messageSeverity = computed(() =>
@@ -198,6 +207,61 @@ const handleEdit = (productId) => {
 
 <style lang="scss" scoped>
 // Component-specific styles only
+.discount-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 12px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+.discount-value,
+.discount-threshold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+
+  .label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .amount {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #dc3545;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    &.success {
+      color: #28a745;
+    }
+
+    &.threshold {
+      color: #3291a1;
+    }
+  }
+}
+
+.discount-separator {
+  font-size: 2rem;
+  color: #6c757d;
+
+  @media (max-width: 768px) {
+    transform: rotate(90deg);
+  }
+}
+
 .discount-message {
   width: 100%;
   border-radius: 12px;
@@ -205,8 +269,53 @@ const handleEdit = (productId) => {
 }
 
 // Product-specific styles (not general purpose)
+.create-product-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.create-product-card {
+  border: 2px dashed #3291a1;
+  background: linear-gradient(135deg, #f0f9fa 0%, #e6f4f6 100%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-8px);
+    border-color: #2c7d8c;
+    box-shadow: 0 8px 24px rgba(50, 145, 161, 0.2);
+  }
+
+  .create-product-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    min-height: 300px;
+
+    i {
+      font-size: 4rem;
+      color: #3291a1;
+      margin-bottom: 1rem;
+    }
+
+    h5 {
+      color: #2c3e50;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+  }
+}
+
 .product-card {
-  height: 100%;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   border-radius: 16px;
   overflow: hidden;
