@@ -140,6 +140,7 @@ class ProductController extends Controller
         }
 
         // Filter products based on plan alfa_module and location (neighborhood-specific or city-wide)
+        // Note: Minimum discount threshold is enforced at business level in BusinessController::businessesForClient()
         $products = Product::whereHas('business', function ($query) use ($plan) {
             // Always filter by plan's alfa_module first
             $query->where('alfa_module_id', $plan->alfa_module_id);
@@ -193,6 +194,16 @@ class ProductController extends Controller
             if ($business->city_id !== $plan->city_id) {
                 return response()->json(['message' => 'Negocio no pertenece a la ciudad del plan.'], 404);
             }
+        }
+
+        // CRITICAL: Check if business has met minimum discount threshold
+        $business->load('alfaModule');
+        $totalDiscounts = Product::where('business_id', $business->id)
+            ->selectRaw('SUM(price * discount / 100) as total')
+            ->value('total') ?? 0;
+
+        if ($totalDiscounts < $business->alfaModule->minimum_discount_threshold) {
+            return response()->json(['message' => 'El negocio no ha alcanzado el mínimo de descuentos requerido.'], 403);
         }
 
         $products = Product::where('business_id', $business->id)

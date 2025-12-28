@@ -5,7 +5,7 @@ ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 RUN apt-get update && apt-get install -y \
-    nginx git unzip curl libpq-dev libpng-dev libonig-dev libxml2-dev nodejs npm \
+    nginx git unzip curl libpq-dev libpng-dev libonig-dev libxml2-dev nodejs npm cron \
     && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
 WORKDIR /var/www
@@ -40,5 +40,8 @@ RUN echo 'server { \
     } \
 }' > /etc/nginx/sites-available/default
 
+# Setup Laravel Scheduler cron job
+RUN echo "* * * * * cd /var/www && php artisan schedule:run >> /dev/null 2>&1" | crontab -u www-data -
+
 EXPOSE 80
-CMD ["sh", "-c", "php artisan storage:link --no-interaction && php artisan migrate --force --no-interaction && service nginx restart && php-fpm"]
+CMD ["sh", "-c", "php artisan storage:link --no-interaction && php artisan migrate --force --no-interaction && service nginx restart && service cron start && php-fpm"]

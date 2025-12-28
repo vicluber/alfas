@@ -66,8 +66,17 @@ class BusinessController extends Controller
         }
 
         // Filter businesses based on plan alfa_module and location (neighborhood-specific or city-wide)
-        $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id);
-        
+        $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id)
+            ->whereHas('alfaModule', function ($moduleQuery) {
+                // CRITICAL: Only show businesses that have met their minimum discount threshold
+                // This ensures clients don't see empty business listings
+                $moduleQuery->whereRaw('
+                    (SELECT COALESCE(SUM(p.price * p.discount / 100), 0)
+                     FROM products p
+                     WHERE p.business_id = businesses.id) >= alfa_modules.minimum_discount_threshold
+                ');
+            });
+
         if ($plan->neighborhood_id) {
             // Plan is neighborhood-specific, show only businesses in that neighborhood
             $businesses = $businessQuery->where('neighborhood_id', $plan->neighborhood_id)->with('logo')->get();
