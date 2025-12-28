@@ -44,7 +44,7 @@ class PlanService
         // Calculate dates automatically based on module duration
         $startDate = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
         $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
-        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
+        $endDate = $startDate->copy()->addDays($duration); // Full duration from start date
 
         return [
             'starting_date' => $startDate->format('Y-m-d'),

@@ -130,6 +130,11 @@ const login = async () => {
         try {
                 const res = await api.login({ email: email.value, password: password.value });
                 userStore.setUser(res.data.user);
+
+                // Verify session is established before hydrating stores
+                // This gives the browser time to process the session cookie
+                await api.getUser();
+
                 await hydrateStores();
                 router.push('/');
         } catch (err) {
