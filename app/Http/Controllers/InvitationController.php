@@ -14,6 +14,8 @@ use App\Models\Business;
 use App\Mail\UserInvitationMail;
 use App\Mail\ExternalUserInvitationMail;
 use App\Http\Requests\StoreExternalUserInvitationRequest;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class InvitationController extends Controller
 {
@@ -66,7 +68,7 @@ class InvitationController extends Controller
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'mp_alias' => 'nullable|string',
-            'password' => 'required|confirmed',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->mixedCase()->numbers()->symbols()],
             'tax_number' => 'nullable|string',
             'city_id' => 'nullable|integer',
             'state_id' => 'nullable|integer',
@@ -75,6 +77,7 @@ class InvitationController extends Controller
             'agency_email' => 'sometimes|email',
             'business_name' => 'sometimes|string',
             'alfa_module_id' => 'sometimes|integer',
+            'terms' => 'accepted',
         ]);
 
         $invitation = Invitation::where('token', $data['token'])
@@ -94,6 +97,16 @@ class InvitationController extends Controller
                 'message' => 'Invitation already used',
                 'error' => 'Esta invitación ya ha sido utilizada. Si necesitas ayuda, contacta al administrador.',
                 'error_type' => 'invitation_used'
+            ], 422);
+        }
+
+        // Token expiry: default 7 days since issuance
+        $expiresAt = $invitation->created_at->addDays(config('auth.invitation_token_ttl_days', 7));
+        if (now()->greaterThan($expiresAt)) {
+            return response()->json([
+                'message' => 'Invitation expired',
+                'error' => 'La invitación ha expirado. Solicita una nueva invitación.',
+                'error_type' => 'invitation_expired'
             ], 422);
         }
 
@@ -164,7 +177,7 @@ class InvitationController extends Controller
                 'person_id' => $person->id,
                 'username' => $data['email'],
                 'email' => $data['email'],
-                'password' => $data['password'],
+                'password' => Hash::make($data['password']),
                 'role' => $invitation->role,
                 'alfa_module_id' => $invitation->alfa_module_id,
             ]);

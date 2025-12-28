@@ -7,6 +7,7 @@ use App\Http\Resources\UserResource;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class UserController extends Controller
 {
@@ -24,13 +25,13 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'email' => 'required|email|unique:users',
-            'password' => 'required|string|confirmed',
-            'role' => 'required|string',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->mixedCase()->numbers()->symbols()],
+            'role' => 'required|string|in:admin,agency_user,host_user,business_user,client,external_user',
             'person_id' => 'required|exists:people,id',
             'is_new' => 'sometimes|boolean',
         ]);
 
-        $data['password'] = bcrypt($data['password']);
+        $data['password'] = Hash::make($data['password']);
         $data['username'] = $data['email'];
 
         $user = User::create($data);
@@ -42,13 +43,13 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'email' => 'sometimes|email|unique:users,email,' . $user->id,
-            'password' => 'sometimes|string|confirmed',
-            'role' => 'sometimes|string',
+            'password' => ['sometimes', 'confirmed', PasswordRule::min(8)->mixedCase()->numbers()->symbols()],
+            'role' => 'sometimes|string|in:admin,agency_user,host_user,business_user,client,external_user',
             'person_id' => 'sometimes|exists:people,id',
         ]);
 
         if (isset($data['password'])) {
-            $data['password'] = bcrypt($data['password']);
+            $data['password'] = Hash::make($data['password']);
         }
 
         if (isset($data['email'])) {
@@ -83,7 +84,7 @@ class UserController extends Controller
         if ($user->hasVerifiedEmail()) {
             return redirect(config('app.url') . '/login?verified=1');
         }
-        if(!$user->isNew){
+        if(!$user->is_new){
             $user->markEmailAsVerified();
             return redirect(config('app.url') . '/login?verified=1');
         }

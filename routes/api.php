@@ -39,9 +39,9 @@ use App\Http\Controllers\FileUploadController;
 | various functionalities like authentication, user management, etc.
 */
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'logout']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/email/verification/resend', [UserController::class, 'resendVerificationEmail']);
 Route::post('/forgot-password', [UserController::class, 'forgotPassword']);
@@ -171,9 +171,9 @@ Route::get('/invite-client-from-email', [BusinessProofController::class, 'invite
 Route::get('/market-products', [MarketProductController::class, 'index']);
 Route::get('/market-products/price', [MarketProductController::class, 'getMarketplacePrice']);
 
-Route::post('/plans/accept', [PlanController::class, 'acceptInvitation']);
-Route::post('/invitations/accept', [InvitationController::class, 'accept']);
-Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation']);
+Route::post('/plans/accept', [PlanController::class, 'acceptInvitation'])->middleware('throttle:5,1');
+Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware('throttle:5,1');
+Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation'])->middleware('throttle:5,1');
 
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {

@@ -11,6 +11,7 @@ use App\Models\AlfaModule;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use App\Mail\PlanInvitationMail;
 use App\Mail\PlanPurchaseConfirmationMail;
@@ -181,6 +182,13 @@ class PlanService
             ->where('active', false)
             ->firstOrFail();
 
+        // Token expiry: default 7 days since issuance
+        $planExpiresAt = $plan->created_at->addDays(config('auth.plan_invitation_token_ttl_days', 30));
+        if (now()->greaterThan($planExpiresAt)) {
+            // Expire old plan invitations to reduce risk from leaked or stale tokens.
+            throw new \Exception('Plan invitation token has expired');
+        }
+
         DB::beginTransaction();
 
         try {
@@ -196,7 +204,7 @@ class PlanService
                 'person_id' => $person->id,
                 'username' => $data['email'],
                 'email' => $data['email'],
-                'password' => $data['password'],
+                'password' => Hash::make($data['password']),
                 'role' => 'client',
             ]);
 

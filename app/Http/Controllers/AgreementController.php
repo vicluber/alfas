@@ -10,6 +10,7 @@ use App\Http\Resources\AgreementResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AgreementController extends Controller
 {
@@ -75,13 +76,14 @@ class AgreementController extends Controller
         $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->mixedCase()->numbers()->symbols()],
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'city_id' => 'required|integer|exists:cities,id',
             'state_id' => 'required|integer|exists:states,id',
             'business_name' => 'required|string|max:255',
             'tax_number' => 'required|string|max:255',
+            'terms' => 'accepted',
         ]);
 
         DB::beginTransaction();
@@ -96,6 +98,14 @@ class AgreementController extends Controller
                 return response()->json([
                     'error' => 'Invalid token or agreement already accepted.',
                     'error_type' => 'invalid_token'
+                ], 422);
+            }
+
+            $expiresAt = $agreement->created_at->addDays(config('auth.agreement_token_ttl_days', 7));
+            if (now()->greaterThan($expiresAt)) {
+                return response()->json([
+                    'error' => 'Agreement invitation expired.',
+                    'error_type' => 'agreement_expired'
                 ], 422);
             }
 

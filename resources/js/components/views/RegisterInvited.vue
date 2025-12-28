@@ -149,6 +149,7 @@ const onFormSubmit = async (formValues) => {
       city_id: formValues.city ? formValues.city.id : null,
       neighborhood_id: formValues.neighborhood ? formValues.neighborhood.id : null,
       alfa_module_id: alfaModuleId.value,
+      terms: formValues.terms,
     }
 
     const response = await api.acceptInvitation(requestValues);

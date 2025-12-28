@@ -9,6 +9,7 @@ use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
 use App\Services\PlanService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class PlanController extends Controller
 {
@@ -75,7 +76,7 @@ class PlanController extends Controller
             'email' => 'required|email',
             'first_name' => 'required|string',
             'last_name' => 'required|string',
-            'password' => 'required|confirmed',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->mixedCase()->numbers()->symbols()],
             'state_id' => 'nullable|exists:states,id',
             'city_id' => 'nullable|exists:cities,id',
             'neighborhood_id' => 'nullable|exists:neighborhoods,id',
@@ -85,6 +86,12 @@ class PlanController extends Controller
             $result = $this->planService->acceptPlanInvitation($data);
             return response()->json(['message' => $result['message']]);
         } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'expired')) {
+                return response()->json([
+                    'message' => 'Invitation expired',
+                    'error' => $e->getMessage(),
+                ], 422);
+            }
             return response()->json([
                 'message' => 'Failed to accept invitation',
                 'error' => $e->getMessage(),
