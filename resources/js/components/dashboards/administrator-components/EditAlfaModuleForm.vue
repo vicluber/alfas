@@ -8,10 +8,7 @@
         <PriceField name="agent_price" label="Precio del Plan para Agentes" />
       </div>
 
-      <div class="form-row">
-        <NumberField name="first_market_markup" label="Primer Sobrecargo de Marketplace (%)" />
-        <NumberField name="second_market_markup" label="Segundo Sobrecargo de Marketplace (%)" />
-      </div>
+      <NumberField name="market_markup" label="Sobrecargo de Marketplace (%)" />
 
       <PriceField name="minimum_discount_threshold" label="Mínimo de Descuentos Requerido" />
 
@@ -44,8 +41,7 @@ const formInitialValues = computed(() => {
     name: props.module.name || '',
     client_price: props.module.client_price || '',
     agent_price: props.module.agent_price || '',
-    first_market_markup: props.module.first_market_markup || '',
-    second_market_markup: props.module.second_market_markup || '',
+    market_markup: props.module.market_markup || '',
     minimum_discount_threshold: props.module.minimum_discount_threshold || '',
     plan_duration: props.module.plan_duration || ''
   }

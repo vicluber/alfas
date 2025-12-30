@@ -112,7 +112,7 @@ class PurchaseController extends Controller
             // For marketplace products, calculate marketplace price (business expected + platform markup)
             $businessExpectedPrice = $product->getTotalPrice($quantity);
             $alfaModule = $product->business->alfaModule;
-            $platformMarkupPercent = $alfaModule?->first_market_markup ?? 0;
+            $platformMarkupPercent = $alfaModule?->market_markup ?? 0;
             
             // Platform reduces discount, customer pays more
             $originalPrice = $product->price * $quantity;

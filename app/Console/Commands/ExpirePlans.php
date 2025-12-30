@@ -110,12 +110,7 @@ class ExpirePlans extends Command
      */
     private function calculatePlatformMarketplacePrice(Product $product): float
     {
-        // Calculate platform selling price based on original product price
-        // Apply the marketplace markup from the business's alfa module
-        $module = $product->business->alfaModule;
-        $platformMarkup = $module->market_markup ?? 50; // Default 50%
-        
-        // Platform sells at reduced price (original price minus platform cut)
-        return $product->price * (1 - ($platformMarkup / 100));
+        // Use the product's getMarketplacePrice() method for consistent pricing
+        return $product->getMarketplacePrice(1);
     }
 }

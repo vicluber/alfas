@@ -156,19 +156,12 @@ export const resolver = yup.object({
     .typeError('El precio del agente es obligatorio')
     .required('El precio del agente es obligatorio'),
 
-  first_market_markup: yup
+  market_markup: yup
     .number()
     .min(0, 'El markup debe ser mayor o igual a 0')
     .max(100, 'El markup no puede exceder 100%')
-    .typeError('El primer markup es obligatorio')
-    .required('El primer markup es obligatorio'),
-
-  second_market_markup: yup
-    .number()
-    .min(0, 'El markup debe ser mayor o igual a 0')
-    .max(100, 'El markup no puede exceder 100%')
-    .typeError('El segundo markup es obligatorio')
-    .required('El segundo markup es obligatorio'),
+    .typeError('El markup es obligatorio')
+    .required('El markup es obligatorio'),
 
   minimum_discount_threshold: yup
     .number()

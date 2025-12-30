@@ -13,8 +13,7 @@ class AlfaModule extends Model
         'name',
         'client_price',
         'agent_price',
-        'first_market_markup',
-        'second_market_markup',
+        'market_markup',
         'minimum_discount_threshold',
         'plan_duration',
     ];
@@ -22,8 +21,7 @@ class AlfaModule extends Model
     protected $casts = [
         'client_price' => 'decimal:2',
         'agent_price' => 'decimal:2',
-        'first_market_markup' => 'decimal:2',
-        'second_market_markup' => 'decimal:2',
+        'market_markup' => 'decimal:2',
         'minimum_discount_threshold' => 'decimal:2',
     ];
 
