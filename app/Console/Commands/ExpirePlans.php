@@ -90,12 +90,12 @@ class ExpirePlans extends Command
                 MarketProduct::create([
                     'product_id' => $product->id,
                     'user_id' => $user->id, // Track original plan holder for reference
-                    'price' => $this->calculatePlatformMarketplacePrice($product),
                     'status' => 'available',
                     'seller_type' => 'platform' // Platform is now selling this
+                    // Note: No price is stored - it's calculated dynamically from product.price
                 ]);
                 $listedCount++;
-                
+
                 $this->line("Listed product {$product->id} ({$product->name}) to marketplace");
             } catch (\Exception $e) {
                 $this->error("Failed to list product {$product->id}: {$e->getMessage()}");
@@ -103,14 +103,5 @@ class ExpirePlans extends Command
         }
 
         return $listedCount;
-    }
-
-    /**
-     * Calculate platform selling price for marketplace
-     */
-    private function calculatePlatformMarketplacePrice(Product $product): float
-    {
-        // Use the product's getMarketplacePrice() method for consistent pricing
-        return $product->getMarketplacePrice(1);
     }
 }

@@ -49,7 +49,7 @@
       <div class="row g-4">
         <div class="col-lg-4 col-md-6" v-for="mp in filteredProducts" :key="mp.id">
           <div class="product-wrapper">
-            <ProductItem :product="mp.product" />
+            <MarketplaceProductItem :marketProduct="mp" />
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { Select } from 'primevue';
-import ProductItem from './ProductItem.vue';
+import MarketplaceProductItem from './MarketplaceProductItem.vue';
 import api from '@/js/services/api';
 import { useCategoriesStore } from '@/js/stores/categories';
 

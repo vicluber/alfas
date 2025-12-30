@@ -10,7 +10,6 @@ class MarketProduct extends Model
     protected $fillable = [
         'product_id',
         'user_id',
-        'price',
         'status',
         'seller_type',
     ];
@@ -23,6 +22,16 @@ class MarketProduct extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the current marketplace price (calculated dynamically from product)
+     * This ensures the price always reflects the product's current price,
+     * which is critical in high-inflation environments.
+     */
+    public function getMarketplacePrice(int $quantity = 1): float
+    {
+        return $this->product->getMarketplacePrice($quantity);
     }
 
     /**
