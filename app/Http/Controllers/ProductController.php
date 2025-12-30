@@ -121,45 +121,6 @@ class ProductController extends Controller
         }
     }
 
-    public function productsForClient()
-    {
-        $user = auth()->user();
-
-        if (! $user->hasRole('client')) {
-            return response()->json(['message' => 'Acceso no autorizado.'], 403);
-        }
-
-        $plan = \App\Models\Plan::where('user_email', $user->email)
-            ->where('active', true)
-            ->whereDate('starting_date', '<=', now())
-            ->whereDate('ending_date', '>=', now())
-            ->first();
-
-        if (! $plan) {
-            return response()->json(['message' => 'Plan activo no encontrado.'], 404);
-        }
-
-        // Filter products based on plan alfa_module and location (neighborhood-specific or city-wide)
-        // Note: Minimum discount threshold is enforced at business level in BusinessController::businessesForClient()
-        $products = Product::whereHas('business', function ($query) use ($plan) {
-            // Always filter by plan's alfa_module first
-            $query->where('alfa_module_id', $plan->alfa_module_id);
-
-            if ($plan->neighborhood_id) {
-                // Plan is neighborhood-specific, show only products from businesses in that neighborhood
-                $query->where('neighborhood_id', $plan->neighborhood_id);
-            } else {
-                // Plan is city-wide, show products from all businesses in the city
-                $query->where('city_id', $plan->city_id);
-            }
-        })->whereDoesntHave('marketProduct') // Exclude products already listed to marketplace
-          ->whereDoesntHave('purchases', function ($query) use ($user) {
-            $query->where('user_id', $user->id);
-        })->get();
-
-        return ProductResource::collection($products->load(['file', 'categories']));
-    }
-
     public function productsForClientBusiness(Business $business)
     {
         $user = auth()->user();

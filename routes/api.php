@@ -136,7 +136,6 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
 Route::middleware('auth:sanctum', 'verified', 'role:client')
     ->prefix('client')
     ->group(function () {
-    Route::get('/products', [ProductController::class, 'productsForClient']);
     Route::get('/business/{business}/products', [ProductController::class, 'productsForClientBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForClient']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
