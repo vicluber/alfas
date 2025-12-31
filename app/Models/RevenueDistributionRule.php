@@ -89,14 +89,6 @@ class RevenueDistributionRule extends Model
                 return $invoice->business_expected_price ?? 0;
             case 'platform_markup_amount':
                 return $invoice->platform_markup_amount ?? 0;
-            case 'subtotal':
-                return $invoice->subtotal ?? 0;
-            case 'tax_amount':
-                return $invoice->tax_amount ?? 0;
-            case 'business_discount_amount':
-                return $invoice->business_discount_amount ?? 0;
-            case 'original_price':
-                return $invoice->original_price ?? 0;
             default:
                 return $invoice->total_paid ?? $invoice->total_price;
         }

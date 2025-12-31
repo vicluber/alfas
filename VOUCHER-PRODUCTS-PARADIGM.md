@@ -1,5 +1,16 @@
 # Voucher-Products Paradigm
 
+> **⚠️ IMPORTANT UPDATE (2025-01-31):**
+> **Manual Marketplace Selling Feature REMOVED**
+>
+> The "Vender" button and all manual marketplace selling functionality has been **completely removed from the frontend**. Clients can NO LONGER manually sell products to the marketplace.
+>
+> **Only the platform can list products** to the marketplace via the automated plan expiration system (`ExpirePlans` cron job).
+>
+> Backend code for manual selling (`MarketProductController::store`) may still exist but is **NOT accessible** from the frontend and should be considered deprecated.
+>
+> References to manual selling, "Vender" button, and client-initiated marketplace listings in this document are **for historical context only** and do not reflect current functionality.
+
 ## Overview
 
 In the Alfas platform, **"products" are not traditional purchasable goods**. They represent **discount vouchers, bouchers, or one-time offers** that clients with active plans can redeem at participating businesses.

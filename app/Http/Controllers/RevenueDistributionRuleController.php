@@ -25,7 +25,7 @@ class RevenueDistributionRuleController extends Controller
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
             'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
-            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount', 'subtotal', 'tax_amount', 'business_discount_amount', 'original_price'])],
+            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount'])],
         ]);
 
         // Set defaults
@@ -64,7 +64,7 @@ class RevenueDistributionRuleController extends Controller
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
             'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
-            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount', 'subtotal', 'tax_amount', 'business_discount_amount', 'original_price'])],
+            'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount'])],
         ]);
 
         // Set defaults
@@ -132,10 +132,6 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'total_paid', 'label' => 'Total Pagado (Monto Total de Factura)'],
                     ['value' => 'business_expected_price', 'label' => 'Precio Esperado del Negocio'],
                     ['value' => 'platform_markup_amount', 'label' => 'Sobrecargo de Alfas'],
-                    ['value' => 'subtotal', 'label' => 'Subtotal (Antes de Impuestos)'],
-                    ['value' => 'tax_amount', 'label' => 'Impuestos'],
-                    ['value' => 'business_discount_amount', 'label' => 'Descuento del Negocio'],
-                    ['value' => 'original_price', 'label' => 'Precio Original (Antes de Descuentos)'],
                 ],
                 'alfa_modules' => $alfaModules
             ]

@@ -46,18 +46,11 @@
           <small>{{ businessInfo }}</small>
         </div>
         <div class="product-actions">
-          <Button 
+          <Button
             label="Comprar"
-            icon="pi pi-shopping-cart" 
+            icon="pi pi-shopping-cart"
             class="buy-button action-btn"
-            @click="buyProduct" 
-          />
-          <Button 
-            v-if="showSellButton" 
-            label="Vender"
-            icon="pi pi-dollar" 
-            class="sell-button"
-            @click="sellProduct" 
+            @click="buyProduct"
           />
         </div>
       </div>
@@ -76,14 +69,8 @@ const props = defineProps({
   product: {
     type: Object,
     required: true,
-  },
-  showSellButton: {
-    type: Boolean,
-    default: false
   }
 });
-
-const emit = defineEmits(['product-sold']);
 
 const userStore = useUserStore();
 const toast = useToast();
@@ -143,28 +130,6 @@ const buyProduct = async () => {
     });
   }
 };
-
-const sellProduct = async () => {
-  try {
-    await api.publishMarketProduct(props.product.id);
-    toast.add({
-      severity: 'success',
-      summary: 'Producto publicado',
-      detail: 'El producto se puso a la venta para usuarios externos.',
-      life: 3000,
-    });
-    // Emit event to notify parent component that product was sold
-    emit('product-sold', props.product.id);
-  } catch (err) {
-    console.error('Failed to publish product', err);
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'No se pudo publicar el producto.',
-      life: 3000,
-    });
-  }
-};
 </script>
 
 <style scoped>
@@ -173,18 +138,11 @@ const sellProduct = async () => {
   .product-image img {
     transform: scale(1.05);
   }
-  
+
   .buy-button {
     background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
-  }
-  
-  .sell-button {
-    background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
   }
 }
 
@@ -334,21 +292,15 @@ const sellProduct = async () => {
   margin-top: 0.75rem;
 }
 
-.buy-button, .sell-button {
+.buy-button {
   flex: 1;
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
-  
+
   i {
     margin-right: 0.5rem;
     font-size: 0.9rem;
   }
-}
-
-.sell-button {
-  background: rgba(50, 145, 161, 0.1);
-  color: #3291a1;
-  border: 1px solid rgba(50, 145, 161, 0.2);
 }
 
 /* Mobile-First Responsive Design */
@@ -379,11 +331,11 @@ const sellProduct = async () => {
   .discounted-price {
     font-size: 1.1rem;
   }
-  
-  .buy-button, .sell-button {
+
+  .buy-button {
     padding: 0.625rem 0.875rem;
     font-size: 0.8rem;
-    
+
     i {
       font-size: 0.8rem;
       margin-right: 0.375rem;

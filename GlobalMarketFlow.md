@@ -1,5 +1,17 @@
 # Global Marketplace Flow Analysis
 
+> **⚠️ IMPORTANT UPDATE (2025-01-31):**
+> **Manual Marketplace Selling Feature REMOVED**
+>
+> This document discusses manual marketplace listing ("Vender" button) which has been **completely removed** from the system.
+>
+> **Current State:**
+> - ❌ **Step 2: Marketplace Listing (Current: Partially Implemented)** - NO LONGER AVAILABLE
+> - ❌ **Client-initiated selling** - REMOVED
+> - ✅ **Platform-initiated listing** (plan expiration) - ACTIVE
+>
+> Most workflows described here are **historical** and do not reflect current functionality.
+
 ## 🎯 Business Model Clarification
 
 ### **What Clients Actually Own**

@@ -28,10 +28,8 @@
           <div class="modern-card-body">
             <div v-if="products.length > 0" class="content-grid">
               <div class="grid-item" v-for="product in products" :key="product.id">
-                <ProductItem 
-                  :product="product" 
-                  :showSellButton="canSellProducts" 
-                  @product-sold="handleProductSold"
+                <ProductItem
+                  :product="product"
                 />
               </div>
             </div>
@@ -54,60 +52,33 @@
 import { Button } from 'primevue';
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useUserStore } from '@/js/stores/user';
-import { storeToRefs } from 'pinia';
 import ProductItem from './ProductItem.vue';
 import api from '@/js/services/api';
 
 const route = useRoute();
 const router = useRouter();
-const userStore = useUserStore();
-const { email } = storeToRefs(userStore);
 
 const businessId = Number(route.params.id);
 const products = ref([]);
 const businessName = ref('');
-const canSellProducts = ref(false);
 
 onMounted(async () => {
   try {
     // Load products
     const res = await api.getClientProductsByBusiness(businessId);
     products.value = res.data.data;
-    
+
     // Get business name from first product if available
     if (products.value.length > 0 && products.value[0].business) {
       businessName.value = products.value[0].business.name;
     }
-
-    // Check plan status to determine if user can sell products
-    if (email.value) {
-      const planRes = await api.checkPlanStatus(email.value);
-      const plan = planRes.data.plan;
-
-      // Users can sell products only if:
-      // 1. They purchased their plan (not received via invitation/agency)
-      // 2. Their plan is for "Turismo" module (alfa_module_id = 5)
-      // NOTE: Turismo module ID is hardcoded as 5 - this is intentional and should remain fixed
-      // FEATURE DISABLED - Manual marketplace selling temporarily disabled
-      canSellProducts.value = false;
-      // Original logic (disabled):
-      // canSellProducts.value =
-      //   planRes.data.acquisition_method === 'purchase' &&
-      //   plan?.alfa_module_id === 5;
-    }
   } catch (err) {
-    console.error('Failed to load products or plan status', err);
+    console.error('Failed to load products', err);
   }
 });
 
 const goBack = () => {
   router.back();
-};
-
-const handleProductSold = (productId) => {
-  // Remove the sold product from the products array
-  products.value = products.value.filter(product => product.id !== productId);
 };
 </script>
 

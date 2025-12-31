@@ -1,5 +1,16 @@
 # Expired Plan Marketplace Automation Feature
 
+> **⚠️ IMPORTANT UPDATE (2025-01-31):**
+> **Manual Marketplace Selling Feature REMOVED**
+>
+> The "Vender" button has been **completely removed**. This document's references to manual vs automatic marketplace listing are now **obsolete**.
+>
+> **Current State:**
+> - ✅ **Automatic platform listing** (plan expiration) - ACTIVE
+> - ❌ **Manual client listing** ("Vender" button) - REMOVED
+>
+> Only the platform can list products to marketplace via the `ExpirePlans` cron job. Backend code for client-initiated selling may exist but is NOT accessible from frontend.
+
 ## Overview
 
 When a client's plan expires, any product vouchers they were eligible to purchase but didn't during their plan period should automatically be listed in the global marketplace for sale by the platform. This ensures that business discounts don't go to waste and provides additional revenue opportunities for the platform.

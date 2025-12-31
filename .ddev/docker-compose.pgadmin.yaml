@@ -1,0 +1,28 @@
+#ddev-generated
+version: '3.6'
+services:
+  pgadmin:
+    container_name: ddev-${DDEV_SITENAME}-pgadmin
+    image: dpage/pgadmin4:latest
+    restart: "no"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: $DDEV_APPROOT
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_LISTEN_PORT: 5050
+      VIRTUAL_HOST: $DDEV_HOSTNAME
+      HTTP_EXPOSE: 5050:5050
+      HTTPS_EXPOSE: 5051:5050
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - db
+    healthcheck:
+      interval: 120s
+      timeout: 2s
+      retries: 1
+
+volumes:
+  pgadmin-data:

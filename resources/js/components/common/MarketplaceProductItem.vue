@@ -24,6 +24,10 @@
       <div class="product-info">
         <div class="product-text">
           <h5 class="product-title">{{ product.name }}</h5>
+          <div v-if="businessName" class="product-business">
+            <i class="pi pi-briefcase"></i>
+            <small>{{ businessName }}</small>
+          </div>
           <div class="product-pricing">
             <span class="original-price">
               ${{ Number(product.price).toFixed(2) }}
@@ -108,6 +112,8 @@ const businessInfo = computed(() => {
 
   return null;
 });
+
+const businessName = computed(() => product.value.business?.name || null);
 
 const buyProduct = async () => {
   try {
@@ -269,6 +275,24 @@ const buyProduct = async () => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.product-business {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+
+  i {
+    color: #3291a1;
+    font-size: 0.75rem;
+  }
+
+  small {
+    color: #495057;
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
 }
 
 .product-categories {

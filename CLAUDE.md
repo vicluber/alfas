@@ -247,6 +247,15 @@ Daily cron (`plans:expire` command):
 3. Auto-lists to marketplace with `seller_type = 'platform'`
 4. Platform marketplace sales use formal distribution rules
 
+### ⚠️ REMOVED FEATURE: Manual Marketplace Selling (2025-01-31)
+**The "Vender" button has been completely removed from the frontend.**
+- Clients can NO LONGER manually sell products to marketplace
+- Only the platform can list products via automated plan expiration
+- Backend code (`MarketProductController::store`) may exist but is NOT accessible
+- Documentation references to manual selling are historical only
+- Invoice type `marketplace_sale` (client-initiated) is now deprecated
+- Only `platform_marketplace_sale` (auto-listing) is active
+
 ### External User System
 External users recommend valuable clients for free plans:
 1. Submit business proof documents via `/external/*` endpoints
