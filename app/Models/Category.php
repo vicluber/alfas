@@ -16,12 +16,21 @@ class Category extends Model
         'description',
         'color',
         'icon',
-        'is_active'
+        'is_active',
+        'alfa_module_id'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Belongs to an Alfa Module
+     */
+    public function alfaModule()
+    {
+        return $this->belongsTo(AlfaModule::class);
+    }
 
     /**
      * Many-to-many relationship with products
@@ -38,6 +47,14 @@ class Category extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope to filter categories by alfa module
+     */
+    public function scopeForModule($query, $alfaModuleId)
+    {
+        return $query->where('alfa_module_id', $alfaModuleId);
     }
 
     /**

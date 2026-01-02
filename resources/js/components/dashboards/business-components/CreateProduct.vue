@@ -24,10 +24,9 @@
                 <DescriptionField />
               </div>
 
-              <!-- TEMPORARILY DISABLED: Categories system needs more work -->
-              <!-- <div class="form-group">
+              <div class="form-group">
                 <CategoriesField />
-              </div> -->
+              </div>
 
               <div class="form-group form-row">
                 <div class="form-col">

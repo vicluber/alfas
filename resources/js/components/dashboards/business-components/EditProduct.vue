@@ -88,7 +88,7 @@ const validationSchema = yup.object({
   description: yup.string().required('La descripción es obligatoria'),
   price: yup.number().positive('El precio debe ser mayor a 0').required('El precio es obligatorio'),
   priceDiscount: yup.number().min(0, 'El descuento no puede ser negativo').max(100, 'El descuento no puede ser mayor a 100').required('El descuento es obligatorio'),
-  categories: yup.array().min(1, 'Debe seleccionar al menos una categoría')
+  categories: yup.array()  // Optional - no minimum required
 });
 
 // provide('fileUploadedSuccessfully', ref(true));

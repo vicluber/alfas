@@ -22,6 +22,13 @@ class CategoryResource extends JsonResource
             'color' => $this->color,
             'icon' => $this->icon,
             'is_active' => $this->is_active,
+            'alfa_module_id' => $this->alfa_module_id,
+            'alfa_module' => $this->whenLoaded('alfaModule', function () {
+                return [
+                    'id' => $this->alfaModule->id,
+                    'name' => $this->alfaModule->name,
+                ];
+            }),
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
             'products_count' => $this->whenLoaded('products', function () {
