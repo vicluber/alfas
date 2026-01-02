@@ -90,4 +90,16 @@ class CategoryController extends Controller
 
         return CategoryResource::collection($categories);
     }
+
+    /**
+     * Get active categories filtered by alfa module
+     */
+    public function byModule($alfaModuleId)
+    {
+        $categories = Category::active()
+            ->forModule($alfaModuleId)
+            ->get(['id', 'name', 'slug', 'color', 'icon', 'is_active', 'alfa_module_id', 'created_at', 'updated_at']);
+
+        return CategoryResource::collection($categories);
+    }
 }

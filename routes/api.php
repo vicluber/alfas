@@ -183,6 +183,7 @@ Route::middleware('auth:sanctum', 'verified')->group(function () {
     // Categories - read-only access for all authenticated users
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/categories/active', [CategoryController::class, 'active']);
+    Route::get('/categories/by-module/{alfaModuleId}', [CategoryController::class, 'byModule']);
     Route::get('/categories/{category}', [CategoryController::class, 'show']);
     // File upload accessible by any authenticated user
     Route::post('/upload', [FileUploadController::class, 'upload']);
