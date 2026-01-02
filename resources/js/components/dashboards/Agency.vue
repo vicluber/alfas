@@ -75,36 +75,6 @@
             </div>
           </div>
 
-          <!-- Non-profit Agreements Section -->
-          <div class="service-card">
-            <div class="card-header">
-              <div class="card-header-content">
-                <i class="pi pi-heart card-icon"></i>
-                <h3 class="card-title">Convenios con instituciones sin fines de lucro</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="service-content">
-                <div class="service-info">
-                  <p class="service-description">
-                    Crea convenios especiales con organizaciones sin fines de lucro. Estos acuerdos permiten 
-                    ofrecer beneficios sociales y contribuir a causas importantes.
-                  </p>
-                  <div class="service-actions">
-                    <router-link to="/sales/create-non-profitable-agreement" custom v-slot="{ navigate }">
-                      <Button 
-                        label="Convenio Sin Fines de Lucro" 
-                        @click="navigate" 
-                        icon="pi pi-heart"
-                        class="action-btn nonprofit-btn" 
-                      />
-                    </router-link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Credit Management Section -->
           <CreditManagement />
 
