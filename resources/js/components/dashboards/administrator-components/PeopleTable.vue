@@ -288,7 +288,7 @@
             </h2>
             <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.person }]">
               <div class="accordion-body">
-                <BaseForm :initialValues="personInitialValues" :resetOnSubmit="false" @submit="onPersonSubmit">
+                <BaseForm :initialValues="personInitialValues" :resetOnSubmit="false" @submit="onPersonSubmit" :validation-schema="personValidationSchema">
                   <div class="row">
                     <NumberField name="personId" label="ID Persona" className="col-12" :disabled="true" />
                   </div>
@@ -319,7 +319,7 @@
             </h2>
             <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.user }]">
               <div class="accordion-body">
-                <BaseForm :initialValues="userInitialValues" :resetOnSubmit="false" @submit="onUserSubmit">
+                <BaseForm :initialValues="userInitialValues" :resetOnSubmit="false" @submit="onUserSubmit" :validation-schema="userValidationSchema">
                   <div class="row">
                     <NumberField name="userId" label="ID Usuario" className="col-12" :disabled="true" />
                   </div>
@@ -345,7 +345,7 @@
             </h2>
             <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.business }]">
               <div class="accordion-body">
-                <BaseForm :initialValues="businessInitialValues" :resetOnSubmit="false" @submit="onBusinessSubmit">
+                <BaseForm :initialValues="businessInitialValues" :resetOnSubmit="false" @submit="onBusinessSubmit" :validation-schema="businessValidationSchema">
                   <div class="row">
                     <NumberField name="businessId" label="ID Negocio" className="col-12" :disabled="true" />
                   </div>
@@ -378,7 +378,7 @@
             </h2>
             <div class="accordion-collapse" :class="['accordion-collapse collapse', { show: accordionOpen.agency }]">
               <div class="accordion-body">
-                <BaseForm :initialValues="agencyInitialValues" :resetOnSubmit="false" @submit="onAgencySubmit">
+                <BaseForm :initialValues="agencyInitialValues" :resetOnSubmit="false" @submit="onAgencySubmit" :validation-schema="agencyValidationSchema">
                   <div class="row">
                     <NumberField name="agencyId" label="ID Agencia" className="col-12" :disabled="true" />
                   </div>
@@ -413,6 +413,7 @@ import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog, TabView, TabPane
 import { onMounted, ref, computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
+import * as yup from 'yup';
 import api from '../../../services/api';
 import PeopleSearch from './PeopleSearch.vue';
 import { roles, getRoleLabel } from '../../../enums/roles';
@@ -421,6 +422,29 @@ import { EmailField, NumberField, SelectField, TextField } from '@/js/components
 
 const toast = useToast();
 const confirm = useConfirm();
+
+// Local validation schemas - one for each form
+const personValidationSchema = yup.object({
+  firstName: yup.string().max(20, 'Máximo 20 caracteres').required('El nombre es obligatorio'),
+  lastName: yup.string().max(20, 'Máximo 20 caracteres').required('El apellido es obligatorio')
+})
+
+const userValidationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  role: yup.string().required('El rol es obligatorio')
+})
+
+const businessValidationSchema = yup.object({
+  businessName: yup.string().required('El nombre del negocio es obligatorio'),
+  businessEmail: yup.string().email('Email no es válido'),
+  businessAddress: yup.string()
+})
+
+const agencyValidationSchema = yup.object({
+  agencyName: yup.string().required('El nombre de la agencia es obligatorio'),
+  agencyEmail: yup.string().email('Email no es válido'),
+  agencyAddress: yup.string()
+})
 
 const people = ref([])
 const activeTab = ref(0)

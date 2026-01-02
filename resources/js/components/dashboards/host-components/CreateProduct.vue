@@ -1,5 +1,5 @@
 <template>
-    <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
+    <Form v-slot="$form" :resolver="yupResolver(validationSchema)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="w-100">
       <div class="row my-3">
         <h5 class="col-12">Datos del Cliente</h5>
       </div>
@@ -181,10 +181,20 @@
   
 import { Form, FormField } from '@primevue/forms';
 import { Button, DatePicker, FloatLabel, InputNumber, InputText, Message, FileUpload, useToast } from 'primevue';
-  import api from "@/js/services/api"
-  import { yupResolver } from '@primevue/forms/resolvers/yup';
-  import { resolver } from '@/js/validations/formValidations';
-  import { ref } from 'vue';
+import api from "@/js/services/api"
+import { yupResolver } from '@primevue/forms/resolvers/yup';
+import * as yup from 'yup';
+import { ref } from 'vue';
+
+const validationSchema = yup.object({
+  firstName: yup.string().max(20, 'Máximo 20 caracteres').required('El nombre es obligatorio'),
+  lastName: yup.string().max(20, 'Máximo 20 caracteres').required('El apellido es obligatorio'),
+  taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
+  email: yup.string().email('Email no es valido').matches(/\.[a-zA-Z]{2,}$/, 'Email no es valido').required('El email es obligatorio'),
+  startDate: yup.date().typeError('La Fecha de Inicio es obligatoria').required('La Fecha de Inicio es obligatoria'),
+  finishDate: yup.date().typeError('La Fecha de Finalizacion es obligatoria').required('La Fecha de Finalizacion es obligatoria'),
+  price: yup.number().positive().typeError('El precio es obligatorio').required('El precio es obligatorio')
+});
   const toast = useToast();
   const fileupload = ref();
   const today = new Date();

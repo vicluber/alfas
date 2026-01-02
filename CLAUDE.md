@@ -18,10 +18,22 @@ NEVER use raw PrimeVue components (InputText, Dropdown, etc.). ALWAYS use custom
 
 ✅ **Correct:**
 ```vue
-<Form v-slot="$form" :resolver="resolver" @submit="onSubmit">
-  <TextField name="firstName" label="Nombre" />
-  <SelectField name="category" :options="options" />
-</Form>
+<script setup>
+import * as yup from 'yup'
+import BaseForm from '@/js/components/common/BaseForm.vue'
+
+const validationSchema = yup.object({
+  firstName: yup.string().required('El nombre es obligatorio'),
+  category: yup.mixed().required('La categoría es obligatoria')
+})
+</script>
+
+<template>
+  <BaseForm :validation-schema="validationSchema" @submit="onSubmit">
+    <TextField name="firstName" label="Nombre" />
+    <SelectField name="category" :options="options" />
+  </BaseForm>
+</template>
 ```
 
 ❌ **Wrong:**
@@ -288,8 +300,12 @@ External users recommend valuable clients for free plans:
 
 ### Form Handling
 - Use custom FormField components (REQUIRED)
-- Implement Yup validation
+- **Always create local validation schemas** with Yup in each form file
+- Pass `:validation-schema` prop to BaseForm (REQUIRED)
+- Initialize checkbox fields to `false` in `:initial-values`
+- Convert boolean checkboxes to `1/0` when sending to Laravel backend
 - Handle loading states and error feedback
+- See `Documentation/FrontendValidation.md` for complete validation guide
 
 ## Data Management Philosophy
 
@@ -318,10 +334,13 @@ Always use store hydration for static data - improves performance by avoiding re
 ## Common Pitfalls
 
 1. **Using raw PrimeVue instead of custom FormFields** - Always use custom components
-2. **Accessing person data from userStore** - Use `usePeopleStore()` instead
-3. **Role-based feature checks on client** - Use plan status, not role
-4. **Forgetting `ddev exec`** - Always prefix PHP commands
-5. **Restarting `npm run dev`** - It's persistent, don't restart
-6. **Ignoring alfa_module_id** - Always validate module for business filtering
-7. **Making repeated API calls for static data** - Use store hydration pattern
-8. **Duplicating SCSS patterns** - Check existing modular files first (buttons.scss, forms.scss, etc.)
+2. **Missing validation schema on BaseForm** - Every form MUST have `:validation-schema` prop with local Yup schema
+3. **Not initializing checkbox fields** - Always set `terms: false` in `:initial-values`
+4. **Sending boolean to Laravel's `accepted` rule** - Convert to integer: `terms: formValues.terms ? 1 : 0`
+5. **Accessing person data from userStore** - Use `usePeopleStore()` instead
+6. **Role-based feature checks on client** - Use plan status, not role
+7. **Forgetting `ddev exec`** - Always prefix PHP commands
+8. **Restarting `npm run dev`** - It's persistent, don't restart
+9. **Ignoring alfa_module_id** - Always validate module for business filtering
+10. **Making repeated API calls for static data** - Use store hydration pattern
+11. **Duplicating SCSS patterns** - Check existing modular files first (buttons.scss, forms.scss, etc.)

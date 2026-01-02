@@ -15,7 +15,7 @@
 
       <!-- Main Content -->
       <div class="dashboard-body">
-        <BaseForm @submit="onFormSubmit" autocomplete="off">
+        <BaseForm @submit="onFormSubmit" :validation-schema="validationSchema" autocomplete="off">
 
           <!-- Responsible Person Section -->
           <div class="modern-card">
@@ -84,6 +84,7 @@
 import { Button } from 'primevue';
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import {
   DateRangeField, TextField,
   EmailField, TaxNumberField,
@@ -93,6 +94,18 @@ import BaseForm from '@/js/components/common/BaseForm.vue';
 import { ref } from 'vue';
 
 const toast = useToast();
+
+const validationSchema = yup.object({
+  firstName: yup.string().required('El nombre es obligatorio'),
+  lastName: yup.string().required('El apellido es obligatorio'),
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+  name: yup.string().required('El nombre del alojamiento es obligatorio'),
+  startDate: yup.date().required('La fecha de inicio es obligatoria'),
+  finishDate: yup.date().required('La fecha de fin es obligatoria').min(yup.ref('startDate'), 'La fecha de fin debe ser posterior a la fecha de inicio')
+});
 
 
 const onFormSubmit = async (formValues) => {

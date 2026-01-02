@@ -1,6 +1,6 @@
 <template>
 
-  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="agreement">
+  <BaseForm v-if="!isLoading" @submit="onFormSubmit" :initialValues="agreement" :validation-schema="validationSchema">
     <div class="row my-3">
       <h5 class="col-12">Datos del convenio</h5>
     </div>
@@ -82,6 +82,7 @@
 <script setup>
 import router from "@/js/router"
 import { onMounted, ref } from 'vue';
+import * as yup from 'yup';
 import { Button, useToast } from 'primevue';
 import { useRoute } from 'vue-router';
 import { NumberField, TextField, EmailField, DateRangeField, PriceField } from '@/js/components/common/form-fields';
@@ -92,6 +93,11 @@ const route = useRoute();
 
 const toast = useToast();
 const agreementStore = useAgreementStore();
+
+const validationSchema = yup.object({
+  startDate: yup.date().required('La fecha de inicio es obligatoria'),
+  finishDate: yup.date().required('La fecha de fin es obligatoria').min(yup.ref('startDate'), 'La fecha de fin debe ser posterior a la fecha de inicio')
+});
 
 const agreement = ref(null);
 const isLoading = ref(true);

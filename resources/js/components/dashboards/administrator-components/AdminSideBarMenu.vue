@@ -25,7 +25,7 @@
                   <h3>Invitar Agencia</h3>
                 </div>
                 <div class="modern-card-body">
-                  <BaseForm @submit="onInviteAgency">
+                  <BaseForm @submit="onInviteAgency" :validation-schema="inviteValidationSchema">
                     <div class="form-group">
                       <EmailField />
                     </div>
@@ -48,7 +48,7 @@
                   <h3>Invitar Negocio</h3>
                 </div>
                 <div class="modern-card-body">
-                  <BaseForm @submit="onInviteBusiness">
+                  <BaseForm @submit="onInviteBusiness" :validation-schema="inviteValidationSchema">
                     <div class="form-group">
                       <EmailField />
                     </div>
@@ -71,7 +71,7 @@
                   <h3>Invitar Excepcional</h3>
                 </div>
                 <div class="modern-card-body">
-                  <BaseForm @submit="onInviteExternalUser">
+                  <BaseForm @submit="onInviteExternalUser" :validation-schema="inviteValidationSchema">
                     <div class="form-group">
                       <EmailField />
                     </div>
@@ -246,6 +246,7 @@
 </template>
 
 <script setup>
+import * as yup from 'yup'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { EmailField, AlfaModuleField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
@@ -253,6 +254,12 @@ import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
 
 const toast = useToast()
+
+// Local validation schema - ONLY fields in the invite forms (email and alfa_module_id)
+const inviteValidationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  alfa_module_id: yup.number().required('Debe seleccionar un módulo')
+})
 
 const sendInvite = async (email, role, alfa_module_id) => {
   try {

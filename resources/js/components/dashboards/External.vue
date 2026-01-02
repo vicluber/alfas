@@ -34,9 +34,10 @@
                 </p>
               </div>
 
-              <BaseForm 
+              <BaseForm
                 @submit="submitBusinessProof"
-                class="business-proof-form" 
+                :validation-schema="validationSchema"
+                class="business-proof-form"
                 :reset-on-submit="true"
               >
                 <div class="form-fields">
@@ -153,6 +154,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import * as yup from 'yup'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { EmailField, FileUploadField, Location, DestinationSelect } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
@@ -162,6 +164,13 @@ const isLoading = ref(false)
 const submissions = ref([])
 const uploadedFile = ref(null)
 const fileUploadKey = ref(0) // Key to force FileUploadField reset
+
+const validationSchema = yup.object({
+  client_email: yup.string().email('Email no es válido').required('El email del cliente es obligatorio'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+  destination: yup.mixed().required('Debe seleccionar un destino')
+})
 
 const onFileUpload = (fileData) => {
   console.log('File uploaded:', fileData)

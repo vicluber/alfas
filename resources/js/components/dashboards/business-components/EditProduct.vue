@@ -15,7 +15,7 @@
         <div class="dashboard-body">
           <div class="modern-card" v-if="!isLoading">
             <div class="modern-card-body">
-              <BaseForm @submit="onFormSubmit" :initialValues="product" class="w-100">
+              <BaseForm @submit="onFormSubmit" :initialValues="product" :validation-schema="validationSchema" class="w-100">
                 <div class="form-group">
                   <TextField name="nameProduct" label="Nombre del Producto" />
                 </div>
@@ -65,6 +65,7 @@ import api from '@/js/services/api';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import { Button } from 'primevue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import { useUserStore } from '@/js/stores/user';
 import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
@@ -81,6 +82,14 @@ const peopleStore = usePeopleStore();
 const product = ref(null);
 const isLoading = ref(true);
 const uploadedFileData = ref(null);
+
+const validationSchema = yup.object({
+  nameProduct: yup.string().required('El nombre del producto es obligatorio'),
+  description: yup.string().required('La descripción es obligatoria'),
+  price: yup.number().positive('El precio debe ser mayor a 0').required('El precio es obligatorio'),
+  priceDiscount: yup.number().min(0, 'El descuento no puede ser negativo').max(100, 'El descuento no puede ser mayor a 100').required('El descuento es obligatorio'),
+  categories: yup.array().min(1, 'Debe seleccionar al menos una categoría')
+});
 
 // provide('fileUploadedSuccessfully', ref(true));
 

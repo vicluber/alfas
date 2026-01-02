@@ -15,7 +15,7 @@
 
       <!-- Main Content -->
       <div class="dashboard-body">
-        <BaseForm @submit="onFormSubmit" autocomplete="off">
+        <BaseForm @submit="onFormSubmit" :validation-schema="validationSchema" autocomplete="off">
 
           <!-- Host Invitation Section -->
           <div class="modern-card">
@@ -60,6 +60,7 @@
 <script setup>
 import api from '@/js/services/api';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import {
   DateRangeField,
   EmailField,
@@ -69,6 +70,12 @@ import { Button } from 'primevue';
 import { ref } from 'vue';
 
 const toast = useToast();
+
+const validationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  startDate: yup.date().required('La fecha de inicio es obligatoria'),
+  finishDate: yup.date().required('La fecha de fin es obligatoria').min(yup.ref('startDate'), 'La fecha de fin debe ser posterior a la fecha de inicio')
+});
 
 
 const onFormSubmit = async (formValues) => {

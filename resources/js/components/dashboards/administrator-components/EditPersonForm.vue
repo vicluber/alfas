@@ -66,7 +66,9 @@ const {person} = defineProps({
 
 const personValidationSchema = yup.object({
   firstName: yup.string().required('El nombre es obligatorio'),
-  lastName: yup.string().required('El apellido es obligatorio')
+  lastName: yup.string().required('El apellido es obligatorio'),
+  mpAlias: yup.string(),
+  role: yup.string()
 });
 
 const formInitialValues = computed(() => {

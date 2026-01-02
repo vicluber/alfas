@@ -27,6 +27,7 @@
               @submit="submitForm"
               class="module-form"
               :reset-on-submit="true"
+              :validation-schema="validationSchema"
             >
               <TextField name="name" label="Nombre del Módulo" className="form-field" />
               
@@ -169,6 +170,7 @@ import { ref, onMounted } from 'vue'
 import { DataTable, Column, Button, ConfirmDialog, Dialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
+import * as yup from 'yup'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { TextField, NumberField, PriceField } from '@/js/components/common/form-fields'
 import EditAlfaModuleForm from './EditAlfaModuleForm.vue'
@@ -176,6 +178,16 @@ import api from '@/js/services/api'
 
 const toast = useToast()
 const confirm = useConfirm()
+
+// Local validation schema - ONLY fields in the create form
+const validationSchema = yup.object({
+  name: yup.string().required('El nombre del módulo es obligatorio'),
+  client_price: yup.number().required('El precio del cliente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
+  agent_price: yup.number().required('El precio del agente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
+  market_markup: yup.number().required('El sobrecargo de marketplace es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
+  minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
+  plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día')
+})
 
 // Reactive data
 const modules = ref([])

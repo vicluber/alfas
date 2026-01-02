@@ -39,7 +39,13 @@
             <p class="form-subtitle">Completa la información para registrar tu agencia de turismo</p>
           </div>
 
-          <BaseForm @submit="showConfirmationDialog" :initial-values="{ email, alfa_module_id }" :reset-on-submit="false" class="invitation-form">
+          <BaseForm
+            @submit="showConfirmationDialog"
+            :initial-values="{ email, alfa_module_id, terms: false }"
+            :validation-schema="validationSchema"
+            :reset-on-submit="false"
+            class="invitation-form"
+          >
             <!-- Hidden field for alfa_module_id -->
             <HiddenField name="alfa_module_id" :value="alfa_module_id" />
             <!-- User Data Section -->
@@ -140,6 +146,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
+import * as yup from 'yup'
 import api from '@/js/services/api'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { Button, Dialog } from 'primevue'
@@ -153,6 +160,26 @@ import {
   HiddenField,
 } from '@/js/components/common/form-fields'
 import logo from '@/assets/logo.png'
+
+// Password validation
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+const passwordMessage = 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
+
+// Local validation schema - ONLY fields in this form
+const validationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  password: yup.string().matches(passwordRegex, passwordMessage).required('La contraseña es obligatoria'),
+  password_confirmation: yup.string().oneOf([yup.ref('password')], 'Las contraseñas no coinciden').required('Debes confirmar la contraseña'),
+  firstName: yup.string().max(20, 'Máximo 20 caracteres').required('El nombre es obligatorio'),
+  lastName: yup.string().max(20, 'Máximo 20 caracteres').required('El apellido es obligatorio'),
+  mpAlias: yup.string().required('El alias de MercadoPago es obligatorio'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+  agency_name: yup.string().required('El nombre de la agencia es obligatorio'),
+  agency_email: yup.string().email('Email no es válido').required('El email de la agencia es obligatorio'),
+  taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
+  terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones').required('Debes aceptar los términos'),
+})
 
 const route = useRoute()
 const router = useRouter()
@@ -193,6 +220,7 @@ const onSubmit = async (formValues) => {
       agency_name: formValues.agency_name,
       agency_email: formValues.agency_email,
       tax_number: formValues.taxNumber,
+      terms: formValues.terms ? 1 : 0, // Send 1 for Laravel's 'accepted' rule
     })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Registro completado', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)

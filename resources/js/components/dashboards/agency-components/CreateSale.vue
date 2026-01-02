@@ -15,7 +15,7 @@
 
       <!-- Main Content -->
       <div class="dashboard-body">
-        <BaseForm @submit="onFormSubmit" autocomplete="off">
+        <BaseForm @submit="onFormSubmit" :validation-schema="validationSchema" autocomplete="off">
 
           <!-- Contact Information Section -->
           <div class="modern-card">
@@ -85,6 +85,7 @@
 <script setup>
 import { Button } from 'primevue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import api from '@/js/services/api';
 import BaseForm from '../../common/BaseForm.vue';
 
@@ -92,6 +93,14 @@ import {
   DateField, EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
 import { ref } from 'vue';
+
+const validationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+  destination: yup.mixed().required('Debe seleccionar un destino'),
+  startDate: yup.date().required('La fecha de inicio es obligatoria')
+});
 
 
 // Client location tracking

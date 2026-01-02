@@ -39,7 +39,7 @@
             <p class="form-subtitle">Completa tu información para activar tu plan</p>
           </div>
 
-          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :reset-on-submit="false" class="invitation-form">
+          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :validation-schema="validationSchema" :reset-on-submit="false" class="invitation-form">
             <!-- User Data Section -->
             <div class="form-section">
               <div class="section-header">
@@ -99,6 +99,7 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
+import * as yup from 'yup'
 import api from '@/js/services/api'
 
 import BaseForm from '../common/BaseForm.vue'
@@ -113,6 +114,21 @@ import {
 } from '@/js/components/common/form-fields'
 
 import logo from '@/assets/logo.png'
+
+// Password validation
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+const passwordMessage = 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
+
+// Local validation schema - ONLY fields in this form
+const validationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  password: yup.string().matches(passwordRegex, passwordMessage).required('La contraseña es obligatoria'),
+  password_confirmation: yup.string().oneOf([yup.ref('password')], 'Las contraseñas no coinciden').required('Debes confirmar la contraseña'),
+  firstName: yup.string().max(20, 'Máximo 20 caracteres').required('El nombre es obligatorio'),
+  lastName: yup.string().max(20, 'Máximo 20 caracteres').required('El apellido es obligatorio'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+})
 
 const route = useRoute()
 const router = useRouter()

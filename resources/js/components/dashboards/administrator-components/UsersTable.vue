@@ -49,7 +49,7 @@
 
     <div class="container-fluid mt-5">
       <h5 class="mb-3">Crear nuevo usuario</h5>
-      <BaseForm @submit="onFormSubmit" autocomplete="off">
+      <BaseForm @submit="onFormSubmit" autocomplete="off" :validation-schema="createUserValidationSchema">
         <div class="row">
           <EmailField name="email" label="Email" className="col-12" />
         </div>
@@ -95,6 +95,7 @@ import { Button, Column, DataTable, Dialog, Tag, AutoComplete, FloatLabel, Messa
 import { FormField } from '@primevue/forms';
 import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import api from '../../../services/api';
 import UsersSearch from './UsersSearch.vue';
 import BaseForm from '@/js/components/common/BaseForm.vue';
@@ -102,6 +103,19 @@ import { TextField, EmailField, SelectField } from '@/js/components/common/form-
 import { roles, getRoleLabel } from '../../../enums/roles';
 
 const toast = useToast();
+
+// Password validation
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+const passwordMessage = 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
+
+// Local validation schema - ONLY fields in the create user form
+const createUserValidationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  password: yup.string().matches(passwordRegex, passwordMessage).required('La contraseña es obligatoria'),
+  password_confirmation: yup.string().oneOf([yup.ref('password')], 'Las contraseñas no coinciden').required('Debes confirmar la contraseña'),
+  role: yup.string().required('El rol es obligatorio'),
+  person_id: yup.mixed().required('Debe seleccionar una persona')
+})
 
 const users = ref(null);
 const people = ref([]);

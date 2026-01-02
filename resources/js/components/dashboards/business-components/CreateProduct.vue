@@ -12,7 +12,7 @@
         </div>
         
         <div class="form-container">
-          <Form v-slot="$form" :resolver="yupResolver(resolver)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="product-form">
+          <Form v-slot="$form" :resolver="yupResolver(validationSchema)" :validateOnSubmit="true" @submit="onFormSubmit" ref="formRef" class="product-form">
             
             <div class="form-content">
               
@@ -84,7 +84,7 @@ import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 import { ref, reactive } from 'vue';
-import { resolver } from '@/js/validations/formValidations.js';
+import * as yup from 'yup';
 import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user.js'
 import { usePeopleStore } from '@/js/stores/people.js'
@@ -94,6 +94,14 @@ import { useRouter, useRoute } from 'vue-router';
 import {
   TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField, CategoriesField
 } from '@/js/components/common/form-fields';
+
+const validationSchema = yup.object({
+  nameProduct: yup.string().max(100, 'Máximo 100 caracteres').required('El nombre de producto es obligatorio'),
+  description: yup.string().max(100, 'Máximo 100 caracteres'),
+  price: yup.number().positive().typeError('El precio es obligatorio').required('El precio es obligatorio'),
+  priceDiscount: yup.number().min(0).max(100).typeError('El descuento es obligatorio').required('El descuento es obligatorio'),
+  categories: yup.array().of(yup.number()).optional()
+});
 
 const productStore = useProductStore()
 const userStore = useUserStore()

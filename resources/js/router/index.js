@@ -29,7 +29,6 @@ import PrimeVueExample from '@/js/components/dashboards/administrator-components
 // import ModuleAssignments from '@/js/components/dashboards/administrator-components/ModuleAssignments.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
-import CreateNonProfitableAgreement from '@/js/components/dashboards/agency-components/CreateNonProfitableAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
 import AcceptAgreementInvitation from '@/js/components/views/AcceptAgreementInvitation.vue'
@@ -137,11 +136,6 @@ const routes = [
   {
     path: '/sales/create-accommodation-agreement',
     component: CreateAccommodationAgreement,
-    meta: { requiresAuth: true, roles: ['agency_user'] }
-  },
-  { 
-    path: '/sales/create-non-profitable-agreement', 
-    component: CreateNonProfitableAgreement, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   { 

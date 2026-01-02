@@ -39,7 +39,7 @@
                 <p class="form-subtitle">Has sido invitado al sistema. Completa tu información para activar tu cuenta.</p>
               </div>
 
-              <BaseForm @submit="onFormSubmit" autocomplete="off" :reset-on-submit="false" class="register-form">
+              <BaseForm @submit="onFormSubmit" autocomplete="off" :initial-values="{ terms: false }" :validation-schema="validationSchema" :reset-on-submit="false" class="register-form">
                 <!-- Personal Data Section -->
                 <div class="form-section">
                   <div class="section-header">
@@ -94,6 +94,7 @@
 <script setup>
 import { useToast } from 'primevue/usetoast';
 import { useRouter, useRoute } from 'vue-router';
+import * as yup from 'yup'
 import api from '@/js/services/api';
 
 import BaseForm from '../common/BaseForm.vue';
@@ -106,6 +107,22 @@ import {
 } from '@/js/components/common/form-fields';
 
 import logo from '@/assets/logo.png';
+
+// Password validation
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+const passwordMessage = 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
+
+// Local validation schema - ONLY fields in this form
+const validationSchema = yup.object({
+  firstName: yup.string().max(20, 'Máximo 20 caracteres').required('El nombre es obligatorio'),
+  lastName: yup.string().max(20, 'Máximo 20 caracteres').required('El apellido es obligatorio'),
+  mpAlias: yup.string(), // Optional field
+  password: yup.string().matches(passwordRegex, passwordMessage).required('La contraseña es obligatoria'),
+  password_confirmation: yup.string().oneOf([yup.ref('password')], 'Las contraseñas no coinciden').required('Debes confirmar la contraseña'),
+  state: yup.mixed().required('Debe seleccionar una provincia'),
+  city: yup.mixed().required('Debe seleccionar una ciudad'),
+  terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones').required('Debes aceptar los términos'),
+})
 
 const toast = useToast();
 const router = useRouter();
@@ -149,7 +166,7 @@ const onFormSubmit = async (formValues) => {
       city_id: formValues.city ? formValues.city.id : null,
       neighborhood_id: formValues.neighborhood ? formValues.neighborhood.id : null,
       alfa_module_id: alfaModuleId.value,
-      terms: formValues.terms,
+      terms: formValues.terms ? 1 : 0,
     }
 
     const response = await api.acceptInvitation(requestValues);

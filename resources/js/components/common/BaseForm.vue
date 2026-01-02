@@ -2,7 +2,7 @@
   <div class="component-main">
     <Form
       v-slot="$form"
-      :resolver="yupResolver(resolver)"
+      :resolver="yupResolver(validationSchema)"
       :validateOnSubmit="true"
       :initialValues="initialValues"
       :autocomplete="autocomplete"
@@ -17,7 +17,6 @@
 
 <script setup>
 import { Form } from '@primevue/forms';
-import { resolver } from '@/js/validations/formValidations.js';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
 
 const props = defineProps({
@@ -26,6 +25,7 @@ const props = defineProps({
   initialValues: { type: Object, default: () => ({}) },
   autocomplete: { type: String, default: 'off' },
   resetOnSubmit: { type: Boolean, default: true },
+  validationSchema: { type: Object, required: true }, // Yup schema (REQUIRED)
 });
 
 const emit = defineEmits(['submit']);

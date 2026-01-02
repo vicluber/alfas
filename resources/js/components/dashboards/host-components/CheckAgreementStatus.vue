@@ -1,6 +1,6 @@
 <template>
   <div class="component-main">
-    <BaseForm :initialValues="agreement" :showSubmit="false">
+    <BaseForm :initialValues="agreement" :showSubmit="false" :validation-schema="validationSchema">
       <div class="row my-3">
         <h5 class="col-12">Datos del convenio</h5>
       </div>
@@ -25,10 +25,14 @@
 </template>
 
 <script setup>
+import * as yup from 'yup'
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { NumberField, TextField, DateRangeField } from '@/js/components/common/form-fields'
 import { useAgreementStore } from '@/js/stores/agreement'
 import { computed } from 'vue'
+
+// Minimal validation schema - display-only form, no validation needed
+const validationSchema = yup.object({})
 
 const agreementStore = useAgreementStore()
 

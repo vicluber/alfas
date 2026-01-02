@@ -15,7 +15,7 @@
 
       <!-- Main Content -->
       <div class="dashboard-body">
-        <BaseForm @submit="onSubmit">
+        <BaseForm @submit="onSubmit" :validation-schema="validationSchema">
 
           <!-- User Invitation Section -->
           <div class="modern-card">
@@ -61,6 +61,7 @@
 import BaseForm from '@/js/components/common/BaseForm.vue'
 import { EmailField, DateRangeField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
+import * as yup from 'yup'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useUserStore } from '@/js/stores/user'
@@ -69,6 +70,12 @@ import { usePeopleStore } from '@/js/stores/people'
 const toast = useToast()
 const userStore = useUserStore()
 const peopleStore = usePeopleStore()
+
+const validationSchema = yup.object({
+  email: yup.string().email('Email no es válido').required('El email es obligatorio'),
+  startDate: yup.date().required('La fecha de inicio es obligatoria'),
+  finishDate: yup.date().required('La fecha de fin es obligatoria').min(yup.ref('startDate'), 'La fecha de fin debe ser posterior a la fecha de inicio')
+})
 
 const onSubmit = async (values) => {
   try {

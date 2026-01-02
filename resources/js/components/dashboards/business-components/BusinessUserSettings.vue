@@ -7,7 +7,7 @@
       <div class="section-subtitle" v-if="businessName">{{ businessName }}</div>
     </div>
     <div class="section-body">
-      <BaseForm @submit="onSave">
+      <BaseForm @submit="onSave" :validation-schema="validationSchema">
         <div class="logo-upload-section">
           <!-- Current Logo Display -->
           <div class="current-logo-section" v-if="businessLogoUrl">
@@ -44,10 +44,14 @@
 import { Button } from 'primevue';
 import { ref, provide } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import * as yup from 'yup';
 import BaseForm from '@/js/components/common/BaseForm.vue';
 import api from '@/js/services/api';
 import { useBusinessStore } from '@/js/stores/business';
 import { storeToRefs } from 'pinia';
+
+// Minimal validation schema - form only has file upload, no fields to validate
+const validationSchema = yup.object({});
 import { FileUploadField } from '@/js/components/common/form-fields';
 
 const toast = useToast();
