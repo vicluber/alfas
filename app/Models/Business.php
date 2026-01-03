@@ -62,4 +62,19 @@ class Business extends Model
     {
         return $this->belongsTo(Neighborhood::class);
     }
+
+    /**
+     * Scope to filter businesses that meet the minimum discount threshold
+     * required by their alfa_module to publish products
+     */
+    public function scopeMeetingMinimumDiscount($query)
+    {
+        return $query->whereHas('alfaModule', function($moduleQuery) {
+            $moduleQuery->whereRaw('
+                (SELECT COALESCE(SUM(p.price * p.discount / 100), 0)
+                 FROM products p
+                 WHERE p.business_id = businesses.id) >= alfa_modules.minimum_discount_threshold
+            ');
+        });
+    }
 }

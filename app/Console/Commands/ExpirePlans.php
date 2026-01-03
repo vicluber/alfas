@@ -71,7 +71,8 @@ class ExpirePlans extends Command
         $eligibleProducts = Product::whereHas('business', function($query) use ($plan) {
             // Products from businesses matching plan's location and module
             $query->where('alfa_module_id', $plan->alfa_module_id);
-            
+                  // ->meetingMinimumDiscount(); // Commented: List all products, filter at display time instead
+
             if ($plan->neighborhood_id) {
                 $query->where('neighborhood_id', $plan->neighborhood_id);
             } else {
