@@ -30,11 +30,11 @@
             </div>
             <div class="detail-item">
               <span class="detail-label">Fecha de inicio:</span>
-              <span class="detail-value">{{ formatDate(planData.starting_date) }}</span>
+              <span class="detail-value">{{ formatDate(planData.starting_at) }}</span>
             </div>
             <div class="detail-item">
               <span class="detail-label">Fecha de fin:</span>
-              <span class="detail-value">{{ formatDate(planData.ending_date) }}</span>
+              <span class="detail-value">{{ formatDate(planData.ending_at) }}</span>
             </div>
             <div class="detail-item">
               <span class="detail-label">Email:</span>

@@ -61,9 +61,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function activePlans()
     {
-        return $this->plans()->where('active', true)
-            ->whereDate('starting_date', '<=', now())
-            ->whereDate('ending_date', '>=', now());
+        return $this->plans()
+            ->where('active', true)
+            ->where('starting_at', '<=', now())
+            ->where('ending_at', '>=', now());
     }
 
     public function getHasActivePlanAttribute()

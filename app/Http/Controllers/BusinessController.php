@@ -57,8 +57,8 @@ class BusinessController extends Controller
 
         $plan = \App\Models\Plan::where('user_email', $user->email)
             ->where('active', true)
-            ->whereDate('starting_date', '<=', now())
-            ->whereDate('ending_date', '>=', now())
+            ->where('starting_at', '<=', now())
+            ->where('ending_at', '>=', now())
             ->first();
 
         if (! $plan) {

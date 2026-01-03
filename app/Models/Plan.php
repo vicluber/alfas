@@ -18,8 +18,8 @@ class Plan extends Model
         'token',
         'active',
         'acquisition_method',
-        'starting_date',
-        'ending_date',
+        'starting_at',
+        'ending_at',
         'city_id',
         'neighborhood_id',
         'alfa_module_id',
@@ -31,6 +31,8 @@ class Plan extends Model
 
     protected $casts = [
         'active' => 'boolean',
+        'starting_at' => 'datetime',
+        'ending_at' => 'datetime',
     ];
 
     public function user()

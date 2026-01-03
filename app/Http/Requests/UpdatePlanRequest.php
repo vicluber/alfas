@@ -18,8 +18,8 @@ class UpdatePlanRequest extends FormRequest
             'user_email' => 'sometimes|required|email',
             'invoice_id' => 'sometimes|nullable|exists:invoices,id',
             'file_id' => 'sometimes|nullable|exists:files,id|unique:plans,file_id,' . $this->plan->id,
-            'starting_date' => 'sometimes|required|date',
-            'ending_date' => 'sometimes|required|date|after_or_equal:starting_date',
+            'starting_at' => 'sometimes|required|date',
+            'ending_at' => 'sometimes|required|date|after_or_equal:starting_at',
             'city_id' => 'sometimes|nullable|exists:cities,id',
             'active' => 'sometimes|boolean',
         ];

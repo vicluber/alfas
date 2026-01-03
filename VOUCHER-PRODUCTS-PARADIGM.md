@@ -496,8 +496,8 @@ $eligibleProducts = Product::whereHas('business', function($query) use ($plan) {
 ```php
 $plan = Plan::where('user_email', $user->email)
     ->where('active', true)
-    ->whereDate('starting_date', '<=', now())
-    ->whereDate('ending_date', '>=', now())
+    ->where('starting_at', '<=', now())
+    ->where('ending_at', '>=', now())
     ->first();
 ```
 

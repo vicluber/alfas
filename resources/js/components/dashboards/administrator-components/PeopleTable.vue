@@ -226,8 +226,8 @@
             <p v-if="activePlan.city"><strong>Ciudad:</strong> {{ activePlan.city?.name }}</p>
             <p v-if="activePlan.neighborhood"><strong>Barrio:</strong> {{ activePlan.neighborhood?.name }}</p>
             <p><strong>Método de Adquisición:</strong> {{ getAcquisitionMethodLabel(activePlan.acquisition_method) }}</p>
-            <p><strong>Fecha Inicio:</strong> {{ new Date(activePlan.starting_date).toLocaleDateString('es-AR') }}</p>
-            <p><strong>Fecha Fin:</strong> {{ new Date(activePlan.ending_date).toLocaleDateString('es-AR') }}</p>
+            <p><strong>Fecha Inicio:</strong> {{ new Date(activePlan.starting_at).toLocaleDateString('es-AR') }}</p>
+            <p><strong>Fecha Fin:</strong> {{ new Date(activePlan.ending_at).toLocaleDateString('es-AR') }}</p>
             <p><strong>Estado:</strong> <Tag :value="activePlan.active ? 'Activo' : 'Inactivo'" :severity="activePlan.active ? 'success' : 'danger'" /></p>
           </div>
 

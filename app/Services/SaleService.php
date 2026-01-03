@@ -115,8 +115,8 @@ class SaleService
             'alfa_module_id' => $alfaModuleId,
             'city_id' => $saleData['destination']['id'] ?? null,
             'neighborhood_id' => $saleData['destination']['neighborhood_id'] ?? null,
-            'starting_date' => $planDates['starting_date'],
-            'ending_date' => $planDates['ending_date'],
+            'starting_at' => $planDates['starting_at'],
+            'ending_at' => $planDates['ending_at'],
             'total_price' => $planPrice,
             'temp_state_id' => $saleData['clientAddress']['state_id'] ?? null,
             'temp_city_id' => $saleData['clientAddress']['city_id'] ?? null,
@@ -171,8 +171,8 @@ class SaleService
     {
         // Calculate end date automatically based on alfa module duration
         $planDates = $this->calculatePlanDates($alfaModuleId, $saleData['startDate']);
-        $startDate = $planDates['starting_date'];
-        $endDate = $planDates['ending_date'];
+        $startAt = $planDates['starting_at'];
+        $endAt = $planDates['ending_at'];
         
         // Extract client address data for revenue distribution
         $clientAddress = $saleData['clientAddress'] ?? [];
@@ -181,8 +181,8 @@ class SaleService
             'user_email' => $saleData['email'],
             'token' => Str::random(64),
             'active' => false,
-            'starting_date' => $startDate,
-            'ending_date' => $endDate,
+            'starting_at' => $startAt,
+            'ending_at' => $endAt,
             'invoice_id' => $invoiceId,
             'file_id' => null, // No file upload needed anymore
             'city_id' => $saleData['destination']['id'] ?? null,
@@ -243,13 +243,13 @@ class SaleService
         }
 
         // Calculate dates automatically based on module duration
-        $startDate = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
+        $startAt = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
         $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
-        $endDate = $startDate->copy()->addDays($duration - 1); // -1 because start day counts
+        $endAt = $startAt->copy()->addDays($duration); // Exact duration from start time
 
         return [
-            'starting_date' => $startDate->format('Y-m-d'),
-            'ending_date' => $endDate->format('Y-m-d'),
+            'starting_at' => $startAt->format('Y-m-d H:i:s'),
+            'ending_at' => $endAt->format('Y-m-d H:i:s'),
             'duration_days' => $duration
         ];
     }

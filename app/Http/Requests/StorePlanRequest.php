@@ -18,8 +18,8 @@ class StorePlanRequest extends FormRequest
             'user_email' => 'required|email',
             'invoice_id' => 'nullable|exists:invoices,id',
             'file_id' => 'nullable|exists:files,id|unique:plans,file_id',
-            'starting_date' => 'required|date',
-            'ending_date' => 'required|date|after_or_equal:starting_date',
+            'starting_at' => 'required|date',
+            'ending_at' => 'required|date|after_or_equal:starting_at',
             'city_id' => 'nullable|exists:cities,id',
             'active' => 'sometimes|boolean',
         ];

@@ -42,13 +42,13 @@ class PlanService
         }
 
         // Calculate dates automatically based on module duration
-        $startDate = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
+        $startAt = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
         $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
-        $endDate = $startDate->copy()->addDays($duration); // Full duration from start date
+        $endAt = $startAt->copy()->addDays($duration); // Exact duration from start time
 
         return [
-            'starting_date' => $startDate->format('Y-m-d'),
-            'ending_date' => $endDate->format('Y-m-d'),
+            'starting_at' => $startAt->format('Y-m-d H:i:s'),
+            'ending_at' => $endAt->format('Y-m-d H:i:s'),
             'duration_days' => $duration
         ];
     }
@@ -115,9 +115,9 @@ class PlanService
     public function createPlanFromStore(array $data): Plan
     {
         // Calculate dates automatically based on module duration and provided start date
-        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_date']);
-        $data['starting_date'] = $dates['starting_date'];
-        $data['ending_date'] = $dates['ending_date'];
+        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_at'] ?? null);
+        $data['starting_at'] = $dates['starting_at'];
+        $data['ending_at'] = $dates['ending_at'];
         $data['token'] = Str::random(64);
         $data['active'] = $data['active'] ?? false;
         $data['acquisition_method'] = 'invitation'; // Plans created via store() are always invitations from agencies/hosts
@@ -142,8 +142,8 @@ class PlanService
         $planData = [
             'user_email' => $data['user_email'],
             'alfa_module_id' => $data['alfa_module_id'],
-            'starting_date' => $dates['starting_date'],
-            'ending_date' => $dates['ending_date'],
+            'starting_at' => $dates['starting_at'],
+            'ending_at' => $dates['ending_at'],
             'total_amount' => 0.00, // Free plan
             'token' => Str::random(64),
             'active' => false,
@@ -255,8 +255,8 @@ class PlanService
             'total_price' => $serverPrice, // Use SERVER-calculated price
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
-            'starting_date' => $dates['starting_date'],
-            'ending_date' => $dates['ending_date'],
+            'starting_at' => $dates['starting_at'],
+            'ending_at' => $dates['ending_at'],
             'plan_type' => 'external_purchase'
         ];
 
@@ -328,8 +328,8 @@ class PlanService
                 'token' => Str::random(64),
                 'active' => true, // Immediately active for direct payments (no invitation needed)
                 'acquisition_method' => 'purchase', // User bought this plan directly
-                'starting_date' => $reference['starting_date'],
-                'ending_date' => $reference['ending_date'],
+                'starting_at' => $reference['starting_at'] ?? null,
+                'ending_at' => $reference['ending_at'] ?? null,
                 'invoice_id' => $invoice->id,
                 'file_id' => null, // No file for external purchases
                 'city_id' => $reference['city_id'],
@@ -398,8 +398,8 @@ class PlanService
                 'token' => Str::random(64),
                 'active' => false, // client must accept invitation
                 'acquisition_method' => 'invitation',
-                'starting_date' => $reference['starting_date'],
-                'ending_date' => $reference['ending_date'],
+                'starting_at' => $reference['starting_at'] ?? null,
+                'ending_at' => $reference['ending_at'] ?? null,
                 'invoice_id' => $invoice->id,
                 'file_id' => null,
                 'city_id' => $reference['city_id'] ?? null,
@@ -446,14 +446,12 @@ class PlanService
             ];
         }
 
-        $currentDate = Carbon::now()->format('Y-m-d');
-        $startDate = $plan->starting_date;
-        $endDate = $plan->ending_date;
+        $now = Carbon::now();
+        $startAt = Carbon::parse($plan->starting_at);
+        $endAt = Carbon::parse($plan->ending_at);
 
         // Check if plan is currently active (within date range)
-        $isCurrentlyActive = $plan->active && 
-                            $currentDate >= $startDate && 
-                            $currentDate <= $endDate;
+        $isCurrentlyActive = $plan->active && $now->between($startAt, $endAt);
 
         // Determine plan status
         $status = 'inactive';
@@ -462,12 +460,12 @@ class PlanService
         if (!$plan->active) {
             $status = 'pending_activation';
             $statusMessage = 'Plan pendiente de activación. Revisa tu email para completar el registro.';
-        } elseif ($currentDate < $startDate) {
+        } elseif ($now->lt($startAt)) {
             $status = 'scheduled';
-            $statusMessage = "Plan programado para activarse el " . Carbon::parse($startDate)->format('d/m/Y');
-        } elseif ($currentDate > $endDate) {
+            $statusMessage = "Plan programado para activarse el " . $startAt->format('d/m/Y H:i');
+        } elseif ($now->gt($endAt)) {
             $status = 'expired';
-            $statusMessage = "Plan expirado el " . Carbon::parse($endDate)->format('d/m/Y');
+            $statusMessage = "Plan expirado el " . $endAt->format('d/m/Y H:i');
         } else {
             $status = 'active';
             $statusMessage = 'Plan activo y válido';
@@ -480,7 +478,7 @@ class PlanService
             'status_message' => $statusMessage,
             'is_currently_active' => $isCurrentlyActive,
             'acquisition_method' => $plan->acquisition_method,
-            'days_remaining' => $isCurrentlyActive ? Carbon::parse($endDate)->diffInDays($currentDate) : null,
+            'days_remaining' => $isCurrentlyActive ? $now->diffInDays($endAt) : null,
         ];
     }
 }

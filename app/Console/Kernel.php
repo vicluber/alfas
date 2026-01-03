@@ -14,8 +14,8 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
 
-        // Downgrade tourist users whose plans have expired every day at midnight
-        $schedule->command('plans:expire')->dailyAt('00:00');
+        // Expire plans close to their exact ending time
+        $schedule->command('plans:expire')->everyTenMinutes();
     }
 
     /**

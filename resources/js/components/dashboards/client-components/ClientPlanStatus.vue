@@ -59,7 +59,7 @@
             </div>
             <div class="detail-content">
               <div class="detail-label">Fecha de inicio</div>
-              <div class="detail-value">{{ formatDate(planStatus.plan.starting_date) }}</div>
+              <div class="detail-value">{{ formatDate(planStatus.plan.starting_at) }}</div>
             </div>
           </div>
           
@@ -69,7 +69,7 @@
             </div>
             <div class="detail-content">
               <div class="detail-label">Fecha de fin</div>
-              <div class="detail-value">{{ formatDate(planStatus.plan.ending_date) }}</div>
+              <div class="detail-value">{{ formatDate(planStatus.plan.ending_at) }}</div>
             </div>
           </div>
         </div>

@@ -119,7 +119,7 @@ class ExpirePlans extends Command
     {
         $today = Carbon::today();
         $expiredPlans = Plan::where('active', true)
-            ->whereDate('ending_date', '<', $today)
+            ->where('ending_at', '<=', $now)
             ->get();
         
         $planExpired = 0;

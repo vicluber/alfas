@@ -81,8 +81,8 @@ const onSubmit = async (values) => {
   try {
     const payload = {
       user_email: values.email,
-      starting_date: values.startDate.toISOString().slice(0, 10),
-      ending_date: values.finishDate.toISOString().slice(0, 10),
+      starting_at: values.startDate.toISOString(),
+      ending_at: values.finishDate.toISOString(),
       agency_id: peopleStore.agencyId,
     }
     await api.createPlan(payload)

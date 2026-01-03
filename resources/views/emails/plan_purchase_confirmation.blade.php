@@ -9,8 +9,8 @@ Tu pago ha sido procesado exitosamente y tu **Plan de ahorro infinito** ya está
 
 @component('mail::panel')
 **Destino:** {{ $plan->city->name ?? 'Plan Global' }}  
-**Fecha de inicio:** {{ \Carbon\Carbon::parse($plan->starting_date)->format('d/m/Y') }}  
-**Fecha de fin:** {{ \Carbon\Carbon::parse($plan->ending_date)->format('d/m/Y') }}  
+**Fecha de inicio:** {{ \Carbon\Carbon::parse($plan->starting_at)->format('d/m/Y H:i') }}  
+**Fecha de fin:** {{ \Carbon\Carbon::parse($plan->ending_at)->format('d/m/Y H:i') }}  
 **Estado:** Activo ✅  
 **Precio pagado:** ${{ $plan->invoice->total_price ?? 'N/A' }}
 @endcomponent
@@ -28,7 +28,7 @@ Ver Estado del Plan
 
 ## Importante
 
-- Tu plan estará activo desde el {{ \Carbon\Carbon::parse($plan->starting_date)->format('d/m/Y') }} hasta el {{ \Carbon\Carbon::parse($plan->ending_date)->format('d/m/Y') }}
+- Tu plan estará activo desde el {{ \Carbon\Carbon::parse($plan->starting_at)->format('d/m/Y H:i') }} hasta el {{ \Carbon\Carbon::parse($plan->ending_at)->format('d/m/Y H:i') }}
 - Puedes consultar el estado de tu plan en cualquier momento desde tu perfil
 - Si tienes alguna pregunta, no dudes en contactarnos
 

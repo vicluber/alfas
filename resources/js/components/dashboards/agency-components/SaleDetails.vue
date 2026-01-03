@@ -44,7 +44,7 @@
               </div>
               <div class="info-item">
                 <label>Fechas de Vigencia</label>
-                <span>{{ formatDateRange(invoice.plan?.starting_date, invoice.plan?.ending_date) }}</span>
+                <span>{{ formatDateRange(invoice.plan?.starting_at, invoice.plan?.ending_at) }}</span>
               </div>
               <div class="info-item">
                 <label>Estado del Plan</label>
@@ -216,13 +216,13 @@ const planStatusText = computed(() => {
   if (!invoice.value?.plan) return 'Estado desconocido'
   
   const plan = invoice.value.plan
-  const today = new Date().toISOString().split('T')[0]
-  const startDate = plan.starting_date
-  const endDate = plan.ending_date
+  const now = new Date()
+  const startDate = new Date(plan.starting_at)
+  const endDate = new Date(plan.ending_at)
   
   // Estado del Plan = validity by dates (regardless of invitation acceptance)
-  if (today < startDate) return 'Programado'
-  if (today > endDate) return 'Expirado' 
+  if (now < startDate) return 'Programado'
+  if (now > endDate) return 'Expirado' 
   return 'Vigente'
 })
 

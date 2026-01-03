@@ -83,8 +83,8 @@ class SaleServiceTest extends TestCase
         $this->assertNotNull($plan->token);
         
         // Verify dates are formatted correctly
-        $this->assertEquals('2024-12-01', $plan->starting_date);
-        $this->assertEquals('2024-12-31', $plan->ending_date);
+        $this->assertEquals('2024-12-01', Carbon::parse($plan->starting_at)->format('Y-m-d'));
+        $this->assertEquals('2024-12-31', Carbon::parse($plan->ending_at)->format('Y-m-d'));
     }
 
     /** @test */
