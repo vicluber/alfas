@@ -16,12 +16,34 @@ export const useCategoriesStore = defineStore('categories', () => {
     categories.value.filter(category => category.is_active)
   );
 
-  const categoriesForSelect = computed(() => 
+  const categoriesForSelect = computed(() =>
     activeCategories.value.map(category => ({
       label: category.name,
       value: category.id
     }))
   );
+
+  const categoriesGroupedByModule = computed(() => {
+    // Group categories by alfa_module
+    const grouped = {};
+    activeCategories.value.forEach(category => {
+      const moduleName = category.alfa_module?.name || 'Sin módulo';
+      if (!grouped[moduleName]) {
+        grouped[moduleName] = [];
+      }
+      grouped[moduleName].push({
+        label: category.name,
+        value: category.id
+      });
+    });
+
+    // Convert to array format for PrimeVue optgroup
+    return Object.entries(grouped).map(([moduleName, items]) => ({
+      label: moduleName,
+      code: moduleName.toLowerCase().replace(/\s+/g, '-'),
+      items: items
+    }));
+  });
 
   const getActiveCategoriesByModule = (alfaModuleId) => {
     const key = String(alfaModuleId ?? '');
@@ -116,6 +138,7 @@ export const useCategoriesStore = defineStore('categories', () => {
     isLoadingByModule,
     activeCategories,
     categoriesForSelect,
+    categoriesGroupedByModule,
     categoriesForSelectByModule,
     loadCategories,
     loadActiveCategories,

@@ -10,7 +10,10 @@
             :options="categoryOptions"
             optionLabel="label"
             optionValue="value"
+            optionGroupLabel="label"
+            optionGroupChildren="items"
             placeholder="Todas las categorías"
+            showClear
             class="category-filter"
             @change="filterProducts"
           />
@@ -69,10 +72,9 @@ const marketProducts = ref([]);
 const isLoading = ref(false);
 const selectedCategory = ref(null);
 
-// Computed property for category options
+// Computed property for category options (grouped by alfa_module)
 const categoryOptions = computed(() => {
-  const options = [{ label: 'Todas las categorías', value: null }];
-  return options.concat(categoriesStore.categoriesForSelect);
+  return categoriesStore.categoriesGroupedByModule;
 });
 
 // Computed property for filtered products
@@ -267,19 +269,19 @@ onMounted(async () => {
   .market-products-container {
     padding: 1rem 0;
   }
-  
+
   .loading-state, .empty-state {
     padding: 2rem 1rem;
   }
-  
+
   .empty-icon i {
     font-size: 3rem;
   }
-  
+
   .empty-state h3 {
     font-size: 1.3rem;
   }
-  
+
   .spinner-container p {
     font-size: 1rem;
   }
