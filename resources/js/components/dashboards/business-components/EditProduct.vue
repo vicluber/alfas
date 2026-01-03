@@ -25,7 +25,7 @@
                 </div>
 
                 <div class="form-group">
-                  <CategoriesField />
+                  <CategoriesFieldByModule :alfa-module-id="businessModuleId" />
                 </div>
 
                 <div class="form-row">
@@ -69,9 +69,16 @@ import * as yup from 'yup';
 import { useUserStore } from '@/js/stores/user';
 import { usePeopleStore } from '@/js/stores/people';
 import { useRouter, useRoute } from 'vue-router';
-import { ref, onMounted, reactive, provide } from 'vue';
+import { ref, onMounted, reactive, provide, computed } from 'vue';
 import { useProductStore } from '@/js/stores/product.js';
-import { TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField, CategoriesField } from '@/js/components/common/form-fields';
+import {
+  TextField,
+  DescriptionField,
+  PriceField,
+  DiscountPriceField,
+  FileUploadField,
+  CategoriesFieldByModule
+} from '@/js/components/common/form-fields';
 
 const router = useRouter();
 const route = useRoute();
@@ -82,6 +89,7 @@ const peopleStore = usePeopleStore();
 const product = ref(null);
 const isLoading = ref(true);
 const uploadedFileData = ref(null);
+const businessModuleId = computed(() => peopleStore.currentPerson?.business?.alfa_module_id || null);
 
 const validationSchema = yup.object({
   nameProduct: yup.string().required('El nombre del producto es obligatorio'),
@@ -149,6 +157,9 @@ const onFormSubmit = async (values) => {
   const payload = Object.fromEntries(
     Object.entries(values).map(([key, value]) => [keyMap[key] || key, value])
   );
+  if (!Array.isArray(payload.categories)) {
+    delete payload.categories;
+  }
 
   // if (uploadedFileData.value) {
   //     payload.file = uploadedFileData.value;
@@ -156,9 +167,12 @@ const onFormSubmit = async (values) => {
 
   try {
       const response = await api.updateProduct(product.value.id, payload);
+      const updatedProduct = response.data?.data || response.data;
       
-      // Update the product in the store with the new data
-      productStore.updateProduct(product.value.id, payload);
+      // Update the product in the store with the response shape (includes categories)
+      if (updatedProduct) {
+        productStore.updateProduct(product.value.id, updatedProduct);
+      }
       
       toast.add({
           severity: 'success',

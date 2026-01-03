@@ -25,7 +25,7 @@
               </div>
 
               <div class="form-group">
-                <CategoriesField />
+                <CategoriesFieldByModule :alfa-module-id="businessModuleId" />
               </div>
 
               <div class="form-group form-row">
@@ -82,7 +82,7 @@ import api from '@/js/services/api';
 import { Form } from '@primevue/forms';
 import { Button } from 'primevue';
 import { yupResolver } from '@primevue/forms/resolvers/yup';
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import * as yup from 'yup';
 import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user.js'
@@ -91,7 +91,12 @@ import { useProductStore } from '@/js/stores/product.js'
 import { useRouter, useRoute } from 'vue-router';
 
 import {
-  TextField, DescriptionField, PriceField, DiscountPriceField, FileUploadField, CategoriesField
+  TextField,
+  DescriptionField,
+  PriceField,
+  DiscountPriceField,
+  FileUploadField,
+  CategoriesFieldByModule
 } from '@/js/components/common/form-fields';
 
 const validationSchema = yup.object({
@@ -109,6 +114,7 @@ const toast = useToast()
 const formValues = reactive({});
 const uploadedFileData = ref(null);
 const router = useRouter();
+const businessModuleId = computed(() => peopleStore.currentPerson?.business?.alfa_module_id || null);
 
 const onFileUpload = (data) => {
   uploadedFileData.value = data;

@@ -30,7 +30,7 @@ class UpdateCategoryRequest extends FormRequest
             'color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/', // Hex color validation
             'icon' => 'nullable|string|max:100', // PrimeIcons class name
             'is_active' => 'boolean',
-            'alfa_module_id' => 'nullable|exists:alfa_modules,id'
+            'alfa_module_id' => 'required|exists:alfa_modules,id'
         ];
     }
 

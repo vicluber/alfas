@@ -124,6 +124,9 @@ export default {
     getCategoriesActive() {
         return apiClient.get('/categories/active'); // Available to all authenticated users
     },
+    getCategoriesByModule(alfaModuleId) {
+        return apiClient.get(`/categories/by-module/${alfaModuleId}`);
+    },
     createCategory(data) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${ADMIN_PREFIX}/categories`, data);

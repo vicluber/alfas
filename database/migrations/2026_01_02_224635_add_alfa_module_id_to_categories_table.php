@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::table('categories', function (Blueprint $table) {
             $table->foreignId('alfa_module_id')
-                ->nullable()
                 ->constrained('alfa_modules')
                 ->onDelete('cascade');
         });

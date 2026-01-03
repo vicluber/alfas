@@ -5,8 +5,11 @@ import api from '@/js/services/api';
 export const useCategoriesStore = defineStore('categories', () => {
   // State
   const categories = ref([]);
+  const categoriesByModule = ref({});
   const isLoaded = ref(false);
   const isLoading = ref(false);
+  const isLoadedByModule = ref({});
+  const isLoadingByModule = ref({});
 
   // Getters
   const activeCategories = computed(() => 
@@ -15,6 +18,19 @@ export const useCategoriesStore = defineStore('categories', () => {
 
   const categoriesForSelect = computed(() => 
     activeCategories.value.map(category => ({
+      label: category.name,
+      value: category.id
+    }))
+  );
+
+  const getActiveCategoriesByModule = (alfaModuleId) => {
+    const key = String(alfaModuleId ?? '');
+    if (!key) return [];
+    return categoriesByModule.value[key] || [];
+  };
+
+  const categoriesForSelectByModule = (alfaModuleId) => (
+    getActiveCategoriesByModule(alfaModuleId).map(category => ({
       label: category.name,
       value: category.id
     }))
@@ -57,6 +73,31 @@ export const useCategoriesStore = defineStore('categories', () => {
     }
   };
 
+  const loadActiveCategoriesByModule = async (alfaModuleId, force = false) => {
+    if (!alfaModuleId) return [];
+    const key = String(alfaModuleId);
+    if (isLoadedByModule.value[key] && !force) {
+      return categoriesByModule.value[key] || [];
+    }
+    if (isLoadingByModule.value[key]) {
+      return categoriesByModule.value[key] || [];
+    }
+
+    isLoadingByModule.value = { ...isLoadingByModule.value, [key]: true };
+    try {
+      const response = await api.getCategoriesByModule(alfaModuleId);
+      const list = response.data.data || response.data;
+      categoriesByModule.value = { ...categoriesByModule.value, [key]: list };
+      isLoadedByModule.value = { ...isLoadedByModule.value, [key]: true };
+      return list;
+    } catch (error) {
+      console.error('Error loading categories by module:', error);
+      throw error;
+    } finally {
+      isLoadingByModule.value = { ...isLoadingByModule.value, [key]: false };
+    }
+  };
+
   const getCategoryById = (id) => {
     return categories.value.find(category => category.id === parseInt(id));
   };
@@ -68,12 +109,17 @@ export const useCategoriesStore = defineStore('categories', () => {
 
   return {
     categories,
+    categoriesByModule,
     isLoaded,
     isLoading,
+    isLoadedByModule,
+    isLoadingByModule,
     activeCategories,
     categoriesForSelect,
+    categoriesForSelectByModule,
     loadCategories,
     loadActiveCategories,
+    loadActiveCategoriesByModule,
     getCategoryById,
     getCategoriesByIds
   };

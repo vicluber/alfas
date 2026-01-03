@@ -1,5 +1,6 @@
 export { default as AlfaModuleField } from './AlfaModuleField.vue';
 export { default as CategoriesField } from './CategoriesField.vue';
+export { default as CategoriesFieldByModule } from './CategoriesFieldByModule.vue';
 export { default as CitiesSelect } from './CitiesSelect.vue';
 export { default as DateField } from './DateField.vue'
 export { default as DateRangeField } from './DateRangeField.vue';

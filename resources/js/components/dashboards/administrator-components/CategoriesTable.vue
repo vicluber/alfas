@@ -50,17 +50,34 @@
                 </div>
               </div>
 
-              <div class="form-field">
-                <label for="categoryDescription">Descripción</label>
-                <Textarea
-                  id="categoryDescription"
-                  v-model="formData.description"
-                  placeholder="Descripción de la categoría..."
-                  :class="{ 'p-invalid': formErrors.description }"
-                  class="form-input"
-                  rows="3"
-                />
-                <small v-if="formErrors.description" class="field-error">{{ formErrors.description }}</small>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="categoryDescription">Descripción</label>
+                  <Textarea
+                    id="categoryDescription"
+                    v-model="formData.description"
+                    placeholder="Descripción de la categoría..."
+                    :class="{ 'p-invalid': formErrors.description }"
+                    class="form-input"
+                    rows="2"
+                  />
+                  <small v-if="formErrors.description" class="field-error">{{ formErrors.description }}</small>
+                </div>
+
+                <div class="form-field">
+                  <label for="categoryModule">Módulo Alfa</label>
+                  <Dropdown
+                    id="categoryModule"
+                    v-model="formData.alfa_module_id"
+                    :options="alfaModules"
+                    optionLabel="name"
+                    optionValue="id"
+                    placeholder="Seleccionar módulo"
+                    :class="{ 'p-invalid': formErrors.alfa_module_id }"
+                    class="form-select"
+                  />
+                  <small v-if="formErrors.alfa_module_id" class="field-error">{{ formErrors.alfa_module_id }}</small>
+                </div>
               </div>
 
               <div class="form-row">
@@ -79,7 +96,7 @@
                   <small v-if="formErrors.color" class="field-error">{{ formErrors.color }}</small>
                   <small class="field-help">Código hexadecimal para identificar visualmente la categoría</small>
                 </div>
-                
+
                 <div class="form-field">
                   <label for="categoryIcon">Icono (PrimeIcons)</label>
                   <InputText
@@ -224,6 +241,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { DataTable, Column, Button, InputText, Textarea, Checkbox, ConfirmDialog, Tag } from 'primevue'
+import Dropdown from 'primevue/dropdown'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import api from '@/js/services/api'
@@ -233,6 +251,7 @@ const confirm = useConfirm()
 
 // Reactive data
 const categories = ref([])
+const alfaModules = ref([])
 const isLoading = ref(false)
 const isTableLoading = ref(false)
 const editingCategory = ref(null)
@@ -244,7 +263,8 @@ const formData = ref({
   description: '',
   color: '#3291a1',
   icon: '',
-  is_active: true
+  is_active: true,
+  alfa_module_id: null
 })
 
 const formErrors = ref({})
@@ -257,14 +277,29 @@ const loadCategories = async () => {
     categories.value = response.data.data || response.data
   } catch (error) {
     console.error('Error loading categories:', error)
-    toast.add({ 
-      severity: 'error', 
-      summary: 'Error', 
-      detail: 'Error al cargar las categorías', 
-      life: 3000 
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Error al cargar las categorías',
+      life: 3000
     })
   } finally {
     isTableLoading.value = false
+  }
+}
+
+const loadAlfaModules = async () => {
+  try {
+    const response = await api.getAlfaModules()
+    alfaModules.value = response.data.data || response.data
+  } catch (error) {
+    console.error('Error loading alfa modules:', error)
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Error al cargar los módulos alfa',
+      life: 3000
+    })
   }
 }
 
@@ -274,6 +309,11 @@ const submitForm = async () => {
   // Basic validation
   if (!formData.value.name?.trim()) {
     formErrors.value.name = 'El nombre de la categoría es requerido'
+    return
+  }
+
+  if (!formData.value.alfa_module_id) {
+    formErrors.value.alfa_module_id = 'El módulo alfa es requerido'
     return
   }
   
@@ -335,7 +375,8 @@ const editCategory = (category) => {
     description: category.description || '',
     color: category.color || '#3291a1',
     icon: category.icon || '',
-    is_active: category.is_active !== false
+    is_active: category.is_active !== false,
+    alfa_module_id: category.alfa_module_id || null
   }
 }
 
@@ -351,7 +392,8 @@ const resetForm = () => {
     description: '',
     color: '#3291a1',
     icon: '',
-    is_active: true
+    is_active: true,
+    alfa_module_id: null
   }
   formErrors.value = {}
 }
@@ -402,6 +444,7 @@ const formatDate = (dateString) => {
 // Lifecycle
 onMounted(() => {
   loadCategories()
+  loadAlfaModules()
 })
 </script>
 
@@ -434,6 +477,10 @@ onMounted(() => {
     gap: 1rem;
     padding-top: 1rem;
   }
+}
+
+.form-select {
+  width: 100%;
 }
 
 .color-input-container {
