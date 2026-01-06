@@ -21,19 +21,25 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
 
 ### Business Logic & Features
 
-3. **[Revenue Distribution](./RevenueDistribution.md)**
+3. **[MercadoPago OAuth Integration](./MercadoPagoOAuth.md)**
+   - OAuth 2.0 authentication flow with MercadoPago
+   - PKCE security implementation
+   - Automatic token refresh system
+   - Business account connection workflow
+
+4. **[Revenue Distribution](./RevenueDistribution.md)**
    - How marketplace revenue is split between stakeholders
    - Platform markup calculation
    - Business expected price vs. customer payment
    - Amount sources and distribution rules
 
-4. **[Plan System & Expiration](./PlanExpiration.md)**
+5. **[Plan System & Expiration](./PlanExpiration.md)**
    - Plan expiration automation
    - Automatic marketplace listing of unredeemed vouchers
    - Neighborhood vs. city-wide plans
    - seller_type: 'platform' vs 'client' (deprecated)
 
-5. **[Credit Management](./CreditManagement.md)**
+6. **[Credit Management](./CreditManagement.md)**
    - Cash-out system for revenue recipients
    - MercadoPago payouts
    - Credit balance tracking
@@ -41,12 +47,12 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
 
 ### Legacy & Historical
 
-6. **Voucher Products Paradigm** (See root: `VOUCHER-PRODUCTS-PARADIGM.md`)
+7. **Voucher Products Paradigm** (See root: `VOUCHER-PRODUCTS-PARADIGM.md`)
    - ⚠️ **Historical reference** - Contains outdated info about manual marketplace selling
    - See deprecation notice at top of file
    - Use `ProductsAndVouchers.md` for current architecture
 
-7. **Global Market Flow** (See root: `GlobalMarketFlow.md`)
+8. **Global Market Flow** (See root: `GlobalMarketFlow.md`)
    - ⚠️ **Partially outdated** - Describes removed manual selling feature
    - Platform-initiated listing still accurate
 
@@ -65,6 +71,7 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
 
 - **How discounts work?** → [Products and Vouchers System](./ProductsAndVouchers.md)
 - **How authentication works?** → [Login and Session Flow](./Login.md)
+- **How MercadoPago OAuth works?** → [MercadoPago OAuth Integration](./MercadoPagoOAuth.md)
 - **How revenue is distributed?** → [Revenue Distribution](./RevenueDistribution.md)
 - **How plans expire?** → [Plan System & Expiration](./PlanExpiration.md)
 - **How cash-outs work?** → [Credit Management](./CreditManagement.md)
@@ -149,6 +156,7 @@ New documentation should:
 - `ProductController`: Product listing and filtering
 - `PurchaseController`: Purchase flow and MercadoPago
 - `BusinessController`: Business listing for plans
+- `BusinessMercadoPagoController`: OAuth integration with MercadoPago
 - `MarketProductController`: Marketplace operations
 - `PlanController`: Plan management and expiration
 
@@ -156,6 +164,7 @@ New documentation should:
 - `PaymentProcessingService`: 7-step payment processing
 - `RevenueDistributionService`: Revenue split calculations
 - `PlanService`: Plan creation and pricing
+- `MercadoPagoService`: MercadoPago API wrapper and OAuth support
 
 ### Frontend Structure
 ```
@@ -224,6 +233,6 @@ For questions about:
 
 ---
 
-**Last Updated**: 2025-01-31
+**Last Updated**: 2026-01-06
 **Documentation Version**: 1.0
 **Platform Version**: See `composer.json` and `package.json`

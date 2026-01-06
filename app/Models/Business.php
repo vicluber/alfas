@@ -27,6 +27,10 @@ class Business extends Model
         'mp_token_expires_at',
     ];
 
+    protected $casts = [
+        'mp_token_expires_at' => 'datetime',
+    ];
+
     public function people()
     {
         return $this->hasMany(Person::class);
@@ -85,9 +89,20 @@ class Business extends Model
 
     /**
      * Check if business has MercadoPago connected via OAuth
+     * Verifies token exists AND is not expired
      */
     public function hasMercadoPagoConnected(): bool
     {
-        return !empty($this->mp_access_token) && !empty($this->mp_user_id);
+        // Check if token exists
+        if (empty($this->mp_access_token) || empty($this->mp_user_id)) {
+            return false;
+        }
+
+        // Check if token is expired
+        if ($this->mp_token_expires_at && now()->isAfter($this->mp_token_expires_at)) {
+            return false;
+        }
+
+        return true;
     }
 }

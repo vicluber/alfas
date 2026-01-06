@@ -182,6 +182,7 @@ class BusinessMercadoPagoController extends Controller
 
     /**
      * Get current MercadoPago connection status
+     * Automatically refreshes token if it expires in less than 20 days
      */
     public function getStatus(Request $request)
     {
@@ -195,6 +196,24 @@ class BusinessMercadoPagoController extends Controller
                 ], 404);
             }
 
+            // Auto-refresh token if expires in less than 20 days
+            if ($business->mp_token_expires_at &&
+                $business->mp_refresh_token &&
+                now()->addDays(20)->isAfter($business->mp_token_expires_at)) {
+
+                Log::info('Auto-refreshing MercadoPago token (expires soon)', [
+                    'business_id' => $business->id,
+                    'current_expires_at' => $business->mp_token_expires_at->toDateTimeString()
+                ]);
+
+                $refreshed = self::refreshAccessToken($business);
+
+                if ($refreshed) {
+                    // Reload business to get updated token data
+                    $business->refresh();
+                }
+            }
+
             return response()->json([
                 'connected' => $business->hasMercadoPagoConnected(),
                 'mp_user_id' => $business->mp_user_id,
@@ -206,6 +225,69 @@ class BusinessMercadoPagoController extends Controller
             return response()->json([
                 'error' => 'Failed to get MercadoPago status'
             ], 500);
+        }
+    }
+
+    /**
+     * Refresh expired or expiring MercadoPago access token
+     * Uses refresh_token to obtain new access_token from MercadoPago
+     *
+     * @param Business $business Business model to refresh token for
+     * @return bool True if refresh successful, false otherwise
+     */
+    public static function refreshAccessToken(Business $business): bool
+    {
+        try {
+            // Check if business has refresh token
+            if (!$business->mp_refresh_token) {
+                Log::warning('Cannot refresh MercadoPago token: no refresh_token found', [
+                    'business_id' => $business->id
+                ]);
+                return false;
+            }
+
+            // Exchange refresh_token for new access_token
+            $response = Http::asForm()->post('https://api.mercadopago.com/oauth/token', [
+                'client_id' => config('services.mercadopago.app_id'),
+                'client_secret' => config('services.mercadopago.app_secret'),
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $business->mp_refresh_token,
+            ]);
+
+            if (!$response->successful()) {
+                Log::error('MercadoPago token refresh failed', [
+                    'business_id' => $business->id,
+                    'status' => $response->status(),
+                    'body' => $response->body()
+                ]);
+                return false;
+            }
+
+            $data = $response->json();
+
+            // Calculate new token expiration
+            $expiresAt = now()->addSeconds($data['expires_in'] ?? 15552000); // Default: 180 days
+
+            // Update business with new credentials
+            $business->update([
+                'mp_access_token' => $data['access_token'],
+                'mp_refresh_token' => $data['refresh_token'], // MercadoPago may provide new refresh_token
+                'mp_token_expires_at' => $expiresAt,
+            ]);
+
+            Log::info('MercadoPago token refreshed successfully', [
+                'business_id' => $business->id,
+                'new_expires_at' => $expiresAt->toDateTimeString()
+            ]);
+
+            return true;
+
+        } catch (\Exception $e) {
+            Log::error('Error refreshing MercadoPago token: ' . $e->getMessage(), [
+                'business_id' => $business->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return false;
         }
     }
 }

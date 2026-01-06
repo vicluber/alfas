@@ -16,8 +16,8 @@
         <!-- Dashboard Body -->
         <div class="dashboard-body">
 
-          <!-- MercadoPago Connection Section -->
-          <ConnectMercadoPago class="mb-4" />
+          <!-- MercadoPago Connection Section - Only show if NOT connected -->
+          <ConnectMercadoPago v-if="!mercadoPagoConnected" class="mb-4" />
 
           <!-- Discount Status Card -->
           <div class="modern-card">
@@ -150,7 +150,7 @@
   
 <script setup>
 import { Button, Card, Message } from 'primevue';
-import { onMounted, computed } from 'vue';
+import { onMounted, computed, ref } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
 import { usePeopleStore } from '@/js/stores/people';
@@ -159,6 +159,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import CreditManagement from '@/js/components/common/CreditManagement.vue';
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue';
+import api from '@/js/services/api';
 
 const productStore = useProductStore();
 const userStore = useUserStore();
@@ -169,6 +170,7 @@ const { businessName, businessAddress, businessCityName, businessMinimumDiscount
 
 const products = computed(() => productStore.products);
 const router = useRouter();
+const mercadoPagoConnected = ref(false);
 
 const totalDiscount = computed(() => {
   if (!Array.isArray(products.value)) return 0;
@@ -191,9 +193,17 @@ const messageSeverity = computed(() =>
 );
 
 
-onMounted(() => {
+onMounted(async () => {
   if (peopleStore.businessId) {
     productStore.loadProductsForBusiness(peopleStore.businessId);
+  }
+
+  // Load MercadoPago connection status
+  try {
+    const { data } = await api.getMercadoPagoStatus();
+    mercadoPagoConnected.value = data.connected;
+  } catch (error) {
+    console.error('Error loading MercadoPago status:', error);
   }
 });
 

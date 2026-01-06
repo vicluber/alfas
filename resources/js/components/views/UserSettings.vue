@@ -67,9 +67,9 @@
         <!-- Business Logo Section (only for business users) -->
         <BusinessUserSettings v-if="userRole === 'business_user'" />
 
-        <!-- MercadoPago Alias Section (for admin, agency, business, and host users) -->
-        <MercadoPagoAliasEditor v-if="['admin', 'agency_user', 'business_user', 'host_user'].includes(userRole)" />
-
+        <!-- MercadoPago OAuth Connection (only for business users) -->
+        <ConnectMercadoPago v-if="userRole === 'business_user'" variant="section" />
+        
         <!-- Password Change Section -->
         <div class="form-section">
           <div class="section-header">
@@ -113,6 +113,7 @@ import { useToast } from 'primevue/usetoast'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
 import MercadoPagoAliasEditor from '@/js/components/common/MercadoPagoAliasEditor.vue'
+import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue'
 
 const userStore = useUserStore();
 const peopleStore = usePeopleStore();
