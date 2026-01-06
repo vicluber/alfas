@@ -102,18 +102,18 @@ class PurchaseController extends Controller
         // SECURITY: Calculate price server-side for MercadoPago
         $product = Product::with('business.alfaModule')->findOrFail($data['product_id']);
         $quantity = $data['quantity'];
-        
+
         // Check if this is a marketplace product to calculate correct price
         $marketProduct = MarketProduct::where('product_id', $data['product_id'])
             ->where('status', 'available')
             ->first();
-            
+
         if ($marketProduct) {
             // For marketplace products, calculate marketplace price (business expected + platform markup)
             $businessExpectedPrice = $product->getTotalPrice($quantity);
             $alfaModule = $product->business->alfaModule;
             $platformMarkupPercent = $alfaModule?->market_markup ?? 0;
-            
+
             // Platform reduces discount, customer pays more
             $originalPrice = $product->price * $quantity;
             $businessDiscountPercent = $product->discount;
@@ -123,11 +123,36 @@ class PurchaseController extends Controller
             // For local products, use normal business price
             $totalPrice = $product->getTotalPrice($quantity);
         }
-        
+
         // Add calculated price to data for MercadoPago
         $data['total_price'] = $totalPrice;
 
-        $preference = $this->mercadoPago->createPreference($data, $product);
+        // Check if business has MercadoPago OAuth connected (marketplace mode)
+        $business = $product->business;
+        $sellerAccessToken = null;
+        $marketplaceFee = null;
+
+        if ($business->hasMercadoPagoConnected()) {
+            // Use marketplace mode: seller gets paid directly, platform gets commission
+            $sellerAccessToken = $business->mp_access_token;
+
+            // Calculate platform commission (10% of total as marketplace fee)
+            // You can adjust this percentage or make it configurable
+            $marketplaceFee = $totalPrice * 0.10; // 10% platform commission
+
+            \Log::info('Using MercadoPago marketplace mode', [
+                'business_id' => $business->id,
+                'total_price' => $totalPrice,
+                'marketplace_fee' => $marketplaceFee,
+            ]);
+        } else {
+            // Legacy mode: platform receives all payment
+            \Log::info('Using MercadoPago platform mode (business not connected)', [
+                'business_id' => $business->id,
+            ]);
+        }
+
+        $preference = $this->mercadoPago->createPreference($data, $product, $sellerAccessToken, $marketplaceFee);
 
         $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
 

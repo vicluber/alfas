@@ -24,6 +24,7 @@ use App\Http\Controllers\ModuleAssignmentController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BusinessProofController;
+use App\Http\Controllers\BusinessMercadoPagoController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -42,6 +43,11 @@ use App\Http\Controllers\FileUploadController;
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
+// Mobile-specific authentication (stateless token-only, no session/CSRF)
+Route::post('/mobile/login', [AuthController::class, 'tokenLogin'])->middleware('throttle:10,1');
+Route::post('/mobile/logout', [AuthController::class, 'tokenLogout'])->middleware('auth:sanctum');
+
 Route::get('/email/verify/{id}/{hash}', [UserController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
 Route::post('/email/verification/resend', [UserController::class, 'resendVerificationEmail']);
 Route::post('/forgot-password', [UserController::class, 'forgotPassword']);
@@ -116,13 +122,18 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
     ->group(function () {
       Route::apiResource('products', ProductController::class);
       Route::post('/logo', [BusinessController::class, 'uploadLogo']);
-      
+
       // Credit management routes
       Route::get('/credits', [CreditController::class, 'index']);
       Route::get('/credits/history', [CreditController::class, 'withdrawalHistory']);
       Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
       Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
       Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
+
+      // MercadoPago OAuth routes
+      Route::get('/mercadopago/auth-url', [BusinessMercadoPagoController::class, 'getAuthorizationUrl']);
+      Route::get('/mercadopago/status', [BusinessMercadoPagoController::class, 'getStatus']);
+      Route::post('/mercadopago/disconnect', [BusinessMercadoPagoController::class, 'disconnect']);
     }
 );
 
@@ -155,6 +166,9 @@ Route::get('/plans/pricing', [PlanController::class, 'getPlanPricing']);
 Route::post('/plans/mercadopago', [PlanController::class, 'startMercadoPagoPlanPurchase']);
 Route::post('/plans/check-status', [PlanController::class, 'checkStatus']);
 Route::get('/mercadopago/plan/callback', [PlanController::class, 'mercadoPagoPlanCallback'])->name('mercadopago.plan.callback');
+
+// MercadoPago OAuth callback (public route - MercadoPago redirects here after authorization)
+Route::get('/oauth/mercadopago/callback', [BusinessMercadoPagoController::class, 'handleCallback'])->name('mercadopago.oauth.callback');
 
 // Public signed route for downloading business proof files from email links
 Route::get('/download-business-proof/{file}', [BusinessProofController::class, 'download'])

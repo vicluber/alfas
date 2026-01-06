@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use App\Models\Business;
+
+class BusinessMercadoPagoController extends Controller
+{
+    /**
+     * Generate MercadoPago OAuth authorization URL
+     */
+    public function getAuthorizationUrl(Request $request)
+    {
+        try {
+            $user = $request->user();
+            $business = $user->person->business;
+
+            if (!$business) {
+                return response()->json([
+                    'error' => 'No business found for this user'
+                ], 404);
+            }
+
+            // Store business_id in session for callback
+            session(['oauth_business_id' => $business->id]);
+
+            $appId = config('services.mercadopago.app_id');
+            $redirectUri = route('mercadopago.oauth.callback');
+
+            $authUrl = "https://auth.mercadopago.com.ar/authorization?" . http_build_query([
+                'client_id' => $appId,
+                'response_type' => 'code',
+                'platform_id' => 'mp',
+                'redirect_uri' => $redirectUri,
+            ]);
+
+            return response()->json([
+                'auth_url' => $authUrl
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error generating MercadoPago auth URL: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Failed to generate authorization URL'
+            ], 500);
+        }
+    }
+
+    /**
+     * Handle OAuth callback from MercadoPago
+     */
+    public function handleCallback(Request $request)
+    {
+        $code = $request->input('code');
+        $error = $request->input('error');
+
+        // Check if user cancelled
+        if ($error || !$code) {
+            Log::warning('MercadoPago OAuth cancelled or failed', ['error' => $error]);
+            return redirect('/dashboard/business?mp_error=cancelled');
+        }
+
+        try {
+            // Exchange code for access token
+            $response = Http::asForm()->post('https://api.mercadopago.com/oauth/token', [
+                'client_id' => config('services.mercadopago.app_id'),
+                'client_secret' => config('services.mercadopago.app_secret'),
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'redirect_uri' => route('mercadopago.oauth.callback'),
+            ]);
+
+            if (!$response->successful()) {
+                Log::error('MercadoPago OAuth token exchange failed', [
+                    'status' => $response->status(),
+                    'body' => $response->body()
+                ]);
+                return redirect('/dashboard/business?mp_error=token_exchange_failed');
+            }
+
+            $data = $response->json();
+
+            // Get business from session
+            $businessId = session('oauth_business_id');
+            if (!$businessId) {
+                Log::error('No business_id in session during OAuth callback');
+                return redirect('/dashboard/business?mp_error=session_expired');
+            }
+
+            $business = Business::find($businessId);
+            if (!$business) {
+                Log::error('Business not found during OAuth callback', ['business_id' => $businessId]);
+                return redirect('/dashboard/business?mp_error=business_not_found');
+            }
+
+            // Calculate token expiration (MercadoPago tokens expire in 180 days)
+            $expiresAt = now()->addSeconds($data['expires_in'] ?? 15552000); // Default: 180 days
+
+            // Save OAuth credentials to business
+            $business->update([
+                'mp_access_token' => $data['access_token'],
+                'mp_refresh_token' => $data['refresh_token'],
+                'mp_user_id' => $data['user_id'],
+                'mp_public_key' => $data['public_key'] ?? null,
+                'mp_token_expires_at' => $expiresAt,
+            ]);
+
+            // Clear session
+            session()->forget('oauth_business_id');
+
+            Log::info('MercadoPago OAuth successful', [
+                'business_id' => $business->id,
+                'mp_user_id' => $data['user_id']
+            ]);
+
+            return redirect('/dashboard/business?mp_connected=success');
+
+        } catch (\Exception $e) {
+            Log::error('Error processing MercadoPago OAuth callback: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return redirect('/dashboard/business?mp_error=processing_failed');
+        }
+    }
+
+    /**
+     * Disconnect MercadoPago account
+     */
+    public function disconnect(Request $request)
+    {
+        try {
+            $user = $request->user();
+            $business = $user->person->business;
+
+            if (!$business) {
+                return response()->json([
+                    'error' => 'No business found for this user'
+                ], 404);
+            }
+
+            // Clear OAuth credentials
+            $business->update([
+                'mp_access_token' => null,
+                'mp_refresh_token' => null,
+                'mp_user_id' => null,
+                'mp_public_key' => null,
+                'mp_token_expires_at' => null,
+            ]);
+
+            Log::info('MercadoPago disconnected', ['business_id' => $business->id]);
+
+            return response()->json([
+                'message' => 'MercadoPago disconnected successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error disconnecting MercadoPago: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Failed to disconnect MercadoPago'
+            ], 500);
+        }
+    }
+
+    /**
+     * Get current MercadoPago connection status
+     */
+    public function getStatus(Request $request)
+    {
+        try {
+            $user = $request->user();
+            $business = $user->person->business;
+
+            if (!$business) {
+                return response()->json([
+                    'error' => 'No business found for this user'
+                ], 404);
+            }
+
+            return response()->json([
+                'connected' => $business->hasMercadoPagoConnected(),
+                'mp_user_id' => $business->mp_user_id,
+                'expires_at' => $business->mp_token_expires_at,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error getting MercadoPago status: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Failed to get MercadoPago status'
+            ], 500);
+        }
+    }
+}

@@ -238,6 +238,21 @@ export default {
         });
     },
 
+    // MercadoPago OAuth
+    getMercadoPagoAuthUrl() {
+        return apiClient.get(`${BUSINESS_PREFIX}/mercadopago/auth-url`);
+    },
+
+    getMercadoPagoStatus() {
+        return apiClient.get(`${BUSINESS_PREFIX}/mercadopago/status`);
+    },
+
+    disconnectMercadoPago() {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${BUSINESS_PREFIX}/mercadopago/disconnect`);
+        });
+    },
+
     getProductsByBusiness() {
         return apiClient.get(`${BUSINESS_PREFIX}/products`);
     },

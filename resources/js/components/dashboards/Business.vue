@@ -15,7 +15,10 @@
 
         <!-- Dashboard Body -->
         <div class="dashboard-body">
-          
+
+          <!-- MercadoPago Connection Section -->
+          <ConnectMercadoPago class="mb-4" />
+
           <!-- Discount Status Card -->
           <div class="modern-card">
             <div class="modern-card-header">
@@ -155,6 +158,7 @@ import { useBusinessStore } from '@/js/stores/business';
 import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import CreditManagement from '@/js/components/common/CreditManagement.vue';
+import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue';
 
 const productStore = useProductStore();
 const userStore = useUserStore();

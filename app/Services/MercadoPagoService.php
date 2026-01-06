@@ -25,8 +25,22 @@ class MercadoPagoService
         $this->payments = new PaymentClient();
     }
 
-    public function createPreference(array $data, $product)
+    /**
+     * Create a payment preference
+     *
+     * @param array $data Payment data
+     * @param mixed $product Product object
+     * @param string|null $sellerAccessToken Optional seller's access token (for marketplace split)
+     * @param float|null $marketplaceFee Optional platform commission (for marketplace)
+     * @return object|null Preference object or null on error
+     */
+    public function createPreference(array $data, $product, ?string $sellerAccessToken = null, ?float $marketplaceFee = null)
     {
+        // If seller token provided, use marketplace mode
+        if ($sellerAccessToken) {
+            MercadoPagoConfig::setAccessToken($sellerAccessToken);
+            $this->client = new PreferenceClient();
+        }
         // Determine callback route based on data type
         $callbackRoute = isset($data['plan_type']) ? 
             route('mercadopago.plan.callback', absolute: true) : 
@@ -46,6 +60,11 @@ class MercadoPagoService
             ],
             'auto_return' => 'approved',
         ];
+
+        // Add marketplace fee if provided (marketplace split payment)
+        if ($marketplaceFee !== null && $marketplaceFee > 0) {
+            $request['marketplace_fee'] = (float) $marketplaceFee;
+        }
 
         try {
             return $this->client->create($request);

@@ -20,6 +20,11 @@ class Business extends Model
         'tax_number',
         'logo_id',
         'alfa_module_id',
+        'mp_access_token',
+        'mp_refresh_token',
+        'mp_user_id',
+        'mp_public_key',
+        'mp_token_expires_at',
     ];
 
     public function people()
@@ -76,5 +81,13 @@ class Business extends Model
                  WHERE p.business_id = businesses.id) >= alfa_modules.minimum_discount_threshold
             ');
         });
+    }
+
+    /**
+     * Check if business has MercadoPago connected via OAuth
+     */
+    public function hasMercadoPagoConnected(): bool
+    {
+        return !empty($this->mp_access_token) && !empty($this->mp_user_id);
     }
 }
