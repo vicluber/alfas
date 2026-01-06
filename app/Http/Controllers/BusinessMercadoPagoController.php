@@ -24,8 +24,15 @@ class BusinessMercadoPagoController extends Controller
                 ], 404);
             }
 
-            // Store business_id in session for callback
-            session(['oauth_business_id' => $business->id]);
+            // Generate PKCE code_verifier and code_challenge
+            $codeVerifier = bin2hex(random_bytes(32)); // 64 character random string
+            $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+
+            // Store business_id and code_verifier in session for callback
+            session([
+                'oauth_business_id' => $business->id,
+                'oauth_code_verifier' => $codeVerifier,
+            ]);
 
             $appId = config('services.mercadopago.app_id');
             $redirectUri = route('mercadopago.oauth.callback');
@@ -35,6 +42,8 @@ class BusinessMercadoPagoController extends Controller
                 'response_type' => 'code',
                 'platform_id' => 'mp',
                 'redirect_uri' => $redirectUri,
+                'code_challenge' => $codeChallenge,
+                'code_challenge_method' => 'S256',
             ]);
 
             return response()->json([
@@ -59,17 +68,25 @@ class BusinessMercadoPagoController extends Controller
         // Check if user cancelled
         if ($error || !$code) {
             Log::warning('MercadoPago OAuth cancelled or failed', ['error' => $error]);
-            return redirect('/dashboard/business?mp_error=cancelled');
+            return redirect('/business?mp_error=cancelled');
         }
 
         try {
-            // Exchange code for access token
+            // Get code_verifier from session
+            $codeVerifier = session('oauth_code_verifier');
+            if (!$codeVerifier) {
+                Log::error('No code_verifier in session during OAuth callback');
+                return redirect('/business?mp_error=session_expired');
+            }
+
+            // Exchange code for access token with PKCE
             $response = Http::asForm()->post('https://api.mercadopago.com/oauth/token', [
                 'client_id' => config('services.mercadopago.app_id'),
                 'client_secret' => config('services.mercadopago.app_secret'),
                 'grant_type' => 'authorization_code',
                 'code' => $code,
                 'redirect_uri' => route('mercadopago.oauth.callback'),
+                'code_verifier' => $codeVerifier,
             ]);
 
             if (!$response->successful()) {
@@ -77,7 +94,7 @@ class BusinessMercadoPagoController extends Controller
                     'status' => $response->status(),
                     'body' => $response->body()
                 ]);
-                return redirect('/dashboard/business?mp_error=token_exchange_failed');
+                return redirect('/business?mp_error=token_exchange_failed');
             }
 
             $data = $response->json();
@@ -86,13 +103,13 @@ class BusinessMercadoPagoController extends Controller
             $businessId = session('oauth_business_id');
             if (!$businessId) {
                 Log::error('No business_id in session during OAuth callback');
-                return redirect('/dashboard/business?mp_error=session_expired');
+                return redirect('/business?mp_error=session_expired');
             }
 
             $business = Business::find($businessId);
             if (!$business) {
                 Log::error('Business not found during OAuth callback', ['business_id' => $businessId]);
-                return redirect('/dashboard/business?mp_error=business_not_found');
+                return redirect('/business?mp_error=business_not_found');
             }
 
             // Calculate token expiration (MercadoPago tokens expire in 180 days)
@@ -108,20 +125,20 @@ class BusinessMercadoPagoController extends Controller
             ]);
 
             // Clear session
-            session()->forget('oauth_business_id');
+            session()->forget(['oauth_business_id', 'oauth_code_verifier']);
 
             Log::info('MercadoPago OAuth successful', [
                 'business_id' => $business->id,
                 'mp_user_id' => $data['user_id']
             ]);
 
-            return redirect('/dashboard/business?mp_connected=success');
+            return redirect('/business?mp_connected=success');
 
         } catch (\Exception $e) {
             Log::error('Error processing MercadoPago OAuth callback: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
-            return redirect('/dashboard/business?mp_error=processing_failed');
+            return redirect('/business?mp_error=processing_failed');
         }
     }
 
