@@ -8,8 +8,11 @@ use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Mail\PurchaseBusinessNotification;
+use App\Mail\PurchaseClientConfirmation;
 use App\Services\RevenueDistributionService;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
 use Exception;
 
 /**
@@ -61,6 +64,9 @@ class PaymentProcessingService
 
         // Step 7: Distribute revenue after all entities are created
         $this->distributeRevenue($invoice);
+
+        // Step 8: Send purchase notifications to client and business
+        $this->sendPurchaseEmails($purchase, $invoice);
 
         return $purchase;
     }
@@ -290,6 +296,51 @@ class PaymentProcessingService
         } catch (Exception $e) {
             // Log but don't fail the entire payment process
             \Log::error("Revenue distribution failed for invoice {$invoice->id}: " . $e->getMessage());
+        }
+    }
+
+    private function sendPurchaseEmails(Purchase $purchase, Invoice $invoice): void
+    {
+        try {
+            $purchase->loadMissing(['user.person', 'product.business.people.user']);
+
+            $buyer = $purchase->user;
+            $product = $purchase->product;
+            $business = $product?->business;
+
+            if (! $buyer || ! $product || ! $business) {
+                \Log::warning('Purchase email skipped: missing buyer, product, or business', [
+                    'purchase_id' => $purchase->id,
+                ]);
+                return;
+            }
+
+            $businessContact = $business->people()
+                ->whereHas('user')
+                ->with('user')
+                ->first();
+
+            $businessEmail = $businessContact?->user?->email;
+            $businessName = $business->name ?? 'Negocio';
+
+            $referenceCode = $invoice->invoice_id ?? ('PUR-' . $purchase->id);
+
+            Mail::to($buyer->email)->send(
+                new PurchaseClientConfirmation($purchase, $product, $invoice, $businessName, $referenceCode)
+            );
+
+            if ($businessEmail) {
+                Mail::to($businessEmail)->send(
+                    new PurchaseBusinessNotification($purchase, $product, $invoice, $buyer, $businessName, $referenceCode)
+                );
+            } else {
+                \Log::warning('Business purchase email skipped: missing business contact email', [
+                    'purchase_id' => $purchase->id,
+                    'business_id' => $business->id,
+                ]);
+            }
+        } catch (Exception $e) {
+            \Log::error("Purchase email send failed for purchase {$purchase->id}: " . $e->getMessage());
         }
     }
 }
