@@ -304,6 +304,172 @@ public function hasMercadoPagoConnected(): bool
 
 ---
 
+## 🚨 Conexión Obligatoria para Negocios (Enero 2026)
+
+### Requisito Implementado
+
+**A partir de enero 2026, los negocios DEBEN tener MercadoPago conectado para operar en la plataforma.**
+
+Sin MercadoPago conectado:
+- ❌ **No pueden crear productos** - `ProductController::store()` retorna 403
+- ❌ **No pueden editar productos** - `ProductController::update()` retorna 403
+- ❌ **Invisibles para clientes** - `BusinessController::businessesForClient()` los filtra
+- ❌ **Productos no aparecen en marketplace** - `MarketProductController::index()` los filtra
+- ❌ **Productos inaccesibles** - `ProductController::productsForClientBusiness()` retorna 403
+
+### Validación Backend
+
+**Método principal:**
+```php
+// app/Models/Business.php
+public function hasMercadoPagoConnected(): bool
+{
+    // Verifica que existan tokens
+    if (empty($this->mp_access_token) || empty($this->mp_user_id)) {
+        return false;
+    }
+
+    // Verifica que NO estén expirados
+    if ($this->mp_token_expires_at && now()->isAfter($this->mp_token_expires_at)) {
+        return false;
+    }
+
+    return true;
+}
+```
+
+**Puntos de validación:**
+
+1. **ProductController::store()** y **update()**
+   ```php
+   if (!$business->hasMercadoPagoConnected()) {
+       return response()->json([
+           'message' => 'Debes conectar tu cuenta de MercadoPago antes de poder publicar productos.',
+           'error_code' => 'MERCADOPAGO_NOT_CONNECTED'
+       ], 403);
+   }
+   ```
+
+2. **BusinessController::businessesForClient()**
+   ```php
+   $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id)
+       ->whereNotNull('mp_access_token')
+       ->whereNotNull('mp_user_id')
+       ->where(function($query) {
+           $query->whereNull('mp_token_expires_at')
+                 ->orWhere('mp_token_expires_at', '>', now());
+       })
+       ->meetingMinimumDiscount();
+   ```
+
+3. **MarketProductController::index()**
+   ```php
+   MarketProduct::where('status', 'available')
+       ->whereHas('product.business', function($query) {
+           $query->meetingMinimumDiscount()
+                 ->whereNotNull('mp_access_token')
+                 ->whereNotNull('mp_user_id')
+                 ->where(function($q) {
+                     $q->whereNull('mp_token_expires_at')
+                       ->orWhere('mp_token_expires_at', '>', now());
+                 });
+       })
+       ->get()
+   ```
+
+4. **ProductController::productsForClientBusiness()**
+   ```php
+   if (!$business->hasMercadoPagoConnected()) {
+       return response()->json([
+           'message' => 'El negocio no está disponible en este momento.'
+       ], 403);
+   }
+   ```
+
+### Comportamiento Frontend
+
+**Dashboard de Negocio (Business.vue):**
+```vue
+<!-- Solo muestra componente de conexión si NO está conectado -->
+<ConnectMercadoPago v-if="!mercadoPagoConnected" />
+
+<!-- Dashboard completo solo visible si conectado -->
+<div v-if="mercadoPagoConnected">
+  <!-- Discount Status, Credit Management, Products -->
+</div>
+```
+
+**CreateProduct.vue y EditProduct.vue:**
+```vue
+<!-- Componente de conexión si no está conectado -->
+<ConnectMercadoPago v-if="!mercadoPagoConnected" />
+
+<!-- Formulario solo si conectado -->
+<div v-if="mercadoPagoConnected" class="form-container">
+  <Form>...</Form>
+</div>
+```
+
+**Carga de estado:**
+```javascript
+onMounted(async () => {
+  try {
+    const { data } = await api.getMercadoPagoStatus();
+    mercadoPagoConnected.value = data.connected;
+  } catch (error) {
+    console.error('Error loading MercadoPago status:', error);
+  }
+});
+```
+
+### Estados y Comportamiento
+
+| Estado Token | Backend Permite | Cliente Ve Negocio | Frontend Muestra |
+|--------------|-----------------|-------------------|------------------|
+| **No conectado** | ❌ Nada | ❌ No | Solo `ConnectMercadoPago` |
+| **Conectado válido** | ✅ Todo | ✅ Sí | Dashboard completo |
+| **Expirado** | ❌ Nada | ❌ No | Solo `ConnectMercadoPago` |
+| **Expirando (<20 días)** | ✅ Todo | ✅ Sí | Dashboard completo + auto-refresh |
+
+### Testing en Desarrollo Local
+
+**Conectar negocio (simular):**
+```bash
+ddev psql -c "UPDATE businesses SET
+  mp_access_token = 'TEST_ACCESS_TOKEN_DEV',
+  mp_refresh_token = 'TEST_REFRESH_TOKEN_DEV',
+  mp_user_id = '999999999',
+  mp_public_key = 'TEST_PUBLIC_KEY_DEV',
+  mp_token_expires_at = '2026-12-31 23:59:59'
+WHERE id = 1;"
+```
+
+**Desconectar negocio:**
+```bash
+ddev psql -c "UPDATE businesses SET
+  mp_access_token = NULL,
+  mp_refresh_token = NULL,
+  mp_user_id = NULL,
+  mp_public_key = NULL,
+  mp_token_expires_at = NULL
+WHERE id = 1;"
+```
+
+**Verificar estado:**
+```bash
+ddev exec php artisan tinker --execute="
+echo App\Models\Business::find(1)->hasMercadoPagoConnected() ? 'CONNECTED ✅' : 'NOT CONNECTED ❌';
+"
+```
+
+### Documentación Adicional
+
+Para detalles completos de la implementación, ver:
+- **`MERCADOPAGO_MANDATORY_TODO.md`** - Documentación técnica completa
+- **`CLAUDE.md`** - Sección "MercadoPago OAuth Connection (MANDATORY)"
+
+---
+
 ## ⚙️ Configuración
 
 **Variables de entorno (.env):**
@@ -376,4 +542,11 @@ ddev exec php artisan tinker
 
 ---
 
-**Implementado:** 2026-01-06
+## 📚 Historial de Cambios
+
+- **2026-01-06:** Implementación inicial de OAuth 2.0 con PKCE
+- **2026-01-08:** MercadoPago ahora obligatorio para crear productos y aparecer en listados
+
+---
+
+**Última actualización:** 2026-01-08

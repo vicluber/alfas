@@ -239,6 +239,35 @@ Each business belongs to an `alfa_module` (Turismo, Cosmética, etc.):
 - `minimum_discount_threshold` - Minimum to publish products
 - Plans are module-specific (Tourism clients can't see Beauty businesses)
 
+### MercadoPago OAuth Connection (MANDATORY - January 2026)
+**Businesses MUST have MercadoPago connected to operate:**
+- ❌ **Cannot create/edit products** without MercadoPago OAuth connection
+- ❌ **Invisible to clients** - business won't appear in listings or marketplace
+- ✅ **Token expiration validated** - expired tokens treated as "not connected"
+- ⚡ **Auto-refresh** - tokens expiring in < 20 days are renewed automatically
+
+**Validation Points:**
+- Backend: `Business::hasMercadoPagoConnected()` checks token exists AND not expired
+- Product CRUD: `ProductController::store()` and `update()` block operations
+- Client listings: `BusinessController::businessesForClient()` filters non-connected
+- Marketplace: `MarketProductController::index()` filters non-connected
+- Product details: `ProductController::productsForClientBusiness()` blocks access
+
+**Frontend Behavior:**
+- Business dashboard shows ONLY `ConnectMercadoPago` component when not connected
+- All product creation/editing forms hidden until connected
+- Status loaded via `api.getMercadoPagoStatus()` on mount
+
+**Development Testing:**
+```bash
+# Connect business for testing (local dev only)
+ddev psql -c "UPDATE businesses SET
+  mp_access_token = 'TEST_TOKEN', mp_user_id = '999999',
+  mp_token_expires_at = '2026-12-31 23:59:59' WHERE id = 1;"
+```
+
+See `MERCADOPAGO_MANDATORY_TODO.md` for complete implementation details.
+
 ### Neighborhood-Level Plans (November 2024)
 Plans can target specific neighborhoods OR entire cities:
 - `plan.neighborhood_id` - Optional neighborhood restriction

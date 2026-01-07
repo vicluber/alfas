@@ -28,9 +28,10 @@ class MarketProductController extends Controller
             MarketProduct::with(['product.file', 'product.categories'])
                 ->where('status', 'available')
                 ->whereHas('product.business', function($query) {
-                    // Only show products from businesses meeting minimum discount threshold
-                    // and with MercadoPago connected and NOT expired
+                    // Only show products from businesses meeting minimum discount threshold,
+                    // product count requirements (7-10), and with MercadoPago connected and NOT expired
                     $query->meetingMinimumDiscount()
+                          ->meetingProductCount()
                           ->whereNotNull('mp_access_token')
                           ->whereNotNull('mp_user_id')
                           ->where(function($q) {

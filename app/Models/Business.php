@@ -88,6 +88,27 @@ class Business extends Model
     }
 
     /**
+     * Scope to filter businesses that have the required number of products (7-10)
+     * to be visible to clients
+     */
+    public function scopeMeetingProductCount($query)
+    {
+        return $query->whereRaw('
+            (SELECT COUNT(*) FROM products WHERE products.business_id = businesses.id) >= 7
+            AND
+            (SELECT COUNT(*) FROM products WHERE products.business_id = businesses.id) <= 10
+        ');
+    }
+
+    /**
+     * Check if business has reached the maximum allowed products (10)
+     */
+    public function hasReachedMaxProducts(): bool
+    {
+        return $this->products()->count() >= 10;
+    }
+
+    /**
      * Check if business has MercadoPago connected via OAuth
      * Verifies token exists AND is not expired
      */

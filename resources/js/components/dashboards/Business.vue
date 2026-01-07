@@ -22,32 +22,48 @@
           <!-- Main Dashboard Content - Only show if connected -->
           <div v-if="mercadoPagoConnected">
 
-          <!-- Discount Status Card -->
+          <!-- Status Checklist Card -->
           <div class="modern-card">
             <div class="modern-card-header">
-              <i class="pi pi-chart-line"></i>
-              <h3>Estado de Descuentos</h3>
+              <i class="pi pi-check-circle"></i>
+              <h3>Estado</h3>
             </div>
             <div class="modern-card-body">
-              <div v-if="totalDiscount < businessMinimumDiscountThreshold" class="discount-comparison">
-                <div class="discount-value">
-                  <span class="label">Tus Descuentos Totales</span>
-                  <span class="amount">
-                    ${{ totalDiscount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-                  </span>
+              <div class="status-checklist">
+                <!-- MercadoPago Connection -->
+                <div class="status-item" :class="{ 'status-success': mercadoPagoConnected, 'status-error': !mercadoPagoConnected }">
+                  <i :class="mercadoPagoConnected ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
+                  <div class="status-content">
+                    <span class="status-label">MercadoPago Conectado</span>
+                    <span class="status-detail">{{ mercadoPagoConnected ? 'Cuenta vinculada correctamente' : 'Debes conectar tu cuenta' }}</span>
+                  </div>
                 </div>
-                <div class="discount-separator">
-                  <i class="pi pi-arrow-right"></i>
+
+                <!-- Minimum Discount -->
+                <div class="status-item" :class="{ 'status-success': meetsMinimumDiscount, 'status-error': !meetsMinimumDiscount }">
+                  <i :class="meetsMinimumDiscount ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
+                  <div class="status-content">
+                    <span class="status-label">Descuento Mínimo</span>
+                    <span class="status-detail">
+                      ${{ totalDiscount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                      de ${{ businessMinimumDiscountThreshold.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }} requeridos
+                    </span>
+                  </div>
                 </div>
-                <div class="discount-threshold">
-                  <span class="label">Mínimo Requerido</span>
-                  <span class="amount threshold">
-                    ${{ businessMinimumDiscountThreshold.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-                  </span>
+
+                <!-- Product Count -->
+                <div class="status-item" :class="{ 'status-success': meetsProductCount, 'status-error': !meetsProductCount }">
+                  <i :class="meetsProductCount ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
+                  <div class="status-content">
+                    <span class="status-label">Cantidad de Productos</span>
+                    <span class="status-detail">{{ productCount }} producto{{ productCount !== 1 ? 's' : '' }} (requiere 7-10)</span>
+                  </div>
                 </div>
               </div>
-              <Message :severity="messageSeverity" class="discount-message" :class="{ 'mt-3': totalDiscount < businessMinimumDiscountThreshold }">
-                {{ discountMessage }}
+
+              <!-- Overall Status Message -->
+              <Message :severity="overallStatusSeverity" class="mt-3">
+                {{ overallStatusMessage }}
               </Message>
             </div>
           </div>
@@ -186,16 +202,40 @@ const totalDiscount = computed(() => {
   }, 0);
 });
 
-const discountMessage = computed(() => {
-  const threshold = businessMinimumDiscountThreshold.value;
-  return totalDiscount.value >= threshold
-    ? '¡Excelente! Ya estás cumpliendo con el mínimo solicitado. Tus productos están disponibles para los clientes.'
-    : 'Tus ofertas no serán publicadas hasta que alcances el mínimo de descuentos requerido.';
+const productCount = computed(() => {
+  if (!Array.isArray(products.value)) return 0;
+  return products.value.length;
 });
 
-const messageSeverity = computed(() =>
-  totalDiscount.value >= businessMinimumDiscountThreshold.value ? 'success' : 'warn'
-);
+const meetsMinimumDiscount = computed(() => {
+  return totalDiscount.value >= businessMinimumDiscountThreshold.value;
+});
+
+const meetsProductCount = computed(() => {
+  const count = productCount.value;
+  return count >= 7 && count <= 10;
+});
+
+const allRequirementsMet = computed(() => {
+  return mercadoPagoConnected.value && meetsMinimumDiscount.value && meetsProductCount.value;
+});
+
+const overallStatusMessage = computed(() => {
+  if (allRequirementsMet.value) {
+    return '✅ ¡Perfecto! Tu negocio cumple con todos los requisitos y está visible para los clientes.';
+  }
+
+  const pending = [];
+  if (!mercadoPagoConnected.value) pending.push('conectar MercadoPago');
+  if (!meetsMinimumDiscount.value) pending.push('alcanzar el descuento mínimo');
+  if (!meetsProductCount.value) pending.push('ajustar la cantidad de productos');
+
+  return `⚠️ Tu negocio no será visible hasta que: ${pending.join(', ')}.`;
+});
+
+const overallStatusSeverity = computed(() => {
+  return allRequirementsMet.value ? 'success' : 'warn';
+});
 
 
 onMounted(async () => {
@@ -226,6 +266,67 @@ const handleEdit = (productId) => {
 
 <style lang="scss" scoped>
 // Component-specific styles only
+
+// Status Checklist Styles
+.status-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.status-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+
+  i {
+    font-size: 1.5rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  &.status-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid #28a745;
+
+    i {
+      color: #28a745;
+    }
+  }
+
+  &.status-error {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    border-left: 4px solid #dc3545;
+
+    i {
+      color: #dc3545;
+    }
+  }
+}
+
+.status-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+
+  .status-label {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #2c3e50;
+  }
+
+  .status-detail {
+    font-size: 0.875rem;
+    color: #6c757d;
+    font-weight: 500;
+  }
+}
+
 .discount-comparison {
   display: flex;
   align-items: center;

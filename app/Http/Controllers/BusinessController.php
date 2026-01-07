@@ -74,7 +74,8 @@ class BusinessController extends Controller
                 $query->whereNull('mp_token_expires_at')
                       ->orWhere('mp_token_expires_at', '>', now());
             })
-            ->meetingMinimumDiscount();
+            ->meetingMinimumDiscount()
+            ->meetingProductCount();
 
         if ($plan->neighborhood_id) {
             // Plan is neighborhood-specific, show only businesses in that neighborhood

@@ -63,6 +63,15 @@ class ProductController extends Controller
                 ], 403);
             }
 
+            // Verify business has not reached maximum product limit (10)
+            if ($business->hasReachedMaxProducts()) {
+                \DB::rollBack();
+                return response()->json([
+                    'message' => 'Has alcanzado el límite máximo de 10 productos. No puedes crear más productos.',
+                    'error_code' => 'MAX_PRODUCTS_REACHED'
+                ], 403);
+            }
+
             $file = $this->fileService->createFromFileData($validatedData['file']);
             $validatedData['file_id'] = $file->id;
             unset($validatedData['file']);
@@ -197,6 +206,12 @@ class ProductController extends Controller
         // Check if business has MercadoPago connected
         if (!$business->hasMercadoPagoConnected()) {
             return response()->json(['message' => 'El negocio no está disponible en este momento.'], 403);
+        }
+
+        // Check if business has the required number of products (7-10)
+        $productCount = Product::where('business_id', $business->id)->count();
+        if ($productCount < 7 || $productCount > 10) {
+            return response()->json(['message' => 'El negocio no cumple con los requisitos de productos publicados.'], 403);
         }
 
         $products = Product::where('business_id', $business->id)
