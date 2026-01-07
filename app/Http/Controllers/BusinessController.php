@@ -66,7 +66,14 @@ class BusinessController extends Controller
         }
 
         // Filter businesses based on plan alfa_module and location (neighborhood-specific or city-wide)
+        // Only show businesses with MercadoPago connected and NOT expired
         $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id)
+            ->whereNotNull('mp_access_token')
+            ->whereNotNull('mp_user_id')
+            ->where(function($query) {
+                $query->whereNull('mp_token_expires_at')
+                      ->orWhere('mp_token_expires_at', '>', now());
+            })
             ->meetingMinimumDiscount();
 
         if ($plan->neighborhood_id) {

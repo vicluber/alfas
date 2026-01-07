@@ -29,7 +29,14 @@ class MarketProductController extends Controller
                 ->where('status', 'available')
                 ->whereHas('product.business', function($query) {
                     // Only show products from businesses meeting minimum discount threshold
-                    $query->meetingMinimumDiscount();
+                    // and with MercadoPago connected and NOT expired
+                    $query->meetingMinimumDiscount()
+                          ->whereNotNull('mp_access_token')
+                          ->whereNotNull('mp_user_id')
+                          ->where(function($q) {
+                              $q->whereNull('mp_token_expires_at')
+                                ->orWhere('mp_token_expires_at', '>', now());
+                          });
                 })
                 ->get()
         );

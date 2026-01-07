@@ -46,6 +46,23 @@ class ProductController extends Controller
         try {
             $validatedData = $request->validated();
 
+            // Verify business has MercadoPago connected
+            $business = Business::find($validatedData['business_id']);
+            if (!$business) {
+                \DB::rollBack();
+                return response()->json([
+                    'message' => 'Negocio no encontrado.'
+                ], 404);
+            }
+
+            if (!$business->hasMercadoPagoConnected()) {
+                \DB::rollBack();
+                return response()->json([
+                    'message' => 'Debes conectar tu cuenta de MercadoPago antes de poder publicar productos.',
+                    'error_code' => 'MERCADOPAGO_NOT_CONNECTED'
+                ], 403);
+            }
+
             $file = $this->fileService->createFromFileData($validatedData['file']);
             $validatedData['file_id'] = $file->id;
             unset($validatedData['file']);
@@ -79,6 +96,16 @@ class ProductController extends Controller
         try {
             $validatedData = $request->validated();
             $product = Product::findOrFail($id);
+
+            // Verify business has MercadoPago connected
+            $business = $product->business;
+            if (!$business->hasMercadoPagoConnected()) {
+                \DB::rollBack();
+                return response()->json([
+                    'message' => 'Tu negocio debe tener MercadoPago conectado para modificar productos.',
+                    'error_code' => 'MERCADOPAGO_NOT_CONNECTED'
+                ], 403);
+            }
 
             if (isset($validatedData['file'])) {
                 if ($product->file_id) {
@@ -165,6 +192,11 @@ class ProductController extends Controller
 
         if ($totalDiscounts < $business->alfaModule->minimum_discount_threshold) {
             return response()->json(['message' => 'El negocio no ha alcanzado el mínimo de descuentos requerido.'], 403);
+        }
+
+        // Check if business has MercadoPago connected
+        if (!$business->hasMercadoPagoConnected()) {
+            return response()->json(['message' => 'El negocio no está disponible en este momento.'], 403);
         }
 
         $products = Product::where('business_id', $business->id)

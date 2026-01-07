@@ -19,6 +19,9 @@
           <!-- MercadoPago Connection Section - Only show if NOT connected -->
           <ConnectMercadoPago v-if="!mercadoPagoConnected" class="mb-4" />
 
+          <!-- Main Dashboard Content - Only show if connected -->
+          <div v-if="mercadoPagoConnected">
+
           <!-- Discount Status Card -->
           <div class="modern-card">
             <div class="modern-card-header">
@@ -142,7 +145,9 @@
               </div>
             </div>
           </div>
-          
+
+          </div><!-- End Main Dashboard Content -->
+
         </div>
       </div>
   </div>
