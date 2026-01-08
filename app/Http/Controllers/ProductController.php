@@ -63,11 +63,11 @@ class ProductController extends Controller
                 ], 403);
             }
 
-            // Verify business has not reached maximum product limit (10)
+            // Verify business has not reached maximum product limit (15)
             if ($business->hasReachedMaxProducts()) {
                 \DB::rollBack();
                 return response()->json([
-                    'message' => 'Has alcanzado el límite máximo de 10 productos. No puedes crear más productos.',
+                    'message' => 'Has alcanzado el límite máximo de 15 productos. No puedes crear más productos.',
                     'error_code' => 'MAX_PRODUCTS_REACHED'
                 ], 403);
             }

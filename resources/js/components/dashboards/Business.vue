@@ -56,7 +56,7 @@
                   <i :class="meetsProductCount ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
                   <div class="status-content">
                     <span class="status-label">Cantidad de Productos</span>
-                    <span class="status-detail">{{ productCount }} producto{{ productCount !== 1 ? 's' : '' }} (requiere 7-10)</span>
+                    <span class="status-detail">{{ productCount }} producto{{ productCount !== 1 ? 's' : '' }} (requiere 7-15)</span>
                   </div>
                 </div>
               </div>
@@ -213,7 +213,7 @@ const meetsMinimumDiscount = computed(() => {
 
 const meetsProductCount = computed(() => {
   const count = productCount.value;
-  return count >= 7 && count <= 10;
+  return count >= 7 && count <= 15;
 });
 
 const allRequirementsMet = computed(() => {

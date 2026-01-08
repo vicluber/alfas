@@ -88,7 +88,7 @@ class Business extends Model
     }
 
     /**
-     * Scope to filter businesses that have the required number of products (7-10)
+     * Scope to filter businesses that have the required number of products (7-15)
      * to be visible to clients
      */
     public function scopeMeetingProductCount($query)
@@ -96,16 +96,16 @@ class Business extends Model
         return $query->whereRaw('
             (SELECT COUNT(*) FROM products WHERE products.business_id = businesses.id) >= 7
             AND
-            (SELECT COUNT(*) FROM products WHERE products.business_id = businesses.id) <= 10
+            (SELECT COUNT(*) FROM products WHERE products.business_id = businesses.id) <= 15
         ');
     }
 
     /**
-     * Check if business has reached the maximum allowed products (10)
+     * Check if business has reached the maximum allowed products (15)
      */
     public function hasReachedMaxProducts(): bool
     {
-        return $this->products()->count() >= 10;
+        return $this->products()->count() >= 15;
     }
 
     /**
