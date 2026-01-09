@@ -16,10 +16,23 @@ class RevenueDistributionService
         try {
             DB::beginTransaction();
 
+            // SPECIAL CASE: Local product purchases ALWAYS give 100% to business
+            // No distribution rules needed - this is a core business rule
+            if ($invoice->invoice_type === 'local_product_purchase') {
+                $success = $this->distributeLocalProductPurchase($invoice);
+                if ($success) {
+                    DB::commit();
+                    return true;
+                } else {
+                    DB::rollBack();
+                    return false;
+                }
+            }
+
             // Get the alfa_module_id from the associated entity
             $alfaModuleId = $this->getAlfaModuleFromInvoice($invoice);
 
-            // ALL purchases use geographic distribution based on user clarification
+            // ALL other purchases use geographic distribution based on user clarification
             $success = $this->distributeGeographicRevenue($invoice, $alfaModuleId);
 
             if ($success) {
@@ -304,6 +317,46 @@ class RevenueDistributionService
 
         } catch (\Exception $e) {
             Log::error("Failed to distribute non-Argentina revenue for invoice {$invoice->id}: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Distribute 100% of revenue to business (for local product purchases)
+     * This is a core business rule - local purchases ALWAYS give full amount to business
+     * No distribution rules needed
+     *
+     * Status is marked as 'processed' because the money goes DIRECTLY from buyer to business
+     * via MercadoPago - there's nothing for the platform to process later
+     */
+    private function distributeLocalProductPurchase(Invoice $invoice)
+    {
+        try {
+            // Get the business owner (seller) from the invoice
+            if (!$invoice->seller_person_id) {
+                throw new \Exception("Missing seller_person_id for local product purchase invoice {$invoice->id}");
+            }
+
+            // Create a single revenue distribution record giving 100% to business
+            // Status is 'processed' because money already went directly to business
+            $distribution = new RevenueDistribution([
+                'invoice_id' => $invoice->id,
+                'revenue_distribution_rule_id' => null, // No rule needed for 100% business
+                'receiver_person_id' => $invoice->seller_person_id,
+                'receiver_role' => 'business',
+                'percentage' => 100.00,
+                'amount' => $invoice->total_paid ?? $invoice->total_price,
+                'status' => 'processed',
+                'processed_at' => now(),
+            ]);
+
+            $distribution->save();
+
+            Log::info("Local product purchase - 100% revenue to business (person {$invoice->seller_person_id}) for invoice {$invoice->id} - marked as processed (direct payment)");
+            return true;
+
+        } catch (\Exception $e) {
+            Log::error("Failed to distribute local product purchase revenue for invoice {$invoice->id}: " . $e->getMessage());
             return false;
         }
     }

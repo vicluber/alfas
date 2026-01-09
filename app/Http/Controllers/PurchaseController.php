@@ -127,27 +127,44 @@ class PurchaseController extends Controller
         // Add calculated price to data for MercadoPago
         $data['total_price'] = $totalPrice;
 
-        // Check if business has MercadoPago OAuth connected (marketplace mode)
+        // Check if business has MercadoPago OAuth connected (direct payment mode)
         $business = $product->business;
         $sellerAccessToken = null;
         $marketplaceFee = null;
 
         if ($business->hasMercadoPagoConnected()) {
-            // Use marketplace mode: seller gets paid directly, platform gets commission
+            // IMPORTANT: Payment goes directly to business's MercadoPago account
+            // This is the whole point of OAuth - buyer pays seller directly
             $sellerAccessToken = $business->mp_access_token;
 
-            // Calculate platform commission (10% of total as marketplace fee)
-            // You can adjust this percentage or make it configurable
-            $marketplaceFee = $totalPrice * 0.10; // 10% platform commission
+            // For MARKETPLACE products, platform takes a commission
+            // For LOCAL products (client with plan), business gets 100% - NO commission
+            if ($marketProduct) {
+                // Marketplace purchase: platform takes commission
+                // You can adjust this percentage or make it configurable
+                $marketplaceFee = $totalPrice * 0.10; // 10% platform commission
 
-            \Log::info('Using MercadoPago marketplace mode', [
-                'business_id' => $business->id,
-                'total_price' => $totalPrice,
-                'marketplace_fee' => $marketplaceFee,
-            ]);
+                \Log::info('Direct payment to business (marketplace product with commission)', [
+                    'business_id' => $business->id,
+                    'total_price' => $totalPrice,
+                    'marketplace_fee' => $marketplaceFee,
+                    'business_receives' => $totalPrice - $marketplaceFee,
+                ]);
+            } else {
+                // Local product purchase: business gets 100%, NO commission
+                $marketplaceFee = null;
+
+                \Log::info('Direct payment to business (local purchase - 100% to business)', [
+                    'business_id' => $business->id,
+                    'total_price' => $totalPrice,
+                    'marketplace_fee' => 0,
+                    'business_receives' => $totalPrice,
+                ]);
+            }
         } else {
-            // Legacy mode: platform receives all payment
-            \Log::info('Using MercadoPago platform mode (business not connected)', [
+            // Legacy mode: platform receives all payment (business not OAuth connected)
+            // This should NOT happen for local purchases due to MERCADOPAGO_MANDATORY requirement
+            \Log::warning('Business not connected to MercadoPago - payment going to platform', [
                 'business_id' => $business->id,
             ]);
         }

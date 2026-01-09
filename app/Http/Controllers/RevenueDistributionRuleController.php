@@ -19,6 +19,8 @@ class RevenueDistributionRuleController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
+            // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
+            // but excluded from dropdown options since new rules aren't needed (100% hardcoded to business)
             'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
@@ -58,6 +60,7 @@ class RevenueDistributionRuleController extends Controller
         $rule = RevenueDistributionRule::findOrFail($id);
 
         $validatedData = $request->validate([
+            // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
             'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
@@ -103,7 +106,7 @@ class RevenueDistributionRuleController extends Controller
             'data' => [
                 'invoice_types' => [
                     ['value' => 'direct_plan_purchase', 'label' => 'Compra Plan Directa'],
-                    ['value' => 'local_product_purchase', 'label' => 'Compra Producto Local'], 
+                    // 'local_product_purchase' excluded - payment goes 100% direct to business via OAuth
                     ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
                     ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace'],
                     ['value' => 'host_plan_invitation', 'label' => 'Invitación Plan Host'],

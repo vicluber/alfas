@@ -29,15 +29,18 @@
                 <!-- Invoice Type -->
                 <div class="form-field-with-tooltip">
                   <div class="form-field-content">
-                    <SelectField 
+                    <SelectField
                       name="invoice_type"
                       label="Tipo de Factura"
                       :options="invoiceTypeOptions"
                     />
+                    <small class="field-info">
+                      ℹ️ <strong>Compra Producto Local</strong> no requiere reglas - el 100% va automáticamente al negocio vía OAuth.
+                    </small>
                   </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon"
-                       v-tooltip.top="'Determina el tipo de transacción:\n• Compra de Plan Directa: Usuario compra plan directo\n• Compra de Producto: Usuario compra producto con descuento\n• Venta de Agencia: Agencia vende plan a cliente\n• Venta en Marketplace: Usuario compra descuento revendido'"></i>
+                       v-tooltip.top="'Determina el tipo de transacción:\n• Compra de Plan Directa: Usuario compra plan directo\n• Venta de Agencia: Agencia vende plan a cliente\n• Venta en Marketplace: Usuario compra descuento revendido\n\n⚠️ Compra Producto Local NO aparece aquí porque:\n• El pago va DIRECTO del cliente al negocio (OAuth)\n• El negocio recibe el 100% automáticamente\n• No hay distribución de ingresos entre partes'"></i>
                   </div>
                 </div>
 
@@ -317,7 +320,7 @@ const resolver = () => yup.object({
 })
 
 // Computed options for SelectField components
-const invoiceTypeOptions = computed(() => 
+const invoiceTypeOptions = computed(() =>
   (options.value.invoice_types || []).map(item => ({
     label: item.label,
     value: item.value
@@ -857,6 +860,23 @@ onMounted(async () => {
   font-size: 0.875rem;
   margin-top: 0.25rem;
   display: block;
+}
+
+.field-info {
+  color: #3291a1;
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+  display: block;
+  line-height: 1.3;
+  padding: 0.5rem;
+  background: rgba(50, 145, 161, 0.08);
+  border-radius: 6px;
+  border-left: 3px solid #3291a1;
+
+  strong {
+    font-weight: 600;
+    color: #2c7d8c;
+  }
 }
 
 .text-muted {
