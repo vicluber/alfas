@@ -1,17 +1,6 @@
 <template>
   <div class="dashboard-container">
     <div class="dashboard-content">
-      
-      <!-- Header Section -->
-      <div class="dashboard-header">
-        <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-tags"></i>
-          </div>
-          <h1 class="dashboard-title">Gestión de Categorías</h1>
-          <p class="dashboard-subtitle">Administra las categorías de productos del sistema</p>
-        </div>
-      </div>
 
       <!-- Main Content -->
       <div class="dashboard-body">

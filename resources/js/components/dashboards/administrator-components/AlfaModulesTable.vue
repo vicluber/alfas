@@ -1,17 +1,7 @@
 <template>
   <div class="dashboard-container">
     <div class="dashboard-content">
-      
-      <!-- Header Section -->
-      <div class="dashboard-header">
-        <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-th-large"></i>
-          </div>
-          <h1 class="dashboard-title">Gestión de Módulos Alfa</h1>
-          <p class="dashboard-subtitle">Administra los módulos del sistema (Turismo, Cosmética, etc.)</p>
-        </div>
-      </div>
+    
 
       <!-- Main Content -->
       <div class="dashboard-body">

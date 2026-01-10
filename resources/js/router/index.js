@@ -23,9 +23,6 @@ import RevenueDistributionRulesTable from '@/js/components/dashboards/administra
 import RevenueDistributionsTable from '@/js/components/dashboards/administrator-components/RevenueDistributionsTable.vue'
 import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
 import FormFieldsExample from '@/js/components/dashboards/administrator-components/FormFieldsExample.vue'
-import PrimeVueExample from '@/js/components/dashboards/administrator-components/PrimeVueExample.vue'
-// COMMENTED OUT: Feature may not be needed anymore
-// import ModuleAssignments from '@/js/components/dashboards/administrator-components/ModuleAssignments.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
@@ -86,12 +83,6 @@ const routes = [
     component: InviteUsers,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
-  // COMMENTED OUT: Feature may not be needed anymore
-  // {
-  //   path: '/admin/module-assignments',
-  //   component: ModuleAssignments,
-  //   meta: { requiresAuth: true, roles: ['admin'] }
-  // },
   {
     path: '/admin/alfa-modules',
     component: AlfaModulesTable,
@@ -115,11 +106,6 @@ const routes = [
   {
     path: '/admin/form-examples/custom',
     component: FormFieldsExample,
-    meta: { requiresAuth: true, roles: ['admin'] }
-  },
-  {
-    path: '/admin/form-examples/primevue',
-    component: PrimeVueExample,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

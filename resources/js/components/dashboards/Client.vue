@@ -4,7 +4,7 @@
     <div v-if="planStatus.is_currently_active" class="dashboard-container">
       <div class="dashboard-content">
         
-        <!-- Dashboard Header -->
+        <!-- Dashboard Header 
         <div class="dashboard-header">
           <div class="dashboard-header-content">
             <div class="dashboard-header-icon">
@@ -13,40 +13,28 @@
             <h1 class="dashboard-title">Explorar</h1>
             <p class="dashboard-subtitle">Descubre negocios locales y el mercado global</p>
           </div>
-        </div>
+        </div> -->
 
-        <!-- Creative Tab Switching -->
-        <div class="tab-switcher">
-          <div class="tab-container">
-            <div 
-              class="tab-item"
+        <!-- Button Toggle Switcher -->
+        <div class="view-switcher">
+          <div class="btn-group-toggle">
+            <button
+              class="toggle-btn"
               :class="{ active: activeView === 'businesses' }"
               @click="activeView = 'businesses'"
             >
-              <div class="tab-icon">
-                <i class="pi pi-shop"></i>
-              </div>
-              <div class="tab-content">
-                <h3 class="tab-title">Alfas</h3>
-                <p class="tab-description">Aprovecha tu plan de ahorro infinito</p>
-              </div>
-              <div class="tab-indicator"></div>
-            </div>
-            
-            <div 
-              class="tab-item"
+              <i class="pi pi-shop"></i>
+              <span>Alfas</span>
+            </button>
+
+            <button
+              class="toggle-btn"
               :class="{ active: activeView === 'market' }"
               @click="activeView = 'market'"
             >
-              <div class="tab-icon">
-                <i class="pi pi-globe"></i>
-              </div>
-              <div class="tab-content">
-                <h3 class="tab-title">Marketplace</h3>
-                <p class="tab-description">Reventa</p>
-              </div>
-              <div class="tab-indicator"></div>
-            </div>
+              <i class="pi pi-globe"></i>
+              <span>Marketplace</span>
+            </button>
           </div>
         </div>
 
@@ -111,7 +99,7 @@
           <div class="hero-text">
             <h1 class="hero-title">
               <i class="pi pi-star hero-icon"></i>
-              Descubre el Mundo con Alfas
+              Ahorra con Alfas
             </h1>
             <p class="hero-subtitle">
               Accede a descuentos exclusivos y vive experiencias únicas en tus destinos favoritos
@@ -130,10 +118,10 @@
             <div class="section-header-content">
               <h2 class="section-title">
                 <i class="pi pi-shopping-bag section-icon"></i>
-                Marketplace Global de Descuentos
+                Rincón global de descuentos
               </h2>
               <p class="section-subtitle">
-                Descubre ofertas exclusivas de otros usuarios o encuentra el descuento perfecto para tu próximo viaje
+                El rincón de descuentos de todo tipo. Encuentra lo que buscas filtrando por categoría.
               </p>
             </div>
           </div>
@@ -217,109 +205,89 @@ onMounted(async () => {
 <style scoped>
 /* Tourist-style Dashboard Styles (when plan is active) */
 
-/* Creative Tab Switcher */
-.tab-switcher {
-  margin: 2rem 0 3rem;
+/* Button Toggle Switcher */
+.view-switcher {
+  margin-bottom: 1rem;
   display: flex;
   justify-content: center;
 }
 
-.tab-container {
-  display: flex;
-  gap: 1.5rem;
-  max-width: 800px;
-  width: 100%;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-  }
+.btn-group-toggle {
+  display: inline-flex;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 0.5rem;
+  box-shadow: 0 4px 20px rgba(50, 145, 161, 0.15);
+  gap: 0.5rem;
 }
 
-.tab-item {
-  flex: 1;
-  background: white;
-  border-radius: 20px;
-  padding: 2rem;
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.875rem 2rem;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #6c757d;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  transition: all 0.4s ease;
-  border: 2px solid rgba(50, 145, 161, 0.1);
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.1);
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(50, 145, 161, 0.2);
+
+  i {
+    font-size: 1.25rem;
+    transition: all 0.3s ease;
   }
-  
+
+  span {
+    transition: all 0.3s ease;
+  }
+
+  &:hover:not(.active) {
+    background: rgba(50, 145, 161, 0.1);
+    color: #3291a1;
+    transform: translateY(-2px);
+  }
+
   &.active {
     background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
     color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(50, 145, 161, 0.3);
-    
-    .tab-indicator {
-      opacity: 1;
-      transform: translateY(0);
+    border-color: #3291a1;
+    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.3);
+
+    i {
+      transform: scale(1.1);
     }
   }
-}
 
-.tab-icon {
-  text-align: center;
-  margin-bottom: 1.5rem;
-  
-  i {
-    font-size: 3rem;
-    color: #3291a1;
-    transition: all 0.3s ease;
-  }
-  
-  .tab-item.active & i {
-    color: white;
-    transform: scale(1.1);
+  &:active {
+    transform: translateY(0);
   }
 }
 
-.tab-content {
-  text-align: center;
-}
+@media (max-width: 1024px) {
+  .btn-group-toggle {
+    width: 100%;
+  }
 
-.tab-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: #2c3e50;
-  transition: color 0.3s ease;
-  
-  .tab-item.active & {
-    color: white;
+  .toggle-btn {
+    flex: 1;
   }
 }
 
-.tab-description {
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin: 0;
-  transition: color 0.3s ease;
-  
-  .tab-item.active & {
-    color: rgba(255, 255, 255, 0.9);
-  }
-}
+@media (max-width: 768px) {
+  .toggle-btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
 
-.tab-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #ffd700, #ffed4a);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: all 0.3s ease;
-  border-radius: 20px 20px 0 0;
+    i {
+      font-size: 1.1rem;
+    }
+  }
 }
 
 /* View Content Animation */

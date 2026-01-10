@@ -2,7 +2,7 @@
 
   <div class="settings-background">
     <div class="settings-content">
-      <div class="settings-header">
+      <!--<div class="settings-header">
         <div class="header-content">
           <div class="header-icon">
             <i class="pi pi-user"></i>
@@ -10,7 +10,7 @@
           <h1 class="settings-title">Configuración de Perfil</h1>
           <p class="settings-subtitle">Gestiona tu información personal y estado del plan</p>
         </div>
-      </div>
+      </div>-->
       
       <div class="settings-body">
       

@@ -4,7 +4,7 @@
       <div class="plan-header text-center p-4">
         <i class="pi pi-star text-primary" style="font-size: 3rem;"></i>
         <h2 class="mt-3 mb-2">Plan de ahorro infinito</h2>
-        <p class="text-muted">Accede a descuentos exclusivos en todo el mundo</p>
+        <p class="text-muted"></p>
       </div>
     </template>
     <template #content>
@@ -13,14 +13,6 @@
           <div class="feature-item mb-3">
             <i class="pi pi-check-circle text-success me-2"></i>
             <span>Descuentos exclusivos en productos locales</span>
-          </div>
-          <div class="feature-item mb-3">
-            <i class="pi pi-check-circle text-success me-2"></i>
-            <span>Acceso al marketplace global de descuentos</span>
-          </div>
-          <div class="feature-item mb-3">
-            <i class="pi pi-check-circle text-success me-2"></i>
-            <span>Reventa de descuentos no utilizados</span>
           </div>
           <div class="feature-item mb-3">
             <i class="pi pi-check-circle text-success me-2"></i>

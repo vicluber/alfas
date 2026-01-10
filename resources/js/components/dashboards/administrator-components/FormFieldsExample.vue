@@ -1,17 +1,6 @@
 <template>
   <div class="dashboard-container">
     <div class="dashboard-content">
-      
-      <!-- Header Section -->
-      <div class="dashboard-header">
-        <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-code"></i>
-          </div>
-          <h1 class="dashboard-title">Ejemplo: Custom FormFields</h1>
-          <p class="dashboard-subtitle">Usando nuestros componentes FormField personalizados con FloatLabel</p>
-        </div>
-      </div>
 
       <!-- Main Content -->
       <div class="dashboard-body">

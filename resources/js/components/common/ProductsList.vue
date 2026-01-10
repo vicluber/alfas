@@ -2,16 +2,16 @@
   <div class="dashboard-container">
     <div class="dashboard-content">
       
-      <!-- Dashboard Header -->
+      <!-- Dashboard Header
       <div class="dashboard-header">
         <div class="dashboard-header-content">
           <div class="dashboard-header-icon">
             <i class="pi pi-shop"></i>
           </div>
-          <h1 class="dashboard-title">{{ businessName || 'Productos' }}</h1>
+          <h3 class="dashboard-title">{{ businessName || 'Productos' }}</h3>
           <p class="dashboard-subtitle">Descubre productos con descuentos exclusivos</p>
         </div>
-      </div>
+      </div> -->
 
       <!-- Dashboard Body -->
       <div class="dashboard-body">
@@ -22,7 +22,7 @@
             <i class="pi pi-box"></i>
             <h3>Productos Disponibles</h3>
             <div class="product-count">
-              {{ products.length }} {{ products.length === 1 ? 'descuento' : 'descuentos' }}
+              {{ products.length }}
             </div>
           </div>
           <div class="modern-card-body">

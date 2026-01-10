@@ -1,17 +1,6 @@
 <template>
   <div class="dashboard-container">
     <div class="dashboard-content">
-      
-      <!-- Header Section -->
-      <div class="dashboard-header">
-        <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-percentage"></i>
-          </div>
-          <h1 class="dashboard-title">Reglas de Distribución de Ingresos</h1>
-          <p class="dashboard-subtitle">Administra cómo se distribuyen los ingresos entre diferentes partes del sistema</p>
-        </div>
-      </div>
 
       <!-- Main Content -->
       <div class="dashboard-body">

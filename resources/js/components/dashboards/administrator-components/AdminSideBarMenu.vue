@@ -3,17 +3,6 @@
     <div class="bg-pattern-5">
       <div class="dashboard-content">
         
-        <!-- Header Section -->
-        <div class="dashboard-header">
-          <div class="dashboard-header-content">
-            <div class="dashboard-header-icon">
-              <i class="pi pi-users"></i>
-            </div>
-            <h1 class="dashboard-title">Panel de Administración</h1>
-            <p class="dashboard-subtitle">Gestiona usuarios y permisos del sistema</p>
-          </div>
-        </div>
-
         <!-- Main Content -->
         <div class="dashboard-body">
           <div class="content-grid">

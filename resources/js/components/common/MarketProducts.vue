@@ -45,7 +45,7 @@
         <i class="pi pi-filter"></i>
       </div>
       <h3>No hay productos en esta categoría</h3>
-      <p>No se encontraron productos para la categoría seleccionada. Prueba con otra categoría o explora todas las opciones.</p>
+      <p>No se encontraron productos para la categoría seleccionada.</p>
     </div>
     
     <div v-else class="products-grid">
