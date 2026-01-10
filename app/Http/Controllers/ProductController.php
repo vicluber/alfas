@@ -214,12 +214,25 @@ class ProductController extends Controller
             return response()->json(['message' => 'El negocio no cumple con los requisitos de productos publicados.'], 403);
         }
 
+        // Get all products with purchase status for this user
         $products = Product::where('business_id', $business->id)
-            ->whereDoesntHave('purchases', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            })
-            ->get();
+            ->with(['file', 'categories'])
+            ->get()
+            ->map(function ($product) use ($user) {
+                // Find if user has purchased this product
+                $purchase = \App\Models\Purchase::where('product_id', $product->id)
+                    ->where('user_id', $user->id)
+                    ->with('invoice')
+                    ->first();
 
-        return ProductResource::collection($products->load(['file', 'categories']));
+                // Add purchase information to product
+                $product->is_purchased = $purchase !== null;
+                $product->reference_code = $purchase ? $purchase->invoice->invoice_id : null;
+                $product->purchased_at = $purchase ? $purchase->created_at : null;
+
+                return $product;
+            });
+
+        return ProductResource::collection($products);
     }
 }

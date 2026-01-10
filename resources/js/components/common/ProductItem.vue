@@ -1,17 +1,25 @@
 <template>
-  <Card class="modern-card h-100">
+  <Card class="modern-card h-100" :class="{ 'product-used': isUsed }">
     <template #header>
-      <div class="product-image">
-        <img 
-          v-if="product.file" 
-          :src="`/storage/${product.file.file_path}`" 
-          :alt="product.name" 
-          class="w-100" 
+      <div class="product-image" :class="{ 'purchased': product.is_purchased, 'fully-used': isUsed }">
+        <img
+          v-if="product.file"
+          :src="`/storage/${product.file.file_path}`"
+          :alt="product.name"
+          class="w-100"
         />
         <div v-else class="no-image-placeholder">
           <i class="pi pi-image" style="font-size: 2rem; color: #ccc;"></i>
         </div>
-        <div v-if="discountPercent > 0" class="discount-badge">
+        <div v-if="product.is_purchased && isUsed" class="used-badge">
+          <i class="pi pi-times-circle"></i>
+          <span>USADO</span>
+        </div>
+        <div v-else-if="product.is_purchased && !isUsed" class="paid-badge">
+          <i class="pi pi-check-circle"></i>
+          <span>PAGADO</span>
+        </div>
+        <div v-else-if="discountPercent > 0" class="discount-badge">
           <span>-{{ discountPercent }}%</span>
         </div>
       </div>
@@ -20,7 +28,17 @@
       <div class="product-info">
         <div class="product-text">
           <h5 class="product-title">{{ product.name }}</h5>
-          <div class="product-pricing">
+          <div v-if="product.is_purchased" class="product-purchased-info">
+            <div v-if="isUsed" class="purchased-label consumed">
+              <i class="pi pi-times-circle"></i>
+              <span>Ya utilizado</span>
+            </div>
+            <div v-if="!isUsed" class="reference-code-display">
+              <small>Código de referencia:</small>
+              <strong>{{ product.reference_code }}</strong>
+            </div>
+          </div>
+          <div v-else class="product-pricing">
             <span v-if="discountPercent > 0" class="original-price">
               ${{ Number(product.price).toFixed(2) }}
             </span>
@@ -47,6 +65,15 @@
         </div>
         <div class="product-actions">
           <Button
+            v-if="product.is_purchased"
+            :label="isUsed ? 'Consumido' : 'Usar'"
+            :icon="isUsed ? 'pi pi-times-circle' : 'pi pi-check-circle'"
+            :class="isUsed ? 'consumed-button action-btn' : 'use-button action-btn'"
+            :disabled="isUsed"
+            @click="useProduct"
+          />
+          <Button
+            v-else
             label="Comprar"
             icon="pi pi-shopping-cart"
             class="buy-button action-btn"
@@ -60,7 +87,7 @@
 
 <script setup>
 import { Card, Button } from 'primevue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
@@ -74,6 +101,7 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const toast = useToast();
+const isUsed = ref(false);
 
 const discountPercent = computed(() => Number(props.product.discount) || 0);
 
@@ -130,10 +158,32 @@ const buyProduct = async () => {
     });
   }
 };
+
+const useProduct = () => {
+  // TODO: Backend integration - send notification emails and mark as used
+  toast.add({
+    severity: 'success',
+    summary: 'Producto Usado',
+    detail: `Código ${props.product.reference_code} presentado correctamente.`,
+    life: 3000,
+  });
+
+  // Mark as used locally
+  isUsed.value = true;
+};
 </script>
 
 <style scoped>
 /* Product-specific card enhancements */
+:deep(.modern-card.product-used) {
+  opacity: 0.6;
+  pointer-events: auto;
+
+  .product-info {
+    opacity: 0.8;
+  }
+}
+
 :deep(.modern-card:hover) {
   .product-image img {
     transform: scale(1.05);
@@ -143,6 +193,20 @@ const buyProduct = async () => {
     background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+  }
+
+  .use-button {
+    background: linear-gradient(135deg, #ffb300 0%, #ffa000 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+  }
+}
+
+:deep(.modern-card.product-used:hover) {
+  transform: none;
+
+  .product-image img {
+    transform: none;
   }
 }
 
@@ -191,6 +255,56 @@ const buyProduct = async () => {
   animation: pulse 2s infinite;
 }
 
+.paid-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  i {
+    font-size: 1rem;
+  }
+}
+
+.used-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  i {
+    font-size: 1rem;
+  }
+}
+
+.product-image.purchased {
+  opacity: 0.7;
+  filter: grayscale(20%);
+}
+
+.product-image.fully-used {
+  opacity: 0.4;
+  filter: grayscale(80%);
+}
+
 @keyframes pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
@@ -234,6 +348,62 @@ const buyProduct = async () => {
   font-size: 1.2rem;
   font-weight: 800;
   color: #3291a1;
+}
+
+.product-purchased-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.purchased-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6c757d;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  i {
+    font-size: 1rem;
+  }
+
+  i:not(.consumed) {
+    color: #28a745;
+  }
+
+  &.consumed {
+    color: #adb5bd;
+
+    i {
+      color: #adb5bd;
+    }
+  }
+}
+
+.reference-code-display {
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  small {
+    color: #6c757d;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  strong {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: monospace;
+  }
 }
 
 .product-description {
@@ -303,17 +473,72 @@ const buyProduct = async () => {
   }
 }
 
+.use-button {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%) !important;
+  color: #000 !important;
+  border: none !important;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+  transition: all 0.3s ease;
+
+  i {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #ffb300 0%, #ffa000 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.consumed-button {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  background: #e9ecef !important;
+  color: #6c757d !important;
+  border: 1px solid #dee2e6 !important;
+  cursor: not-allowed !important;
+  opacity: 0.6;
+
+  i {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  &:hover {
+    background: #e9ecef !important;
+    transform: none !important;
+  }
+}
+
 /* Mobile-First Responsive Design */
 @media (max-width: 768px) {
   .product-image {
     height: 120px;
   }
   
-  .discount-badge {
+  .discount-badge,
+  .paid-badge,
+  .used-badge {
     font-size: 0.75rem;
     padding: 4px 8px;
     top: 8px;
     right: 8px;
+  }
+
+  .paid-badge i,
+  .used-badge i {
+    font-size: 0.85rem;
   }
   
   .product-info {
@@ -345,6 +570,18 @@ const buyProduct = async () => {
   .product-description {
     font-size: 0.8rem;
     -webkit-line-clamp: 1;
+  }
+
+  .reference-code-display {
+    padding: 0.5rem;
+
+    small {
+      font-size: 0.65rem;
+    }
+
+    strong {
+      font-size: 0.95rem;
+    }
   }
 }
 </style>
