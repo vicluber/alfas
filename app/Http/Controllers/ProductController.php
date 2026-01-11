@@ -226,7 +226,9 @@ class ProductController extends Controller
                     ->first();
 
                 // Add purchase information to product
-                $product->is_purchased = $purchase !== null;
+                // Note: 'available' is a computed value (no purchase exists), not a database status
+                // Database only stores: 'paid' (purchased, not used) or 'used' (already consumed)
+                $product->purchase_status = $purchase ? $purchase->status : 'available';
                 $product->reference_code = $purchase ? $purchase->invoice->invoice_id : null;
                 $product->purchased_at = $purchase ? $purchase->created_at : null;
 

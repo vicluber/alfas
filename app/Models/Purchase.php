@@ -9,12 +9,21 @@ class Purchase extends Model
 {
     use HasFactory;
 
+    /**
+     * Status field values:
+     * - 'paid' (default): Product purchased but not yet used/redeemed
+     * - 'used': Product already consumed/redeemed by client at business
+     *
+     * Note: There is no 'available' status in the database - if a product hasn't
+     * been purchased, no purchase record exists at all.
+     */
     protected $fillable = [
         'user_id',
         'product_id',
         'invoice_id',
         'quantity',
         'total_price',
+        'status',
     ];
 
     public function user()

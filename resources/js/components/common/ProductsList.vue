@@ -30,6 +30,7 @@
               <div class="grid-item" v-for="product in products" :key="product.id">
                 <ProductItem
                   :product="product"
+                  @product-used="loadProducts"
                 />
               </div>
             </div>
@@ -62,7 +63,7 @@ const businessId = Number(route.params.id);
 const products = ref([]);
 const businessName = ref('');
 
-onMounted(async () => {
+const loadProducts = async () => {
   try {
     // Load products
     const res = await api.getClientProductsByBusiness(businessId);
@@ -75,6 +76,10 @@ onMounted(async () => {
   } catch (err) {
     console.error('Failed to load products', err);
   }
+};
+
+onMounted(async () => {
+  await loadProducts();
 });
 
 const goBack = () => {

@@ -281,6 +281,12 @@ export default {
         });
     },
 
+    markPurchaseAsUsed(productId) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${CLIENT_PREFIX}/purchases/use`, { product_id: productId });
+        });
+    },
+
     publishMarketProduct(productId) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${CLIENT_PREFIX}/market-products`, { product_id: productId });

@@ -151,6 +151,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:client')
     Route::get('/businesses', [BusinessController::class, 'businessesForClient']);
     Route::post('/purchases', [PurchaseController::class, 'store']);
     Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
+    Route::post('/purchases/use', [PurchaseController::class, 'markAsUsed']);
     Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 

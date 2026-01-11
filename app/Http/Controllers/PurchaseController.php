@@ -238,4 +238,84 @@ class PurchaseController extends Controller
         $purchase->delete();
         return response()->noContent();
     }
+
+    /**
+     * Mark a purchase as used/consumed
+     * Called when client presents product at business
+     *
+     * Updates purchase.status from 'paid' to 'used'
+     * (Purchase records are only created after payment, so status is never 'available')
+     */
+    public function markAsUsed(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+        ]);
+
+        $user = auth()->user();
+        $productId = $request->product_id;
+
+        // Find the purchase
+        $purchase = Purchase::where('user_id', $user->id)
+            ->where('product_id', $productId)
+            ->with(['invoice', 'product.business'])
+            ->first();
+
+        if (!$purchase) {
+            return response()->json([
+                'message' => 'No se encontró la compra de este producto.',
+            ], 404);
+        }
+
+        // Check if already used
+        if ($purchase->status === 'used') {
+            return response()->json([
+                'message' => 'Este producto ya fue utilizado.',
+            ], 400);
+        }
+
+        // Check if status is 'paid'
+        if ($purchase->status !== 'paid') {
+            return response()->json([
+                'message' => 'Este producto no está en estado válido para ser usado.',
+            ], 400);
+        }
+
+        // Mark as used
+        $purchase->status = 'used';
+        $purchase->save();
+
+        // Send notification emails to client and business
+        try {
+            $product = $purchase->product;
+            $business = $product->business;
+            $businessName = $business->name ?? 'Negocio';
+            $referenceCode = $purchase->invoice->invoice_id ?? 'N/A';
+
+            // Send email to client
+            \Mail::to($user->email)->send(
+                new \App\Mail\ProductUsedClientNotification($purchase, $product, $businessName)
+            );
+
+            // Send email to business
+            $businessContact = $business->people()
+                ->whereHas('user')
+                ->with('user')
+                ->first();
+
+            if ($businessContact && $businessContact->user) {
+                \Mail::to($businessContact->user->email)->send(
+                    new \App\Mail\ProductUsedBusinessNotification($purchase, $product, $user, $businessName, $referenceCode)
+                );
+            }
+        } catch (\Exception $e) {
+            \Log::error("Failed to send product used emails for purchase {$purchase->id}: " . $e->getMessage());
+            // Don't fail the request if emails fail - purchase is already marked as used
+        }
+
+        return response()->json([
+            'message' => 'Producto marcado como usado correctamente.',
+            'purchase' => new PurchaseResource($purchase),
+        ], 200);
+    }
 }

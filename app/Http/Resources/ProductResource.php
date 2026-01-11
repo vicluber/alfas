@@ -26,7 +26,11 @@ class ProductResource extends JsonResource
             ] : null,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             // Purchase status (only included when set by controller)
-            'is_purchased' => $this->is_purchased ?? false,
+            // Possible values:
+            //   'available' - No purchase exists (computed value, NOT in database)
+            //   'paid'      - Purchase exists, not yet used (database status)
+            //   'used'      - Purchase exists, already consumed (database status)
+            'purchase_status' => $this->purchase_status ?? 'available',
             'reference_code' => $this->reference_code ?? null,
             'purchased_at' => $this->purchased_at ?? null,
         ];

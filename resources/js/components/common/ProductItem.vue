@@ -1,7 +1,7 @@
 <template>
   <Card class="modern-card h-100" :class="{ 'product-used': isUsed }">
     <template #header>
-      <div class="product-image" :class="{ 'purchased': product.is_purchased, 'fully-used': isUsed }">
+      <div class="product-image" :class="{ 'purchased': isPurchased, 'fully-used': isUsed }">
         <img
           v-if="product.file"
           :src="`/storage/${product.file.file_path}`"
@@ -11,11 +11,11 @@
         <div v-else class="no-image-placeholder">
           <i class="pi pi-image" style="font-size: 2rem; color: #ccc;"></i>
         </div>
-        <div v-if="product.is_purchased && isUsed" class="used-badge">
+        <div v-if="isUsed" class="used-badge">
           <i class="pi pi-times-circle"></i>
           <span>USADO</span>
         </div>
-        <div v-else-if="product.is_purchased && !isUsed" class="paid-badge">
+        <div v-else-if="isPurchased && !isUsed" class="paid-badge">
           <i class="pi pi-check-circle"></i>
           <span>PAGADO</span>
         </div>
@@ -28,7 +28,7 @@
       <div class="product-info">
         <div class="product-text">
           <h5 class="product-title">{{ product.name }}</h5>
-          <div v-if="product.is_purchased" class="product-purchased-info">
+          <div v-if="isPurchased" class="product-purchased-info">
             <div v-if="isUsed" class="purchased-label consumed">
               <i class="pi pi-times-circle"></i>
               <span>Ya utilizado</span>
@@ -65,7 +65,7 @@
         </div>
         <div class="product-actions">
           <Button
-            v-if="product.is_purchased"
+            v-if="isPurchased"
             :label="isUsed ? 'Consumido' : 'Usar'"
             :icon="isUsed ? 'pi pi-times-circle' : 'pi pi-check-circle'"
             :class="isUsed ? 'consumed-button action-btn' : 'use-button action-btn'"
@@ -101,7 +101,14 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const toast = useToast();
-const isUsed = ref(false);
+
+// Computed properties based on purchase_status from backend
+// purchase_status values:
+//   'available' - No purchase exists (computed by backend, NOT in database)
+//   'paid'      - Purchase exists, not yet used (database status)
+//   'used'      - Purchase exists, already consumed (database status)
+const isPurchased = computed(() => props.product.purchase_status === 'paid' || props.product.purchase_status === 'used');
+const isUsed = computed(() => props.product.purchase_status === 'used');
 
 const discountPercent = computed(() => Number(props.product.discount) || 0);
 
@@ -159,17 +166,30 @@ const buyProduct = async () => {
   }
 };
 
-const useProduct = () => {
-  // TODO: Backend integration - send notification emails and mark as used
-  toast.add({
-    severity: 'success',
-    summary: 'Producto Usado',
-    detail: `Código ${props.product.reference_code} presentado correctamente.`,
-    life: 3000,
-  });
+const emit = defineEmits(['product-used']);
 
-  // Mark as used locally
-  isUsed.value = true;
+const useProduct = async () => {
+  try {
+    await api.markPurchaseAsUsed(props.product.id);
+
+    toast.add({
+      severity: 'success',
+      summary: 'Producto Usado',
+      detail: `Código ${props.product.reference_code} presentado correctamente.`,
+      life: 3000,
+    });
+
+    // Emit event to parent to reload products
+    emit('product-used');
+  } catch (err) {
+    console.error('Failed to mark purchase as used', err);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: err.response?.data?.message || 'No se pudo marcar el producto como usado.',
+      life: 3000,
+    });
+  }
 };
 </script>
 

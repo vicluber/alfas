@@ -9,13 +9,21 @@ Tu compra fue procesada correctamente.
 **Total pagado:** ${{ $invoice->total_price }}
 **Negocio:** {{ $businessName }}
 
-## Codigo de referencia
-Presenta este codigo en el negocio para validar tu compra:
+## Código de referencia
+Guarda este código para presentarlo en el negocio:
 
 **{{ $referenceCode }}**
 
-Si tienes dudas, contactanos y comparte este codigo de referencia.
+## ¿Cómo canjear tu compra?
 
-Gracias,  
+1. **Dirígete al negocio** cuando quieras usar tu producto
+2. **Abre tu app Alfas** y ve a la sección de productos del negocio
+3. **Toca el botón "Usar"** en el producto que compraste
+4. **Muestra tu pantalla** al personal del negocio para confirmar
+5. **¡Disfruta tu compra!** El negocio te entregará tu producto/servicio
+
+Si tienes dudas, contáctanos y comparte este código de referencia.
+
+Gracias,
 {{ config('app.name') }}
 @endcomponent
