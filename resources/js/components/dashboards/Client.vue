@@ -160,13 +160,11 @@ const planStatusLoading = ref(false)
 
 const fetchPlanStatus = async () => {
   if (!email.value) return
-  
+
   planStatusLoading.value = true
   try {
-    console.log(email.value)
     const response = await api.checkPlanStatus(email.value)
     planStatus.value = response.data
-    console.log(planStatus.value)
   } catch (error) {
     console.error('Error fetching plan status:', error)
     planStatus.value = { has_plan: false, is_currently_active: false }
