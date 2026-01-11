@@ -108,9 +108,11 @@ class PurchaseController extends Controller
             ->where('status', 'available')
             ->first();
 
+        // Always calculate what the business expects to receive
+        $businessExpectedPrice = $product->getTotalPrice($quantity);
+
         if ($marketProduct) {
-            // For marketplace products, calculate marketplace price (business expected + platform markup)
-            $businessExpectedPrice = $product->getTotalPrice($quantity);
+            // For marketplace products, user pays MORE than business expects (markup applied)
             $alfaModule = $product->business->alfaModule;
             $platformMarkupPercent = $alfaModule?->market_markup ?? 0;
 
@@ -120,8 +122,8 @@ class PurchaseController extends Controller
             $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);
             $totalPrice = $originalPrice * (1 - $marketplaceDiscountPercent / 100);
         } else {
-            // For local products, use normal business price
-            $totalPrice = $product->getTotalPrice($quantity);
+            // For local products, user pays exactly what business expects (no markup)
+            $totalPrice = $businessExpectedPrice;
         }
 
         // Add calculated price to data for MercadoPago
@@ -137,18 +139,20 @@ class PurchaseController extends Controller
             // This is the whole point of OAuth - buyer pays seller directly
             $sellerAccessToken = $business->mp_access_token;
 
-            // For MARKETPLACE products, platform takes a commission
+            // For MARKETPLACE products, platform keeps the MARKUP (difference between user payment and business expected)
             // For LOCAL products (client with plan), business gets 100% - NO commission
             if ($marketProduct) {
-                // Marketplace purchase: platform takes commission
-                // You can adjust this percentage or make it configurable
-                $marketplaceFee = $totalPrice * 0.10; // 10% platform commission
+                // Marketplace purchase: platform keeps the markup
+                // User pays $totalPrice, business expects $businessExpectedPrice
+                // Platform keeps the difference (the alfa_module markup)
+                $marketplaceFee = $totalPrice - $businessExpectedPrice;
 
-                \Log::info('Direct payment to business (marketplace product with commission)', [
+                \Log::info('Direct payment to business (marketplace product with markup)', [
                     'business_id' => $business->id,
-                    'total_price' => $totalPrice,
-                    'marketplace_fee' => $marketplaceFee,
-                    'business_receives' => $totalPrice - $marketplaceFee,
+                    'user_pays' => $totalPrice,
+                    'business_expects' => $businessExpectedPrice,
+                    'platform_markup' => $marketplaceFee,
+                    'business_receives' => $businessExpectedPrice,
                 ]);
             } else {
                 // Local product purchase: business gets 100%, NO commission

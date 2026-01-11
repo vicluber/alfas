@@ -1,7 +1,7 @@
 <template>
   <div class="market-products-container">
     <!-- Category Filter -->
-    <div class="filters-section">
+    <div class="filters-section" ref="filtersSection">
       <div class="filter-container">
         <div class="filter-group">
           <label class="filter-label">Filtrar por categoría:</label>
@@ -71,6 +71,7 @@ const categoriesStore = useCategoriesStore();
 const marketProducts = ref([]);
 const isLoading = ref(false);
 const selectedCategory = ref(null);
+const filtersSection = ref(null);
 
 // Computed property for category options (grouped by alfa_module)
 const categoryOptions = computed(() => {
@@ -102,7 +103,7 @@ onMounted(async () => {
   if (!categoriesStore.isLoaded) {
     await categoriesStore.loadActiveCategories();
   }
-  
+
   // Load market products
   isLoading.value = true;
   try {
@@ -114,6 +115,11 @@ onMounted(async () => {
   } finally {
     isLoading.value = false;
   }
+});
+
+// Expose the filtersSection ref so parent component can scroll to it
+defineExpose({
+  filtersSection
 });
 </script>
 

@@ -116,20 +116,20 @@
         <div class="marketplace-container">
           <div class="section-header">
             <div class="section-header-content">
-              <h2 class="section-title">
-                <i class="pi pi-shopping-bag section-icon"></i>
-                Rincón global de descuentos
-              </h2>
-              <p class="section-subtitle">
-                El rincón de descuentos de todo tipo. Encuentra lo que buscas filtrando por categoría.
-              </p>
+              <div class="marketplace-divider">
+                <span class="divider-text" @click="scrollToFilters">
+                  <i class="pi pi-shopping-bag"></i>
+                  O solo escrolea el rincón de descuentos
+                  <i class="pi pi-arrow-down"></i>
+                </span>
+              </div>
             </div>
           </div>
 
 
           <!-- Marketplace Products Grid -->
           <div class="marketplace-grid">
-            <MarketProducts />
+            <MarketProducts ref="marketProductsRef" />
           </div>
         </div>
       </div>
@@ -180,6 +180,7 @@ const businesses = computed(() => businessStore.businesses)
 const activeView = ref('businesses')
 
 // External-style features (when no active plan) - filters handled by MarketProducts component
+const marketProductsRef = ref(null)
 
 // Actions
 const handlePlanPurchase = (planData) => {
@@ -189,6 +190,19 @@ const handlePlanPurchase = (planData) => {
     detail: `Procesando compra del plan: $${planData.price}/${planData.period}`,
     life: 3000
   })
+}
+
+const scrollToFilters = () => {
+  if (marketProductsRef.value && marketProductsRef.value.filtersSection) {
+    const element = marketProductsRef.value.filtersSection
+    const elementPosition = element.getBoundingClientRect().top + window.pageYOffset
+    const offsetPosition = elementPosition - 100
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth'
+    })
+  }
 }
 
 
@@ -499,8 +513,89 @@ onMounted(async () => {
 }
 
 .section-header-content {
-  max-width: 600px;
+  max-width: 800px;
   margin: 0 auto;
+}
+
+/* Marketplace Divider */
+.marketplace-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2rem 0 3rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(50, 145, 161, 0.3), transparent);
+  }
+
+  &::before {
+    margin-right: 2rem;
+  }
+
+  &::after {
+    margin-left: 2rem;
+  }
+}
+
+.divider-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, rgba(50, 145, 161, 0.1) 0%, rgba(50, 145, 161, 0.05) 100%);
+  border: 2px solid rgba(50, 145, 161, 0.2);
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #3291a1;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.1);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(50, 145, 161, 0.2);
+    border-color: rgba(50, 145, 161, 0.4);
+
+    &::before {
+      left: 100%;
+    }
+  }
+
+  i {
+    font-size: 1.3rem;
+
+    &.pi-arrow-down {
+      animation: bounceDown 2s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes bounceDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
 }
 
 .section-title {
@@ -595,22 +690,39 @@ onMounted(async () => {
   .hero-section {
     padding: 1.5rem 1rem 2rem;
   }
-  
+
   .hero-title {
     font-size: 2.2rem;
   }
-  
+
   .hero-subtitle {
     font-size: 1.1rem;
   }
-  
+
   .marketplace-container {
-    padding: 2rem 1rem 1rem;
+    padding: 4rem 1rem 1rem;
   }
-  
+
   .section-title {
     font-size: 2rem;
   }
-  
+
+  .marketplace-divider {
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .divider-text {
+    padding: 0.875rem 1.75rem;
+    font-size: 1rem;
+    gap: 0.5rem;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+
 }
 </style>

@@ -16,10 +16,6 @@
         <!-- Right Side - Login Form -->
         <div class="auth-form-section">
           <div class="auth-form-container">
-            <div class="form-header">
-              <h2 class="form-title">Iniciar Sesión</h2>
-              <p class="form-subtitle">Accede a tu cuenta para continuar tu aventura</p>
-            </div>
 
             <!-- Success Message -->
             <div v-if="emailVerified" class="success-message">

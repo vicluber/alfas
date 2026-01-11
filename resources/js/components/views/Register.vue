@@ -14,30 +14,12 @@
               <p class="hero-subtitle">
                 Crea tu cuenta y descubre un mundo de descuentos exclusivos y experiencias únicas
               </p>
-              <div class="hero-features">
-                <div class="feature-item">
-                  <i class="pi pi-check-circle"></i>
-                  <span>Registro rápido y sencillo</span>
-                </div>
-                <div class="feature-item">
-                  <i class="pi pi-check-circle"></i>
-                  <span>Acceso a ofertas exclusivas</span>
-                </div>
-                <div class="feature-item">
-                  <i class="pi pi-check-circle"></i>
-                  <span>Comunidad global de viajeros</span>
-                </div>
-              </div>
             </div>
           </div>
 
           <!-- Right Side - Form -->
           <div class="auth-form-section auth-form-section--register">
             <div class="auth-form-container auth-form-container--register">
-              <div class="form-header">
-                <h2 class="form-title">Crear Cuenta</h2>
-                <p class="form-subtitle">Completa la información para comenzar tu aventura</p>
-              </div>
 
               <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ terms: false }" :validation-schema="validationSchema" :reset-on-submit="false" class="register-form">
                 <!-- User Data Section -->
@@ -72,7 +54,7 @@
                 <!-- Terms Section -->
                 <div class="terms-section">
                   <CheckboxField name="terms" className="terms-checkbox">
-                    Acepto los <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">términos y condiciones</a>
+                    <a href="https://alfas.com.ar/terminos-y-condiciones.html" target="_blank" class="terms-link">Acepto estos términos y condiciones</a>
                   </CheckboxField>
                 </div>
 

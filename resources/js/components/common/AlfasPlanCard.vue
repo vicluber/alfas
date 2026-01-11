@@ -2,7 +2,7 @@
   <Card class="plan-card">
     <template #header>
       <div class="plan-header text-center p-4">
-        <i class="pi pi-star text-primary" style="font-size: 3rem;"></i>
+        <i class="pi pi-star" style="font-size: 3rem; color: #ffd700;"></i>
         <h2 class="mt-3 mb-2">Plan de ahorro infinito</h2>
         <p class="text-muted"></p>
       </div>
@@ -93,7 +93,7 @@ const props = defineProps({
   },
   buttonLabel: {
     type: String,
-    default: 'Adquirir Plan Ahora'
+    default: 'Adquiere Plan Ahora'
   },
   disabled: {
     type: Boolean,

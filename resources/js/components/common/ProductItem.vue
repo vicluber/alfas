@@ -195,6 +195,24 @@ const useProduct = async () => {
 
 <style scoped>
 /* Product-specific card enhancements */
+:deep(.modern-card) {
+  display: flex;
+  flex-direction: column;
+
+  .p-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .p-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
 :deep(.modern-card.product-used) {
   opacity: 0.6;
   pointer-events: auto;

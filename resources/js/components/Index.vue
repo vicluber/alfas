@@ -14,7 +14,7 @@
                 <span class="title-highlight">Bienvenido</span> a Alfas
               </h1>
               <p class="welcome-subtitle">
-                Tu plataforma de turismo inteligente para descuentos exclusivos y experiencias únicas
+                Tu plataforma de descuentos exclusivos y experiencias únicas.
               </p>
             </div>
             
