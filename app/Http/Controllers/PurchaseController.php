@@ -94,6 +94,13 @@ class PurchaseController extends Controller
 
     public function startMercadoPago(StorePurchaseRequest $request)
     {
+        // DEBUG: Log request entry
+        \Log::info('DEBUG: startMercadoPago called', [
+            'authenticated_user_id' => auth()->id(),
+            'user_email' => auth()->user()->email ?? null,
+            'request_data' => $request->all(),
+        ]);
+
         $data = $request->validated();
         if (empty($data['user_id'])) {
             $data['user_id'] = auth()->id();
@@ -173,9 +180,45 @@ class PurchaseController extends Controller
             ]);
         }
 
+        // DEBUG: Log all data before creating preference
+        \Log::info('DEBUG: About to create MercadoPago preference', [
+            'user_id' => $data['user_id'],
+            'product_id' => $data['product_id'],
+            'product_name' => $product->name,
+            'quantity' => $quantity,
+            'total_price' => $totalPrice,
+            'business_id' => $business->id,
+            'business_name' => $business->name,
+            'is_marketplace_product' => $marketProduct ? true : false,
+            'has_seller_token' => $sellerAccessToken ? true : false,
+            'marketplace_fee' => $marketplaceFee,
+            'business_mp_connected' => $business->hasMercadoPagoConnected(),
+        ]);
+
         $preference = $this->mercadoPago->createPreference($data, $product, $sellerAccessToken, $marketplaceFee);
 
+        // DEBUG: Log preference result
+        if ($preference) {
+            \Log::info('DEBUG: MercadoPago preference created successfully', [
+                'preference_id' => $preference->id ?? 'unknown',
+                'has_init_point' => isset($preference->init_point),
+                'has_sandbox_init_point' => isset($preference->sandbox_init_point),
+            ]);
+        } else {
+            \Log::error('DEBUG: MercadoPago preference is NULL', [
+                'user_id' => $data['user_id'],
+                'product_id' => $data['product_id'],
+                'business_id' => $business->id,
+            ]);
+        }
+
         $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        // DEBUG: Log final payment URL
+        \Log::info('DEBUG: Payment URL result', [
+            'payment_url' => $paymentUrl,
+            'is_null' => $paymentUrl === null,
+        ]);
 
         if (!$request->expectsJson()) {
             return redirect()->away($paymentUrl);
