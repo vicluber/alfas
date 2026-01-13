@@ -61,6 +61,158 @@
         </div>
       </div>
 
+        <!-- Business Information Section -->
+        <div v-if="hasBusiness" class="form-section">
+          <div class="section-header">
+            <i class="pi pi-briefcase section-icon"></i>
+            <h3 class="section-title">Información del Negocio</h3>
+          </div>
+          <div class="section-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-building"></i>
+                  Nombre del negocio
+                </div>
+                <div class="info-value">{{ businessName || 'No especificado' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-envelope"></i>
+                  Email comercial
+                </div>
+                <div class="info-value">{{ businessCompanyEmail || 'No especificado' }}</div>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label">
+                  <i class="pi pi-map-marker"></i>
+                  Dirección
+                </div>
+                <div class="info-value">{{ businessAddress || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-globe"></i>
+                  Provincia
+                </div>
+                <div class="info-value">{{ businessStateName || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-building"></i>
+                  Ciudad
+                </div>
+                <div class="info-value">{{ businessCityName || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-map"></i>
+                  Barrio
+                </div>
+                <div class="info-value">{{ businessNeighborhoodName || 'No especificado' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-id-card"></i>
+                  CUIT/CUIL
+                </div>
+                <div class="info-value">{{ businessTaxNumber || 'No especificado' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Credit Summary Section -->
+        <div v-if="showCredit" class="form-section">
+          <div class="section-header">
+            <i class="pi pi-wallet section-icon"></i>
+            <h3 class="section-title">Créditos</h3>
+          </div>
+          <div class="section-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-dollar"></i>
+                  Disponible
+                </div>
+                <div class="info-value">
+                  {{ formatCurrency(creditData?.available_credit) }}
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-check-circle"></i>
+                  Retirado
+                </div>
+                <div class="info-value">
+                  {{ formatCurrency(creditData?.total_withdrawn) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agency Information Section -->
+        <div v-if="hasAgency" class="form-section">
+          <div class="section-header">
+            <i class="pi pi-sitemap section-icon"></i>
+            <h3 class="section-title">Información de la Agencia</h3>
+          </div>
+          <div class="section-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-building"></i>
+                  Nombre de la agencia
+                </div>
+                <div class="info-value">{{ agencyName || 'No especificado' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-envelope"></i>
+                  Email comercial
+                </div>
+                <div class="info-value">{{ agencyEmail || 'No especificado' }}</div>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label">
+                  <i class="pi pi-map-marker"></i>
+                  Dirección
+                </div>
+                <div class="info-value">{{ agencyAddress || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-globe"></i>
+                  Provincia
+                </div>
+                <div class="info-value">{{ agencyStateName || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-building"></i>
+                  Ciudad
+                </div>
+                <div class="info-value">{{ agencyCityName || 'No especificada' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-map"></i>
+                  Barrio
+                </div>
+                <div class="info-value">{{ agencyNeighborhoodName || 'No especificado' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-id-card"></i>
+                  CUIT/CUIL
+                </div>
+                <div class="info-value">{{ agencyTaxNumber || 'No especificado' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Client Plan Status Section (unified for all client users) -->
         <ClientPlanStatus v-if="userRole === 'client'" />
 
@@ -103,23 +255,61 @@
   </div>
 </template>
 <script setup>
-import InputText from 'primevue/inputtext'
 import { useUserStore } from '../../stores/user'
 import { usePeopleStore } from '../../stores/people'
+import { useBusinessStore } from '../../stores/business'
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import api from '../../services/api'
 import { useToast } from 'primevue/usetoast'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
-import MercadoPagoAliasEditor from '@/js/components/common/MercadoPagoAliasEditor.vue'
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue'
 
 const userStore = useUserStore();
 const peopleStore = usePeopleStore();
+const businessStore = useBusinessStore();
 
 const { email, role: userRole } = storeToRefs(userStore);
-const { firstName, lastName, cityName, stateName } = storeToRefs(peopleStore);
+const { firstName, lastName, cityName, stateName, businessId, agencyId, currentPerson } = storeToRefs(peopleStore);
+const { currentBusiness, businessName, businessAddress, businessCityName, businessStateName, businessTaxNumber } = storeToRefs(businessStore);
+
+const hasBusiness = computed(() => Boolean(businessId.value));
+const hasAgency = computed(() => Boolean(agencyId.value));
+const hasCreditAccess = computed(() => userRole.value === 'agency_user' || userRole.value === 'business_user');
+const showCredit = computed(() => hasCreditAccess.value || hasBusiness.value || hasAgency.value);
+
+const businessCompanyEmail = computed(() => currentBusiness.value?.company_email || '');
+const businessNeighborhoodName = computed(() => currentBusiness.value?.neighborhood?.name || '');
+
+const agencyName = computed(() => currentPerson.value?.agency?.name || '');
+const agencyEmail = computed(() => currentPerson.value?.agency?.company_email || '');
+const agencyAddress = computed(() => currentPerson.value?.agency?.address || '');
+const agencyTaxNumber = computed(() => currentPerson.value?.agency?.tax_number || '');
+const agencyCityName = computed(() => currentPerson.value?.agency?.city?.name || '');
+const agencyStateName = computed(() => currentPerson.value?.agency?.state?.name || '');
+const agencyNeighborhoodName = computed(() => currentPerson.value?.agency?.neighborhood?.name || '');
+
+const creditData = ref(null);
+const creditLoading = ref(false);
+
+const formatCurrency = (amount) => {
+  const value = Number(amount || 0);
+  return `$${value.toFixed(2)}`;
+};
+
+const loadCreditData = async () => {
+  if (!hasCreditAccess.value || creditLoading.value) return;
+  creditLoading.value = true;
+  try {
+    const response = await api.getCredits();
+    creditData.value = response.data.data;
+  } catch (error) {
+    console.error('Error loading credit data:', error);
+  } finally {
+    creditLoading.value = false;
+  }
+};
 
 // Password reset state
 const passwordResetLoading = ref(false)
@@ -157,6 +347,18 @@ const sendPasswordResetEmail = async () => {
     passwordResetLoading.value = false
   }
 }
+
+onMounted(() => {
+  loadCreditData();
+});
+
+watch(
+  () => [userRole.value, businessId.value, agencyId.value],
+  () => {
+    creditData.value = null;
+    loadCreditData();
+  }
+);
 
 </script>
 

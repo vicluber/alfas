@@ -75,9 +75,6 @@
             </div>
           </div>
 
-          <!-- Credit Management Section -->
-          <CreditManagement />
-
           <!-- Sales List Section -->
           <SalesList />
 
@@ -92,7 +89,6 @@ import { Button } from 'primevue';
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
-import CreditManagement from '@/js/components/common/CreditManagement.vue';
 import SalesList from './agency-components/SalesList.vue';
 
 const TURISMO_MODULE_ID = 5;

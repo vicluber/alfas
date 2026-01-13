@@ -68,9 +68,6 @@
             </div>
           </div>
 
-          <!-- Credit Management Section -->
-          <CreditManagement />
-
     <!-- Search and Filter -->
     <!--<div class="row mb-4">
       <div class="col-md-6 mb-2 mb-md-0">
@@ -178,7 +175,6 @@ import { usePeopleStore } from '@/js/stores/people';
 import { useBusinessStore } from '@/js/stores/business';
 import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import CreditManagement from '@/js/components/common/CreditManagement.vue';
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue';
 import api from '@/js/services/api';
 
