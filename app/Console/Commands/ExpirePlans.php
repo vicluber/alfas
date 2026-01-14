@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\Product;
 use App\Models\MarketProduct;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class ExpirePlans extends Command
 {
@@ -32,25 +33,40 @@ class ExpirePlans extends Command
     {
         $now = Carbon::now();
 
+        Log::info('[plans:expire] Command started', ['now' => $now->toDateTimeString()]);
+
         $expiredPlans = Plan::where('active', true)
             ->where('ending_at', '<=', $now)
             ->get();
-        
+
+        Log::info('[plans:expire] Found expired plans', ['count' => $expiredPlans->count()]);
+
         $planExpired = 0;
         $productsListed = 0;
 
         foreach ($expiredPlans as $plan) {
+            Log::info('[plans:expire] Expiring plan', [
+                'plan_id' => $plan->id,
+                'user_email' => $plan->user_email,
+                'ending_at' => $plan->ending_at,
+            ]);
+
             // 1. Mark plan as inactive (existing behavior)
             $plan->active = false;
             $plan->save();
             $planExpired++;
-            
+
             // 2. Auto-list unused product allocations (NEW)
             $listed = $this->autoListUnusedProductAllocations($plan);
             $productsListed += $listed;
         }
 
-        $this->info("Expired {$planExpired} plans and auto-listed {$productsListed} products to marketplace.");
+        $message = "Expired {$planExpired} plans and auto-listed {$productsListed} products to marketplace.";
+        Log::info('[plans:expire] Command completed', [
+            'plans_expired' => $planExpired,
+            'products_listed' => $productsListed,
+        ]);
+        $this->info($message);
 
         return Command::SUCCESS;
     }
@@ -63,6 +79,10 @@ class ExpirePlans extends Command
         // Find user associated with plan
         $user = User::where('email', $plan->user_email)->first();
         if (!$user) {
+            Log::warning('[plans:expire] User not found for plan', [
+                'plan_id' => $plan->id,
+                'user_email' => $plan->user_email,
+            ]);
             $this->error("User not found for plan: {$plan->user_email}");
             return 0;
         }
@@ -84,6 +104,12 @@ class ExpirePlans extends Command
         })->whereDoesntHave('marketProduct') // Not already in marketplace
           ->get();
 
+        Log::info('[plans:expire] Found eligible products to list', [
+            'plan_id' => $plan->id,
+            'user_id' => $user->id,
+            'eligible_count' => $eligibleProducts->count(),
+        ]);
+
         $listedCount = 0;
 
         foreach ($eligibleProducts as $product) {
@@ -97,8 +123,16 @@ class ExpirePlans extends Command
                 ]);
                 $listedCount++;
 
+                Log::info('[plans:expire] Listed product to marketplace', [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                ]);
                 $this->line("Listed product {$product->id} ({$product->name}) to marketplace");
             } catch (\Exception $e) {
+                Log::error('[plans:expire] Failed to list product', [
+                    'product_id' => $product->id,
+                    'error' => $e->getMessage(),
+                ]);
                 $this->error("Failed to list product {$product->id}: {$e->getMessage()}");
             }
         }
