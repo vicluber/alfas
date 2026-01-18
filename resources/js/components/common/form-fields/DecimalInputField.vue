@@ -8,6 +8,7 @@
         mode="decimal"
         :useGrouping="false"
         class="w-100"
+        @update:modelValue="onValueUpdate"
       />
       <label :for="inputId || name">{{ label }}</label>
     </FloatLabel>
@@ -21,10 +22,16 @@
 import { InputNumber, FloatLabel, Message } from 'primevue'
 import { FormField } from '@primevue/forms'
 
-defineProps({ 
+const props = defineProps({
   name: { type: String, required: true },
   label: { type: String, required: true },
   inputId: { type: String, default: '' },
   className: { type: String, default: '' }
 })
+
+const emit = defineEmits(['value-change']);
+
+const onValueUpdate = (val) => {
+  emit('value-change', val);
+};
 </script>

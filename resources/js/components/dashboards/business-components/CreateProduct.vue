@@ -30,10 +30,36 @@
 
               <div class="form-group form-row">
                 <div class="form-col">
-                  <PriceField />
+                  <PriceField @value-change="(val) => currentPrice = val" />
                 </div>
                 <div class="form-col">
-                  <DiscountPriceField />
+                  <DiscountPriceField @value-change="(val) => currentDiscount = val" />
+                </div>
+              </div>
+
+              <!-- Earnings Calculator Display -->
+              <div class="form-group">
+                <div class="earnings-calculator">
+                  <h6 class="calculator-title">
+                    <i class="pi pi-calculator"></i>
+                    Calculadora de Ganancias
+                  </h6>
+                  <div class="earnings-grid">
+                    <div class="earning-item plan-sale">
+                      <span class="earning-label">Cliente con Plan paga:</span>
+                      <span class="earning-value">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).planOwnerPrice) }}</span>
+                    </div>
+                    <div class="earning-item plan-receive">
+                      <span class="earning-label">Vos recibís (venta Plan):</span>
+                      <span class="earning-value highlight">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).sellerReceivesPlan) }}</span>
+                      <span class="earning-note">(-4% comisión MercadoPago)</span>
+                    </div>
+                    <div class="earning-item marketplace-receive">
+                      <span class="earning-label">Vos recibís (venta desde el Rincón después de la comisión de Alfas):</span>
+                      <span class="earning-value">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).sellerReceivesMarketplace) }}</span>
+                      <span class="earning-note">(-4% MP sobre precio marketplace: {{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).marketplacePrice) }})</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -88,6 +114,7 @@ import { useToast } from 'primevue/usetoast';
 import { useUserStore } from '@/js/stores/user.js'
 import { usePeopleStore } from '@/js/stores/people.js'
 import { useProductStore } from '@/js/stores/product.js'
+import { useBusinessStore } from '@/js/stores/business.js'
 import { useRouter, useRoute } from 'vue-router';
 
 import {
@@ -110,11 +137,42 @@ const validationSchema = yup.object({
 const productStore = useProductStore()
 const userStore = useUserStore()
 const peopleStore = usePeopleStore()
+const businessStore = useBusinessStore()
 const toast = useToast()
 const formValues = reactive({});
 const uploadedFileData = ref(null);
 const router = useRouter();
 const businessModuleId = computed(() => peopleStore.currentPerson?.business?.alfa_module_id || null);
+const marketMarkup = computed(() => businessStore.businessAlfaModule?.market_markup || 50);
+
+// Reactive values for earnings calculator
+const currentPrice = ref(0);
+const currentDiscount = ref(0);
+
+// Helper function to calculate earnings based on price and discount
+const calculateEarnings = (price, discount) => {
+  const priceVal = price || 0;
+  const discountVal = discount || 0;
+
+  const MP_FEE = 0.04; // MercadoPago 4% fee
+
+  // What plan owner pays (full discount applied)
+  const planOwnerPrice = priceVal * (1 - discountVal / 100);
+
+  // What seller receives from plan sale (after 4% MP fee)
+  const sellerReceivesPlan = planOwnerPrice * (1 - MP_FEE);
+
+  // Marketplace price calculation (reduced discount due to platform markup)
+  const platformMarkupValue = parseFloat(marketMarkup.value);
+  const marketplaceDiscount = discountVal - (discountVal * platformMarkupValue / 100);
+  const marketplacePrice = priceVal * (1 - marketplaceDiscount / 100);
+
+  // What seller receives from marketplace sale
+  // Business expects planOwnerPrice, but MP fee is calculated on higher marketplacePrice
+  const sellerReceivesMarketplace = planOwnerPrice - (marketplacePrice * MP_FEE);
+
+  return { planOwnerPrice, sellerReceivesPlan, sellerReceivesMarketplace, marketplacePrice };
+};
 
 const onFileUpload = (data) => {
   uploadedFileData.value = data;
@@ -376,11 +434,108 @@ const onFormSubmit = async (form) => {
   border-radius: 8px;
   font-weight: 600;
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: #f8f9fa;
     border-color: #adb5bd;
     color: #495057;
+  }
+}
+
+.earnings-calculator {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 1.25rem;
+
+  .calculator-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+
+    i {
+      color: #3291a1;
+    }
+  }
+
+  .earnings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .earning-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: white;
+    border-radius: 8px;
+    border-left: 3px solid #dee2e6;
+
+    &.plan-sale {
+      border-left-color: #6c757d;
+    }
+
+    &.plan-receive {
+      border-left-color: #ffc107;
+      background: linear-gradient(90deg, rgba(40, 167, 69, 0.05) 0%, white 100%);
+    }
+
+    &.marketplace-receive {
+      border-left-color: #ffc107;
+      background: linear-gradient(90deg, rgba(255, 193, 7, 0.05) 0%, white 100%);
+    }
+  }
+
+  .earning-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .earning-value {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #212529;
+
+    &.highlight {
+      font-size: 1.1rem;
+    }
+  }
+
+  .earning-note {
+    width: 100%;
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+    font-style: italic;
+  }
+}
+
+@media (max-width: 576px) {
+  .earnings-calculator {
+    padding: 1rem;
+
+    .earning-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .earning-value {
+      font-size: 1.1rem;
+
+      &.highlight {
+        font-size: 1.2rem;
+      }
+    }
   }
 }
 </style>

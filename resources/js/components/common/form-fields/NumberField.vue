@@ -17,6 +17,7 @@
         :minFractionDigits="minFractionDigits"
         :maxFractionDigits="maxFractionDigits"
         :autocomplete="autocomplete"
+        @update:modelValue="onValueUpdate"
       />
       <label :for="name + '_in_label'">{{ label }}</label>
     </FloatLabel>
@@ -46,4 +47,10 @@ const props = defineProps({
   minFractionDigits: { type: Number, default: 0 },
   maxFractionDigits: { type: Number, default: 0 },
 });
+
+const emit = defineEmits(['value-change']);
+
+const onValueUpdate = (val) => {
+  emit('value-change', val);
+};
 </script>

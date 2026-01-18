@@ -12,6 +12,7 @@
     :minFractionDigits="2"
     :maxFractionDigits="2"
     autocomplete="off"
+    @value-change="(val) => emit('value-change', val)"
   />
 </template>
 
@@ -22,4 +23,6 @@ const props = defineProps({
   className: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
 });
+
+const emit = defineEmits(['value-change']);
 </script>
