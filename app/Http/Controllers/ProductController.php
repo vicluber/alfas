@@ -147,6 +147,12 @@ class ProductController extends Controller
         \DB::beginTransaction();
         try {
             $product = Product::findOrFail($id);
+
+            // Delete associated file from storage (FTP or local)
+            if ($product->file_id) {
+                $this->fileService->delete($product->file_id);
+            }
+
             $product->delete();
             \DB::commit();
             return response()->json(['message' => 'Product deleted successfully'], 200);

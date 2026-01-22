@@ -4,20 +4,28 @@
       Adjuntar Archivo <span class="required-asterisk">*</span>
     </label>
     
+    <!-- Loading State -->
+    <div v-if="isUploading" class="upload-loading-section">
+      <div class="loading-card">
+        <i class="pi pi-spinner pi-spin loading-icon"></i>
+        <span class="loading-text">Subiendo archivo...</span>
+      </div>
+    </div>
+
     <!-- Upload State -->
-    <div v-if="!isUploaded" class="upload-section" :class="{ 'file-selected': isFileSelected }">
-      <FileUpload 
-        name="file" 
+    <div v-else-if="!isUploaded" class="upload-section" :class="{ 'file-selected': isFileSelected }">
+      <FileUpload
+        name="file"
         @select="onFileSelect($event)"
         @uploader="onManualUpload($event)"
-        :multiple="false" 
-        accept="application/pdf,image/*" 
+        :multiple="false"
+        accept="application/pdf,image/*"
         :maxFileSize="2000000"
         :auto="false"
         :customUpload="true"
       >
       </FileUpload>
-      
+
       <!-- Warning message when file is selected but not uploaded -->
       <div v-if="isFileSelected" class="upload-warning">
         <div class="warning-content">
@@ -25,7 +33,7 @@
           <span class="warning-text">¡Archivo seleccionado! Haz clic en "Subir" para completar la carga.</span>
         </div>
       </div>
-      
+
       <small class="upload-hint">PDF, JPG, PNG. Tamaño máximo: 2 MB.</small>
     </div>
 
@@ -74,6 +82,7 @@ const props = defineProps({
 
 const selectedFile = ref(null);
 const isUploaded = ref(false);
+const isUploading = ref(false);
 const uploadedFile = ref(null);
 const isFileSelected = ref(false);
 const toast = useToast();
@@ -103,6 +112,8 @@ const onManualUpload = async (event) => {
   const formData = new FormData();
   formData.append('file', selectedFile.value);
   formData.append('folder', props.folder);
+
+  isUploading.value = true;
 
   try {
     const { data } = await axios.post('/api/upload', formData, {
@@ -140,6 +151,8 @@ const onManualUpload = async (event) => {
       detail: message,
       life: 3000,
     });
+  } finally {
+    isUploading.value = false;
   }
 };
 
@@ -184,6 +197,31 @@ const removeFile = () => {
     font-size: 0.875rem;
     margin-top: 0.5rem;
     display: block;
+  }
+
+  .upload-loading-section {
+    .loading-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px solid #3291a1;
+      border-radius: 12px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+
+      .loading-icon {
+        font-size: 2.5rem;
+        color: #3291a1;
+      }
+
+      .loading-text {
+        color: #495057;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+    }
   }
 
   // Warning state when file is selected but not uploaded

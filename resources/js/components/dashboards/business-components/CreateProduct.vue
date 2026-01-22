@@ -48,16 +48,17 @@
                     <div class="earning-item plan-sale">
                       <span class="earning-label">Cliente con Plan paga:</span>
                       <span class="earning-value">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).planOwnerPrice) }}</span>
+                      <span class="earning-note">(Al cliente le sale esto y vos recibís esto menos el 4% como dice a continuación)</span>
                     </div>
                     <div class="earning-item plan-receive">
-                      <span class="earning-label">Vos recibís (venta Plan):</span>
+                      <span class="earning-label">Por la venta de este producto por parte de un cliente con un Plan Alfa, recibís:</span>
                       <span class="earning-value highlight">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).sellerReceivesPlan) }}</span>
-                      <span class="earning-note">(-4% comisión MercadoPago)</span>
+                      <span class="earning-note">(tu precio menos el 4% comisión MercadoPago)</span>
                     </div>
                     <div class="earning-item marketplace-receive">
-                      <span class="earning-label">Vos recibís (venta desde el Rincón después de la comisión de Alfas):</span>
+                      <span class="earning-label">Por la venta de este producto por parte de  un cliente sin Plan Alfa (desde el Rincón de descuentos), recibís:</span>
                       <span class="earning-value">{{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).sellerReceivesMarketplace) }}</span>
-                      <span class="earning-note">(-4% MP sobre precio marketplace: {{ new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(calculateEarnings(currentPrice, currentDiscount).marketplacePrice) }})</span>
+                      <span class="earning-note">(tu precio más nuestra comisión menos el 4% de comisión de MercadoPago.)</span>
                     </div>
                   </div>
                 </div>

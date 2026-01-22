@@ -1,5 +1,6 @@
 <template>
   <div class="dashboard-container">
+    <ConfirmDialog />
     <div class="dashboard-content">
         
         <!-- Dashboard Header -->
@@ -137,7 +138,7 @@
                   <template #footer>
                     <div class="d-flex justify-content-between">
                       <Button icon="pi pi-pencil" class="p-button-text p-button-sm" :onClick="() => handleEdit(product.id)" />
-                      <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" :onClick="() => handleDelete(product.id)" />
+                      <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" :onClick="() => handleDelete(product)" />
                     </div>
                     </template>
                   </Card>
@@ -167,7 +168,8 @@
 </template>
   
 <script setup>
-import { Button, Card, Message } from 'primevue';
+import { Button, Card, Message, ConfirmDialog } from 'primevue';
+import { useConfirm } from 'primevue/useconfirm';
 import { onMounted, computed, ref } from 'vue';
 import { useProductStore } from '@/js/stores/product';
 import { useUserStore } from '@/js/stores/user';
@@ -188,6 +190,7 @@ const { businessName, businessAddress, businessCityName, businessMinimumDiscount
 const products = computed(() => productStore.products);
 const router = useRouter();
 const mercadoPagoConnected = ref(false);
+const confirm = useConfirm();
 
 const totalDiscount = computed(() => {
   if (!Array.isArray(products.value)) return 0;
@@ -248,9 +251,19 @@ onMounted(async () => {
   }
 });
 
-const handleDelete = (productId) => {
-  console.log('Deleting product with ID:', productId);
-  productStore.deleteProduct(productId);
+const handleDelete = (product) => {
+  confirm.require({
+    message: `¿Estás seguro de que deseas eliminar "${product.name}"?`,
+    header: 'Confirmar Eliminación',
+    icon: 'pi pi-exclamation-triangle',
+    rejectLabel: 'Cancelar',
+    acceptLabel: 'Eliminar',
+    rejectClass: 'p-button-secondary p-button-outlined',
+    acceptClass: 'p-button-danger',
+    accept: () => {
+      productStore.deleteProduct(product.id);
+    }
+  });
 }
 
 const handleEdit = (productId) => {
