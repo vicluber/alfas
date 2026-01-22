@@ -103,7 +103,7 @@
                 <div class="grid-item" v-for="product in products" :key="product.id">
                   <Card class="product-card">
                     <template #header>
-                      <img :src="`/storage/${product.file.file_path}`" :alt="product.name" class="product-image" />
+                      <img :src="product.file.full_url" :alt="product.name" class="product-image" />
                     </template>
                   
                   <template #title>

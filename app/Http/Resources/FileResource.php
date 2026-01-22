@@ -14,6 +14,7 @@ class FileResource extends JsonResource
             'file_path' => $this->file_path,
             'file_name' => $this->file_name,
             'mime_type' => $this->mime_type,
+            'full_url' => $this->full_url,
         ];
     }
 }

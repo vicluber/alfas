@@ -191,7 +191,7 @@ const fetchProduct = async () => {
         price: Number(fetchedProduct.price),
         priceDiscount: Number(fetchedProduct.discount),
         categories: fetchedProduct.categories ? fetchedProduct.categories.map(cat => cat.id) : [],
-        filePath: fetchedProduct.file ? `/storage/${fetchedProduct.file.file_path}` : null,
+        filePath: fetchedProduct.file ? fetchedProduct.file.full_url : null,
     };
     // Initialize calculator with existing product values
     currentPrice.value = Number(fetchedProduct.price);

@@ -56,7 +56,32 @@ return [
             'throw' => false,
         ],
 
+        'ftp' => [
+            'driver' => 'ftp',
+            'host' => env('FTP_HOST'),
+            'username' => env('FTP_USERNAME'),
+            'password' => env('FTP_PASSWORD'),
+            'root' => env('FTP_ROOT', '/public_html/storage/alfas'),
+            'port' => (int) env('FTP_PORT', 21),
+            'ssl' => (bool) env('FTP_SSL', false),
+            'timeout' => 30,
+            'passive' => true,
+            'throw' => false,
+        ],
+
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | External Storage URL
+    |--------------------------------------------------------------------------
+    |
+    | When using FTP storage, files are served from the external host.
+    | This URL is used to construct public URLs for uploaded files.
+    |
+    */
+
+    'external_storage_url' => env('EXTERNAL_STORAGE_URL'),
 
     /*
     |--------------------------------------------------------------------------

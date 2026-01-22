@@ -43,6 +43,15 @@ AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=
 AWS_USE_PATH_STYLE_ENDPOINT=false
 
+# FTP Storage (for production - stores files on external host)
+FTP_HOST=
+FTP_USERNAME=
+FTP_PASSWORD=
+FTP_ROOT=/public_html/storage/alfas
+FTP_PORT=21
+FTP_SSL=false
+EXTERNAL_STORAGE_URL=
+
 PUSHER_APP_ID=
 PUSHER_APP_KEY=
 PUSHER_APP_SECRET=

@@ -60,7 +60,7 @@
                       <div class="business-logo-container">
                         <img
                           v-if="business.logo"
-                          :src="`/storage/${business.logo.file_path}`"
+                          :src="business.logo.full_url"
                           :alt="`${business.name} logo`"
                           class="business-logo"
                         />

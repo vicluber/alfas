@@ -66,7 +66,7 @@
               <div class="form-group" v-if="uploadedFileData">
                 <div class="image-preview">
                   <h6>Vista previa</h6>
-                  <img :src="`/storage/${uploadedFileData.stored_file_name}`" class="preview-img" alt="Imagen del producto">
+                  <img :src="uploadedFileData.full_url" class="preview-img" alt="Imagen del producto">
                   <p class="file-info">{{ uploadedFileData.original_file_name }} - Imagen subida correctamente</p>
                 </div>
               </div>

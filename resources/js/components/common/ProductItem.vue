@@ -4,7 +4,7 @@
       <div class="product-image" :class="{ 'purchased': isPurchased, 'fully-used': isUsed }">
         <img
           v-if="product.file"
-          :src="`/storage/${product.file.file_path}`"
+          :src="product.file.full_url"
           :alt="product.name"
           class="w-100"
         />
