@@ -123,4 +123,47 @@ class MercadoPagoService
             return null;
         }
     }
+
+    /**
+     * Validate if an OAuth access token is still valid by making a live API call to MercadoLibre
+     *
+     * @param string $accessToken The OAuth access token to validate
+     * @return bool True if token is valid, false if invalid/expired/revoked
+     */
+    public function validateAccessToken(string $accessToken): bool
+    {
+        // Skip live validation in local environment (allows testing with fake tokens)
+        if (app()->environment('local')) {
+            return true;
+        }
+
+        try {
+            // Make a lightweight API call to MercadoLibre's /users/me endpoint
+            // MercadoPago uses MercadoLibre's OAuth system
+            $response = \Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->timeout(5)->get('https://api.mercadolibre.com/users/me');
+
+            // If status is 200, token is valid
+            if ($response->successful()) {
+                Log::info('MercadoPago token validation: VALID', [
+                    'user_id' => $response->json('id') ?? 'unknown',
+                ]);
+                return true;
+            }
+
+            // Any other status (401, 403, etc.) means token is invalid
+            Log::warning('MercadoPago token validation: INVALID', [
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? $response->body(),
+            ]);
+            return false;
+
+        } catch (\Exception $e) {
+            Log::error('MercadoPago token validation: EXCEPTION', [
+                'message' => $e->getMessage(),
+            ]);
+            return false;
+        }
+    }
 }

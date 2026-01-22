@@ -6,9 +6,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Business;
+use App\Services\MercadoPagoService;
 
 class BusinessMercadoPagoController extends Controller
 {
+    protected MercadoPagoService $mercadoPago;
+
+    public function __construct(MercadoPagoService $mercadoPago)
+    {
+        $this->mercadoPago = $mercadoPago;
+    }
+
     /**
      * Generate MercadoPago OAuth authorization URL
      */
@@ -214,10 +222,57 @@ class BusinessMercadoPagoController extends Controller
                 }
             }
 
+            // Check if business has credentials in DB
+            $hasCredentials = !empty($business->mp_access_token) && !empty($business->mp_user_id);
+
+            // LIVE VALIDATION: If credentials exist, verify token is actually valid
+            $isConnected = false;
+            if ($hasCredentials) {
+                $isConnected = $this->mercadoPago->validateAccessToken($business->mp_access_token);
+
+                if (!$isConnected) {
+                    Log::warning('Business login detected invalid MercadoPago token - clearing credentials', [
+                        'business_id' => $business->id,
+                        'business_name' => $business->name,
+                    ]);
+
+                    // Clear expired/invalid MercadoPago credentials
+                    $business->update([
+                        'mp_access_token' => null,
+                        'mp_refresh_token' => null,
+                        'mp_user_id' => null,
+                        'mp_token_expires_at' => null,
+                    ]);
+
+                    // Notify business owner about expired connection
+                    try {
+                        $businessContact = $business->people()
+                            ->whereHas('user')
+                            ->with('user')
+                            ->first();
+
+                        if ($businessContact && $businessContact->user) {
+                            \Mail::to($businessContact->user->email)->send(
+                                new \App\Mail\MercadoPagoConnectionExpired($business, $business->name)
+                            );
+                            Log::info('MercadoPago expiration email sent on login', [
+                                'business_id' => $business->id,
+                                'email' => $businessContact->user->email,
+                            ]);
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send MercadoPago expiration email on login', [
+                            'business_id' => $business->id,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+                }
+            }
+
             return response()->json([
-                'connected' => $business->hasMercadoPagoConnected(),
-                'mp_user_id' => $business->mp_user_id,
-                'expires_at' => $business->mp_token_expires_at,
+                'connected' => $isConnected,
+                'mp_user_id' => $isConnected ? $business->mp_user_id : null,
+                'expires_at' => $isConnected ? $business->mp_token_expires_at : null,
             ]);
 
         } catch (\Exception $e) {

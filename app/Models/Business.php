@@ -110,7 +110,8 @@ class Business extends Model
 
     /**
      * Check if business has MercadoPago connected via OAuth
-     * Verifies token exists AND is not expired
+     * Verifies token exists AND is not expired (DB check only)
+     * Note: For live validation, use MercadoPagoService::validateAccessToken()
      */
     public function hasMercadoPagoConnected(): bool
     {

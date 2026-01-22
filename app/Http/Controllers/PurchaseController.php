@@ -141,7 +141,61 @@ class PurchaseController extends Controller
         $sellerAccessToken = null;
         $marketplaceFee = null;
 
-        if ($business->hasMercadoPagoConnected()) {
+        // Check if business has credentials in DB
+        $hasCredentials = !empty($business->mp_access_token) && !empty($business->mp_user_id);
+
+        // LIVE VALIDATION: If credentials exist, verify token is actually valid
+        $isConnected = false;
+        if ($hasCredentials) {
+            $isConnected = $this->mercadoPago->validateAccessToken($business->mp_access_token);
+
+            if (!$isConnected) {
+                \Log::error('Purchase blocked: Business MercadoPago token is invalid', [
+                    'business_id' => $business->id,
+                    'business_name' => $business->name,
+                    'product_id' => $data['product_id'],
+                    'user_id' => $data['user_id'],
+                ]);
+
+                // Clear expired/invalid MercadoPago credentials
+                $business->update([
+                    'mp_access_token' => null,
+                    'mp_refresh_token' => null,
+                    'mp_user_id' => null,
+                    'mp_token_expires_at' => null,
+                ]);
+
+                // Notify business owner about expired connection
+                try {
+                    $businessContact = $business->people()
+                        ->whereHas('user')
+                        ->with('user')
+                        ->first();
+
+                    if ($businessContact && $businessContact->user) {
+                        \Mail::to($businessContact->user->email)->send(
+                            new \App\Mail\MercadoPagoConnectionExpired($business, $business->name)
+                        );
+                        \Log::info('MercadoPago expiration email sent to business', [
+                            'business_id' => $business->id,
+                            'email' => $businessContact->user->email,
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send MercadoPago expiration email', [
+                        'business_id' => $business->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+
+                return response()->json([
+                    'message' => 'No se pudo procesar el pago. El negocio tiene problemas con su conexión de MercadoPago. Por favor, contacta al negocio o intenta más tarde.',
+                    'error' => 'invalid_mercadopago_connection'
+                ], 422);
+            }
+        }
+
+        if ($isConnected) {
             // IMPORTANT: Payment goes directly to business's MercadoPago account
             // This is the whole point of OAuth - buyer pays seller directly
             $sellerAccessToken = $business->mp_access_token;
@@ -192,7 +246,7 @@ class PurchaseController extends Controller
             'is_marketplace_product' => $marketProduct ? true : false,
             'has_seller_token' => $sellerAccessToken ? true : false,
             'marketplace_fee' => $marketplaceFee,
-            'business_mp_connected' => $business->hasMercadoPagoConnected(),
+            'business_mp_connected' => $isConnected,
         ]);
 
         $preference = $this->mercadoPago->createPreference($data, $product, $sellerAccessToken, $marketplaceFee);
