@@ -4,8 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 🚨 CRITICAL RULES
 
-### Never Auto-Commit
-Only commit changes when explicitly requested by the user. Wait for "commit the changes" or similar instruction.
+### Never Auto-Commit or Auto-Push
+**NEVER commit or push changes without EXPLICIT user request.** This is a production codebase.
+- Wait for clear instructions like "commit the changes" or "commit and push"
+- NEVER assume the user wants changes deployed to production
+- NEVER chain `git commit` and `git push` in a single command unless explicitly told to do both
+- After making code changes, STOP and wait for the user to decide when to commit/push
+- Even if the user says "now it works" or similar, do NOT automatically commit - wait for explicit instruction
 
 ### Question vs Implementation
 - Questions ("Why...", "What does...", "How does...") → READ and EXPLAIN only
