@@ -3,12 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Purchase;
-use App\Models\Invoice;
-use App\Models\MarketProduct;
-use App\Models\MercadoPagoInvoice;
 use App\Models\Product;
-use App\Models\User;
-use Illuminate\Support\Str;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
 use App\Http\Resources\PurchaseResource;
@@ -31,73 +26,6 @@ class PurchaseController extends Controller
         return PurchaseResource::collection(
             Purchase::with(['user', 'product', 'invoice'])->get()
         );
-    }
-
-    public function store(StorePurchaseRequest $request)
-    {
-        $data = $request->validated();
-        if (empty($data['user_id'])) {
-            $data['user_id'] = auth()->id();
-        }
-        $purchaseContext = $data['purchase_context'];
-
-        // SECURITY: Calculate price server-side to prevent manipulation
-        $product = Product::findOrFail($data['product_id']);
-        $quantity = $data['quantity'];
-        $totalPrice = $product->getTotalPrice($quantity);
-
-        if (empty($data['invoice_id'])) {
-            // Get buyer person
-            $buyerPersonId = auth()->user()->person_id;
-            
-            // Check if this is a marketplace product (context-required)
-            $marketProduct = null;
-            if ($purchaseContext === 'marketplace') {
-                $marketProduct = MarketProduct::where('product_id', $data['product_id'])
-                    ->where('status', 'available')
-                    ->first();
-
-                if (!$marketProduct) {
-                    return response()->json(['message' => 'Marketplace product not available'], 422);
-                }
-            }
-            
-            // Determine invoice type and seller based on whether it's a marketplace product
-            if ($marketProduct) {
-                if ($marketProduct->seller_type === 'platform') {
-                    // For platform-sold marketplace products (expired plan allocations)
-                    $sellerPersonId = 1; // Platform (admin person_id)
-                    $invoiceType = 'platform_marketplace_sale';
-                } else {
-                    // For client-sold marketplace products (manual listings)
-                    $marketSellerUser = User::find($marketProduct->user_id);
-                    if (!$marketSellerUser || !$marketSellerUser->person_id) {
-                        return response()->json(['message' => 'Marketplace seller not found'], 400);
-                    }
-                    $sellerPersonId = $marketSellerUser->person_id;
-                    $invoiceType = 'marketplace_product_purchase';
-                }
-            } else {
-                // For local products, the seller is the business owner
-                $sellerPersonId = $product->business->person_id;
-                $invoiceType = 'local_product_purchase';
-            }
-
-            $invoice = Invoice::create([
-                'total_price' => $totalPrice, // Use SERVER-calculated price
-                'invoice_id' => 'INV-' . Str::upper(Str::random(8)),
-                'buyer_person_id' => $buyerPersonId,
-                'seller_person_id' => $sellerPersonId,
-                'invoice_type' => $invoiceType,
-            ]);
-            $data['invoice_id'] = $invoice->id;
-        }
-
-        // Add calculated total_price to purchase data
-        $data['total_price'] = $totalPrice;
-        
-        $purchase = Purchase::create($data);
-        return new PurchaseResource($purchase->load(['user', 'product', 'invoice']));
     }
 
     public function startMercadoPago(StorePurchaseRequest $request)

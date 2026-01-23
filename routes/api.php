@@ -76,7 +76,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('agencies', AgencyController::class);
     Route::apiResource('plans', PlanController::class);
     Route::apiResource('invoices', InvoiceController::class);
-    Route::apiResource('purchases', PurchaseController::class);
+    Route::apiResource('purchases', PurchaseController::class)->except(['store']);
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::apiResource('users', UserController::class);
     Route::apiResource('agreements', AgreementController::class);
@@ -149,7 +149,6 @@ Route::middleware('auth:sanctum', 'verified', 'role:client')
     ->group(function () {
     Route::get('/business/{business}/products', [ProductController::class, 'productsForClientBusiness']);
     Route::get('/businesses', [BusinessController::class, 'businessesForClient']);
-    Route::post('/purchases', [PurchaseController::class, 'store']);
     Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
     Route::post('/purchases/use', [PurchaseController::class, 'markAsUsed']);
     Route::post('/market-products', [MarketProductController::class, 'store']);

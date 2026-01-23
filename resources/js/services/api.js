@@ -269,12 +269,6 @@ export default {
         return apiClient.get(`${CLIENT_PREFIX}/businesses`);
     },
 
-    createPurchase(purchaseData) {
-        return getCsrfCookie().then(() => {
-            return apiClient.post(`${CLIENT_PREFIX}/purchases`, purchaseData);
-        });
-    },
-
     createMercadoPagoPurchase(purchaseData) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${CLIENT_PREFIX}/purchases/mercadopago`, purchaseData);
