@@ -26,6 +26,7 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
    - PKCE security implementation
    - Automatic token refresh system
    - Business account connection workflow
+   - Dev payment bypass (local only)
 
 4. **[Revenue Distribution](./RevenueDistribution.md)**
    - How marketplace revenue is split between stakeholders
@@ -45,14 +46,29 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
    - Credit balance tracking
    - Withdrawal history
 
+7. **[Dev Payment Bypass](./DevPaymentBypass.md)**
+   - Local-only MercadoPago bypass for testing
+   - Configuration and safety notes
+   - Mocked preference and payment flow
+
+8. **[Purchase Context Fix](./PurchaseContextFix.md)**
+   - Local vs marketplace purchase context
+   - Root cause of misclassified purchases
+   - Context-required backend logic
+
+9. **[Marketplace Seller Refactor TODO](./RefactorTodoMarketplaceSeller.md)**
+   - Legacy seller attribution notes
+   - Current intended business rules
+   - Planned refactor scope
+
 ### Legacy & Historical
 
-7. **Voucher Products Paradigm** (See root: `VOUCHER-PRODUCTS-PARADIGM.md`)
+10. **Voucher Products Paradigm** (See root: `VOUCHER-PRODUCTS-PARADIGM.md`)
    - ⚠️ **Historical reference** - Contains outdated info about manual marketplace selling
    - See deprecation notice at top of file
    - Use `ProductsAndVouchers.md` for current architecture
 
-8. **Global Market Flow** (See root: `GlobalMarketFlow.md`)
+11. **Global Market Flow** (See root: `GlobalMarketFlow.md`)
    - ⚠️ **Partially outdated** - Describes removed manual selling feature
    - Platform-initiated listing still accurate
 
@@ -72,9 +88,11 @@ Comprehensive technical documentation for the Alfas discount voucher platform.
 - **How discounts work?** → [Products and Vouchers System](./ProductsAndVouchers.md)
 - **How authentication works?** → [Login and Session Flow](./Login.md)
 - **How MercadoPago OAuth works?** → [MercadoPago OAuth Integration](./MercadoPagoOAuth.md)
+- **How to bypass payments locally?** → [Dev Payment Bypass](./DevPaymentBypass.md)
 - **How revenue is distributed?** → [Revenue Distribution](./RevenueDistribution.md)
 - **How plans expire?** → [Plan System & Expiration](./PlanExpiration.md)
 - **How cash-outs work?** → [Credit Management](./CreditManagement.md)
+- **Why local purchases were treated as marketplace?** → [Purchase Context Fix](./PurchaseContextFix.md)
 
 ---
 

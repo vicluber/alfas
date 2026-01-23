@@ -39,6 +39,7 @@ class PurchaseController extends Controller
         if (empty($data['user_id'])) {
             $data['user_id'] = auth()->id();
         }
+        $purchaseContext = $data['purchase_context'];
 
         // SECURITY: Calculate price server-side to prevent manipulation
         $product = Product::findOrFail($data['product_id']);
@@ -49,10 +50,17 @@ class PurchaseController extends Controller
             // Get buyer person
             $buyerPersonId = auth()->user()->person_id;
             
-            // Check if this is a marketplace product
-            $marketProduct = MarketProduct::where('product_id', $data['product_id'])
-                ->where('status', 'available')
-                ->first();
+            // Check if this is a marketplace product (context-required)
+            $marketProduct = null;
+            if ($purchaseContext === 'marketplace') {
+                $marketProduct = MarketProduct::where('product_id', $data['product_id'])
+                    ->where('status', 'available')
+                    ->first();
+
+                if (!$marketProduct) {
+                    return response()->json(['message' => 'Marketplace product not available'], 422);
+                }
+            }
             
             // Determine invoice type and seller based on whether it's a marketplace product
             if ($marketProduct) {
@@ -105,15 +113,23 @@ class PurchaseController extends Controller
         if (empty($data['user_id'])) {
             $data['user_id'] = auth()->id();
         }
+        $purchaseContext = $data['purchase_context'];
 
         // SECURITY: Calculate price server-side for MercadoPago
         $product = Product::with('business.alfaModule')->findOrFail($data['product_id']);
         $quantity = $data['quantity'];
 
-        // Check if this is a marketplace product to calculate correct price
-        $marketProduct = MarketProduct::where('product_id', $data['product_id'])
-            ->where('status', 'available')
-            ->first();
+        // Check if this is a marketplace product to calculate correct price (context-required)
+        $marketProduct = null;
+        if ($purchaseContext === 'marketplace') {
+            $marketProduct = MarketProduct::where('product_id', $data['product_id'])
+                ->where('status', 'available')
+                ->first();
+
+            if (!$marketProduct) {
+                return response()->json(['message' => 'Marketplace product not available'], 422);
+            }
+        }
 
         // Always calculate what the business expects to receive
         $businessExpectedPrice = $product->getTotalPrice($quantity);

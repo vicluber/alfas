@@ -8,6 +8,7 @@ use MercadoPago\Exceptions\MPApiException;
 use MercadoPago\Exceptions\MPClientException;
 use MercadoPago\MercadoPagoConfig;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class MercadoPagoService
 {
@@ -17,12 +18,17 @@ class MercadoPagoService
     public function __construct()
     {
         $accessToken = config('services.mercadopago.access_token');
-        if (!$accessToken) {
+        if (!$accessToken && !$this->shouldBypassPayments()) {
             throw new \RuntimeException('MercadoPago access token not configured');
         }
-        MercadoPagoConfig::setAccessToken($accessToken);
-        $this->client = new PreferenceClient();
-        $this->payments = new PaymentClient();
+        if ($accessToken) {
+            MercadoPagoConfig::setAccessToken($accessToken);
+            $this->client = new PreferenceClient();
+            $this->payments = new PaymentClient();
+        } else {
+            $this->client = new PreferenceClient();
+            $this->payments = new PaymentClient();
+        }
     }
 
     /**
@@ -36,6 +42,10 @@ class MercadoPagoService
      */
     public function createPreference(array $data, $product, ?string $sellerAccessToken = null, ?float $marketplaceFee = null)
     {
+        if ($this->shouldBypassPayments()) {
+            return $this->createBypassPreference($data);
+        }
+
         // DEBUG: Log input parameters
         Log::info('DEBUG: MercadoPagoService::createPreference called', [
             'product_name' => $product->name,
@@ -116,6 +126,24 @@ class MercadoPagoService
 
     public function getPayment($id)
     {
+        if ($this->shouldBypassPayments() && $this->isBypassPaymentId($id)) {
+            $cachedPayment = cache()->get($this->bypassCacheKey((string) $id));
+
+            if (!$cachedPayment) {
+                return null;
+            }
+
+            return (object) [
+                'id' => (string) $id,
+                'status' => 'approved',
+                'status_detail' => 'dev_bypass',
+                'payment_type_id' => 'dev_bypass',
+                'payment_method_id' => 'dev_bypass',
+                'order' => (object) ['id' => $cachedPayment['preference_id'] ?? null],
+                'external_reference' => $cachedPayment['external_reference'] ?? null,
+            ];
+        }
+
         try {
             return $this->payments->get((int) $id);
         } catch (MPApiException | MPClientException $e) {
@@ -165,5 +193,49 @@ class MercadoPagoService
             ]);
             return false;
         }
+    }
+
+    private function shouldBypassPayments(): bool
+    {
+        return app()->environment('local') && (bool) config('services.mercadopago.bypass_payments');
+    }
+
+    private function createBypassPreference(array $data): object
+    {
+        $paymentId = 'dev_pay_' . Str::uuid()->toString();
+        $preferenceId = 'dev_pref_' . Str::uuid()->toString();
+
+        $callbackRoute = isset($data['plan_type']) ?
+            route('mercadopago.plan.callback', absolute: true) :
+            route('mercadopago.purchase.callback', absolute: true);
+
+        $paymentUrl = $callbackRoute . '?payment_id=' . $paymentId;
+
+        cache()->put($this->bypassCacheKey($paymentId), [
+            'external_reference' => json_encode($data),
+            'preference_id' => $preferenceId,
+        ], now()->addMinutes(30));
+
+        Log::info('DEBUG: MercadoPago bypass preference created', [
+            'payment_id' => $paymentId,
+            'preference_id' => $preferenceId,
+            'callback' => $callbackRoute,
+        ]);
+
+        return (object) [
+            'id' => $preferenceId,
+            'init_point' => $paymentUrl,
+            'sandbox_init_point' => $paymentUrl,
+        ];
+    }
+
+    private function isBypassPaymentId($id): bool
+    {
+        return is_string($id) && str_starts_with($id, 'dev_pay_');
+    }
+
+    private function bypassCacheKey(string $paymentId): string
+    {
+        return 'mercadopago.dev_payment.' . $paymentId;
     }
 }

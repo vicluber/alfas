@@ -57,7 +57,7 @@ class PaymentProcessingService
         $this->recordMercadoPagoTransaction($invoice, $payment);
 
         // Step 5: Mark marketplace product as sold if applicable
-        $this->markMarketProductAsSold($reference['product_id']);
+        $this->markMarketProductAsSold($reference);
 
         // Step 6: Create and return the purchase record
         $purchase = $this->createPurchaseFromPayment($reference, $invoice->id);
@@ -105,7 +105,7 @@ class PaymentProcessingService
         }
 
         // Validate required reference fields
-        if (empty($reference['user_id']) || empty($reference['product_id']) || empty($reference['total_price'])) {
+        if (empty($reference['user_id']) || empty($reference['product_id']) || empty($reference['total_price']) || empty($reference['purchase_context'])) {
             throw new Exception('Missing required payment reference fields');
         }
 
@@ -133,10 +133,22 @@ class PaymentProcessingService
             throw new Exception('Product not found or has no associated business');
         }
         
-        // Check if this is a marketplace product
-        $marketProduct = MarketProduct::where('product_id', $reference['product_id'])
-            ->where('status', 'available')
-            ->first();
+        $purchaseContext = $reference['purchase_context'] ?? null;
+        if (!in_array($purchaseContext, ['local', 'marketplace'], true)) {
+            throw new Exception('Invalid purchase context');
+        }
+
+        // Check if this is a marketplace product (context-required)
+        $marketProduct = null;
+        if ($purchaseContext === 'marketplace') {
+            $marketProduct = MarketProduct::where('product_id', $reference['product_id'])
+                ->where('status', 'available')
+                ->first();
+
+            if (!$marketProduct) {
+                throw new Exception('Marketplace product not available');
+            }
+        }
         
         // Determine invoice type and seller based on whether it's a marketplace product
         if ($marketProduct) {
@@ -236,7 +248,7 @@ class PaymentProcessingService
      */
     public function validatePaymentReference(array $reference): void
     {
-        $requiredFields = ['user_id', 'product_id', 'total_price', 'quantity'];
+        $requiredFields = ['user_id', 'product_id', 'total_price', 'quantity', 'purchase_context'];
         
         foreach ($requiredFields as $field) {
             if (empty($reference[$field])) {
@@ -265,8 +277,10 @@ class PaymentProcessingService
             throw new Exception('Product not found');
         }
 
-        // Additional business rule validations can be added here
-        // e.g., product availability, user permissions, etc.
+        // Validate purchase context
+        if (!in_array($reference['purchase_context'], ['local', 'marketplace'], true)) {
+            throw new Exception('Invalid purchase context');
+        }
     }
 
     /**
@@ -275,9 +289,13 @@ class PaymentProcessingService
      * This prevents the product from appearing in marketplace listings
      * and ensures it can't be purchased again.
      */
-    private function markMarketProductAsSold(int $productId): void
+    private function markMarketProductAsSold(array $reference): void
     {
-        MarketProduct::where('product_id', $productId)
+        if (($reference['purchase_context'] ?? null) !== 'marketplace') {
+            return;
+        }
+
+        MarketProduct::where('product_id', $reference['product_id'])
             ->where('status', 'available')
             ->update(['status' => 'sold']);
     }

@@ -19,6 +19,10 @@
             <span>Válido en múltiples destinos turísticos</span>
           </div>
         </div>
+        <div v-if="isBypassPayments" class="dev-payment-hint mb-3">
+          <i class="pi pi-wrench me-2"></i>
+          Modo desarrollo: pago simulado (no se realiza ningún cobro real).
+        </div>
         <Button 
           :label="buttonLabel" 
           icon="pi pi-shopping-cart" 
@@ -117,6 +121,7 @@ const serverPrice = ref(0) // No hardcoded defaults
 const planPricing = ref(null)
 const selectedModule = ref(null) // Start with no module selected
 const formRef = ref(null)
+const isBypassPayments = import.meta.env.VITE_MERCADOPAGO_BYPASS_PAYMENTS === 'true'
 
 // Computed price based on selected module or server data or override
 const currentPrice = computed(() => {
@@ -261,6 +266,15 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.dev-payment-hint {
+  background: #fff3cd;
+  border: 1px solid #ffe69c;
+  border-radius: 12px;
+  color: #8a6d3b;
+  font-size: 0.95rem;
+  padding: 0.6rem 0.75rem;
 }
 
 

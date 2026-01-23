@@ -12,14 +12,7 @@
       <!-- Navigation Actions -->
       <nav class="navbar-nav">
         <div class="nav-items">
-          <div v-if="showCredit" class="nav-item">
-            <div class="nav-button credit-button" aria-live="polite">
-              <i class="pi pi-wallet"></i>
-              <span class="nav-label">
-                Credito {{ formattedCredit }}
-              </span>
-            </div>
-          </div>
+          
           <router-link 
             to="/" 
             class="nav-item"
@@ -43,6 +36,15 @@
               <span class="nav-label">Perfil</span>
             </button>
           </router-link>
+
+          <div v-if="showCredit" class="nav-item">
+            <div class="nav-button credit-button" aria-live="polite">
+              <i class="pi pi-wallet"></i>
+              <span class="nav-label">
+                Credito {{ formattedCredit }}
+              </span>
+            </div>
+          </div>
           
           <button 
             v-if="userStore.isLoggedIn" 

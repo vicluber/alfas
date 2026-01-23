@@ -33,6 +33,7 @@ class StorePurchaseRequest extends FormRequest
             'product_id' => ['required', 'exists:products,id'],
             'invoice_id' => ['sometimes', 'nullable', 'exists:invoices,id'],
             'quantity' => ['required', 'integer', 'min:1'],
+            'purchase_context' => ['required', 'in:local,marketplace'],
             // SECURITY: Removed total_price - now calculated server-side
         ];
     }

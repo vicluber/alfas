@@ -23,9 +23,6 @@
                       label="Tipo de Factura"
                       :options="invoiceTypeOptions"
                     />
-                    <small class="field-info">
-                      ℹ️ <strong>Compra Producto Local</strong> no requiere reglas - el 100% va automáticamente al negocio vía OAuth.
-                    </small>
                   </div>
                   <div class="tooltip-container">
                     <i class="pi pi-info-circle tooltip-icon"

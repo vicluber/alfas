@@ -121,6 +121,7 @@ const buyProduct = async () => {
     const response = await api.createMercadoPagoPurchase({
       product_id: product.value.id,
       quantity: 1,
+      purchase_context: 'marketplace',
     });
     const url = response.data.payment_url;
     if (url) {
