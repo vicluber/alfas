@@ -91,6 +91,73 @@
       </div>
     </div>
 
+    <!-- Scheduled Plan: Show countdown to plan start -->
+    <div v-else-if="planStatus.status === 'scheduled'" class="external-dashboard">
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="hero-text">
+            <h1 class="hero-title">
+              <i class="pi pi-calendar-clock hero-icon"></i>
+              Tu plan está programado
+            </h1>
+            <p class="hero-subtitle">
+              Tu plan de <strong>{{ planStatus.plan?.alfa_module?.name || 'Alfas' }}</strong>
+              comenzará el <strong>{{ formatDate(planStatus.plan?.starting_at) }}</strong>
+            </p>
+          </div>
+          <div class="plan-section">
+            <div class="scheduled-plan-card">
+              <div class="scheduled-plan-icon">
+                <i class="pi pi-clock"></i>
+              </div>
+              <div class="scheduled-plan-info">
+                <h3>{{ planStatus.plan?.alfa_module?.name || 'Plan Alfas' }}</h3>
+                <div class="scheduled-plan-dates">
+                  <div class="date-item">
+                    <i class="pi pi-play"></i>
+                    <span>Inicia: {{ formatDate(planStatus.plan?.starting_at) }}</span>
+                  </div>
+                  <div class="date-item">
+                    <i class="pi pi-stop"></i>
+                    <span>Finaliza: {{ formatDate(planStatus.plan?.ending_at) }}</span>
+                  </div>
+                  <div class="date-item" v-if="planStatus.plan?.city">
+                    <i class="pi pi-map-marker"></i>
+                    <span>Destino: {{ planStatus.plan.city.name }}</span>
+                  </div>
+                </div>
+                <p class="scheduled-plan-message">
+                  Mientras tanto, explora el marketplace de descuentos disponibles para todos.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Marketplace Section for Scheduled Plans -->
+      <div class="marketplace-section">
+        <div class="marketplace-container">
+          <div class="section-header">
+            <div class="section-header-content">
+              <div class="marketplace-divider">
+                <span class="divider-text" @click="scrollToFilters">
+                  <i class="pi pi-shopping-bag"></i>
+                  Explora el rincón de descuentos
+                  <i class="pi pi-arrow-down"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Marketplace Products Grid -->
+          <div class="marketplace-grid">
+            <MarketProducts ref="marketProductsRef" />
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Without Active Plan: Show External-style dashboard with plan purchase -->
     <div v-else class="external-dashboard">
       <!-- Hero Section with Plan Card -->
@@ -173,6 +240,17 @@ const fetchPlanStatus = async () => {
   }
 }
 
+// Format date for display
+const formatDate = (dateString) => {
+  if (!dateString) return '-'
+  const date = new Date(dateString)
+  return date.toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
+}
+
 // Tourist-style features (when plan is active)
 const businesses = computed(() => businessStore.businesses)
 const activeView = ref('businesses')
@@ -215,6 +293,95 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* Scheduled Plan Card Styles */
+.scheduled-plan-card {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  max-width: 400px;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.scheduled-plan-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+
+  i {
+    font-size: 2.5rem;
+    color: white;
+  }
+}
+
+.scheduled-plan-info {
+  text-align: center;
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.scheduled-plan-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.date-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: rgba(50, 145, 161, 0.1);
+  border-radius: 10px;
+  color: #3291a1;
+  font-weight: 500;
+
+  i {
+    font-size: 1.1rem;
+  }
+}
+
+.scheduled-plan-message {
+  color: #6c757d;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+}
+
+@media (max-width: 768px) {
+  .scheduled-plan-card {
+    padding: 1.5rem;
+    max-width: 100%;
+  }
+
+  .scheduled-plan-icon {
+    width: 60px;
+    height: 60px;
+
+    i {
+      font-size: 1.75rem;
+    }
+  }
+
+  .scheduled-plan-info h3 {
+    font-size: 1.25rem;
+  }
+}
+
 /* Tourist-style Dashboard Styles (when plan is active) */
 
 /* Button Toggle Switcher */
