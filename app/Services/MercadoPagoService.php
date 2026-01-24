@@ -66,6 +66,13 @@ class MercadoPagoService
             route('mercadopago.plan.callback', absolute: true) :
             route('mercadopago.purchase.callback', absolute: true);
 
+        if (!empty($data['business_id']) && !isset($data['plan_type'])) {
+            $separator = str_contains($callbackRoute, '?') ? '&' : '?';
+            $callbackRoute .= $separator . http_build_query([
+                'business_id' => $data['business_id'],
+            ]);
+        }
+
         Log::info('DEBUG: Callback route', ['callback_route' => $callbackRoute]);
 
         $request = [
@@ -124,8 +131,13 @@ class MercadoPagoService
         }
     }
 
-    public function getPayment($id)
+    public function getPayment($id, ?string $accessToken = null)
     {
+        if ($accessToken) {
+            MercadoPagoConfig::setAccessToken($accessToken);
+            $this->payments = new PaymentClient();
+        }
+
         if ($this->shouldBypassPayments() && $this->isBypassPaymentId($id)) {
             $cachedPayment = cache()->get($this->bypassCacheKey((string) $id));
 

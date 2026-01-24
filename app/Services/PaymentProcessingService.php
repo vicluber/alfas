@@ -42,10 +42,10 @@ class PaymentProcessingService
      * @return Purchase - The created purchase record
      * @throws Exception - If payment processing fails
      */
-    public function processMercadoPagoPayment(string $paymentId): Purchase
+    public function processMercadoPagoPayment(string $paymentId, ?string $accessToken = null): Purchase
     {
         // Step 1: Validate payment with MercadoPago
-        $payment = $this->validatePayment($paymentId);
+        $payment = $this->validatePayment($paymentId, $accessToken);
 
         // Step 2: Extract and validate payment reference data
         $reference = $this->extractPaymentReference($payment);
@@ -76,9 +76,9 @@ class PaymentProcessingService
      * 
      * Moved from PurchaseController::mercadoPagoCallback() lines 87-90
      */
-    private function validatePayment(string $paymentId): object
+    private function validatePayment(string $paymentId, ?string $accessToken = null): object
     {
-        $payment = $this->mercadoPagoService->getPayment($paymentId);
+        $payment = $this->mercadoPagoService->getPayment($paymentId, $accessToken);
         
         if (!$payment) {
             throw new Exception('Payment not found in MercadoPago');

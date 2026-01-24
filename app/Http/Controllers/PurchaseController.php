@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Purchase;
 use App\Models\Product;
 use App\Models\MarketProduct;
+use App\Models\Business;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\UpdatePurchaseRequest;
 use App\Http\Resources\PurchaseResource;
@@ -80,6 +81,7 @@ class PurchaseController extends Controller
 
         // Add calculated price to data for MercadoPago
         $data['total_price'] = $totalPrice;
+        $data['business_id'] = $product->business_id;
 
         // Check if business has MercadoPago OAuth connected (direct payment mode)
         $business = $product->business;
@@ -244,8 +246,17 @@ class PurchaseController extends Controller
                 return response()->json(['message' => 'Missing payment id'], 400);
             }
 
+            $accessToken = null;
+            $businessId = $request->query('business_id');
+            if ($businessId) {
+                $business = Business::find((int) $businessId);
+                if ($business && $business->mp_access_token) {
+                    $accessToken = $business->mp_access_token;
+                }
+            }
+
             // Delegate complex payment processing to service
-            $purchase = $this->paymentService->processMercadoPagoPayment($paymentId);
+            $purchase = $this->paymentService->processMercadoPagoPayment($paymentId, $accessToken);
 
             // Handle different response formats based on request type
             if (!$request->expectsJson()) {
