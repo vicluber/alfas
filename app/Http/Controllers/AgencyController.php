@@ -87,13 +87,23 @@ class AgencyController extends Controller
             // Get current agency person ID for the sale
             $agencyPersonId = auth()->user()->person_id;
 
-            // Create MercadoPago preference so the agent pays for the plan
-            $preference = $this->saleService->createPlanSalePreference($saleData, $agencyPersonId);
+            // Create plan sale - may be paid (MercadoPago) or free (no payment)
+            $result = $this->saleService->createPlanSalePreference($saleData, $agencyPersonId);
 
+            // Free sale: no payment_url, plan created directly
+            if (isset($result['success']) && !isset($result['payment_url'])) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Invitación de plan enviada correctamente.',
+                    'plan_id' => $result['plan_id'] ?? null,
+                ], 201);
+            }
+
+            // Paid sale: return MercadoPago redirect URL
             return response()->json([
                 'message' => 'Preferencia de pago creada correctamente.',
-                'payment_url' => $preference['payment_url'] ?? null,
-                'preference_id' => $preference['preference_id'] ?? null,
+                'payment_url' => $result['payment_url'] ?? null,
+                'preference_id' => $result['preference_id'] ?? null,
             ], 201);
 
         } catch (\Exception $e) {

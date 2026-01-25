@@ -25,6 +25,7 @@ class InvitationController extends Controller
             'email' => 'required|email',
             'role' => 'required|in:agency_user,business_user,external_user',
             'alfa_module_id' => 'required|exists:alfa_modules,id',
+            'pays_plan' => 'nullable|boolean',
         ]);
 
         $invitation = Invitation::create([
@@ -33,6 +34,7 @@ class InvitationController extends Controller
             'token' => Str::random(64),
             'used' => false,
             'alfa_module_id' => $data['alfa_module_id'],
+            'pays_plan' => $data['pays_plan'] ?? null,
         ]);
 
         Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
@@ -180,6 +182,7 @@ class InvitationController extends Controller
                 'password' => Hash::make($data['password']),
                 'role' => $invitation->role,
                 'alfa_module_id' => $invitation->alfa_module_id,
+                'pays_plan' => $invitation->pays_plan,
             ]);
 
             $user->sendEmailVerificationNotification();

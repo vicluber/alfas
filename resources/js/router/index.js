@@ -17,7 +17,6 @@ import ExternalDashboard from '@/js/components/dashboards/External.vue'
 import PeopleTable from '@/js/components/dashboards/administrator-components/PeopleTable.vue'
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
-import InviteUsers from '@/js/components/dashboards/administrator-components/InviteUsers.vue'
 import AlfaModulesTable from '@/js/components/dashboards/administrator-components/AlfaModulesTable.vue'
 import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
 import RevenueDistributionsTable from '@/js/components/dashboards/administrator-components/RevenueDistributionsTable.vue'
@@ -76,11 +75,6 @@ const routes = [
   {
     path: '/admin/users-table',
     component: UsersTable,
-    meta: { requiresAuth: true, roles: ['admin'] }
-  },
-  {
-    path: '/admin/user-invitations',
-    component: InviteUsers,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

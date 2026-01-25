@@ -162,6 +162,9 @@ Route::middleware('auth:sanctum', 'verified', 'role:external_user')
 });
 
 Route::get('/mercadopago/purchase/callback', [PurchaseController::class, 'mercadoPagoCallback'])->name('mercadopago.purchase.callback');
+Route::get('/purchases/use/{purchase}', [PurchaseController::class, 'markAsUsedFromEmail'])
+    ->middleware('signed')
+    ->name('purchases.use.signed');
 Route::get('/plans/pricing', [PlanController::class, 'getPlanPricing']);
 Route::post('/plans/mercadopago', [PlanController::class, 'startMercadoPagoPlanPurchase']);
 Route::post('/plans/check-status', [PlanController::class, 'checkStatus']);

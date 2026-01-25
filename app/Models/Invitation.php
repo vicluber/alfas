@@ -15,5 +15,10 @@ class Invitation extends Model
         'token',
         'used',
         'alfa_module_id',
+        'pays_plan',
+    ];
+
+    protected $casts = [
+        'pays_plan' => 'boolean',
     ];
 }

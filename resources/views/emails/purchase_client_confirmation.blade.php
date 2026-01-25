@@ -22,6 +22,10 @@ Guarda este código para presentarlo en el negocio:
 4. **Muestra tu pantalla** al personal del negocio para confirmar
 5. **¡Disfruta tu compra!** El negocio te entregará tu producto/servicio
 
+@component('mail::button', ['url' => $useUrl])
+Usar producto
+@endcomponent
+
 Si tienes dudas, contáctanos y comparte este código de referencia.
 
 Gracias,

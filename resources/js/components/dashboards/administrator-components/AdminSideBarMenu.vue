@@ -14,12 +14,18 @@
                   <h3>Invitar Agencia</h3>
                 </div>
                 <div class="modern-card-body">
-                  <BaseForm @submit="onInviteAgency" :validation-schema="inviteValidationSchema">
+                  <BaseForm @submit="onInviteAgency" :validation-schema="inviteValidationSchema" :initial-values="{ free_plans: false }">
                     <div class="form-group">
                       <EmailField />
                     </div>
                     <div class="form-group">
                       <AlfaModuleField />
+                    </div>
+                    <div class="form-group">
+                      <CheckboxField
+                        name="free_plans"
+                        label="Puede enviar planes gratuitos (sin cobro)"
+                      />
                     </div>
                     <div class="form-actions">
                       <Button type="submit" label="Enviar Invitación" class="action-btn" />
@@ -237,7 +243,7 @@
 <script setup>
 import * as yup from 'yup'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { EmailField, AlfaModuleField } from '@/js/components/common/form-fields'
+import { EmailField, AlfaModuleField, CheckboxField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
@@ -250,9 +256,9 @@ const inviteValidationSchema = yup.object({
   alfa_module_id: yup.number().required('Debe seleccionar un módulo')
 })
 
-const sendInvite = async (email, role, alfa_module_id) => {
+const sendInvite = async (email, role, alfa_module_id, pays_plan = null) => {
   try {
-    await api.sendInvitation({ email, role, alfa_module_id })
+    await api.sendInvitation({ email, role, alfa_module_id, pays_plan })
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada', life: 3000 })
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo enviar la invitación', life: 3000 })
@@ -260,7 +266,10 @@ const sendInvite = async (email, role, alfa_module_id) => {
 }
 
 const onInviteAgency = async (values) => {
-  await sendInvite(values.email, 'agency_user', values.alfa_module_id)
+  // free_plans checked = pays_plan false (doesn't pay)
+  // free_plans unchecked = pays_plan true (must pay)
+  const pays_plan = values.free_plans ? false : true
+  await sendInvite(values.email, 'agency_user', values.alfa_module_id, pays_plan)
 }
 
 const onInviteBusiness = async (values) => {

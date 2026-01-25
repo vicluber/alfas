@@ -88,9 +88,16 @@ class SaleService
 
     /**
      * Create a MercadoPago preference for an agency-paid plan sale
+     * Or bypass payment if the agency user has pays_plan = false
      */
     public function createPlanSalePreference(array $saleData, int $agencyPersonId): array
     {
+        // Check if this agency user bypasses payment
+        $user = auth()->user();
+        if ($user && $user->pays_plan === false) {
+            return $this->createFreePlanSale($saleData, $agencyPersonId);
+        }
+
         // Step 1: Get agent's alfa module for pricing and plan type
         $agentPerson = Person::with('agency')->find($agencyPersonId);
         $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1; // Default to tourism
@@ -137,6 +144,73 @@ class SaleService
         ];
     }
 
+    /**
+     * Create a free plan sale (no MercadoPago payment)
+     * Used when agency user has pays_plan = false
+     */
+    public function createFreePlanSale(array $saleData, int $agencyPersonId): array
+    {
+        DB::beginTransaction();
+
+        try {
+            // Step 1: Get agent's alfa module
+            $agentPerson = Person::with('agency')->find($agencyPersonId);
+            $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1;
+
+            // Step 2: Calculate plan dates
+            $planDates = $this->calculatePlanDates($alfaModuleId, $saleData['startDate'] ?? null);
+
+            // Step 3: Create invoice with amount = 0 and special type
+            $invoiceId = 'AGT-FREE-' . Str::upper(Str::random(8));
+            $invoice = Invoice::create([
+                'total_price' => 0,
+                'invoice_id' => $invoiceId,
+                'buyer_person_id' => $agencyPersonId,
+                'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'invoice_type' => 'complimentary_agency_plan',
+            ]);
+
+            // Step 4: Create plan (same structure as paid flow)
+            $clientAddress = $saleData['clientAddress'] ?? [];
+            $plan = Plan::create([
+                'user_email' => $saleData['email'],
+                'token' => Str::random(64),
+                'active' => false, // Client must accept invitation
+                'acquisition_method' => 'invitation',
+                'starting_at' => $planDates['starting_at'],
+                'ending_at' => $planDates['ending_at'],
+                'invoice_id' => $invoice->id,
+                'file_id' => null,
+                'city_id' => $saleData['destination']['id'] ?? null,
+                'neighborhood_id' => $saleData['destination']['neighborhood_id'] ?? null,
+                'alfa_module_id' => $alfaModuleId,
+                'temp_state_id' => $clientAddress['state_id'] ?? null,
+                'temp_city_id' => $clientAddress['city_id'] ?? null,
+                'temp_neighborhood_id' => $clientAddress['neighborhood_id'] ?? null,
+            ]);
+
+            // Step 5: Link invoice to plan
+            $invoice->update(['plan_id' => $plan->id]);
+
+            // Step 6: Send invitation email to client
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+            // Skip revenue distribution for $0 invoices (no value to distribute)
+
+            DB::commit();
+
+            // Return success WITHOUT payment_url
+            return [
+                'success' => true,
+                'plan_id' => $plan->id,
+                'message' => 'Plan invitation sent successfully',
+            ];
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw new Exception("Failed to create free plan sale: " . $e->getMessage());
+        }
+    }
 
     /**
      * Create invoice for the sale with proper buyer/seller assignment

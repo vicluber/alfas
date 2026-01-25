@@ -156,6 +156,18 @@ const onFormSubmit = async (formValues) => {
       }
     });
 
+    // Free sale: show success and stay on page (no payment required)
+    if (saleResponse.data?.success && !saleResponse.data?.payment_url) {
+      toast.add({
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Invitación de plan enviada correctamente.',
+        life: 5000,
+      });
+      return;
+    }
+
+    // Paid sale: redirect to MercadoPago
     const paymentUrl = saleResponse.data?.payment_url;
     if (paymentUrl) {
       toast.add({
