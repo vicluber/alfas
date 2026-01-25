@@ -353,16 +353,24 @@ class PurchaseController extends Controller
 
     public function markAsUsedFromEmail(Request $request, Purchase $purchase)
     {
+        $redirectBase = rtrim(config('app.url'), '/');
+        $referenceCode = $purchase->invoice->invoice_id ?? null;
+        $baseUrl = $redirectBase . '/notice?type=purchase_use';
+
         if ($purchase->status === 'used') {
-            return response()->json([
-                'message' => 'Este producto ya fue utilizado.',
-            ], 200);
+            $url = $baseUrl . '&state=already_used';
+            if ($referenceCode) {
+                $url .= '&ref=' . urlencode($referenceCode);
+            }
+            return redirect()->away($url);
         }
 
         if ($purchase->status !== 'paid') {
-            return response()->json([
-                'message' => 'Este producto no está en estado válido para ser usado.',
-            ], 400);
+            $url = $baseUrl . '&state=invalid_state';
+            if ($referenceCode) {
+                $url .= '&ref=' . urlencode($referenceCode);
+            }
+            return redirect()->away($url);
         }
 
         $purchase->status = 'used';
@@ -373,10 +381,11 @@ class PurchaseController extends Controller
             $this->sendProductUsedEmails($purchase, $user);
         }
 
-        return response()->json([
-            'message' => 'Producto marcado como usado correctamente.',
-            'purchase_id' => $purchase->id,
-        ], 200);
+        $url = $baseUrl . '&state=used';
+        if ($referenceCode) {
+            $url .= '&ref=' . urlencode($referenceCode);
+        }
+        return redirect()->away($url);
     }
 
     private function sendProductUsedEmails(Purchase $purchase, $user): void
