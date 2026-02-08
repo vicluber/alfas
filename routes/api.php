@@ -73,6 +73,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/credits/withdrawal-request/{personId}', [CreditController::class, 'getWithdrawalRequestDetails']);
     Route::get('/people/{personId}/credits', [CreditController::class, 'getPersonCredits']);
     Route::post('/people/{personId}/credits/transfer', [CreditController::class, 'adminTransferRevenue']);
+    Route::post('/credits/mark-transferred/{personId}', [CreditController::class, 'markWithdrawalAsTransferred']);
     Route::apiResource('products', ProductController::class);
     Route::apiResource('businesses', BusinessController::class);
     Route::apiResource('agencies', AgencyController::class);

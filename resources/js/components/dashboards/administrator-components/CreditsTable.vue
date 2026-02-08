@@ -192,8 +192,16 @@
           outlined
         />
         <Button
-          label="Aprobar Retiro"
-          icon="pi pi-check"
+          label="Marcar como Transferido"
+          icon="pi pi-check-circle"
+          @click="markAsTransferred"
+          severity="success"
+          outlined
+          :loading="isMarking"
+        />
+        <Button
+          label="Disparar Transferencia"
+          icon="pi pi-send"
           @click="confirmApproval"
           severity="success"
           :loading="isApproving"
@@ -219,6 +227,7 @@ const searchQuery = ref('');
 const showReviewDialog = ref(false);
 const reviewData = ref(null);
 const isApproving = ref(false);
+const isMarking = ref(false);
 
 const roleLabels = {
   'admin': 'Admin',
@@ -309,19 +318,17 @@ const reviewWithdrawal = async (person) => {
   }
 };
 
-const confirmApproval = async () => {
+const markAsTransferred = async () => {
   if (!reviewData.value) return;
 
-  isApproving.value = true;
+  isMarking.value = true;
   try {
-    // TODO: Implement actual approval endpoint
-    // For now, we'll simulate the approval by calling the existing transfer endpoint
-    // This will need to be updated once we create the dedicated approval endpoint
+    await api.markWithdrawalAsTransferred(reviewData.value.person.id);
 
     toast.add({
       severity: 'success',
-      summary: 'Retiro Aprobado',
-      detail: 'La solicitud de retiro ha sido aprobada exitosamente',
+      summary: 'Transferencia Completada',
+      detail: 'Las distribuciones han sido marcadas como procesadas',
       life: 3000
     });
 
@@ -331,11 +338,38 @@ const confirmApproval = async () => {
     // Reload the table to update the data
     await loadPeople();
   } catch (error) {
-    console.error('Failed to approve withdrawal:', error);
+    console.error('Failed to mark as transferred:', error);
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'No se pudo aprobar el retiro',
+      detail: error.response?.data?.message || 'No se pudo marcar como transferido',
+      life: 3000
+    });
+  } finally {
+    isMarking.value = false;
+  }
+};
+
+const confirmApproval = async () => {
+  if (!reviewData.value) return;
+
+  isApproving.value = true;
+  try {
+    // TODO: Implement automatic MercadoPago Money Out transfer
+    // This will use MercadoPago API to transfer money to user's bank account (CBU/CVU)
+
+    toast.add({
+      severity: 'info',
+      summary: 'Función no implementada',
+      detail: 'La transferencia automática aún no está disponible. Usa "Marcar como Transferido"',
+      life: 5000
+    });
+  } catch (error) {
+    console.error('Failed to trigger transfer:', error);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudo disparar la transferencia',
       life: 3000
     });
   } finally {

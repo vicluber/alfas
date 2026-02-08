@@ -346,6 +346,12 @@ export default {
         });
     },
 
+    markWithdrawalAsTransferred(personId) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/credits/mark-transferred/${personId}`);
+        });
+    },
+
     editPerson(personId, personData) {
         return apiClient.put(`${ADMIN_PREFIX}/people/${personId}`, personData);
     },

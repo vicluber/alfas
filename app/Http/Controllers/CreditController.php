@@ -377,6 +377,47 @@ class CreditController extends Controller
     }
 
     /**
+     * Mark withdrawal request as transferred (admin only)
+     * Updates all withdrawal_requested distributions to processed status
+     *
+     * @param int $personId
+     * @return JsonResponse
+     */
+    public function markWithdrawalAsTransferred(int $personId): JsonResponse
+    {
+        try {
+            // Update all withdrawal_requested distributions to processed
+            $updatedCount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'withdrawal_requested')
+                ->whereNull('withdrawn_at')
+                ->update([
+                    'status' => 'processed',
+                    'withdrawn_at' => now()
+                ]);
+
+            if ($updatedCount === 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se encontraron distribuciones pendientes para este usuario'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Se marcaron {$updatedCount} distribución(es) como transferidas",
+                'data' => [
+                    'distributions_updated' => $updatedCount
+                ]
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al marcar como transferido: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Get all people with their credit information (admin only)
      *
      * @return JsonResponse
