@@ -52,6 +52,10 @@
   gap: 1.5rem;
 }
 
+.info-grid.credit-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .info-item {
   background: #f8f9fa;
   border-radius: 12px;
@@ -90,6 +94,10 @@
   font-weight: 500;
 }
 
+.info-value.has-request {
+  color: #f59e0b;
+  font-weight: 600;
+}
 
 /* Password form styling */
 .password-form {
@@ -129,17 +137,21 @@
   .settings-background {
     padding: 1rem;
   }
-  
+
   .settings-title {
     font-size: 2rem;
   }
-  
+
   .settings-subtitle {
     font-size: 1rem;
   }
-  
+
   .info-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  .info-grid.credit-grid {
+    grid-template-columns: 1fr;
   }
 }

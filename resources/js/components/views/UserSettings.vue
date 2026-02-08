@@ -129,7 +129,7 @@
             <h3 class="section-title">Créditos</h3>
           </div>
           <div class="section-body">
-            <div class="info-grid">
+            <div class="info-grid credit-grid">
               <div class="info-item">
                 <div class="info-label">
                   <i class="pi pi-dollar"></i>
@@ -137,6 +137,15 @@
                 </div>
                 <div class="info-value">
                   {{ formatCurrency(creditData?.available_credit) }}
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">
+                  <i class="pi pi-clock"></i>
+                  En Proceso
+                </div>
+                <div class="info-value" :class="{ 'has-request': creditData?.requested_amount > 0 }">
+                  {{ formatCurrency(creditData?.requested_amount) }}
                 </div>
               </div>
               <div class="info-item">
