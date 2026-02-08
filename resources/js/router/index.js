@@ -21,6 +21,7 @@ import AlfaModulesTable from '@/js/components/dashboards/administrator-component
 import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
 import RevenueDistributionsTable from '@/js/components/dashboards/administrator-components/RevenueDistributionsTable.vue'
 import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
+import CreditsTable from '@/js/components/dashboards/administrator-components/CreditsTable.vue'
 import FormFieldsExample from '@/js/components/dashboards/administrator-components/FormFieldsExample.vue'
 import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
@@ -97,6 +98,11 @@ const routes = [
   {
     path: '/admin/revenue-distributions',
     component: RevenueDistributionsTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/credits',
+    component: CreditsTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

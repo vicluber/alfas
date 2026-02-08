@@ -326,6 +326,10 @@ export default {
       return apiClient.get(`${ADMIN_PREFIX}/people/${personId}`);
     },
 
+    getAllPeopleCredits() {
+      return apiClient.get(`${ADMIN_PREFIX}/credits/all-people`);
+    },
+
     getPersonCredits(personId) {
       return apiClient.get(`${ADMIN_PREFIX}/people/${personId}/credits`);
     },

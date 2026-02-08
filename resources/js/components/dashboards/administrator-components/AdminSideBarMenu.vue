@@ -194,11 +194,36 @@
                   </p>
                   <div class="form-actions">
                     <router-link to="/admin/revenue-distributions" custom v-slot="{ navigate }">
-                      <Button 
-                        label="Ver distribuciones" 
-                        @click="navigate" 
+                      <Button
+                        label="Ver distribuciones"
+                        @click="navigate"
                         icon="pi pi-chart-line"
-                        class="action-btn" 
+                        class="action-btn"
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Credits Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-wallet"></i>
+                  <h3>Gestión de Créditos</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra los créditos de todas las personas en el sistema. Visualiza crédito disponible, retirado y total acumulado.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/credits" custom v-slot="{ navigate }">
+                      <Button
+                        label="Gestionar Créditos"
+                        @click="navigate"
+                        icon="pi pi-wallet"
+                        class="action-btn"
                       />
                     </router-link>
                   </div>

@@ -249,8 +249,35 @@ class CreditController extends Controller
             $user = Auth::user();
             $personId = $user->person->id;
 
-            // Get credit information
+            // Get credit information BEFORE updating status
             $availableCredit = $this->creditService->getAvailableCredit($personId);
+
+            // Check if user has available credit
+            if ($availableCredit <= 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No tienes crédito disponible para retirar.'
+                ], 400);
+            }
+
+            // Check if user already has a pending withdrawal request
+            $existingRequestAmount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'withdrawal_requested')
+                ->whereNull('withdrawn_at')
+                ->sum('amount');
+
+            if ($existingRequestAmount > 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Ya tienes una solicitud de retiro pendiente por $' . number_format($existingRequestAmount, 2) . '. Debes esperar a que tu solicitud anterior sea procesada por el equipo de Alfas antes de realizar una nueva solicitud.'
+                ], 400);
+            }
+
+            // Update all pending distributions to withdrawal_requested
+            $updatedCount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'pending')
+                ->whereNull('withdrawn_at')
+                ->update(['status' => 'withdrawal_requested']);
 
             // Prepare email data
             $emailData = [
@@ -267,12 +294,70 @@ class CreditController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Solicitud de retiro enviada exitosamente. El equipo de Alfas se pondrá en contacto contigo pronto.'
+                'message' => 'Solicitud de retiro enviada exitosamente. El equipo de Alfas se pondrá en contacto contigo pronto.',
+                'data' => [
+                    'distributions_updated' => $updatedCount,
+                    'amount_requested' => $availableCredit
+                ]
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error al enviar la solicitud: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get all people with their credit information (admin only)
+     *
+     * @return JsonResponse
+     */
+    public function getAllPeopleCredits(): JsonResponse
+    {
+        try {
+            $people = \App\Models\Person::with(['user', 'business', 'agency'])
+                ->get()
+                ->map(function ($person) {
+                    $availableCredit = $this->creditService->getAvailableCredit($person->id);
+                    $totalWithdrawn = $this->creditService->getTotalWithdrawn($person->id);
+
+                    // Check if person has pending withdrawal request
+                    $hasWithdrawalRequest = \App\Models\RevenueDistribution::where('receiver_person_id', $person->id)
+                        ->where('status', 'withdrawal_requested')
+                        ->whereNull('withdrawn_at')
+                        ->exists();
+
+                    // Get amount requested for withdrawal
+                    $requestedAmount = \App\Models\RevenueDistribution::where('receiver_person_id', $person->id)
+                        ->where('status', 'withdrawal_requested')
+                        ->whereNull('withdrawn_at')
+                        ->sum('amount');
+
+                    return [
+                        'id' => $person->id,
+                        'first_name' => $person->first_name,
+                        'last_name' => $person->last_name,
+                        'email' => $person->user->email ?? null,
+                        'role' => $person->user->role ?? null,
+                        'business_name' => $person->business->name ?? null,
+                        'agency_name' => $person->agency->name ?? null,
+                        'available_credit' => $availableCredit,
+                        'total_withdrawn' => $totalWithdrawn,
+                        'total_credit' => $availableCredit + $totalWithdrawn,
+                        'has_withdrawal_request' => $hasWithdrawalRequest,
+                        'requested_amount' => (float) $requestedAmount,
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'data' => $people
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener créditos: ' . $e->getMessage()
             ], 500);
         }
     }
