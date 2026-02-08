@@ -200,7 +200,7 @@
           :loading="isMarking"
         />
         <Button
-          label="Disparar Transferencia"
+          label="Transferir a CBU"
           icon="pi pi-send"
           @click="confirmApproval"
           severity="success"
