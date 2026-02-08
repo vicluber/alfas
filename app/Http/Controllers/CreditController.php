@@ -6,6 +6,8 @@ use App\Services\CreditService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CreditWithdrawalRequestMail;
 use Exception;
 
 class CreditController extends Controller
@@ -233,6 +235,45 @@ class CreditController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ], 400);
+        }
+    }
+
+    /**
+     * Request credit withdrawal - sends email notification to admin
+     *
+     * @return JsonResponse
+     */
+    public function requestWithdrawal(): JsonResponse
+    {
+        try {
+            $user = Auth::user();
+            $personId = $user->person->id;
+
+            // Get credit information
+            $availableCredit = $this->creditService->getAvailableCredit($personId);
+
+            // Prepare email data
+            $emailData = [
+                'user_id' => $user->id,
+                'user_name' => $user->person->first_name . ' ' . $user->person->last_name,
+                'user_email' => $user->email,
+                'user_role' => $user->role,
+                'available_credit' => $availableCredit,
+                'request_date' => now()->format('d/m/Y H:i'),
+            ];
+
+            // Send email to platform admin
+            Mail::to('externaluser@alfas.com.ar')->send(new CreditWithdrawalRequestMail($emailData));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Solicitud de retiro enviada exitosamente. El equipo de Alfas se pondrá en contacto contigo pronto.'
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al enviar la solicitud: ' . $e->getMessage()
+            ], 500);
         }
     }
 }

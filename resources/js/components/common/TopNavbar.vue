@@ -37,14 +37,7 @@
             </button>
           </router-link>
 
-          <div v-if="showCredit" class="nav-item">
-            <div class="nav-button credit-button" aria-live="polite">
-              <i class="pi pi-wallet"></i>
-              <span class="nav-label">
-                Credito {{ formattedCredit }}
-              </span>
-            </div>
-          </div>
+          <CreditButton ref="creditButtonRef" />
           
           <button 
             v-if="userStore.isLoggedIn" 
@@ -64,12 +57,12 @@
 import { useRouter } from 'vue-router';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
+import CreditButton from '@/js/components/common/CreditButton.vue';
 
 const router = useRouter();
 const userStore = useUserStore();
-const creditData = ref(null);
-const creditLoading = ref(false);
+const creditButtonRef = ref(null);
 
 const settingsPath = computed(() => {
   switch (userStore.role) {
@@ -90,28 +83,6 @@ const settingsPath = computed(() => {
   }
 });
 
-const showCredit = computed(() => {
-  return userStore.isLoggedIn && (userStore.role === 'agency_user' || userStore.role === 'business_user');
-});
-
-const formattedCredit = computed(() => {
-  const available = Number(creditData.value?.available_credit || 0);
-  return `$${available.toFixed(2)}`;
-});
-
-const loadCredits = async () => {
-  if (!showCredit.value || creditLoading.value) return;
-  creditLoading.value = true;
-  try {
-    const response = await api.getCredits();
-    creditData.value = response.data.data;
-  } catch (error) {
-    console.error('Failed to load credits for navbar:', error);
-  } finally {
-    creditLoading.value = false;
-  }
-};
-
 const logout = async () => {
   try {
     await api.logout();
@@ -119,23 +90,13 @@ const logout = async () => {
     console.log(error);
   } finally {
     userStore.clearUser();
-    creditData.value = null;
+    if (creditButtonRef.value) {
+      creditButtonRef.value.clearCredit();
+    }
     document.cookie = "laravel_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     router.push('/login');
   }
 };
-
-onMounted(() => {
-  loadCredits();
-});
-
-watch(
-  () => [userStore.role, userStore.isLoggedIn],
-  () => {
-    creditData.value = null;
-    loadCredits();
-  }
-);
 
 </script>
 
@@ -251,13 +212,6 @@ watch(
 .nav-label {
   font-weight: 600;
   white-space: nowrap;
-}
-
-.credit-button {
-  cursor: default;
-  pointer-events: none;
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.3);
 }
 
 /* Logout Button Special Styling */

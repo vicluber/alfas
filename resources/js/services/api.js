@@ -485,7 +485,7 @@ export default {
     processCashOut(amount) {
         const userStore = useUserStore();
         const userRole = userStore.role;
-        
+
         let prefix;
         if (userRole === 'agency_user') {
             prefix = AGENCY_PREFIX;
@@ -494,9 +494,27 @@ export default {
         } else {
             throw new Error('Credit management not available for this user role');
         }
-        
+
         return getCsrfCookie().then(() => {
             return apiClient.post(`${prefix}/credits/cash-out`, { amount });
+        });
+    },
+
+    requestCreditWithdrawal() {
+        const userStore = useUserStore();
+        const userRole = userStore.role;
+
+        let prefix;
+        if (userRole === 'agency_user') {
+            prefix = AGENCY_PREFIX;
+        } else if (userRole === 'business_user') {
+            prefix = BUSINESS_PREFIX;
+        } else {
+            throw new Error('Credit management not available for this user role');
+        }
+
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${prefix}/credits/request-withdrawal`);
         });
     },
 

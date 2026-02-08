@@ -115,6 +115,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
     Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
     Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
+    Route::post('/credits/request-withdrawal', [CreditController::class, 'requestWithdrawal']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:business_user')
@@ -129,6 +130,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:business_user')
       Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
       Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
       Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
+      Route::post('/credits/request-withdrawal', [CreditController::class, 'requestWithdrawal']);
 
       // MercadoPago OAuth routes
       Route::get('/mercadopago/auth-url', [BusinessMercadoPagoController::class, 'getAuthorizationUrl']);
