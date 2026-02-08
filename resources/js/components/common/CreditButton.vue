@@ -2,10 +2,14 @@
   <div v-if="showCredit" class="nav-item">
     <button
       class="nav-button credit-button"
-      :class="{ 'has-credit': hasCredit }"
+      :class="{
+        'has-credit': hasCredit,
+        'has-request': hasWithdrawalRequest
+      }"
       :disabled="isRequesting"
       @click="handleWithdrawalRequest"
       aria-live="polite"
+      v-tooltip.bottom="tooltipMessage"
     >
       <i class="pi pi-wallet"></i>
       <span class="nav-label">
@@ -38,9 +42,26 @@ const hasCredit = computed(() => {
   return available > 0;
 });
 
+const hasWithdrawalRequest = computed(() => {
+  const requested = Number(creditData.value?.requested_amount || 0);
+  return requested > 0;
+});
+
 const formattedCredit = computed(() => {
   const available = Number(creditData.value?.available_credit || 0);
   return `$${available.toFixed(2)}`;
+});
+
+const formattedRequestedAmount = computed(() => {
+  const requested = Number(creditData.value?.requested_amount || 0);
+  return `$${requested.toFixed(2)}`;
+});
+
+const tooltipMessage = computed(() => {
+  if (hasWithdrawalRequest.value) {
+    return `Retiro en proceso: ${formattedRequestedAmount.value}`;
+  }
+  return null;
 });
 
 const loadCredits = async () => {
@@ -59,8 +80,31 @@ const loadCredits = async () => {
 const handleWithdrawalRequest = () => {
   if (isRequesting.value) return;
 
+  // If user already has a withdrawal request, show info message
+  if (hasWithdrawalRequest.value) {
+    toast.add({
+      severity: 'info',
+      summary: 'Solicitud Pendiente',
+      detail: `Tu solicitud de retiro por ${formattedRequestedAmount.value} está pendiente de aprobación.`,
+      life: 5000
+    });
+    return;
+  }
+
+  // If no credit available, show warning
+  if (!hasCredit.value) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Sin Crédito',
+      detail: 'No tienes crédito disponible para retirar.',
+      life: 3000
+    });
+    return;
+  }
+
+  // Show confirmation dialog
   confirm.require({
-    message: `¿Deseas solicitar el retiro de tu crédito disponible (${formattedCredit.value})?`,
+    message: `¿Deseas solicitar el retiro de tu crédito disponible (${formattedCredit.value})? Tu solicitud será revisada para su aprobación.`,
     header: 'Solicitar Retiro de Crédito',
     icon: 'pi pi-wallet',
     rejectLabel: 'Cancelar',
@@ -71,6 +115,10 @@ const handleWithdrawalRequest = () => {
       isRequesting.value = true;
       try {
         const response = await api.requestCreditWithdrawal();
+
+        // Reload credit data to update UI
+        await loadCredits();
+
         toast.add({
           severity: 'success',
           summary: 'Solicitud Enviada',
@@ -79,12 +127,26 @@ const handleWithdrawalRequest = () => {
         });
       } catch (error) {
         console.error('Failed to request withdrawal:', error);
-        toast.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: error.response?.data?.message || 'No se pudo enviar la solicitud. Por favor intenta nuevamente.',
-          life: 5000
-        });
+
+        // Check if it's the "already has request" error - show as info instead
+        const errorMessage = error.response?.data?.message || '';
+        if (errorMessage.includes('solicitud de retiro pendiente')) {
+          toast.add({
+            severity: 'info',
+            summary: 'Retiro en Proceso',
+            detail: errorMessage,
+            life: 5000
+          });
+          // Reload to update UI
+          await loadCredits();
+        } else {
+          toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage || 'No se pudo enviar la solicitud. Por favor intenta nuevamente.',
+            life: 5000
+          });
+        }
       } finally {
         isRequesting.value = false;
       }
@@ -178,5 +240,33 @@ watch(
 .credit-button.has-credit i {
   color: #22c55e;
   text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+}
+
+// Orange background when has withdrawal request
+.credit-button.has-request {
+  background: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.2);
+}
+
+.credit-button.has-request:hover {
+  background: rgba(245, 158, 11, 0.4);
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+}
+
+.credit-button.has-request i {
+  color: #f59e0b;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 </style>

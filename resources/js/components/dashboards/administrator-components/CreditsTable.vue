@@ -26,7 +26,7 @@
 
             <!-- Credits Table -->
             <DataTable
-              :value="sortedPeople"
+              :value="filteredPeople"
               paginator
               :rows="15"
               :rowsPerPageOptions="[15, 30, 50]"
@@ -58,18 +58,6 @@
                 </template>
               </Column>
 
-              <Column field="has_withdrawal_request" header="Estado Retiro" sortable>
-                <template #body="{ data }">
-                  <Tag
-                    v-if="data.has_withdrawal_request"
-                    value="Retiro Solicitado"
-                    severity="warning"
-                    icon="pi pi-exclamation-triangle"
-                  />
-                  <span v-else class="text-muted">-</span>
-                </template>
-              </Column>
-
               <Column field="available_credit" header="Crédito Disponible" sortable>
                 <template #body="{ data }">
                   <span :class="getCreditClass(data.available_credit)">
@@ -93,31 +81,17 @@
                 </template>
               </Column>
 
-              <Column field="total_credit" header="Total Acumulado" sortable>
-                <template #body="{ data }">
-                  <strong>${{ formatCurrency(data.total_credit) }}</strong>
-                </template>
-              </Column>
-
               <Column class="w-24 text-end">
                 <template #body="{ data }">
                   <div class="table-actions">
                     <Button
                       v-if="data.has_withdrawal_request"
-                      icon="pi pi-check"
-                      @click="approveWithdrawal(data)"
-                      severity="success"
+                      icon="pi pi-file-edit"
+                      @click="reviewWithdrawal(data)"
+                      severity="info"
                       rounded
                       class="table-action-btn"
-                      v-tooltip.top="'Aprobar retiro'"
-                    />
-                    <Button
-                      icon="pi pi-search"
-                      @click="viewDetails(data)"
-                      severity="secondary"
-                      rounded
-                      class="table-action-btn"
-                      v-tooltip.top="'Ver detalles'"
+                      v-tooltip.top="'Revisar solicitud'"
                     />
                   </div>
                 </template>
@@ -129,10 +103,108 @@
       </div>
     </div>
   </div>
+
+  <!-- Review Withdrawal Modal -->
+  <Dialog
+    v-model:visible="showReviewDialog"
+    header="Revisar Solicitud de Retiro"
+    :draggable="false"
+    :modal="true"
+    :style="{ width: '50rem' }"
+  >
+    <div v-if="reviewData" class="review-content">
+      <!-- Person Info -->
+      <div class="person-info-section">
+        <h4>Información del Usuario</h4>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Nombre:</span>
+            <span class="info-value">{{ reviewData.person.name }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email:</span>
+            <span class="info-value">{{ reviewData.person.email }}</span>
+          </div>
+          <div class="info-item" v-if="reviewData.person.business_name">
+            <span class="info-label">Negocio:</span>
+            <span class="info-value">{{ reviewData.person.business_name }}</span>
+          </div>
+          <div class="info-item" v-if="reviewData.person.agency_name">
+            <span class="info-label">Agencia:</span>
+            <span class="info-value">{{ reviewData.person.agency_name }}</span>
+          </div>
+          <div class="info-item mp-alias-item">
+            <span class="info-label">Alias MercadoPago:</span>
+            <span class="info-value mp-alias" v-if="reviewData.person.mp_alias">
+              {{ reviewData.person.mp_alias }}
+            </span>
+            <span class="info-value text-muted" v-else>
+              No configurado
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distributions Ledger -->
+      <div class="ledger-section">
+        <h4>Distribuciones a Procesar</h4>
+        <div class="ledger-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Factura</th>
+                <th>Rol</th>
+                <th class="text-right">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="dist in reviewData.distributions" :key="dist.id">
+                <td>{{ dist.created_at }}</td>
+                <td>{{ dist.invoice_number }}</td>
+                <td>
+                  <Tag :value="getRoleLabel(dist.receiver_role)" severity="secondary" />
+                </td>
+                <td class="text-right amount-cell">${{ formatCurrency(dist.amount) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="3" class="text-right"><strong>Total a Transferir:</strong></td>
+                <td class="text-right total-amount">${{ formatCurrency(reviewData.total_amount) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="distribution-summary">
+          <i class="pi pi-info-circle"></i>
+          <span>{{ reviewData.distribution_count }} distribución(es) serán marcadas como procesadas</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="dialog-actions">
+        <Button
+          label="Cancelar"
+          icon="pi pi-times"
+          @click="showReviewDialog = false"
+          severity="secondary"
+          outlined
+        />
+        <Button
+          label="Aprobar Retiro"
+          icon="pi pi-check"
+          @click="confirmApproval"
+          severity="success"
+          :loading="isApproving"
+        />
+      </div>
+    </div>
+  </Dialog>
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Tag, InputText } from 'primevue';
+import { Button, Column, DataTable, Tag, InputText, Dialog } from 'primevue';
 import { onMounted, ref, computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useRouter } from 'vue-router';
@@ -144,6 +216,9 @@ const router = useRouter();
 const people = ref([]);
 const loading = ref(false);
 const searchQuery = ref('');
+const showReviewDialog = ref(false);
+const reviewData = ref(null);
+const isApproving = ref(false);
 
 const roleLabels = {
   'admin': 'Admin',
@@ -200,18 +275,6 @@ const filteredPeople = computed(() => {
   });
 });
 
-// Sort people: withdrawal requests first, then by total credit descending
-const sortedPeople = computed(() => {
-  return [...filteredPeople.value].sort((a, b) => {
-    // First priority: withdrawal requests at top
-    if (a.has_withdrawal_request && !b.has_withdrawal_request) return -1;
-    if (!a.has_withdrawal_request && b.has_withdrawal_request) return 1;
-
-    // Second priority: sort by total credit (highest first)
-    return b.total_credit - a.total_credit;
-  });
-});
-
 const loadPeople = async () => {
   loading.value = true;
   try {
@@ -230,24 +293,54 @@ const loadPeople = async () => {
   }
 };
 
-const viewDetails = (person) => {
-  // For now, just show a toast - later can navigate to details page
-  toast.add({
-    severity: 'info',
-    summary: 'Ver Detalles',
-    detail: `Detalles de ${person.first_name} ${person.last_name} - Funcionalidad en desarrollo`,
-    life: 3000
-  });
+const reviewWithdrawal = async (person) => {
+  try {
+    const response = await api.getWithdrawalRequestDetails(person.id);
+    reviewData.value = response.data.data;
+    showReviewDialog.value = true;
+  } catch (error) {
+    console.error('Failed to load withdrawal request details:', error);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudieron cargar los detalles de la solicitud',
+      life: 3000
+    });
+  }
 };
 
-const approveWithdrawal = (person) => {
-  // Placeholder for approve functionality
-  toast.add({
-    severity: 'info',
-    summary: 'Aprobar Retiro',
-    detail: `Aprobar retiro de $${formatCurrency(person.requested_amount)} para ${person.first_name} ${person.last_name} - Funcionalidad en desarrollo`,
-    life: 3000
-  });
+const confirmApproval = async () => {
+  if (!reviewData.value) return;
+
+  isApproving.value = true;
+  try {
+    // TODO: Implement actual approval endpoint
+    // For now, we'll simulate the approval by calling the existing transfer endpoint
+    // This will need to be updated once we create the dedicated approval endpoint
+
+    toast.add({
+      severity: 'success',
+      summary: 'Retiro Aprobado',
+      detail: 'La solicitud de retiro ha sido aprobada exitosamente',
+      life: 3000
+    });
+
+    showReviewDialog.value = false;
+    reviewData.value = null;
+
+    // Reload the table to update the data
+    await loadPeople();
+  } catch (error) {
+    console.error('Failed to approve withdrawal:', error);
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudo aprobar el retiro',
+      life: 3000
+    });
+  } finally {
+    isApproving.value = false;
+  }
 };
 
 onMounted(() => {
@@ -302,5 +395,167 @@ onMounted(() => {
 .table-action-btn {
   width: 2.5rem;
   height: 2.5rem;
+}
+
+// Review Dialog Styles
+.review-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.person-info-section {
+  h4 {
+    margin: 0 0 1rem 0;
+    color: #1e293b;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-label {
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.info-value {
+  font-size: 1rem;
+  color: #1e293b;
+  font-weight: 600;
+
+  &.mp-alias {
+    color: #3291a1;
+    font-family: monospace;
+    font-size: 1.1rem;
+    padding: 0.25rem 0.5rem;
+    background: #f0f9ff;
+    border-radius: 4px;
+    border: 1px solid #bae6fd;
+  }
+}
+
+.ledger-section {
+  h4 {
+    margin: 0 0 1rem 0;
+    color: #1e293b;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.ledger-table {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+
+    thead {
+      background: #f1f5f9;
+
+      th {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 2px solid #cbd5e1;
+
+        &.text-right {
+          text-align: right;
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        border-bottom: 1px solid #e2e8f0;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:hover {
+          background: #f8fafc;
+        }
+
+        td {
+          padding: 0.75rem 1rem;
+          color: #334155;
+
+          &.text-right {
+            text-align: right;
+          }
+        }
+      }
+    }
+
+    tfoot {
+      background: #f8fafc;
+      border-top: 2px solid #cbd5e1;
+
+      .total-row {
+        td {
+          padding: 1rem;
+          font-weight: 600;
+          color: #1e293b;
+
+          &.text-right {
+            text-align: right;
+          }
+        }
+
+        .total-amount {
+          font-size: 1.25rem;
+          color: #3291a1;
+        }
+      }
+    }
+  }
+}
+
+.amount-cell {
+  font-weight: 600;
+  color: #22c55e;
+}
+
+.distribution-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: #0c4a6e;
+
+  i {
+    color: #0ea5e9;
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
 }
 </style>

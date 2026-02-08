@@ -17,6 +17,17 @@
             </div>
             <div class="credit-divider"></div>
             <div class="credit-item">
+              <div class="credit-label">En Proceso</div>
+              <div class="credit-value requested" :class="{ 'has-request': creditData.requested_amount > 0 }">
+                ${{ formatCurrency(creditData.requested_amount) }}
+              </div>
+              <div v-if="creditData.requested_amount > 0" class="request-status">
+                <i class="pi pi-clock"></i>
+                <span>Solicitud pendiente</span>
+              </div>
+            </div>
+            <div class="credit-divider"></div>
+            <div class="credit-item">
               <div class="credit-label">Retirado</div>
               <div class="credit-value withdrawn">${{ formatCurrency(creditData.total_withdrawn) }}</div>
             </div>
@@ -166,6 +177,39 @@ onMounted(() => {
   font-weight: 800;
   color: #3291a1;
   text-shadow: 0 2px 10px rgba(50, 145, 161, 0.2);
+}
+
+.credit-value.requested {
+  color: #94a3b8;
+}
+
+.credit-value.requested.has-request {
+  color: #f59e0b;
+  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+}
+
+.request-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.request-status i {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @media (max-width: 768px) {

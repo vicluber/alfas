@@ -330,6 +330,10 @@ export default {
       return apiClient.get(`${ADMIN_PREFIX}/credits/all-people`);
     },
 
+    getWithdrawalRequestDetails(personId) {
+      return apiClient.get(`${ADMIN_PREFIX}/credits/withdrawal-request/${personId}`);
+    },
+
     getPersonCredits(personId) {
       return apiClient.get(`${ADMIN_PREFIX}/people/${personId}/credits`);
     },

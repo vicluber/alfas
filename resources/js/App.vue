@@ -17,6 +17,7 @@
     </div>
   </div>
   <Toast />
+  <ConfirmDialog />
 </template>
 
 <script setup>
@@ -31,6 +32,7 @@ import { ProgressSpinner } from 'primevue';
 import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 import Toast from 'primevue/toast';
+import ConfirmDialog from 'primevue/confirmdialog';
 import { computed } from 'vue'
 
 const userStore = useUserStore()

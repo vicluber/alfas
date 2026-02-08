@@ -70,6 +70,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     ->group(function () {
     Route::apiResource('people', PersonController::class);
     Route::get('/credits/all-people', [CreditController::class, 'getAllPeopleCredits']);
+    Route::get('/credits/withdrawal-request/{personId}', [CreditController::class, 'getWithdrawalRequestDetails']);
     Route::get('/people/{personId}/credits', [CreditController::class, 'getPersonCredits']);
     Route::post('/people/{personId}/credits/transfer', [CreditController::class, 'adminTransferRevenue']);
     Route::apiResource('products', ProductController::class);

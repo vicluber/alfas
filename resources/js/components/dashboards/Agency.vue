@@ -1,5 +1,6 @@
 <template>
   <div class="agency-dashboard-container">
+    <ConfirmDialog />
     <div class="agency-background">
       <div class="agency-content">
         
@@ -86,6 +87,7 @@
 
 <script setup>
 import { Button } from 'primevue';
+import ConfirmDialog from 'primevue/confirmdialog';
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';

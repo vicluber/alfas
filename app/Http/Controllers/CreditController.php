@@ -29,9 +29,17 @@ class CreditController extends Controller
         try {
             $user = Auth::user();
             $personId = $user->person->id;
-            
+
             $creditSummary = $this->creditService->getCreditSummary($personId);
-            
+
+            // Add requested amount (pending withdrawal requests)
+            $requestedAmount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'withdrawal_requested')
+                ->whereNull('withdrawn_at')
+                ->sum('amount');
+
+            $creditSummary['requested_amount'] = (float) $requestedAmount;
+
             return response()->json([
                 'success' => true,
                 'data' => $creditSummary
@@ -269,7 +277,7 @@ class CreditController extends Controller
             if ($existingRequestAmount > 0) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Ya tienes una solicitud de retiro pendiente por $' . number_format($existingRequestAmount, 2) . '. Debes esperar a que tu solicitud anterior sea procesada por el equipo de Alfas antes de realizar una nueva solicitud.'
+                    'message' => 'Ya tienes una solicitud de retiro pendiente por $' . number_format($existingRequestAmount, 2) . '. Debes esperar a que tu solicitud sea aprobada antes de realizar una nueva solicitud.'
                 ], 400);
             }
 
@@ -294,7 +302,7 @@ class CreditController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Solicitud de retiro enviada exitosamente. El equipo de Alfas se pondrá en contacto contigo pronto.',
+                'message' => 'Solicitud de retiro enviada exitosamente. Tu solicitud está pendiente de aprobación.',
                 'data' => [
                     'distributions_updated' => $updatedCount,
                     'amount_requested' => $availableCredit
@@ -304,6 +312,66 @@ class CreditController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error al enviar la solicitud: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get withdrawal request details for review (admin only)
+     *
+     * @param int $personId
+     * @return JsonResponse
+     */
+    public function getWithdrawalRequestDetails(int $personId): JsonResponse
+    {
+        try {
+            // Get person info
+            $person = \App\Models\Person::with(['user', 'business', 'agency'])->findOrFail($personId);
+
+            // Get all distributions pending approval
+            $distributions = \App\Models\RevenueDistribution::with(['invoice', 'rule'])
+                ->where('receiver_person_id', $personId)
+                ->where('status', 'withdrawal_requested')
+                ->whereNull('withdrawn_at')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function ($dist) {
+                    return [
+                        'id' => $dist->id,
+                        'invoice_id' => $dist->invoice_id,
+                        'invoice_number' => $dist->invoice->invoice_id ?? 'N/A',
+                        'amount' => (float) $dist->amount,
+                        'percentage' => (float) $dist->percentage,
+                        'receiver_role' => $dist->receiver_role,
+                        'status' => $dist->status,
+                        'created_at' => $dist->created_at->format('d/m/Y H:i'),
+                        'processed_at' => $dist->processed_at ? $dist->processed_at->format('d/m/Y H:i') : null,
+                    ];
+                });
+
+            $totalAmount = $distributions->sum('amount');
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'person' => [
+                        'id' => $person->id,
+                        'name' => $person->first_name . ' ' . $person->last_name,
+                        'email' => $person->user->email ?? 'N/A',
+                        'role' => $person->user->role ?? 'N/A',
+                        'business_name' => $person->business->name ?? null,
+                        'agency_name' => $person->agency->name ?? null,
+                        'mp_alias' => $person->mp_alias ?? null,
+                    ],
+                    'distributions' => $distributions,
+                    'total_amount' => $totalAmount,
+                    'distribution_count' => $distributions->count(),
+                ]
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener detalles: ' . $e->getMessage()
             ], 500);
         }
     }
@@ -348,7 +416,13 @@ class CreditController extends Controller
                         'has_withdrawal_request' => $hasWithdrawalRequest,
                         'requested_amount' => (float) $requestedAmount,
                     ];
-                });
+                })
+                ->filter(function ($person) {
+                    // Include people who have credit OR have a pending withdrawal request
+                    return $person['total_credit'] > 0 || $person['has_withdrawal_request'];
+                })
+                ->sortByDesc('has_withdrawal_request')
+                ->values();
 
             return response()->json([
                 'success' => true,
