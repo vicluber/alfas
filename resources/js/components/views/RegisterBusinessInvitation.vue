@@ -341,7 +341,6 @@ const onSubmit = async (formValues) => {
   justify-content: center;
   background: #fafafa;
   overflow-y: auto;
-  max-height: 100vh;
 }
 
 .form-container {
