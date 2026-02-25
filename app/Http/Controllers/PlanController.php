@@ -129,12 +129,22 @@ class PlanController extends Controller
         ]);
 
         $paymentId = $request->query('payment_id');
-        if (!$paymentId) {
-            Log::warning('MercadoPago plan callback missing payment_id', [
+        $status = $request->query('status');
+
+        // MercadoPago sends the string "null" for pending/failure redirects where no payment was created
+        $paymentIdMissing = !$paymentId || $paymentId === 'null';
+        $paymentNotApproved = $status && $status !== 'approved' && $status !== 'null';
+
+        if ($paymentIdMissing || $paymentNotApproved) {
+            Log::warning('MercadoPago plan callback: no valid payment_id or payment not approved', [
+                'payment_id' => $paymentId,
+                'status' => $status,
                 'query' => $request->query(),
-                'full_url' => $request->fullUrl(),
             ]);
-            return response()->json(['message' => 'Missing payment id'], 400);
+            if (!$request->expectsJson()) {
+                return redirect('/plan-purchase-failure');
+            }
+            return response()->json(['message' => 'Payment not completed'], 422);
         }
 
         try {
@@ -155,6 +165,9 @@ class PlanController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
+            if (!$request->expectsJson()) {
+                return redirect('/plan-purchase-failure');
+            }
             return response()->json([
                 'message' => 'Failed to create plan',
                 'error' => $e->getMessage(),

@@ -41,6 +41,7 @@ import UserSettings from '@/js/components/views/UserSettings.vue'
 import ProductsList from '@/js/components/common/ProductsList.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
 import PlanPurchaseSuccess from '@/js/components/views/PlanPurchaseSuccess.vue'
+import PlanPurchaseFailure from '@/js/components/views/PlanPurchaseFailure.vue'
 import PublicNotice from '@/js/components/views/PublicNotice.vue'
 import { useUserStore } from '@/js/stores/user'
 
@@ -59,6 +60,7 @@ const routes = [
   { path: '/register-business', component: RegisterBusinessInvitation, meta: { requiresAuth: false } },
   { path: '/register-invited', component: RegisterInvited, meta: { requiresAuth: false } },
   { path: '/plan-purchase-success', component: PlanPurchaseSuccess, meta: { requiresAuth: false } },
+  { path: '/plan-purchase-failure', component: PlanPurchaseFailure, meta: { requiresAuth: false } },
   { path: '/notice', component: PublicNotice, meta: { requiresAuth: false } },
   {
     path: '/admin',
