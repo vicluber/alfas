@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use App\Mail\PlanInvitationMail;
 use App\Mail\PlanPurchaseConfirmationMail;
+use Illuminate\Support\Facades\Log;
 
 class PlanService
 {
@@ -280,18 +281,43 @@ class PlanService
     public function processPlanPayment(string $paymentId): Plan
     {
         $payment = $this->mercadoPago->getPayment($paymentId);
+
+        Log::info('[PlanService] processPlanPayment: payment fetched', [
+            'payment_id' => $paymentId,
+            'payment_status' => $payment?->status ?? 'null (payment not found)',
+            'payment_status_detail' => $payment?->status_detail ?? null,
+            'external_reference_raw' => $payment?->external_reference ?? null,
+        ]);
+
         if (!$payment || $payment->status !== 'approved') {
+            Log::warning('[PlanService] processPlanPayment: payment not approved or missing', [
+                'payment_id' => $paymentId,
+                'status' => $payment?->status ?? 'not found',
+            ]);
             throw new \Exception('Payment not approved');
         }
 
         $reference = json_decode($payment->external_reference, true);
-        
+
+        Log::info('[PlanService] processPlanPayment: reference decoded', [
+            'plan_type' => $reference['plan_type'] ?? 'missing',
+            'user_email' => $reference['user_email'] ?? 'missing',
+            'total_price' => $reference['total_price'] ?? 'missing',
+            'alfa_module_id' => $reference['alfa_module_id'] ?? 'missing',
+            'city_id' => $reference['city_id'] ?? 'missing',
+            'agency_person_id' => $reference['agency_person_id'] ?? 'not present (client flow)',
+        ]);
+
         if (!$reference || !isset($reference['plan_type'])) {
+            Log::error('[PlanService] processPlanPayment: invalid or missing plan_type in reference', [
+                'external_reference_raw' => $payment->external_reference,
+            ]);
             throw new \Exception('Invalid payment reference');
         }
 
         // Route based on plan type
         if (($reference['plan_type'] ?? null) === 'agency_sale') {
+            Log::info('[PlanService] processPlanPayment: routing to processAgencyPlanPayment');
             return $this->processAgencyPlanPayment($payment, $reference);
         }
 
@@ -364,12 +390,21 @@ class PlanService
         try {
             $agencyPersonId = $reference['agency_person_id'] ?? null;
             if (!$agencyPersonId) {
+                Log::error('[PlanService] processAgencyPlanPayment: agency_person_id missing from reference', [
+                    'reference' => $reference,
+                ]);
                 throw new \Exception('Missing agency person in payment reference');
             }
 
             // Buyer is the agency (pays the platform)
             $buyerPersonId = $agencyPersonId;
             $sellerPersonId = (int) config('app.platform_person_id', 1);
+
+            Log::info('[PlanService] processAgencyPlanPayment: creating invoice', [
+                'buyer_person_id' => $buyerPersonId,
+                'seller_person_id' => $sellerPersonId,
+                'total_price' => $reference['total_price'],
+            ]);
 
             // Create invoice
             $invoice = Invoice::create([
@@ -379,6 +414,8 @@ class PlanService
                 'seller_person_id' => $sellerPersonId,
                 'invoice_type' => 'agency_plan_sale',
             ]);
+
+            Log::info('[PlanService] processAgencyPlanPayment: invoice created', ['invoice_id' => $invoice->id]);
 
             // Record MercadoPago invoice
             MercadoPagoInvoice::create([
@@ -390,6 +427,15 @@ class PlanService
                 'payment_method_id' => $payment->payment_method_id ?? null,
                 'preference_id' => $payment->order->id ?? null,
                 'external_reference' => $payment->external_reference ?? null,
+            ]);
+
+            Log::info('[PlanService] processAgencyPlanPayment: creating plan', [
+                'user_email' => $reference['user_email'],
+                'city_id' => $reference['city_id'] ?? null,
+                'neighborhood_id' => $reference['neighborhood_id'] ?? null,
+                'alfa_module_id' => $reference['alfa_module_id'],
+                'starting_at' => $reference['starting_at'] ?? null,
+                'ending_at' => $reference['ending_at'] ?? null,
             ]);
 
             // Create the plan for the client (invitation flow)
@@ -410,6 +456,8 @@ class PlanService
                 'temp_neighborhood_id' => $reference['temp_neighborhood_id'] ?? null,
             ]);
 
+            Log::info('[PlanService] processAgencyPlanPayment: plan created', ['plan_id' => $plan->id]);
+
             // Link invoice to plan
             $invoice->update(['plan_id' => $plan->id]);
 
@@ -421,10 +469,19 @@ class PlanService
 
             DB::commit();
 
+            Log::info('[PlanService] processAgencyPlanPayment: completed successfully', [
+                'plan_id' => $plan->id,
+                'invoice_id' => $invoice->id,
+            ]);
+
             return $plan->load(['city', 'invoice']);
 
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('[PlanService] processAgencyPlanPayment: failed, rolling back', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             throw $e;
         }
     }

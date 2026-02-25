@@ -12,6 +12,8 @@ class Person extends Model
         'first_name',
         'last_name',
         'mp_alias',
+        'tax_id',
+        'cbu_cvu',
         'city_id',
         'state_id',
         'neighborhood_id',

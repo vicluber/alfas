@@ -10,6 +10,7 @@ use App\Http\Resources\PlanResource;
 use App\Services\PlanService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Support\Facades\Log;
 
 class PlanController extends Controller
 {
@@ -121,8 +122,18 @@ class PlanController extends Controller
 
     public function mercadoPagoPlanCallback(Request $request)
     {
+        Log::info('MercadoPago plan callback received', [
+            'query' => $request->query(),
+            'full_url' => $request->fullUrl(),
+            'expects_json' => $request->expectsJson(),
+        ]);
+
         $paymentId = $request->query('payment_id');
         if (!$paymentId) {
+            Log::warning('MercadoPago plan callback missing payment_id', [
+                'query' => $request->query(),
+                'full_url' => $request->fullUrl(),
+            ]);
             return response()->json(['message' => 'Missing payment id'], 400);
         }
 
@@ -139,6 +150,11 @@ class PlanController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            Log::error('MercadoPago plan callback: processPlanPayment failed', [
+                'payment_id' => $paymentId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return response()->json([
                 'message' => 'Failed to create plan',
                 'error' => $e->getMessage(),

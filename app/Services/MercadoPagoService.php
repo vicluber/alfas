@@ -86,6 +86,8 @@ class MercadoPagoService
             'external_reference' => json_encode($data),
             'back_urls' => [
                 'success' => $callbackRoute,
+                'failure' => $callbackRoute,
+                'pending' => $callbackRoute,
             ],
             'auto_return' => 'approved',
         ];

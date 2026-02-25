@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Exception;
 use App\Models\Person;
+use Illuminate\Support\Facades\Log;
 
 /**
  * SaleService handles the complex business logic for creating plan sales
@@ -102,9 +103,22 @@ class SaleService
         $agentPerson = Person::with('agency')->find($agencyPersonId);
         $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1; // Default to tourism
 
+        Log::info('[SaleService] createPlanSalePreference: agent resolved', [
+            'agency_person_id' => $agencyPersonId,
+            'alfa_module_id' => $alfaModuleId,
+            'agency_id' => $agentPerson?->agency?->id ?? 'none',
+        ]);
+
         // Step 2: Calculate server-side price (agent price)
         $alfaModule = AlfaModule::find($alfaModuleId);
         $planPrice = $alfaModule ? ($alfaModule->agent_price ?? $alfaModule->client_price ?? 0) : 0;
+
+        Log::info('[SaleService] createPlanSalePreference: price resolved', [
+            'alfa_module_id' => $alfaModuleId,
+            'agent_price' => $alfaModule?->agent_price ?? null,
+            'client_price' => $alfaModule?->client_price ?? null,
+            'plan_price_used' => $planPrice,
+        ]);
 
         // Step 3: Calculate plan dates based on module duration
         $planDates = $this->calculatePlanDates($alfaModuleId, $saleData['startDate'] ?? null);
@@ -130,13 +144,24 @@ class SaleService
             'temp_neighborhood_id' => $saleData['clientAddress']['neighborhood_id'] ?? null,
         ];
 
+        Log::info('[SaleService] createPlanSalePreference: referenceData prepared', $referenceData);
+
         $preference = $this->mercadoPago->createPreference($referenceData, $product);
 
         if (!$preference) {
+            Log::error('[SaleService] createPlanSalePreference: MercadoPago returned null preference', [
+                'agency_person_id' => $agencyPersonId,
+                'plan_price' => $planPrice,
+            ]);
             throw new Exception('Failed to create MercadoPago preference for agency sale');
         }
 
         $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        Log::info('[SaleService] createPlanSalePreference: preference created', [
+            'preference_id' => $preference->id ?? null,
+            'payment_url' => $paymentUrl,
+        ]);
 
         return [
             'payment_url' => $paymentUrl,
