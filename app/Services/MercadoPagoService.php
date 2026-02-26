@@ -107,6 +107,13 @@ class MercadoPagoService
             $preference = $this->client->create($request);
             Log::info('DEBUG: MercadoPago preference created', [
                 'preference_id' => $preference->id ?? null,
+                'init_point' => $preference->init_point ?? null,
+                'sandbox_init_point' => $preference->sandbox_init_point ?? null,
+                'processing_modes' => $preference->processing_modes ?? null,
+                'collector_id' => $preference->collector_id ?? null,
+                'marketplace' => $preference->marketplace ?? null,
+                'operation_type' => $preference->operation_type ?? null,
+                'full_response' => (array) $preference,
             ]);
             return $preference;
         } catch (MPApiException $e) {
