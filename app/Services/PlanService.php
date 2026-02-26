@@ -230,22 +230,26 @@ class PlanService
     }
 
     /**
-     * Create MercadoPago preference for plan purchase
+     * Create MercadoPago preference for plan purchase.
+     * Handles both client (direct) and agent purchases.
+     * Pass $agencyPersonId to trigger the agent flow.
      */
-    public function createPlanPaymentPreference(array $data): array
+    public function createPlanPaymentPreference(array $data, ?int $agencyPersonId = null): array
     {
-        // Default to tourism module (ID 1) if not provided
+        if ($agencyPersonId !== null) {
+            return $this->createAgencyPlanPaymentPreference($data, $agencyPersonId);
+        }
+
+        // --- Client flow ---
         if (!$data['alfa_module_id']) {
-            $data['alfa_module_id'] = 1; // Tourism module as default
+            $data['alfa_module_id'] = 1;
         }
 
         // SECURITY: Calculate price server-side based on module
         $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
 
-        // Calculate dates automatically based on module duration
         $dates = $this->calculatePlanDates($data['alfa_module_id']);
 
-        // Create a mock plan product for MercadoPago
         $planProduct = (object) [
             'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
             'id' => 'plan_' . time()
@@ -253,7 +257,7 @@ class PlanService
 
         $mercadoPagoData = [
             'user_email' => $data['user_email'],
-            'total_price' => $serverPrice, // Use SERVER-calculated price
+            'total_price' => $serverPrice,
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id' => $data['destination']['id'],
             'starting_at' => $dates['starting_at'],
@@ -273,6 +277,136 @@ class PlanService
             'payment_url' => $paymentUrl,
             'preference_id' => $preference->id
         ];
+    }
+
+    /**
+     * Agent flow: create MercadoPago preference or bypass to free plan.
+     */
+    private function createAgencyPlanPaymentPreference(array $data, int $agencyPersonId): array
+    {
+        $user = auth()->user();
+        if ($user && $user->pays_plan === false) {
+            return $this->createFreePlanSale($data, $agencyPersonId);
+        }
+
+        $agentPerson = Person::with('agency')->find($agencyPersonId);
+        $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1;
+
+        Log::info('[PlanService] createAgencyPlanPaymentPreference: agent resolved', [
+            'agency_person_id' => $agencyPersonId,
+            'alfa_module_id' => $alfaModuleId,
+            'agency_id' => $agentPerson?->agency?->id ?? 'none',
+        ]);
+
+        $alfaModule = AlfaModule::find($alfaModuleId);
+        $planPrice = $alfaModule ? ($alfaModule->agent_price ?? $alfaModule->client_price ?? 0) : 0;
+
+        Log::info('[PlanService] createAgencyPlanPaymentPreference: price resolved', [
+            'agent_price' => $alfaModule?->agent_price ?? null,
+            'client_price' => $alfaModule?->client_price ?? null,
+            'plan_price_used' => $planPrice,
+        ]);
+
+        $planDates = $this->calculatePlanDates($alfaModuleId, $data['startDate'] ?? null);
+
+        $planProduct = (object) [
+            'name' => "Plan de ahorro infinito - " . ($data['destination']['name'] ?? 'Destino'),
+            'id' => 'agency_plan_' . time()
+        ];
+
+        $referenceData = [
+            'plan_type' => 'agency_sale',
+            'user_email' => $data['email'],
+            'agency_person_id' => $agencyPersonId,
+            'alfa_module_id' => $alfaModuleId,
+            'city_id' => $data['destination']['id'] ?? null,
+            'neighborhood_id' => $data['destination']['neighborhood_id'] ?? null,
+            'starting_at' => $planDates['starting_at'],
+            'ending_at' => $planDates['ending_at'],
+            'total_price' => $planPrice,
+            'temp_state_id' => $data['clientAddress']['state_id'] ?? null,
+            'temp_city_id' => $data['clientAddress']['city_id'] ?? null,
+            'temp_neighborhood_id' => $data['clientAddress']['neighborhood_id'] ?? null,
+        ];
+
+        Log::info('[PlanService] createAgencyPlanPaymentPreference: referenceData prepared', $referenceData);
+
+        $preference = $this->mercadoPago->createPreference($referenceData, $planProduct);
+
+        if (!$preference) {
+            Log::error('[PlanService] createAgencyPlanPaymentPreference: MercadoPago returned null', [
+                'agency_person_id' => $agencyPersonId,
+                'plan_price' => $planPrice,
+            ]);
+            throw new \Exception('Failed to create MercadoPago preference for agency plan');
+        }
+
+        $paymentUrl = $preference?->init_point ?? $preference?->sandbox_init_point;
+
+        Log::info('[PlanService] createAgencyPlanPaymentPreference: preference created', [
+            'preference_id' => $preference->id ?? null,
+            'payment_url' => $paymentUrl,
+        ]);
+
+        return [
+            'payment_url' => $paymentUrl,
+            'preference_id' => $preference->id,
+        ];
+    }
+
+    /**
+     * Create a free plan (no payment) for agents with pays_plan = false.
+     */
+    private function createFreePlanSale(array $data, int $agencyPersonId): array
+    {
+        $agentPerson = Person::with('agency')->find($agencyPersonId);
+        $alfaModuleId = $agentPerson?->agency?->alfa_module_id ?? 1;
+
+        $planDates = $this->calculatePlanDates($alfaModuleId, $data['startDate'] ?? null);
+
+        DB::beginTransaction();
+        try {
+            $invoice = Invoice::create([
+                'total_price' => 0,
+                'invoice_id' => 'AGT-FREE-' . Str::upper(Str::random(8)),
+                'buyer_person_id' => $agencyPersonId,
+                'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'invoice_type' => 'complimentary_agency_plan',
+            ]);
+
+            $clientAddress = $data['clientAddress'] ?? [];
+            $plan = Plan::create([
+                'user_email' => $data['email'],
+                'token' => Str::random(64),
+                'active' => false,
+                'acquisition_method' => 'invitation',
+                'starting_at' => $planDates['starting_at'],
+                'ending_at' => $planDates['ending_at'],
+                'invoice_id' => $invoice->id,
+                'file_id' => null,
+                'city_id' => $data['destination']['id'] ?? null,
+                'neighborhood_id' => $data['destination']['neighborhood_id'] ?? null,
+                'alfa_module_id' => $alfaModuleId,
+                'temp_state_id' => $clientAddress['state_id'] ?? null,
+                'temp_city_id' => $clientAddress['city_id'] ?? null,
+                'temp_neighborhood_id' => $clientAddress['neighborhood_id'] ?? null,
+            ]);
+
+            $invoice->update(['plan_id' => $plan->id]);
+
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'plan_id' => $plan->id,
+                'message' => 'Plan invitation sent successfully',
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     /**

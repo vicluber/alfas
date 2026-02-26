@@ -14,7 +14,7 @@ use App\Models\Person;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\RevenueDistributionService;
-use App\Services\SaleService;
+use App\Services\PlanService;
 use App\Services\AgreementService;
 use Illuminate\Http\Request;
 use App\Mail\PlanInvitationMail;
@@ -26,12 +26,12 @@ use App\Http\Resources\PlanResource;
 
 class AgencyController extends Controller
 {
-    protected SaleService $saleService;
+    protected PlanService $planService;
     protected AgreementService $agreementService;
 
-    public function __construct(SaleService $saleService, AgreementService $agreementService)
+    public function __construct(PlanService $planService, AgreementService $agreementService)
     {
-        $this->saleService = $saleService;
+        $this->planService = $planService;
         $this->agreementService = $agreementService;
     }
 
@@ -63,17 +63,9 @@ class AgencyController extends Controller
         return response()->json(['message' => 'Agency deleted successfully']);
     }
 
-    /**
-     * Create a new plan sale
-     * 
-     * REFACTORED: Moved complex business logic to SaleService
-     * Previous implementation was 80+ lines of mixed HTTP/business logic
-     * Now controller focuses on HTTP concerns only
-     */
     public function createSale(Request $request)
     {
         try {
-            // Extract and validate sale data from request
             $saleData = [
                 'email' => $request->input('email'),
                 'startDate' => $request->input('startDate'),
@@ -81,16 +73,15 @@ class AgencyController extends Controller
                 'clientAddress' => $request->input('clientAddress', []),
             ];
 
-            // Validate sale data
-            $this->saleService->validateSaleData($saleData);
+            if (empty($saleData['email'])) {
+                return response()->json(['message' => 'El email del cliente es requerido.'], 422);
+            }
 
-            // Get current agency person ID for the sale
             $agencyPersonId = auth()->user()->person_id;
 
-            // Create plan sale - may be paid (MercadoPago) or free (no payment)
-            $result = $this->saleService->createPlanSalePreference($saleData, $agencyPersonId);
+            $result = $this->planService->createPlanPaymentPreference($saleData, $agencyPersonId);
 
-            // Free sale: no payment_url, plan created directly
+            // Free plan: no payment_url, plan created directly
             if (isset($result['success']) && !isset($result['payment_url'])) {
                 return response()->json([
                     'success' => true,
@@ -99,7 +90,6 @@ class AgencyController extends Controller
                 ], 201);
             }
 
-            // Paid sale: return MercadoPago redirect URL
             return response()->json([
                 'message' => 'Preferencia de pago creada correctamente.',
                 'payment_url' => $result['payment_url'] ?? null,
