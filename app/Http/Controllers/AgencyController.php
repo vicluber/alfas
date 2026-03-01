@@ -6,23 +6,9 @@ use App\Http\Requests\StoreAgencyRequest;
 use App\Http\Requests\UpdateAgencyRequest;
 use App\Http\Resources\AgencyResource;
 use App\Models\Agency;
-use App\Models\Agreement;
-use App\Models\Business;
-use App\Models\File;
-use App\Models\Invoice;
-use App\Models\Person;
-use App\Models\Plan;
-use App\Models\User;
-use App\Services\RevenueDistributionService;
 use App\Services\PlanService;
 use App\Services\AgreementService;
 use Illuminate\Http\Request;
-use App\Mail\PlanInvitationMail;
-use App\Mail\AgreementInvitationMail;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-use App\Http\Resources\InvoiceResource;
-use App\Http\Resources\PlanResource;
 
 class AgencyController extends Controller
 {
@@ -66,34 +52,24 @@ class AgencyController extends Controller
     public function createSale(Request $request)
     {
         try {
-            $saleData = [
-                'email' => $request->input('email'),
-                'startDate' => $request->input('startDate'),
-                'destination' => $request->input('destination', []),
-                'clientAddress' => $request->input('clientAddress', []),
-            ];
+            $email = $request->input('email');
 
-            if (empty($saleData['email'])) {
+            if (empty($email)) {
                 return response()->json(['message' => 'El email del cliente es requerido.'], 422);
             }
 
-            $agencyPersonId = auth()->user()->person_id;
+            $data = [
+                'user_email' => $email,
+                'destination' => $request->input('destination', []),
+                'alfa_module_id' => $request->input('alfa_module_id'),
+            ];
 
-            $result = $this->planService->createPlanPaymentPreference($saleData, $agencyPersonId);
-
-            // Free plan: no payment_url, plan created directly
-            if (isset($result['success']) && !isset($result['payment_url'])) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Invitación de plan enviada correctamente.',
-                    'plan_id' => $result['plan_id'] ?? null,
-                ], 201);
-            }
+            $result = $this->planService->createPlanPaymentPreference($data);
 
             return response()->json([
                 'message' => 'Preferencia de pago creada correctamente.',
-                'payment_url' => $result['payment_url'] ?? null,
-                'preference_id' => $result['preference_id'] ?? null,
+                'payment_url' => $result['payment_url'],
+                'preference_id' => $result['preference_id'],
             ], 201);
 
         } catch (\Exception $e) {

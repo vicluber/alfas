@@ -46,22 +46,11 @@ class MercadoPagoService
             return $this->createBypassPreference($data);
         }
 
-        // DEBUG: Log input parameters
-        Log::info('DEBUG: MercadoPagoService::createPreference called', [
-            'product_name' => $product->name,
-            'quantity' => $data['quantity'] ?? 1,
-            'total_price' => $data['total_price'] ?? null,
-            'has_seller_token' => $sellerAccessToken ? true : false,
-            'marketplace_fee' => $marketplaceFee,
-        ]);
-
-        // If seller token provided, use marketplace mode
         if ($sellerAccessToken) {
-            Log::info('DEBUG: Using seller access token (marketplace mode)');
             MercadoPagoConfig::setAccessToken($sellerAccessToken);
             $this->client = new PreferenceClient();
         }
-        // Determine callback route based on data type
+
         $callbackRoute = isset($data['plan_type']) ?
             route('mercadopago.plan.callback', absolute: true) :
             route('mercadopago.purchase.callback', absolute: true);
@@ -72,8 +61,6 @@ class MercadoPagoService
                 'business_id' => $data['business_id'],
             ]);
         }
-
-        Log::info('DEBUG: Callback route', ['callback_route' => $callbackRoute]);
 
         $request = [
             'items' => [
@@ -92,49 +79,46 @@ class MercadoPagoService
             'auto_return' => 'approved',
         ];
 
-        // Add marketplace fee if provided (marketplace split payment)
         if ($marketplaceFee !== null && $marketplaceFee > 0) {
             $request['marketplace_fee'] = (float) $marketplaceFee;
-            Log::info('DEBUG: Adding marketplace_fee to request', ['fee' => $marketplaceFee]);
         }
 
-        // DEBUG: Log complete request payload
-        Log::info('DEBUG: MercadoPago preference request payload', [
-            'request' => $request,
+        Log::info('[MP] Creating preference', [
+            'product' => $product->name,
+            'price' => $data['total_price'],
+            'plan_type' => $data['plan_type'] ?? null,
+            'user_email' => $data['user_email'] ?? null,
+            'marketplace_mode' => $sellerAccessToken ? true : false,
+            'marketplace_fee' => $marketplaceFee,
+            'callback_route' => $callbackRoute,
         ]);
 
         try {
             $preference = $this->client->create($request);
-            Log::info('DEBUG: MercadoPago preference created', [
+
+            Log::info('[MP] Preference created', [
                 'preference_id' => $preference->id ?? null,
                 'init_point' => $preference->init_point ?? null,
                 'sandbox_init_point' => $preference->sandbox_init_point ?? null,
-                'processing_modes' => $preference->processing_modes ?? null,
-                'collector_id' => $preference->collector_id ?? null,
-                'marketplace' => $preference->marketplace ?? null,
-                'operation_type' => $preference->operation_type ?? null,
-                'full_response' => (array) $preference,
             ]);
+
             return $preference;
         } catch (MPApiException $e) {
-            Log::error('DEBUG: MercadoPago API Exception', [
-                'message' => $e->getMessage(),
+            Log::error('[MP] API error creating preference', [
                 'status_code' => $e->getStatusCode(),
+                'message' => $e->getMessage(),
                 'api_response' => $e->getApiResponse(),
-                'trace' => $e->getTraceAsString(),
             ]);
             return null;
         } catch (MPClientException $e) {
-            Log::error('DEBUG: MercadoPago Client Exception', [
+            Log::error('[MP] Client error creating preference', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
             ]);
             return null;
         } catch (\Exception $e) {
-            Log::error('DEBUG: Generic Exception in createPreference', [
-                'message' => $e->getMessage(),
+            Log::error('[MP] Unexpected error creating preference', [
                 'class' => get_class($e),
-                'trace' => $e->getTraceAsString(),
+                'message' => $e->getMessage(),
             ]);
             return null;
         }
@@ -151,8 +135,11 @@ class MercadoPagoService
             $cachedPayment = cache()->get($this->bypassCacheKey((string) $id));
 
             if (!$cachedPayment) {
+                Log::warning('[MP] Bypass payment not found in cache', ['payment_id' => $id]);
                 return null;
             }
+
+            Log::info('[MP] Bypass payment loaded from cache', ['payment_id' => $id]);
 
             return (object) [
                 'id' => (string) $id,
@@ -166,9 +153,29 @@ class MercadoPagoService
         }
 
         try {
-            return $this->payments->get((int) $id);
-        } catch (MPApiException | MPClientException $e) {
-            Log::error('MercadoPago get payment error', ['exception' => $e]);
+            $payment = $this->payments->get((int) $id);
+
+            Log::info('[MP] Payment fetched', [
+                'payment_id' => $id,
+                'status' => $payment->status ?? null,
+                'status_detail' => $payment->status_detail ?? null,
+                'payment_method' => $payment->payment_method_id ?? null,
+                'amount' => $payment->transaction_amount ?? null,
+            ]);
+
+            return $payment;
+        } catch (MPApiException $e) {
+            Log::error('[MP] API error fetching payment', [
+                'payment_id' => $id,
+                'status_code' => $e->getStatusCode(),
+                'message' => $e->getMessage(),
+            ]);
+            return null;
+        } catch (MPClientException $e) {
+            Log::error('[MP] Client error fetching payment', [
+                'payment_id' => $id,
+                'message' => $e->getMessage(),
+            ]);
             return null;
         }
     }
@@ -237,7 +244,7 @@ class MercadoPagoService
             'preference_id' => $preferenceId,
         ], now()->addMinutes(30));
 
-        Log::info('DEBUG: MercadoPago bypass preference created', [
+        Log::info('[MP] Bypass preference created (local dev)', [
             'payment_id' => $paymentId,
             'preference_id' => $preferenceId,
             'callback' => $callbackRoute,
