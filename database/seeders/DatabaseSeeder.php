@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
             // UsersSeeder::class,
             // ClientsSeeder::class,
             AdminUserSeeder::class,
-            // CategorySeeder::class,
+            CategorySeeder::class,
             // ProductsSeeder::class,
             // PlanSeeder::class,
             // AgreementSeeder::class,
