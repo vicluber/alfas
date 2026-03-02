@@ -6,6 +6,7 @@ use App\Http\Requests\StoreAgencyRequest;
 use App\Http\Requests\UpdateAgencyRequest;
 use App\Http\Resources\AgencyResource;
 use App\Models\Agency;
+use App\Models\Person;
 use App\Services\PlanService;
 use App\Services\AgreementService;
 use Illuminate\Http\Request;
@@ -58,10 +59,17 @@ class AgencyController extends Controller
                 return response()->json(['message' => 'El email del cliente es requerido.'], 422);
             }
 
+            $agentPerson = Person::with('agency')->find(auth()->user()->person_id);
+            $alfaModuleId = $agentPerson?->agency?->alfa_module_id;
+
+            if (!$alfaModuleId) {
+                throw new \Exception('Agent agency has no alfa_module_id configured');
+            }
+
             $data = [
                 'user_email' => $email,
                 'destination' => $request->input('destination', []),
-                'alfa_module_id' => $request->input('alfa_module_id'),
+                'alfa_module_id' => $alfaModuleId,
             ];
 
             $result = $this->planService->createPlanPaymentPreference($data);

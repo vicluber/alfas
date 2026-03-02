@@ -33,19 +33,17 @@ class PlanService
      */
     private function calculatePlanDates(int $alfaModuleId, ?string $startDateStr = null): array
     {
-        // Get module for duration calculation
         $module = AlfaModule::find($alfaModuleId);
         if (!$module) {
-            $module = AlfaModule::first(); // Fallback to first module
-            if (!$module) {
-                throw new \Exception('No AlfaModule found');
-            }
+            throw new \Exception("AlfaModule {$alfaModuleId} not found");
         }
 
-        // Calculate dates automatically based on module duration
+        if (!$module->plan_duration) {
+            throw new \Exception("AlfaModule {$alfaModuleId} has no plan_duration configured");
+        }
+
         $startAt = $startDateStr ? Carbon::parse($startDateStr) : Carbon::now();
-        $duration = $module->plan_duration ?? 7; // Default to 7 days if not set
-        $endAt = $startAt->copy()->addDays($duration); // Exact duration from start time
+        $endAt = $startAt->copy()->addDays($module->plan_duration);
 
         return [
             'starting_at' => $startAt->format('Y-m-d H:i:s'),
@@ -57,57 +55,28 @@ class PlanService
     /**
      * Get server-side plan price from AlfaModule
      */
-    public function getPlanPrice(?int $alfaModuleId, string $userType = 'client'): float
+    public function getPlanPrice(int $alfaModuleId): float
     {
-        // Default to first module if none specified
-        if (!$alfaModuleId) {
-            $alfaModuleId = 1; // Tourism module as default
-        }
-        
         $module = AlfaModule::find($alfaModuleId);
-        
         if (!$module) {
-            // Fallback to first available module
-            $module = AlfaModule::first();
-            if (!$module) {
-                throw new \Exception('No AlfaModule found for pricing');
-            }
+            throw new \Exception("AlfaModule {$alfaModuleId} not found");
         }
-        
-        // Return appropriate price based on user type
-        if ($userType === 'agent') {
-            return (float) ($module->agent_price ?? $module->client_price ?? 0);
+
+        if (!$module->client_price) {
+            throw new \Exception("AlfaModule {$alfaModuleId} has no client_price configured");
         }
-        
-        return (float) ($module->client_price ?? 0);
+
+        return (float) $module->client_price;
     }
 
     /**
      * Get plan pricing information for frontend display
      */
-    public function getPlanPricingData(string $userType = 'client'): array
+    public function getPlanPricingData(): array
     {
-        $modules = AlfaModule::all(['id', 'name', 'client_price', 'agent_price', 'plan_duration']);
-        
-        $prices = [];
-        $defaultPrice = 0;
-        
-        foreach ($modules as $module) {
-            $price = $userType === 'agent' 
-                ? ($module->agent_price ?? $module->client_price ?? 0)
-                : ($module->client_price ?? 0);
-                
-            $prices[strtolower($module->name)] = (float) $price;
-            if ($module->id == 1) { // Tourism module as default
-                $defaultPrice = (float) $price;
-            }
-        }
-        
-        return [
-            'modules' => $modules,
-            'prices' => $prices,
-            'default_price' => $defaultPrice
-        ];
+        $modules = AlfaModule::all(['id', 'name', 'client_price', 'plan_duration']);
+
+        return ['modules' => $modules];
     }
 
     /**
@@ -235,7 +204,7 @@ class PlanService
     public function createPlanPaymentPreference(array $data): array
     {
         if (!$data['alfa_module_id']) {
-            $data['alfa_module_id'] = 1;
+            throw new \Exception('alfa_module_id is required to create a plan payment');
         }
 
         $serverPrice = $this->getPlanPrice($data['alfa_module_id']);

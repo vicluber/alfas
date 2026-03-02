@@ -35,7 +35,6 @@ return [
         'access_token' => env('MERCADOPAGO_ACCESS_TOKEN'),
         'app_id' => env('MERCADOPAGO_APP_ID'),
         'app_secret' => env('MERCADOPAGO_APP_SECRET'),
-        'bypass_payments' => env('MERCADOPAGO_BYPASS_PAYMENTS', false),
     ],
 
 ];

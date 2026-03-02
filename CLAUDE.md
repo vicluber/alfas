@@ -12,6 +12,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - After making code changes, STOP and wait for the user to decide when to commit/push
 - Even if the user says "now it works" or similar, do NOT automatically commit - wait for explicit instruction
 
+### Never Use Silent Fallbacks / Default Values
+**NEVER silently fall back to a default when expected data is missing.** If something is missing, THROW AN EXCEPTION — do NOT substitute with a hardcoded default.
+
+❌ **Wrong:**
+```php
+$alfaModuleId = $data['alfa_module_id'] ?? 1;
+$module = AlfaModule::find($id) ?? AlfaModule::first();
+$duration = $module->plan_duration ?? 7;
+```
+
+✅ **Correct:**
+```php
+if (!$data['alfa_module_id']) {
+    throw new \Exception('alfa_module_id is required');
+}
+$module = AlfaModule::find($id);
+if (!$module) {
+    throw new \Exception("AlfaModule {$id} not found");
+}
+```
+
+If the user wants a BMW and there's no BMW, you don't give them a VW — you tell them there's no BMW. Silent fallbacks hide bugs and charge users the wrong price.
+
 ### Question vs Implementation
 - Questions ("Why...", "What does...", "How does...") → READ and EXPLAIN only
 - Requests ("Fix...", "Implement...", "Add...") → READ then EDIT
