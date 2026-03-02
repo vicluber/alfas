@@ -48,7 +48,7 @@ class PlanService
         return [
             'starting_at' => $startAt->format('Y-m-d H:i:s'),
             'ending_at' => $endAt->format('Y-m-d H:i:s'),
-            'duration_days' => $duration
+            'duration_days' => $module->plan_duration
         ];
     }
 
