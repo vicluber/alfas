@@ -199,65 +199,133 @@ class PlanService
     }
 
     /**
-     * Create MercadoPago preference for plan purchase.
+     * Create MercadoPago preference for a CLIENT purchasing their own plan.
+     * Client pays client_price. Plan activates immediately after payment.
      */
-    public function createPlanPaymentPreference(array $data): array
+    public function createClientPlanPreference(array $data): array
     {
         if (!$data['alfa_module_id']) {
-            throw new \Exception('alfa_module_id is required to create a plan payment');
+            throw new \Exception('alfa_module_id is required');
         }
 
-        $serverPrice = $this->getPlanPrice($data['alfa_module_id']);
+        $module = AlfaModule::find($data['alfa_module_id']);
+        if (!$module) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} not found");
+        }
+        if (!$module->client_price) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} has no client_price configured");
+        }
+
         $dates = $this->calculatePlanDates($data['alfa_module_id']);
 
-        Log::info('[Plan] Creating preference', [
+        Log::info('[Plan:Client] Creating preference', [
             'user_email' => $data['user_email'],
             'alfa_module_id' => $data['alfa_module_id'],
-            'price' => $serverPrice,
+            'price' => $module->client_price,
             'city_id' => $data['destination']['id'],
             'starting_at' => $dates['starting_at'],
             'ending_at' => $dates['ending_at'],
         ]);
 
-        $planProduct = (object) [
-            'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
-            'id' => 'plan_' . time()
-        ];
-
-        $mercadoPagoData = [
-            'user_email' => $data['user_email'],
-            'total_price' => $serverPrice,
+        $preference = $this->mercadoPago->createPreference([
+            'plan_type'      => 'external_purchase',
+            'user_email'     => $data['user_email'],
+            'total_price'    => (float) $module->client_price,
             'alfa_module_id' => $data['alfa_module_id'],
-            'city_id' => $data['destination']['id'],
-            'starting_at' => $dates['starting_at'],
-            'ending_at' => $dates['ending_at'],
-            'plan_type' => 'external_purchase'
-        ];
-
-        $preference = $this->mercadoPago->createPreference($mercadoPagoData, $planProduct);
+            'city_id'        => $data['destination']['id'],
+            'starting_at'    => $dates['starting_at'],
+            'ending_at'      => $dates['ending_at'],
+        ], (object) [
+            'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
+        ]);
 
         if (!$preference) {
-            Log::error('[Plan] MercadoPago returned null preference', [
+            Log::error('[Plan:Client] MercadoPago returned null preference', [
                 'user_email' => $data['user_email'],
-                'price' => $serverPrice,
                 'alfa_module_id' => $data['alfa_module_id'],
             ]);
             throw new \Exception('Failed to create MercadoPago preference');
         }
 
-        Log::info('[Plan] Preference created', [
+        Log::info('[Plan:Client] Preference created', [
             'preference_id' => $preference->id,
             'user_email' => $data['user_email'],
         ]);
 
         return [
-            'payment_url' => $preference->init_point ?? $preference->sandbox_init_point,
-            'preference_id' => $preference->id
+            'payment_url'   => $preference->init_point ?? $preference->sandbox_init_point,
+            'preference_id' => $preference->id,
         ];
     }
 
     /**
-     * Process MercadoPago plan payment callback
+     * Create MercadoPago preference for an AGENT purchasing a plan for a client.
+     * Agent pays agent_price. Plan is inactive until client registers via invitation email.
+     */
+    public function createAgentPlanPreference(array $data, int $agencyPersonId): array
+    {
+        if (!$data['alfa_module_id']) {
+            throw new \Exception('alfa_module_id is required');
+        }
+
+        $module = AlfaModule::find($data['alfa_module_id']);
+        if (!$module) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} not found");
+        }
+        if (!$module->agent_price) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} has no agent_price configured");
+        }
+
+        $dates = $this->calculatePlanDates($data['alfa_module_id']);
+
+        Log::info('[Plan:Agent] Creating preference', [
+            'agency_person_id' => $agencyPersonId,
+            'user_email'       => $data['user_email'],
+            'alfa_module_id'   => $data['alfa_module_id'],
+            'price'            => $module->agent_price,
+            'city_id'          => $data['destination']['id'],
+            'neighborhood_id'  => $data['destination']['neighborhood_id'] ?? null,
+            'starting_at'      => $dates['starting_at'],
+            'ending_at'        => $dates['ending_at'],
+        ]);
+
+        $preference = $this->mercadoPago->createPreference([
+            'plan_type'        => 'agency_sale',
+            'user_email'       => $data['user_email'],
+            'agency_person_id' => $agencyPersonId,
+            'total_price'      => (float) $module->agent_price,
+            'alfa_module_id'   => $data['alfa_module_id'],
+            'city_id'          => $data['destination']['id'],
+            'neighborhood_id'  => $data['destination']['neighborhood_id'] ?? null,
+            'starting_at'      => $dates['starting_at'],
+            'ending_at'        => $dates['ending_at'],
+        ], (object) [
+            'name' => "Plan de ahorro infinito - {$data['destination']['name']}",
+        ]);
+
+        if (!$preference) {
+            Log::error('[Plan:Agent] MercadoPago returned null preference', [
+                'agency_person_id' => $agencyPersonId,
+                'user_email'       => $data['user_email'],
+                'alfa_module_id'   => $data['alfa_module_id'],
+            ]);
+            throw new \Exception('Failed to create MercadoPago preference for agent plan');
+        }
+
+        Log::info('[Plan:Agent] Preference created', [
+            'preference_id' => $preference->id,
+            'user_email'    => $data['user_email'],
+        ]);
+
+        return [
+            'payment_url'   => $preference->init_point ?? $preference->sandbox_init_point,
+            'preference_id' => $preference->id,
+        ];
+    }
+
+    /**
+     * Entry point for the MercadoPago callback.
+     * Verifies the payment, then routes to the correct processor based on plan_type.
      */
     public function processPlanPayment(string $paymentId): Plan
     {
@@ -267,13 +335,13 @@ class PlanService
 
         if (!$payment) {
             Log::error('[Plan] Payment not found in MercadoPago', ['payment_id' => $paymentId]);
-            throw new \Exception('Payment not approved');
+            throw new \Exception('Payment not found');
         }
 
         if ($payment->status !== 'approved') {
             Log::warning('[Plan] Payment not approved', [
-                'payment_id' => $paymentId,
-                'status' => $payment->status,
+                'payment_id'    => $paymentId,
+                'status'        => $payment->status,
                 'status_detail' => $payment->status_detail ?? null,
             ]);
             throw new \Exception('Payment not approved');
@@ -283,98 +351,375 @@ class PlanService
 
         if (!$reference || !isset($reference['plan_type'])) {
             Log::error('[Plan] Invalid or missing external_reference', [
-                'payment_id' => $paymentId,
+                'payment_id'             => $paymentId,
                 'external_reference_raw' => $payment->external_reference,
             ]);
             throw new \Exception('Invalid payment reference');
         }
 
-        Log::info('[Plan] Payment approved, processing', [
-            'payment_id' => $paymentId,
-            'user_email' => $reference['user_email'] ?? null,
-            'total_price' => $reference['total_price'] ?? null,
-            'alfa_module_id' => $reference['alfa_module_id'] ?? null,
-            'city_id' => $reference['city_id'] ?? null,
+        Log::info('[Plan] Payment approved — routing to processor', [
+            'payment_id'    => $paymentId,
+            'plan_type'     => $reference['plan_type'],
+            'user_email'    => $reference['user_email'] ?? null,
+            'total_price'   => $reference['total_price'] ?? null,
             'payment_method' => $payment->payment_method_id ?? null,
+        ]);
+
+        if ($reference['plan_type'] === 'agency_sale') {
+            return $this->processAgentPayment($payment, $reference);
+        }
+
+        if ($reference['plan_type'] === 'host_sale') {
+            return $this->processHostPayment($payment, $reference);
+        }
+
+        return $this->processClientPayment($payment, $reference);
+    }
+
+    /**
+     * Process a CLIENT plan payment.
+     * Buyer = client. Plan activates immediately. Sends purchase confirmation email.
+     */
+    private function processClientPayment(object $payment, array $reference): Plan
+    {
+        Log::info('[Plan:Client] Processing payment', [
+            'payment_id'  => $payment->id,
+            'user_email'  => $reference['user_email'],
+            'total_price' => $reference['total_price'],
         ]);
 
         DB::beginTransaction();
         try {
             $user = User::where('email', $reference['user_email'])->first();
-            $buyerPersonId = $user ? $user->person_id : null;
+            $buyerPersonId = $user?->person_id;
 
             if (!$buyerPersonId) {
-                Log::warning('[Plan] Buyer user not found — invoice buyer_person_id will be null', [
+                Log::warning('[Plan:Client] Buyer user not found — buyer_person_id will be null', [
                     'user_email' => $reference['user_email'],
                 ]);
             }
 
             $invoice = Invoice::create([
-                'total_price' => $reference['total_price'],
-                'invoice_id' => 'PLN-' . Str::upper(Str::random(8)),
-                'buyer_person_id' => $buyerPersonId,
+                'total_price'      => $reference['total_price'],
+                'invoice_id'       => 'PLN-' . Str::upper(Str::random(8)),
+                'buyer_person_id'  => $buyerPersonId,
                 'seller_person_id' => 1,
-                'invoice_type' => 'direct_plan_purchase',
+                'invoice_type'     => 'direct_plan_purchase',
             ]);
 
-            Log::info('[Plan] Invoice created', ['invoice_id' => $invoice->id, 'invoice_code' => $invoice->invoice_id]);
+            Log::info('[Plan:Client] Invoice created', ['invoice_id' => $invoice->id, 'code' => $invoice->invoice_id]);
 
             MercadoPagoInvoice::create([
-                'invoice_id' => $invoice->id,
-                'payment_id' => $payment->id,
-                'status' => $payment->status,
-                'status_detail' => $payment->status_detail ?? null,
-                'payment_type_id' => $payment->payment_type_id ?? null,
+                'invoice_id'       => $invoice->id,
+                'payment_id'       => $payment->id,
+                'status'           => $payment->status,
+                'status_detail'    => $payment->status_detail ?? null,
+                'payment_type_id'  => $payment->payment_type_id ?? null,
                 'payment_method_id' => $payment->payment_method_id ?? null,
-                'preference_id' => $payment->order->id ?? null,
+                'preference_id'    => $payment->order->id ?? null,
                 'external_reference' => $payment->external_reference ?? null,
             ]);
 
             $plan = Plan::create([
-                'user_email' => $reference['user_email'],
-                'token' => Str::random(64),
-                'active' => true,
+                'user_email'         => $reference['user_email'],
+                'token'              => Str::random(64),
+                'active'             => true,
                 'acquisition_method' => 'purchase',
-                'starting_at' => $reference['starting_at'] ?? null,
-                'ending_at' => $reference['ending_at'] ?? null,
-                'invoice_id' => $invoice->id,
-                'file_id' => null,
-                'city_id' => $reference['city_id'],
-                'alfa_module_id' => $reference['alfa_module_id'],
+                'starting_at'        => $reference['starting_at'],
+                'ending_at'          => $reference['ending_at'],
+                'invoice_id'         => $invoice->id,
+                'city_id'            => $reference['city_id'],
+                'alfa_module_id'     => $reference['alfa_module_id'],
             ]);
 
             $invoice->update(['plan_id' => $plan->id]);
 
-            Log::info('[Plan] Plan created', [
-                'plan_id' => $plan->id,
-                'user_email' => $plan->user_email,
-                'active' => $plan->active,
+            Log::info('[Plan:Client] Plan created — active immediately', [
+                'plan_id'     => $plan->id,
+                'user_email'  => $plan->user_email,
                 'starting_at' => $plan->starting_at,
-                'ending_at' => $plan->ending_at,
+                'ending_at'   => $plan->ending_at,
             ]);
 
             Mail::to($plan->user_email)->send(new PlanPurchaseConfirmationMail($plan));
 
-            Log::info('[Plan] Confirmation email sent', ['user_email' => $plan->user_email]);
+            Log::info('[Plan:Client] Confirmation email sent', ['user_email' => $plan->user_email]);
 
             $this->revenueService->distributeRevenue($invoice);
 
             DB::commit();
 
-            Log::info('[Plan] Payment processed successfully', [
-                'plan_id' => $plan->id,
+            Log::info('[Plan:Client] Payment processed successfully', [
+                'plan_id'    => $plan->id,
                 'invoice_id' => $invoice->id,
-                'payment_id' => $paymentId,
+                'payment_id' => $payment->id,
             ]);
 
             return $plan->load(['city', 'invoice']);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('[Plan] Failed to process payment — transaction rolled back', [
-                'payment_id' => $paymentId,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+            Log::error('[Plan:Client] Failed — transaction rolled back', [
+                'payment_id' => $payment->id,
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Process an AGENT plan payment.
+     * Buyer = agency. Plan is inactive until client registers via invitation email.
+     */
+    private function processAgentPayment(object $payment, array $reference): Plan
+    {
+        $agencyPersonId = $reference['agency_person_id'] ?? null;
+
+        if (!$agencyPersonId) {
+            Log::error('[Plan:Agent] agency_person_id missing from reference', [
+                'payment_id' => $payment->id,
+                'reference'  => $reference,
+            ]);
+            throw new \Exception('agency_person_id missing from payment reference');
+        }
+
+        Log::info('[Plan:Agent] Processing payment', [
+            'payment_id'       => $payment->id,
+            'agency_person_id' => $agencyPersonId,
+            'user_email'       => $reference['user_email'],
+            'total_price'      => $reference['total_price'],
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $invoice = Invoice::create([
+                'total_price'      => $reference['total_price'],
+                'invoice_id'       => 'AGT-' . Str::upper(Str::random(8)),
+                'buyer_person_id'  => $agencyPersonId,
+                'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'invoice_type'     => 'agency_plan_sale',
+            ]);
+
+            Log::info('[Plan:Agent] Invoice created', ['invoice_id' => $invoice->id, 'code' => $invoice->invoice_id]);
+
+            MercadoPagoInvoice::create([
+                'invoice_id'        => $invoice->id,
+                'payment_id'        => $payment->id,
+                'status'            => $payment->status,
+                'status_detail'     => $payment->status_detail ?? null,
+                'payment_type_id'   => $payment->payment_type_id ?? null,
+                'payment_method_id' => $payment->payment_method_id ?? null,
+                'preference_id'     => $payment->order->id ?? null,
+                'external_reference' => $payment->external_reference ?? null,
+            ]);
+
+            $plan = Plan::create([
+                'user_email'         => $reference['user_email'],
+                'token'              => Str::random(64),
+                'active'             => false,
+                'acquisition_method' => 'invitation',
+                'starting_at'        => $reference['starting_at'],
+                'ending_at'          => $reference['ending_at'],
+                'invoice_id'         => $invoice->id,
+                'city_id'            => $reference['city_id'],
+                'neighborhood_id'    => $reference['neighborhood_id'] ?? null,
+                'alfa_module_id'     => $reference['alfa_module_id'],
+            ]);
+
+            $invoice->update(['plan_id' => $plan->id]);
+
+            Log::info('[Plan:Agent] Plan created — inactive, awaiting client registration', [
+                'plan_id'          => $plan->id,
+                'user_email'       => $plan->user_email,
+                'agency_person_id' => $agencyPersonId,
+                'starting_at'      => $plan->starting_at,
+                'ending_at'        => $plan->ending_at,
+            ]);
+
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+            Log::info('[Plan:Agent] Invitation email sent', ['user_email' => $plan->user_email]);
+
+            $this->revenueService->distributeRevenue($invoice);
+
+            DB::commit();
+
+            Log::info('[Plan:Agent] Payment processed successfully', [
+                'plan_id'    => $plan->id,
+                'invoice_id' => $invoice->id,
+                'payment_id' => $payment->id,
+            ]);
+
+            return $plan->load(['city', 'invoice']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('[Plan:Agent] Failed — transaction rolled back', [
+                'payment_id' => $payment->id,
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Create MercadoPago preference for a HOST purchasing a plan for a guest.
+     * Host pays agent_price. Plan is inactive until guest registers via invitation email.
+     */
+    public function createHostPlanPreference(array $data, int $hostPersonId): array
+    {
+        if (!$data['alfa_module_id']) {
+            throw new \Exception('alfa_module_id is required');
+        }
+
+        $module = AlfaModule::find($data['alfa_module_id']);
+        if (!$module) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} not found");
+        }
+        if (!$module->agent_price) {
+            throw new \Exception("AlfaModule {$data['alfa_module_id']} has no agent_price configured");
+        }
+
+        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_at'] ?? null);
+
+        Log::info('[Plan:Host] Creating preference', [
+            'host_person_id' => $hostPersonId,
+            'user_email'     => $data['user_email'],
+            'alfa_module_id' => $data['alfa_module_id'],
+            'price'          => $module->agent_price,
+            'city_id'        => $data['city_id'],
+            'neighborhood_id' => $data['neighborhood_id'] ?? null,
+            'starting_at'    => $dates['starting_at'],
+            'ending_at'      => $dates['ending_at'],
+        ]);
+
+        $preference = $this->mercadoPago->createPreference([
+            'plan_type'      => 'host_sale',
+            'user_email'     => $data['user_email'],
+            'host_person_id' => $hostPersonId,
+            'total_price'    => (float) $module->agent_price,
+            'alfa_module_id' => $data['alfa_module_id'],
+            'city_id'        => $data['city_id'],
+            'neighborhood_id' => $data['neighborhood_id'] ?? null,
+            'starting_at'    => $dates['starting_at'],
+            'ending_at'      => $dates['ending_at'],
+        ], (object) [
+            'name' => "Plan de ahorro infinito - Invitación Host",
+        ]);
+
+        if (!$preference) {
+            Log::error('[Plan:Host] MercadoPago returned null preference', [
+                'host_person_id' => $hostPersonId,
+                'user_email'     => $data['user_email'],
+                'alfa_module_id' => $data['alfa_module_id'],
+            ]);
+            throw new \Exception('Failed to create MercadoPago preference for host plan');
+        }
+
+        Log::info('[Plan:Host] Preference created', [
+            'preference_id' => $preference->id,
+            'user_email'    => $data['user_email'],
+        ]);
+
+        return [
+            'payment_url'   => $preference->init_point ?? $preference->sandbox_init_point,
+            'preference_id' => $preference->id,
+        ];
+    }
+
+    /**
+     * Process a HOST plan payment.
+     * Buyer = host. Plan is inactive until guest registers via invitation email.
+     */
+    private function processHostPayment(object $payment, array $reference): Plan
+    {
+        $hostPersonId = $reference['host_person_id'] ?? null;
+
+        if (!$hostPersonId) {
+            Log::error('[Plan:Host] host_person_id missing from reference', [
+                'payment_id' => $payment->id,
+                'reference'  => $reference,
+            ]);
+            throw new \Exception('host_person_id missing from payment reference');
+        }
+
+        Log::info('[Plan:Host] Processing payment', [
+            'payment_id'     => $payment->id,
+            'host_person_id' => $hostPersonId,
+            'user_email'     => $reference['user_email'],
+            'total_price'    => $reference['total_price'],
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $invoice = Invoice::create([
+                'total_price'      => $reference['total_price'],
+                'invoice_id'       => 'HST-' . Str::upper(Str::random(8)),
+                'buyer_person_id'  => $hostPersonId,
+                'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'invoice_type'     => 'host_plan_sale',
+            ]);
+
+            Log::info('[Plan:Host] Invoice created', ['invoice_id' => $invoice->id, 'code' => $invoice->invoice_id]);
+
+            MercadoPagoInvoice::create([
+                'invoice_id'         => $invoice->id,
+                'payment_id'         => $payment->id,
+                'status'             => $payment->status,
+                'status_detail'      => $payment->status_detail ?? null,
+                'payment_type_id'    => $payment->payment_type_id ?? null,
+                'payment_method_id'  => $payment->payment_method_id ?? null,
+                'preference_id'      => $payment->order->id ?? null,
+                'external_reference' => $payment->external_reference ?? null,
+            ]);
+
+            $plan = Plan::create([
+                'user_email'         => $reference['user_email'],
+                'token'              => Str::random(64),
+                'active'             => false,
+                'acquisition_method' => 'invitation',
+                'starting_at'        => $reference['starting_at'],
+                'ending_at'          => $reference['ending_at'],
+                'invoice_id'         => $invoice->id,
+                'city_id'            => $reference['city_id'],
+                'neighborhood_id'    => $reference['neighborhood_id'] ?? null,
+                'alfa_module_id'     => $reference['alfa_module_id'],
+            ]);
+
+            $invoice->update(['plan_id' => $plan->id]);
+
+            Log::info('[Plan:Host] Plan created — inactive, awaiting guest registration', [
+                'plan_id'        => $plan->id,
+                'user_email'     => $plan->user_email,
+                'host_person_id' => $hostPersonId,
+                'starting_at'    => $plan->starting_at,
+                'ending_at'      => $plan->ending_at,
+            ]);
+
+            Mail::to($plan->user_email)->send(new PlanInvitationMail($plan));
+
+            Log::info('[Plan:Host] Invitation email sent', ['user_email' => $plan->user_email]);
+
+            $this->revenueService->distributeRevenue($invoice);
+
+            DB::commit();
+
+            Log::info('[Plan:Host] Payment processed successfully', [
+                'plan_id'    => $plan->id,
+                'invoice_id' => $invoice->id,
+                'payment_id' => $payment->id,
+            ]);
+
+            return $plan->load(['city', 'invoice']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('[Plan:Host] Failed — transaction rolled back', [
+                'payment_id' => $payment->id,
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
             ]);
             throw $e;
         }

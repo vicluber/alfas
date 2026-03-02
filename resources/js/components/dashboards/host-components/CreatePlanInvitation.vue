@@ -32,11 +32,11 @@
           <div class="modern-card">
             <div class="modern-card-header">
               <i class="pi pi-calendar"></i>
-              <h3>Período del Plan</h3>
+              <h3>Inicio del Plan</h3>
             </div>
             <div class="modern-card-body">
               <div class="field-wrapper">
-                <DateRangeField />
+                <DateField name="starting_at" label="Fecha de inicio" className="form-field-full" />
               </div>
             </div>
           </div>
@@ -59,36 +59,33 @@
 
 <script setup>
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { EmailField, DateRangeField } from '@/js/components/common/form-fields'
+import { EmailField, DateField } from '@/js/components/common/form-fields'
 import { Button } from 'primevue'
 import * as yup from 'yup'
 import api from '@/js/services/api'
 import { useToast } from 'primevue/usetoast'
-import { useUserStore } from '@/js/stores/user'
-import { usePeopleStore } from '@/js/stores/people'
-
 const toast = useToast()
-const userStore = useUserStore()
-const peopleStore = usePeopleStore()
 
 const validationSchema = yup.object({
   email: yup.string().email('Email no es válido').required('El email es obligatorio'),
-  startDate: yup.date().required('La fecha de inicio es obligatoria'),
-  finishDate: yup.date().required('La fecha de fin es obligatoria').min(yup.ref('startDate'), 'La fecha de fin debe ser posterior a la fecha de inicio')
+  starting_at: yup.date().required('La fecha de inicio es obligatoria'),
 })
 
 const onSubmit = async (values) => {
   try {
     const payload = {
       user_email: values.email,
-      starting_at: values.startDate.toISOString(),
-      ending_at: values.finishDate.toISOString(),
-      agency_id: peopleStore.agencyId,
+      starting_at: values.starting_at.toISOString(),
     }
-    await api.createPlan(payload)
-    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Invitación enviada por correo', life: 3000 })
+    const res = await api.createPlan(payload)
+    const paymentUrl = res.data?.payment_url
+    if (!paymentUrl) {
+      throw new Error('No se recibió la URL de pago')
+    }
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Redirigiendo a MercadoPago...', life: 3000 })
+    window.location.href = paymentUrl
   } catch (err) {
-    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la invitación', life: 3000 })
+    toast.add({ severity: 'error', summary: 'Error', detail: err.response?.data?.message || 'No se pudo crear la invitación', life: 5000 })
   }
 }
 </script>

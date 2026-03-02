@@ -117,6 +117,12 @@ class AgreementController extends Controller
                 ], 422);
             }
 
+            // Inherit alfa_module from the agency that sent the invitation
+            $agency = $agreement->agency;
+            if (!$agency->alfa_module_id) {
+                throw new \Exception("Agency {$agency->id} has no alfa_module_id configured");
+            }
+
             // Create business
             $business = Business::create([
                 'name' => $request->business_name,
@@ -124,6 +130,7 @@ class AgreementController extends Controller
                 'state_id' => $request->state_id,
                 'neighborhood_id' => $request->neighborhood_id,
                 'tax_number' => $request->tax_number,
+                'alfa_module_id' => $agency->alfa_module_id,
             ]);
 
             // Create person

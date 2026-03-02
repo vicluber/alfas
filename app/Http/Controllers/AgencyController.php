@@ -61,18 +61,23 @@ class AgencyController extends Controller
 
             $agentPerson = Person::with('agency')->find(auth()->user()->person_id);
             $alfaModuleId = $agentPerson?->agency?->alfa_module_id;
+            $agencyPersonId = $agentPerson?->id;
 
             if (!$alfaModuleId) {
                 throw new \Exception('Agent agency has no alfa_module_id configured');
             }
 
+            if (!$agencyPersonId) {
+                throw new \Exception('Could not resolve agent person_id');
+            }
+
             $data = [
-                'user_email' => $email,
-                'destination' => $request->input('destination', []),
+                'user_email'     => $email,
+                'destination'    => $request->input('destination', []),
                 'alfa_module_id' => $alfaModuleId,
             ];
 
-            $result = $this->planService->createPlanPaymentPreference($data);
+            $result = $this->planService->createAgentPlanPreference($data, $agencyPersonId);
 
             return response()->json([
                 'message' => 'Preferencia de pago creada correctamente.',

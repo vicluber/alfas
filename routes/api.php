@@ -146,7 +146,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     ->prefix('host')
     ->group(function () {
     Route::get('/agreements/business/{business}', [AgreementController::class, 'getByBusiness']);
-    Route::post('/plans', [PlanController::class, 'store']);
+    Route::post('/plans', [PlanController::class, 'startHostPlanPurchase']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:client')

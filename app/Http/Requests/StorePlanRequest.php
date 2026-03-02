@@ -19,7 +19,6 @@ class StorePlanRequest extends FormRequest
             'invoice_id' => 'nullable|exists:invoices,id',
             'file_id' => 'nullable|exists:files,id|unique:plans,file_id',
             'starting_at' => 'required|date',
-            'ending_at' => 'required|date|after_or_equal:starting_at',
             'city_id' => 'nullable|exists:cities,id',
             'active' => 'sometimes|boolean',
         ];

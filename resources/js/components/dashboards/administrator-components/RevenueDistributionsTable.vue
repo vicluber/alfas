@@ -282,7 +282,7 @@ const getInvoiceTypeLabel = (type) => {
     'agency_plan_sale': 'Venta Plan Agente',
     'marketplace_product_purchase': 'Compra Producto Marketplace',
     'platform_marketplace_sale': 'Venta Marketplace Alfas',
-    'host_plan_invitation': 'Invitación Plan Host'
+    'host_plan_sale': 'Venta Plan Host'
   };
   return typeMap[type] || type;
 };

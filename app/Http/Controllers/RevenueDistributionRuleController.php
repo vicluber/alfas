@@ -21,7 +21,7 @@ class RevenueDistributionRuleController extends Controller
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
             // but excluded from dropdown options since new rules aren't needed (100% hardcoded to business)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_sale'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -61,7 +61,7 @@ class RevenueDistributionRuleController extends Controller
 
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_invitation'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_sale'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -109,7 +109,7 @@ class RevenueDistributionRuleController extends Controller
                     // 'local_product_purchase' excluded - payment goes 100% direct to business via OAuth
                     ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
                     ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace'],
-                    ['value' => 'host_plan_invitation', 'label' => 'Invitación Plan Host'],
+                    ['value' => 'host_plan_sale', 'label' => 'Venta Plan Host'],
                 ],
                 'receiver_roles' => [
                     ['value' => 'platform', 'label' => 'Alfas'],

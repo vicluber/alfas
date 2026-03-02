@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Person;
 use App\Models\Plan;
 use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
@@ -40,15 +41,49 @@ class PlanController extends Controller
         return PlanResource::collection(Plan::all());
     }
 
-    public function store(StorePlanRequest $request)
+    public function startHostPlanPurchase(Request $request)
     {
+        $request->validate([
+            'user_email'  => 'required|email',
+            'starting_at' => 'required|date',
+        ]);
+
         try {
-            $plan = $this->planService->createPlanFromStore($request->validated());
-            return new PlanResource($plan);
+            $hostPerson = Person::with('business')->find(auth()->user()->person_id);
+
+            if (!$hostPerson) {
+                throw new \Exception('Host person record not found');
+            }
+            if (!$hostPerson->business) {
+                throw new \Exception('Host has no associated business');
+            }
+            if (!$hostPerson->business->alfa_module_id) {
+                throw new \Exception('Host business has no alfa_module_id configured');
+            }
+            if (!$hostPerson->business->city_id) {
+                throw new \Exception('Host business has no city configured');
+            }
+
+            $data = [
+                'user_email'     => $request->user_email,
+                'starting_at'    => $request->starting_at,
+                'alfa_module_id' => $hostPerson->business->alfa_module_id,
+                'city_id'        => $hostPerson->business->city_id,
+                'neighborhood_id' => $hostPerson->business->neighborhood_id,
+            ];
+
+            $result = $this->planService->createHostPlanPreference($data, $hostPerson->id);
+
+            return response()->json([
+                'message'        => 'Preferencia de pago creada correctamente.',
+                'payment_url'    => $result['payment_url'],
+                'preference_id'  => $result['preference_id'],
+            ], 201);
+
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Failed to create plan',
-                'error' => $e->getMessage(),
+                'message' => 'Failed to create host plan preference.',
+                'error'   => $e->getMessage(),
             ], 500);
         }
     }
@@ -111,7 +146,7 @@ class PlanController extends Controller
         ]);
 
         try {
-            $preferenceData = $this->planService->createPlanPaymentPreference($data);
+            $preferenceData = $this->planService->createClientPlanPreference($data);
             return response()->json($preferenceData);
         } catch (\Exception $e) {
             return response()->json([

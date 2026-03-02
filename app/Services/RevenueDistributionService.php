@@ -628,12 +628,62 @@ class RevenueDistributionService
     }
 
     /**
-     * NOTE: Host rules might not be necessary - consider if this receiver role is actually needed
-     * Hosts could probably be handled as businesses or have their own simplified logic
+     * Find ALL host persons in specified location that match the alfa module
      */
+    private function findAllHostsInLocation($location, $geographicScope, $alfaModuleId = null)
+    {
+        if (!$location) return [];
+
+        $query = DB::table('people')
+            ->join('businesses', 'people.business_id', '=', 'businesses.id')
+            ->join('users', 'users.person_id', '=', 'people.id')
+            ->where('users.role', 'host_user');
+
+        if ($alfaModuleId !== null) {
+            $query->where('businesses.alfa_module_id', $alfaModuleId);
+        }
+
+        switch ($geographicScope) {
+            case 'neighborhood':
+                $query->where('businesses.neighborhood_id', $location['neighborhood_id']);
+                break;
+            case 'city':
+                $query->where('businesses.city_id', $location['city_id']);
+                break;
+            case 'state':
+                $query->where('businesses.state_id', $location['state_id']);
+                break;
+            case 'country':
+                if (!empty($location['state_id'])) {
+                    $query->where('businesses.state_id', $location['state_id']);
+                }
+                break;
+        }
+
+        return $query->select('people.id')->get()->pluck('id')->toArray();
+    }
+
     private function findAllHostsWithFallback($location, $scope, $alfaModuleId = null)
     {
-        // Host functionality not implemented - returns empty for now
+        if (!$location) return [];
+
+        if ($scope === 'country') {
+            $scopes = ['country', 'state'];
+        } elseif ($scope === 'state') {
+            $scopes = ['state'];
+        } elseif ($scope === 'city') {
+            $scopes = ['city', 'state'];
+        } elseif ($scope === 'neighborhood') {
+            $scopes = ['neighborhood', 'city', 'state'];
+        } else {
+            $scopes = ['city', 'state'];
+        }
+
+        foreach ($scopes as $tryScope) {
+            $ids = $this->findAllHostsInLocation($location, $tryScope, $alfaModuleId);
+            if (!empty($ids)) return $ids;
+        }
+
         return [];
     }
 
