@@ -10,6 +10,7 @@ class MarketProduct extends Model
     protected $fillable = [
         'product_id',
         'user_id',
+        'plan_id',
         'status',
         'seller_type',
     ];
@@ -22,6 +23,11 @@ class MarketProduct extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function plan()
+    {
+        return $this->belongsTo(Plan::class);
     }
 
     /**

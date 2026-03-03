@@ -21,7 +21,7 @@ class RevenueDistributionRuleController extends Controller
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
             // but excluded from dropdown options since new rules aren't needed (100% hardcoded to business)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -61,7 +61,7 @@ class RevenueDistributionRuleController extends Controller
 
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'host_plan_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -108,7 +108,8 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'direct_plan_purchase', 'label' => 'Compra Plan Directa'],
                     // 'local_product_purchase' excluded - payment goes 100% direct to business via OAuth
                     ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
-                    ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace'],
+                    ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace (Plan Invitado)'],
+                    ['value' => 'platform_marketplace_sale', 'label' => 'Compra Producto Marketplace (Plan Directo)'],
                     ['value' => 'host_plan_sale', 'label' => 'Venta Plan Host'],
                 ],
                 'receiver_roles' => [

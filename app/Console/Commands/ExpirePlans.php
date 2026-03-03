@@ -91,10 +91,10 @@ class ExpirePlans extends Command
             try {
                 MarketProduct::create([
                     'product_id' => $product->id,
-                    'user_id' => $user->id, // Track original plan holder for reference
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
                     'status' => 'available',
-                    'seller_type' => 'platform' // Platform is now selling this
-                    // Note: No price is stored - it's calculated dynamically from product.price
+                    'seller_type' => 'platform',
                 ]);
                 $listedCount++;
                 $this->line("Listed product {$product->id} ({$product->name}) to marketplace");

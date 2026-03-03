@@ -508,7 +508,8 @@ const getInvoiceTypeLabel = (type) => {
     'direct_plan_purchase': 'Compra Plan Directa',
     'local_product_purchase': 'Compra Producto Local',
     'agency_plan_sale': 'Venta Plan Agente',
-    'marketplace_product_purchase': 'Compra Producto Marketplace',
+    'marketplace_product_purchase': 'Compra Producto Marketplace (Plan Invitado)',
+    'platform_marketplace_sale': 'Compra Producto Marketplace (Plan Directo)',
     'host_plan_sale': 'Venta Plan Host'
   }
   return typeMap[type] || type
@@ -520,6 +521,7 @@ const getInvoiceTypeSeverity = (type) => {
     'local_product_purchase': 'info',
     'agency_plan_sale': 'warning',
     'marketplace_product_purchase': 'help',
+    'platform_marketplace_sale': 'help',
     'host_plan_sale': 'contrast'
   }
   return severityMap[type] || 'secondary'

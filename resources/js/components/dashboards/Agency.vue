@@ -93,7 +93,7 @@ import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
 import SalesList from './agency-components/SalesList.vue';
 
-const TURISMO_MODULE_ID = 5;
+const TURISMO_MODULE_ID = Number(import.meta.env.VITE_TOURISM_MODULE_ID);
 
 const peopleStore = usePeopleStore();
 const { currentPerson } = storeToRefs(peopleStore);

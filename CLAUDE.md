@@ -305,7 +305,7 @@ Plans can target specific neighborhoods OR entire cities:
 ### Revenue Distribution System
 Rules-based revenue sharing across stakeholders:
 - `RevenueDistributionRule` records in database
-- Invoice types: `plan_purchase`, `product_purchase`, `agency_sale`, `marketplace_sale`, `platform_marketplace_sale`
+- Invoice types: `direct_plan_purchase`, `agency_plan_sale`, `host_plan_sale`, `local_product_purchase`, `marketplace_product_purchase`, `platform_marketplace_sale`
 - Missing stakeholder revenue goes to platform only (no redistribution)
 - Geographic distribution based on client location (city/neighborhood)
 
@@ -338,7 +338,7 @@ External users recommend valuable clients for free plans:
 1. **Admin** - Full system access, manages agencies/businesses
 2. **Agency User** - Creates agreements, sales, invoices
 3. **Business User** - Manages products, business profile
-4. **Host User** - Views agreements, creates plan invitations
+4. **Host User** - Views agreements, pays for guest plan invitations via MercadoPago at agent price (`host_plan_sale`); inherits `alfa_module_id` from the agency that created their agreement
 5. **External User** - Submits business proof for client recommendations
 6. **Client** - Unified end-user role (plan-based feature access)
 

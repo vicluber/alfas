@@ -158,7 +158,16 @@ class PaymentProcessingService
                 throw new Exception('Marketplace seller not found or has no associated person');
             }
             $sellerPersonId = $marketSellerUser->person_id;
-            $invoiceType = 'marketplace_product_purchase';
+
+            // Differentiate by how the original plan was acquired:
+            // 'purchase' = client bought it directly (no agent) → platform_marketplace_sale
+            // 'invitation' / 'admin_invitation' = agent/host invited → marketplace_product_purchase
+            $originPlan = $marketProduct->plan;
+            if ($originPlan && $originPlan->acquisition_method === 'purchase') {
+                $invoiceType = 'platform_marketplace_sale';
+            } else {
+                $invoiceType = 'marketplace_product_purchase';
+            }
         } else {
             // For local products, the seller is the business owner
             $sellerPerson = $product->business->people()->first();
