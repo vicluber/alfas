@@ -58,8 +58,8 @@
               </div>
             </div>
 
-            <!-- External User Invitation Card -->
-            <div class="grid-item">
+            <!-- External User Invitation Card — DISABLED -->
+            <!-- <div class="grid-item">
               <div class="modern-card">
                 <div class="modern-card-header">
                   <i class="pi pi-user-plus"></i>
@@ -79,7 +79,7 @@
                   </BaseForm>
                 </div>
               </div>
-            </div>
+            </div> -->
 
             <!-- People Management Card -->
             <div class="grid-item">

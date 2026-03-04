@@ -17,8 +17,8 @@
         <!-- Main Content -->
         <div class="dashboard-body">
           
-          <!-- Business Proof Submission Form -->
-          <div class="modern-card">
+          <!-- Business Proof Submission Form — DISABLED -->
+          <!-- <div class="modern-card">
             <div class="modern-card-header">
               <i class="pi pi-upload"></i>
               <h3>Enviar Comprobante de Negocio</h3>
@@ -29,7 +29,7 @@
                   <strong>Tu función:</strong> Ayudas a expandir Alfas identificando clientes que realmente comprarán productos y deberían recibir planes gratuitos.
                 </p>
                 <p>
-                  <strong>Proceso:</strong> Envía el email del cliente junto con un documento que compruebe que es un cliente potencial valioso 
+                  <strong>Proceso:</strong> Envía el email del cliente junto con un documento que compruebe que es un cliente potencial valioso
                   (comprobante de compra, tarjeta de presentación, etc.). Nuestro equipo revisará la información y podrá asignar un plan gratuito.
                 </p>
               </div>
@@ -41,25 +41,25 @@
                 :reset-on-submit="true"
               >
                 <div class="form-fields">
-                  <EmailField 
+                  <EmailField
                     name="client_email"
                     label="Email del Cliente a Recomendar"
                     className="form-field-full"
                     placeholder="cliente@ejemplo.com"
                   />
-                  
+
                   <div class="form-field-full location-section">
                     <h4 class="location-subtitle">Ubicación del Cliente</h4>
                     <p class="location-help">Donde vive el cliente (para distribución de ingresos)</p>
                     <Location className="form-field-full" />
                   </div>
-                  
+
                   <div class="form-field-full destination-section">
                     <h4 class="location-subtitle">Destino del Plan</h4>
                     <p class="location-help">Donde el cliente usará el plan (ciudad de viaje)</p>
                     <DestinationSelect className="form-field-full" />
                   </div>
-                  
+
                   <div class="form-field-full">
                     <label class="form-label">
                       Documento Comprobante <span class="required-asterisk">*</span>
@@ -73,7 +73,7 @@
                     <small class="field-help">Sube un comprobante de compra, tarjeta de presentación, o cualquier documento que demuestre que es un cliente valioso</small>
                   </div>
                 </div>
-                
+
                 <div class="form-actions">
                   <button
                     type="submit"
@@ -87,7 +87,7 @@
                 </div>
               </BaseForm>
             </div>
-          </div>
+          </div> -->
 
           <!--
             TODO: FEATURE TO IMPLEMENT - Submission History (Historial de Envíos)
