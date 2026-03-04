@@ -43,14 +43,10 @@ const randomBackgroundClass = computed(() => {
   const randomIndex = Math.floor(Math.random() * backgroundPatterns.length)
   return backgroundPatterns[randomIndex]
 })
-const invoiceStore = useInvoiceStore() //-------------------------> This is just for dev purpose. Remove after.
-const agreementStore = useAgreementStore() //-------------------------> This is just for dev purpose. Remove after.
-const cityStore = useCityStore()
-const stateStore = useStateStore()
+
 const router = useRouter()
 const loadingStore = useLoadingStore()
 const transitionName = ref('slide')
-let previousRoute = null
 function getRouteDepth(route) {
   return route.fullPath.split('/').filter(Boolean).length;
 }
@@ -67,11 +63,6 @@ router.beforeEach((to, from, next) => {
 </script>
 
 <style scoped>
-.topNavbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-}
 .slide-enter-active,
 .slide-leave-active {
   transition: transform 0.4s ease;
@@ -117,8 +108,5 @@ router.beforeEach((to, from, next) => {
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 2000;
-}
-.app-container {
-  /* Height handled by general-background */
 }
 </style>

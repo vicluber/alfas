@@ -177,7 +177,6 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-// Base nav-button styles (inherited from TopNavbar)
 .nav-button {
   display: flex;
   align-items: center;

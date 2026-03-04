@@ -76,6 +76,9 @@
             </div>
           </div>
 
+          <!-- Agreements List Section -->
+          <AgreementsList v-if="isTourismAgency" />
+
           <!-- Sales List Section -->
           <SalesList />
 
@@ -92,8 +95,9 @@ import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
 import SalesList from './agency-components/SalesList.vue';
+import AgreementsList from './agency-components/AgreementsList.vue';
 
-const TURISMO_MODULE_ID = Number(import.meta.env.VITE_TOURISM_MODULE_ID);
+const TURISMO_MODULE_ID = 4;
 
 const peopleStore = usePeopleStore();
 const { currentPerson } = storeToRefs(peopleStore);

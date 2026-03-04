@@ -122,6 +122,18 @@ class AgencyController extends Controller
                 ], 403);
             }
 
+            // Only tourism agencies can create accommodation agreements
+            $agency = auth()->user()->person->agency;
+            $tourismModuleId = (int) env('TOURISM_ALFA_MODULE_ID');
+            if (!$tourismModuleId) {
+                throw new \Exception('TOURISM_ALFA_MODULE_ID is not configured');
+            }
+            if ($agency->alfa_module_id !== $tourismModuleId) {
+                return response()->json([
+                    'message' => 'Only tourism agencies can create accommodation agreements.',
+                ], 403);
+            }
+
             // Delegate business logic to service
             $agreement = $this->agreementService->createAgreement($agreementData, $agencyId);
 

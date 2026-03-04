@@ -4,6 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 🚨 CRITICAL RULES
 
+### Never Assume by Name — Always Read the Code
+**NEVER assume you understand what a property, column, or variable does just from its name.** Names can be legacy, misleading, or renamed. Always read the actual code and database schema to understand what is really used.
+
+- If a column is called `seller_person_id` it might be legacy and always hardcoded to `1` — do NOT use it to filter ownership
+- Read the controller, the service, AND the DB schema before drawing conclusions
+- When debugging, trace the full data flow end-to-end instead of guessing from names
+- If something seems wrong, ask — do not assume the name tells the truth
+
 ### Never Auto-Commit or Auto-Push
 **NEVER commit or push changes without EXPLICIT user request.** This is a production codebase.
 - Wait for clear instructions like "commit the changes" or "commit and push"

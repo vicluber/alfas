@@ -1,5 +1,5 @@
 <template>
-  <div class="service-card">
+  <div class="service-card sales-list">
     <div class="card-header">
       <div class="card-header-content">
         <i class="pi pi-list card-icon"></i>
@@ -21,30 +21,42 @@
         <div class="sales-header">
           <div class="header-cell">Cliente</div>
           <div class="header-cell">Destino</div>
+          <div class="header-cell">Vigencia</div>
+          <div class="header-cell">Invitación</div>
           <div class="header-cell">Acciones</div>
         </div>
-        
-        <div 
-          v-for="sale in sales" 
+
+        <div
+          v-for="sale in sales"
           :key="sale.id"
           class="sales-row"
         >
           <div class="row-cell client-info">
             {{ sale.client_display }}
           </div>
-          
+
           <div class="row-cell destination">
             {{ sale.destination || 'No especificado' }}
           </div>
-          
+
+          <div class="row-cell">
+            {{ sale.dates }}
+          </div>
+
+          <div class="row-cell">
+            <span :class="['status-badge', sale.accepted ? 'accepted' : 'pending']">
+              {{ sale.accepted ? 'Aceptada' : 'Pendiente' }}
+            </span>
+          </div>
+
           <div class="row-cell actions">
-            <router-link 
-              :to="`/sale/details/${sale.id}`" 
-              custom 
+            <router-link
+              :to="`/sale/details/${sale.id}`"
+              custom
               v-slot="{ navigate }"
             >
-              <Button 
-                @click="navigate" 
+              <Button
+                @click="navigate"
                 icon="pi pi-eye"
                 class="view-btn"
                 size="small"
@@ -66,22 +78,20 @@ import { useInvoiceStore } from '@/js/stores/invoice'
 const invoiceStore = useInvoiceStore()
 const isLoading = ref(true)
 
-// Computed property to get agency sales from invoices
+const formatDate = (dateStr) => {
+  if (!dateStr) return '?'
+  return new Date(dateStr).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
 const sales = computed(() => {
-  // Now the API filters invoices on the backend, so we just display them
   return invoiceStore.invoices.map(invoice => ({
     id: invoice.id,
+    client_display: invoice.plan?.user_email || 'Email no disponible',
     destination: invoice.plan?.city?.name || 'No especificado',
-    client_display: invoice.plan?.user_email || 'Email no disponible'
+    dates: invoice.plan ? `${formatDate(invoice.plan.starting_at)} — ${formatDate(invoice.plan.ending_at)}` : '—',
+    accepted: !!invoice.plan?.active,
   }))
 })
-
-const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('es-AR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(amount)
-}
 
 onMounted(async () => {
   try {
@@ -174,11 +184,30 @@ onMounted(async () => {
   color: #3291a1;
 }
 
+/* Status Badge */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &.accepted {
+    background: rgba(34, 197, 94, 0.1);
+    color: #16a34a;
+  }
+
+  &.pending {
+    background: rgba(234, 179, 8, 0.1);
+    color: #ca8a04;
+  }
+}
+
 /* Sales Table */
 .sales-table {
   .sales-header {
     display: grid;
-    grid-template-columns: 2fr 2fr 80px;
+    grid-template-columns: 2fr 2fr 2fr 1fr 80px;
     gap: 1rem;
     padding: 1.25rem 1rem;
     background: #f8f9fa;
@@ -196,7 +225,7 @@ onMounted(async () => {
 
   .sales-row {
     display: grid;
-    grid-template-columns: 2fr 2fr 80px;
+    grid-template-columns: 2fr 2fr 2fr 1fr 80px;
     gap: 1rem;
     padding: 1.25rem 1rem;
     background: white;

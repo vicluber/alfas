@@ -15,7 +15,7 @@ class InvoiceController extends Controller
         if (auth()->user()->role === 'agency_user') {
             $currentPersonId = auth()->user()->person_id;
             $invoices = Invoice::with(['plan.city', 'buyer'])
-                ->where('seller_person_id', $currentPersonId)
+                ->where('buyer_person_id', $currentPersonId)
                 ->where('invoice_type', 'agency_plan_sale')
                 ->orderBy('created_at', 'desc')
                 ->get();

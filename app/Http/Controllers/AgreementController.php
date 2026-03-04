@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Http\Resources\AgreementResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
@@ -59,6 +60,13 @@ class AgreementController extends Controller
         $agreements = Agreement::where('agency_id', $agencyId)
             ->with(['business', 'agency'])
             ->get();
+
+        Log::info('[Agreement::getByAgency]', [
+            'agency_id' => $agencyId,
+            'count'     => $agreements->count(),
+            'ids'       => $agreements->pluck('id'),
+        ]);
+
         return AgreementResource::collection($agreements);
     }
 
