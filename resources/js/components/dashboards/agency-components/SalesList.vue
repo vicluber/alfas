@@ -3,7 +3,7 @@
     <div class="card-header">
       <div class="card-header-content">
         <i class="pi pi-list card-icon"></i>
-        <h3 class="card-title">Registro</h3>
+        <h3 class="card-title">Planes invitados</h3>
       </div>
     </div>
     <div class="card-body">

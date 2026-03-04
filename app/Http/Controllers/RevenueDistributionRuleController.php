@@ -108,8 +108,9 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'direct_plan_purchase', 'label' => 'Compra Plan Directa'],
                     // 'local_product_purchase' excluded - payment goes 100% direct to business via OAuth
                     ['value' => 'agency_plan_sale', 'label' => 'Venta Plan Agente'],
-                    ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace (Plan Invitado)'],
+                    ['value' => 'marketplace_product_purchase', 'label' => 'Compra Producto Marketplace (Plan Agente)'],
                     ['value' => 'platform_marketplace_sale', 'label' => 'Compra Producto Marketplace (Plan Directo)'],
+                    ['value' => 'host_marketplace_product_purchase', 'label' => 'Compra Producto Marketplace (Plan Host)'],
                     ['value' => 'host_plan_sale', 'label' => 'Venta Plan Host'],
                 ],
                 'receiver_roles' => [
