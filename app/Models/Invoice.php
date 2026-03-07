@@ -111,6 +111,11 @@ class Invoice extends Model
         return $this->hasOne(Plan::class);
     }
 
+    public function originPlan()
+    {
+        return $this->belongsTo(Plan::class, 'plan_id');
+    }
+
     public function buyer()
     {
         return $this->belongsTo(Person::class, 'buyer_person_id');

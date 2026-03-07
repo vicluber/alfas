@@ -367,15 +367,17 @@ class RevenueDistributionService
      */
     private function getPlanLocation(Invoice $invoice)
     {
-        if (!$invoice->plan || !$invoice->plan->city_id) {
+        $plan = $invoice->originPlan ?? $invoice->plan;
+
+        if (!$plan || !$plan->city_id) {
             return null;
         }
 
         return [
-            'neighborhood_id' => $invoice->plan->neighborhood_id ?? null,
-            'city_id' => $invoice->plan->city_id,
-            'state_id' => $invoice->plan->city->state_id ?? null,
-            'country_id' => $invoice->plan->city->state->country_id ?? null,
+            'neighborhood_id' => $plan->neighborhood_id ?? null,
+            'city_id' => $plan->city_id,
+            'state_id' => $plan->city->state_id ?? null,
+            'country_id' => $plan->city->state->country_id ?? null,
         ];
     }
 
