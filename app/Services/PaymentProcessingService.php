@@ -213,6 +213,7 @@ class PaymentProcessingService
             $invoiceData['platform_markup_amount'] = $platformMarkupAmount;     // Platform gets the extra
             $invoiceData['original_price'] = $originalPrice;
             $invoiceData['business_discount_amount'] = $originalPrice - $businessExpectedPrice;
+            $invoiceData['plan_id'] = $originPlan?->id;
         } else {
             // For local products: business gets the full price (no platform markup)
             $invoiceData['business_expected_price'] = $reference['total_price'];
