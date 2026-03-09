@@ -102,7 +102,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
 Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     ->prefix('agency')
     ->group(function () {
-    Route::post('/createSale', [AgencyController::class, 'createSale']);
+    Route::post('/plan-invitations', [AgencyController::class, 'createPlanInvitation']);
     Route::get('/invoices', [InvoiceController::class, 'index']);
     Route::get('/agreements/{agency}', [AgreementController::class, 'getByAgency']);
     Route::get('/sale/{saleID}', [InvoiceController::class, 'getSale']);

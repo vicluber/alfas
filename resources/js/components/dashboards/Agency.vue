@@ -18,7 +18,7 @@
         <!-- Main Content -->
         <div class="agency-main">
           
-          <!-- Sales Section -->
+          <!-- Plan Invitations Section -->
           <div class="service-card">
             <div class="card-header">
               <div class="card-header-content">
@@ -33,7 +33,7 @@
                     Invita planes a tus clientes para registar ganancias de sus consumos en otros negocios o servicios.
                   </p>
                   <div class="service-actions">
-                    <router-link to="/sales/create-sale" custom v-slot="{ navigate }">
+                    <router-link to="/plan-invitations/new" custom v-slot="{ navigate }">
                       <Button 
                         label="Invitar" 
                         @click="navigate" 
@@ -79,8 +79,8 @@
           <!-- Agreements List Section -->
           <AgreementsList v-if="isTourismAgency" />
 
-          <!-- Sales List Section -->
-          <SalesList />
+          <!-- Plan Invitations List -->
+          <PlanInvitationsList />
 
         </div>
       </div>
@@ -94,7 +94,7 @@ import ConfirmDialog from 'primevue/confirmdialog';
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
-import SalesList from './agency-components/SalesList.vue';
+import PlanInvitationsList from './agency-components/PlanInvitationsList.vue';
 import AgreementsList from './agency-components/AgreementsList.vue';
 
 const TURISMO_MODULE_ID = 4;

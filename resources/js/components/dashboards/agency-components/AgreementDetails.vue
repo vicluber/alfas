@@ -133,7 +133,7 @@ onMounted(fetchAgreement);
 const onFormSubmit = (formValues) => {
   console.log('Valores formulario:', formValues)
   try{
-    // const response = api.createPlanSale(formValues);
+    // const response = api.createPlanInvitation(formValues);
     console.log('Acuerdo creado:', response);
   }
   catch (err){

@@ -8,8 +8,8 @@
           <div class="dashboard-header-icon">
             <i class="pi pi-shopping-cart"></i>
           </div>
-          <h1 class="dashboard-title">Crear Nueva Venta</h1>
-          <p class="dashboard-subtitle">Registra una nueva venta de paquete de viaje completando los datos del cliente y del paquete</p>
+          <h1 class="dashboard-title">Nueva Invitación de Plan</h1>
+          <p class="dashboard-subtitle">Invitá a un cliente o amigo a unirse a Alfas pagando su plan</p>
         </div>
       </div>
 
@@ -70,7 +70,7 @@
           <div class="form-actions">
             <Button
               type="submit"
-              label="Crear Venta"
+              label="Enviar Invitación"
               class="create-action-btn"
               icon="pi pi-check"
             />
@@ -147,7 +147,7 @@ const onFormSubmit = async (formValues) => {
       return;
     }
 
-    const saleResponse = await api.createPlanSale({
+    const saleResponse = await api.createPlanInvitation({
       ...formValues,
       clientAddress: {
         state_id: clientLocation.value.state?.id,
@@ -156,7 +156,7 @@ const onFormSubmit = async (formValues) => {
       }
     });
 
-    // Free sale: show success and stay on page (no payment required)
+    // Free invitation: show success and stay on page (no payment required)
     if (saleResponse.data?.success && !saleResponse.data?.payment_url) {
       toast.add({
         severity: 'success',
@@ -167,7 +167,7 @@ const onFormSubmit = async (formValues) => {
       return;
     }
 
-    // Paid sale: redirect to MercadoPago
+    // Paid invitation: redirect to MercadoPago
     const paymentUrl = saleResponse.data?.payment_url;
     if (paymentUrl) {
       toast.add({
@@ -198,7 +198,7 @@ const onFormSubmit = async (formValues) => {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Error al crear la venta. Por favor, inténtelo de nuevo.',
+        detail: 'Error al enviar la invitación. Por favor, inténtelo de nuevo.',
         life: 3000,
       });
     }

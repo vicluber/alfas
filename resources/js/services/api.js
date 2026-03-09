@@ -209,9 +209,9 @@ export default {
     },
 
     // Agency user role endpoints
-    createPlanSale(saleForm) {
+    createPlanInvitation(data) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${AGENCY_PREFIX}/createSale`, saleForm);
+            return apiClient.post(`${AGENCY_PREFIX}/plan-invitations`, data);
         });
     },
 
@@ -318,8 +318,8 @@ export default {
         return apiClient.get(`${HOST_PREFIX}/agreements/business/${businessId}`);
     },
 
-    getSaleById(saleId) {
-        return apiClient.get(`${AGENCY_PREFIX}/sale/${saleId}`);
+    getPlanInvitationById(invitationId) {
+        return apiClient.get(`${AGENCY_PREFIX}/sale/${invitationId}`);
     },
     
     getPerson(personId) {
