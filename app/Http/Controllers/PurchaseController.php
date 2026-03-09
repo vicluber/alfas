@@ -31,6 +31,26 @@ class PurchaseController extends Controller
         );
     }
 
+    /**
+     * Return the authenticated client's paid (not yet used) marketplace purchases.
+     */
+    public function myMarketplacePurchases(Request $request)
+    {
+        $marketplaceInvoiceTypes = [
+            'marketplace_product_purchase',
+            'platform_marketplace_sale',
+            'host_marketplace_product_purchase',
+        ];
+
+        $purchases = Purchase::where('user_id', auth()->id())
+            ->where('status', 'paid')
+            ->whereHas('invoice', fn($q) => $q->whereIn('invoice_type', $marketplaceInvoiceTypes))
+            ->with(['product.file', 'product.business', 'invoice'])
+            ->get();
+
+        return PurchaseResource::collection($purchases);
+    }
+
     public function startMercadoPago(StorePurchaseRequest $request)
     {
         // DEBUG: Log request entry

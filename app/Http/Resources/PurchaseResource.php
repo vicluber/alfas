@@ -17,8 +17,10 @@ class PurchaseResource extends JsonResource
         return [
             'id' => $this->id,
             'invoice_id' => $this->invoice_id,
+            'status' => $this->status,
             'quantity' => $this->quantity,
             'total_price' => $this->total_price,
+            'reference_code' => $this->whenLoaded('invoice', fn() => $this->invoice->invoice_id),
             'user' => new UserResource($this->whenLoaded('user')),
             'product' => new ProductResource($this->whenLoaded('product')),
         ];

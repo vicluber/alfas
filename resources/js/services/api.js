@@ -275,6 +275,10 @@ export default {
         });
     },
 
+    getMyMarketplacePurchases() {
+        return apiClient.get(`${CLIENT_PREFIX}/purchases/marketplace`);
+    },
+
     markPurchaseAsUsed(productId) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${CLIENT_PREFIX}/purchases/use`, { product_id: productId });

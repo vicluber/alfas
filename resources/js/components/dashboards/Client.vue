@@ -160,9 +160,17 @@
 
     <!-- Without Active Plan: Show External-style dashboard with plan purchase -->
     <div v-else class="external-dashboard">
-      <!-- Hero Section with Plan Card -->
+      <!-- Hero Section -->
       <div class="hero-section">
-        <div class="hero-content">
+        <!-- Pending marketplace purchase: show voucher instead of plan card -->
+        <MarketplacePurchaseVoucher
+          v-if="pendingMarketplacePurchase"
+          :purchase="pendingMarketplacePurchase"
+          @use="onUsePurchase"
+        />
+
+        <!-- No purchase: show plan card -->
+        <div v-else class="hero-content">
           <div class="hero-text">
             <h1 class="hero-title">
               <i class="pi pi-star hero-icon"></i>
@@ -214,6 +222,7 @@ import { storeToRefs } from 'pinia'
 import api from '@/js/services/api'
 import AlfasPlanCard from '@/js/components/common/AlfasPlanCard.vue'
 import MarketProducts from '@/js/components/common/MarketProducts.vue'
+import MarketplacePurchaseVoucher from '@/js/components/dashboards/client-components/MarketplacePurchaseVoucher.vue'
 
 const toast = useToast()
 const userStore = useUserStore()
@@ -258,6 +267,19 @@ const activeView = ref('businesses')
 // External-style features (when no active plan) - filters handled by MarketProducts component
 const marketProductsRef = ref(null)
 
+// Pending marketplace purchase — first paid, not-yet-used marketplace product
+const pendingMarketplacePurchase = ref(null)
+
+const fetchPendingMarketplacePurchase = async () => {
+  try {
+    const response = await api.getMyMarketplacePurchases()
+    const purchases = response.data?.data ?? response.data
+    pendingMarketplacePurchase.value = purchases.length > 0 ? purchases[0] : null
+  } catch (error) {
+    console.error('Error fetching marketplace purchases:', error)
+  }
+}
+
 // Actions
 const handlePlanPurchase = (planData) => {
   toast.add({
@@ -266,6 +288,27 @@ const handlePlanPurchase = (planData) => {
     detail: `Procesando compra del plan: $${planData.price}/${planData.period}`,
     life: 3000
   })
+}
+
+const onUsePurchase = async (purchase) => {
+  try {
+    await api.markPurchaseAsUsed(purchase.product.id)
+    toast.add({
+      severity: 'success',
+      summary: 'Producto usado',
+      detail: `Código ${purchase.reference_code} presentado correctamente.`,
+      life: 4000,
+    })
+    pendingMarketplacePurchase.value = null
+    await fetchPendingMarketplacePurchase()
+  } catch (err) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: err.response?.data?.message || 'No se pudo marcar el producto como usado.',
+      life: 3000,
+    })
+  }
 }
 
 const scrollToFilters = () => {
@@ -289,6 +332,8 @@ onMounted(async () => {
   if (planStatus.value.is_currently_active) {
     await businessStore.loadBusinessesForCity()
   }
+  // Always check for pending marketplace purchases regardless of plan status
+  await fetchPendingMarketplacePurchase()
 })
 </script>
 
