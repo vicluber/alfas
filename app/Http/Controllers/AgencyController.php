@@ -50,7 +50,7 @@ class AgencyController extends Controller
         return response()->json(['message' => 'Agency deleted successfully']);
     }
 
-    public function createPlanInvitation(Request $request)
+    public function createSale(Request $request)
     {
         try {
             $email = $request->input('email');

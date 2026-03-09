@@ -23,7 +23,7 @@ import RevenueDistributionsTable from '@/js/components/dashboards/administrator-
 import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
 import CreditsTable from '@/js/components/dashboards/administrator-components/CreditsTable.vue'
 import FormFieldsExample from '@/js/components/dashboards/administrator-components/FormFieldsExample.vue'
-import CreatePlanInvitation from '@/js/components/dashboards/agency-components/CreatePlanInvitation.vue'
+import CreateSale from '@/js/components/dashboards/agency-components/CreateSale.vue'
 import CreateAccommodationAgreement from '@/js/components/dashboards/agency-components/CreateAccommodationAgreement.vue'
 import SetPassword from '@/js/components/views/SetPassword.vue'
 import AcceptPlanInvitation from '@/js/components/views/AcceptPlanInvitation.vue'
@@ -33,7 +33,7 @@ import RegisterBusinessInvitation from '@/js/components/views/RegisterBusinessIn
 import RegisterInvited from '@/js/components/views/RegisterInvited.vue'
 import RestrictedAccess from '@/js/components/views/RestrictedAccess.vue'
 import NotFound from '@/js/components/views/NotFound.vue'
-import PlanInvitationDetails from '@/js/components/dashboards/agency-components/PlanInvitationDetails.vue'
+import SaleDetails from '@/js/components/dashboards/agency-components/SaleDetails.vue'
 import AgreementDetails from '@/js/components/dashboards/agency-components/AgreementDetails.vue'
 import CreateProduct from '@/js/components/dashboards/business-components/CreateProduct.vue'
 import EditProduct from '@/js/components/dashboards/business-components/EditProduct.vue'
@@ -117,9 +117,9 @@ const routes = [
     component: AgencyDashboard,
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
-  {
-    path: '/plan-invitations/new',
-    component: CreatePlanInvitation,
+  { 
+    path: '/sales/create-sale', 
+    component: CreateSale, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   {
@@ -127,9 +127,9 @@ const routes = [
     component: CreateAccommodationAgreement,
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
-  {
-    path: '/plan-invitations/:id',
-    component: PlanInvitationDetails,
+  { 
+    path: '/sale/details/:id', 
+    component: SaleDetails, 
     meta: { requiresAuth: true, roles: ['agency_user'] }
   },
   { 

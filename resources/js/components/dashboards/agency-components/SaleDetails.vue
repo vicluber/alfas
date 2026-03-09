@@ -8,8 +8,8 @@
           <div class="dashboard-header-icon">
             <i class="pi pi-receipt"></i>
           </div>
-          <h1 class="dashboard-title">Detalles de Invitación de Plan</h1>
-          <p class="dashboard-subtitle">Información detallada de la invitación de plan enviada</p>
+          <h1 class="dashboard-title">Detalles de Venta</h1>
+          <p class="dashboard-subtitle">Información detallada de la venta de plan</p>
         </div>
       </div>
 
@@ -18,7 +18,7 @@
         <div class="modern-card">
           <div class="modern-card-body" style="text-align: center; padding: 3rem;">
             <i class="pi pi-spinner pi-spin" style="font-size: 2rem; color: #3291a1;"></i>
-            <p style="margin-top: 1rem; color: #6c757d;">Cargando detalles de la invitación...</p>
+            <p style="margin-top: 1rem; color: #6c757d;">Cargando detalles de la venta...</p>
           </div>
         </div>
       </div>
@@ -75,10 +75,10 @@
               </div>
               <div class="info-item">
                 <label>Tipo de Transacción</label>
-                <span>Invitación de Plan por Agencia</span>
+                <span>Venta de Plan por Agencia</span>
               </div>
               <div class="info-item">
-                <label>Fecha de Invitación</label>
+                <label>Fecha de Venta</label>
                 <span>{{ formatDate(invoice.created_at) }}</span>
               </div>
             </div>
@@ -120,7 +120,7 @@
         <div class="actions-section">
           <Button
             @click="goBack"
-            label="Volver a Invitaciones"
+            label="Volver a Ventas"
             icon="pi pi-arrow-left"
             class="secondary-btn"
           />
@@ -133,10 +133,10 @@
         <div class="modern-card">
           <div class="modern-card-body" style="text-align: center; padding: 3rem;">
             <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #ef4444;"></i>
-            <p style="margin-top: 1rem; color: #6c757d;">No se pudo cargar la invitación solicitada.</p>
+            <p style="margin-top: 1rem; color: #6c757d;">No se pudo cargar la venta solicitada.</p>
             <Button
               @click="goBack"
-              label="Volver a Invitaciones"
+              label="Volver a Ventas"
               icon="pi pi-arrow-left"
               class="secondary-btn"
               style="margin-top: 1rem;"
@@ -179,7 +179,7 @@ const fetchInvoiceDetails = async () => {
       toast.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Invitación no encontrada.',
+        detail: 'Venta no encontrada.',
         life: 3000,
       })
       router.push('/')
@@ -203,7 +203,7 @@ const fetchInvoiceDetails = async () => {
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Error al cargar los detalles de la invitación.',
+      detail: 'Error al cargar los detalles de la venta.',
       life: 3000,
     })
   } finally {

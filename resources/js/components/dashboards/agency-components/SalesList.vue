@@ -9,12 +9,12 @@
     <div class="card-body">
       <div v-if="isLoading" class="loading-state">
         <i class="pi pi-spinner pi-spin"></i>
-        <p>Cargando invitaciones...</p>
+        <p>Cargando ventas...</p>
       </div>
 
       <div v-else-if="!sales.length" class="empty-state">
         <i class="pi pi-inbox"></i>
-        <p>No hay invitaciones de plan enviadas aún</p>
+        <p>No hay ventas registradas aún</p>
       </div>
 
       <div v-else class="sales-table">
@@ -27,7 +27,7 @@
         </div>
 
         <div
-          v-for="sale in planInvitations"
+          v-for="sale in sales"
           :key="sale.id"
           class="sales-row"
         >
@@ -51,7 +51,7 @@
 
           <div class="row-cell actions">
             <router-link
-              :to="`/plan-invitations/${sale.id}`"
+              :to="`/sale/details/${sale.id}`"
               custom
               v-slot="{ navigate }"
             >
@@ -83,7 +83,7 @@ const formatDate = (dateStr) => {
   return new Date(dateStr).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
-const planInvitations = computed(() => {
+const sales = computed(() => {
   return invoiceStore.invoices.map(invoice => ({
     id: invoice.id,
     client_display: invoice.plan?.user_email || 'Email no disponible',
