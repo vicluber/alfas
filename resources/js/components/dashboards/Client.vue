@@ -164,8 +164,8 @@
       <div class="hero-section">
         <!-- Pending marketplace purchase: show voucher instead of plan card -->
         <MarketplacePurchaseVoucher
-          v-if="pendingMarketplacePurchase"
-          :purchase="pendingMarketplacePurchase"
+          v-if="pendingMarketplacePurchases.length > 0"
+          :purchases="pendingMarketplacePurchases"
           @use="onUsePurchase"
         />
 
@@ -267,14 +267,13 @@ const activeView = ref('businesses')
 // External-style features (when no active plan) - filters handled by MarketProducts component
 const marketProductsRef = ref(null)
 
-// Pending marketplace purchase — first paid, not-yet-used marketplace product
-const pendingMarketplacePurchase = ref(null)
+// Pending marketplace purchases — paid, not-yet-used marketplace products
+const pendingMarketplacePurchases = ref([])
 
 const fetchPendingMarketplacePurchase = async () => {
   try {
     const response = await api.getMyMarketplacePurchases()
-    const purchases = response.data?.data ?? response.data
-    pendingMarketplacePurchase.value = purchases.length > 0 ? purchases[0] : null
+    pendingMarketplacePurchases.value = response.data?.data ?? response.data
   } catch (error) {
     console.error('Error fetching marketplace purchases:', error)
   }
@@ -299,7 +298,6 @@ const onUsePurchase = async (purchase) => {
       detail: `Código ${purchase.reference_code} presentado correctamente.`,
       life: 4000,
     })
-    pendingMarketplacePurchase.value = null
     await fetchPendingMarketplacePurchase()
   } catch (err) {
     toast.add({

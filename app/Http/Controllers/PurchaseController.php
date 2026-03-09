@@ -371,43 +371,6 @@ class PurchaseController extends Controller
         ], 200);
     }
 
-    public function markAsUsedFromEmail(Request $request, Purchase $purchase)
-    {
-        $redirectBase = rtrim(config('app.url'), '/');
-        $referenceCode = $purchase->invoice->invoice_id ?? null;
-        $baseUrl = $redirectBase . '/notice?type=purchase_use';
-
-        if ($purchase->status === 'used') {
-            $url = $baseUrl . '&state=already_used';
-            if ($referenceCode) {
-                $url .= '&ref=' . urlencode($referenceCode);
-            }
-            return redirect()->away($url);
-        }
-
-        if ($purchase->status !== 'paid') {
-            $url = $baseUrl . '&state=invalid_state';
-            if ($referenceCode) {
-                $url .= '&ref=' . urlencode($referenceCode);
-            }
-            return redirect()->away($url);
-        }
-
-        $purchase->status = 'used';
-        $purchase->save();
-
-        $user = $purchase->user;
-        if ($user) {
-            $this->sendProductUsedEmails($purchase, $user);
-        }
-
-        $url = $baseUrl . '&state=used';
-        if ($referenceCode) {
-            $url .= '&ref=' . urlencode($referenceCode);
-        }
-        return redirect()->away($url);
-    }
-
     private function sendProductUsedEmails(Purchase $purchase, $user): void
     {
         try {

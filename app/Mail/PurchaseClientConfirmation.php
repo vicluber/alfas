@@ -8,7 +8,6 @@ use App\Models\Purchase;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\URL;
 
 class PurchaseClientConfirmation extends Mailable
 {
@@ -19,7 +18,6 @@ class PurchaseClientConfirmation extends Mailable
     public Invoice $invoice;
     public string $businessName;
     public string $referenceCode;
-    public string $useUrl;
 
     public function __construct(Purchase $purchase, Product $product, Invoice $invoice, string $businessName, string $referenceCode)
     {
@@ -28,11 +26,6 @@ class PurchaseClientConfirmation extends Mailable
         $this->invoice = $invoice;
         $this->businessName = $businessName;
         $this->referenceCode = $referenceCode;
-        $this->useUrl = URL::temporarySignedRoute(
-            'purchases.use.signed',
-            now()->addDays(7),
-            ['purchase' => $purchase->id]
-        );
     }
 
     public function build()

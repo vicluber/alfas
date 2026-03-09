@@ -89,6 +89,7 @@
 import { Card, Button } from 'primevue';
 import { computed, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import { useConfirm } from 'primevue/useconfirm';
 import api from '@/js/services/api';
 import { useUserStore } from '@/js/stores/user';
 
@@ -101,6 +102,7 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const toast = useToast();
+const confirm = useConfirm();
 
 // Computed properties based on purchase_status from backend
 // purchase_status values:
@@ -167,28 +169,34 @@ const buyProduct = async () => {
 
 const emit = defineEmits(['product-used']);
 
-const useProduct = async () => {
-  try {
-    await api.markPurchaseAsUsed(props.product.id);
-
-    toast.add({
-      severity: 'success',
-      summary: 'Producto Usado',
-      detail: `Código ${props.product.reference_code} presentado correctamente.`,
-      life: 3000,
-    });
-
-    // Emit event to parent to reload products
-    emit('product-used');
-  } catch (err) {
-    console.error('Failed to mark purchase as used', err);
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: err.response?.data?.message || 'No se pudo marcar el producto como usado.',
-      life: 3000,
-    });
-  }
+const useProduct = () => {
+  confirm.require({
+    message: `¿Confirmás que querés usar "${props.product.name}"? Esta acción no se puede deshacer.`,
+    header: 'Usar producto',
+    icon: 'pi pi-check-circle',
+    acceptLabel: 'Sí, usar',
+    rejectLabel: 'Cancelar',
+    accept: async () => {
+      try {
+        await api.markPurchaseAsUsed(props.product.id);
+        toast.add({
+          severity: 'success',
+          summary: 'Producto Usado',
+          detail: `Código ${props.product.reference_code} presentado correctamente.`,
+          life: 3000,
+        });
+        emit('product-used');
+      } catch (err) {
+        console.error('Failed to mark purchase as used', err);
+        toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.response?.data?.message || 'No se pudo marcar el producto como usado.',
+          life: 3000,
+        });
+      }
+    },
+  });
 };
 </script>
 

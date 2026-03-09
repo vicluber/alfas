@@ -11,8 +11,28 @@
       </p>
     </div>
 
-    <!-- Right: voucher card -->
+    <!-- Right: voucher card with carousel -->
     <div class="voucher-card-wrapper">
+
+      <!-- Navigation -->
+      <div class="carousel-nav">
+        <button
+          class="carousel-arrow"
+          :disabled="currentIndex === 0"
+          @click="prev"
+        >
+          <i class="pi pi-chevron-left"></i>
+        </button>
+        <span class="carousel-counter">{{ currentIndex + 1 }} de {{ purchases.length }}</span>
+        <button
+          class="carousel-arrow"
+          :disabled="currentIndex === purchases.length - 1"
+          @click="next"
+        >
+          <i class="pi pi-chevron-right"></i>
+        </button>
+      </div>
+
       <div class="voucher-card">
 
         <!-- Serrated top edge -->
@@ -21,9 +41,9 @@
         <!-- Product image -->
         <div class="voucher-image">
           <img
-            v-if="purchase.product?.file"
-            :src="purchase.product.file.full_url"
-            :alt="purchase.product.name"
+            v-if="current.product?.file"
+            :src="current.product.file.full_url"
+            :alt="current.product.name"
           />
           <div v-else class="voucher-image-placeholder">
             <i class="pi pi-image"></i>
@@ -35,20 +55,20 @@
 
         <!-- Product info -->
         <div class="voucher-body">
-          <h3 class="voucher-product-name">{{ purchase.product?.name }}</h3>
+          <h3 class="voucher-product-name">{{ current.product?.name }}</h3>
           <p class="voucher-business-name">
             <i class="pi pi-shop"></i>
-            {{ purchase.product?.business?.name }}
+            {{ current.product?.business?.name }}
           </p>
           <div class="voucher-pricing">
-            <span class="voucher-original-price">${{ Number(purchase.product?.price).toFixed(2) }}</span>
+            <span class="voucher-original-price">${{ Number(current.product?.price).toFixed(2) }}</span>
             <span class="voucher-final-price">${{ discountedPrice }}</span>
           </div>
 
           <!-- Reference code -->
           <div class="voucher-reference">
             <small>Código de referencia</small>
-            <strong>{{ purchase.reference_code }}</strong>
+            <strong>{{ current.reference_code }}</strong>
           </div>
         </div>
 
@@ -61,7 +81,7 @@
             label="Usar"
             icon="pi pi-check-circle"
             class="usar-btn"
-            @click="$emit('use', purchase)"
+            @click="confirmUse"
           />
         </div>
 
@@ -71,22 +91,36 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { Button } from 'primevue'
+import { useConfirm } from 'primevue/useconfirm'
 
 const props = defineProps({
-  purchase: {
-    type: Object,
-    required: true
-  }
+  purchases: { type: Array, required: true }
 })
 
-defineEmits(['use'])
+const emit = defineEmits(['use'])
 
-const discountPercent = computed(() => Number(props.purchase.product?.discount) || 0)
+const confirm = useConfirm()
+const currentIndex = ref(0)
+const current = computed(() => props.purchases[currentIndex.value])
+const prev = () => { if (currentIndex.value > 0) currentIndex.value-- }
+const next = () => { if (currentIndex.value < props.purchases.length - 1) currentIndex.value++ }
 
+const confirmUse = () => {
+  confirm.require({
+    message: `¿Confirmás que querés usar "${current.value?.product?.name}"? Esta acción no se puede deshacer.`,
+    header: 'Canjear voucher',
+    icon: 'pi pi-ticket',
+    acceptLabel: 'Sí, canjear',
+    rejectLabel: 'Cancelar',
+    accept: () => emit('use', current.value),
+  })
+}
+
+const discountPercent = computed(() => Number(current.value?.product?.discount) || 0)
 const discountedPrice = computed(() => {
-  const price = Number(props.purchase.product?.price)
+  const price = Number(current.value?.product?.price)
   const discount = discountPercent.value
   return (price - price * discount / 100).toFixed(2)
 })
@@ -315,6 +349,47 @@ const discountedPrice = computed(() => {
   &:active {
     transform: translateY(0);
   }
+}
+
+/* Carousel navigation */
+.carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.carousel-arrow {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.35);
+    border-color: white;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.carousel-counter {
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-width: 60px;
+  text-align: center;
 }
 
 /* Responsive */
