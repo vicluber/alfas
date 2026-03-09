@@ -334,6 +334,8 @@ Daily cron (`plans:expire` command):
 - Only `platform_marketplace_sale` (auto-listing) is active
 
 ### External User System
+⚠️ **FEATURE CURRENTLY DISABLED** — The "Invitar Excepcional" UI is not shown in the admin dashboard. The backend and the component (`InviteExternalUser.vue`) are intact and functional; the component is simply not rendered in `AdminSideBarMenu.vue`. To re-enable, import and add `<InviteExternalUser />` back to the sidebar grid.
+
 External users recommend valuable clients for free plans:
 1. Submit business proof documents via `/external/*` endpoints
 2. Admin receives email with download link and "Invite Client" button

@@ -88,11 +88,12 @@
                   class="cancel-btn"
                 />
               </router-link>
-              <Button 
-                type="submit" 
-                label="Crear Producto" 
+              <Button
+                type="submit"
+                :label="isSubmitting ? 'Creando...' : 'Crear Producto'"
                 class="submit-btn"
-                :disabled="!uploadedFileData"
+                :disabled="!uploadedFileData || isSubmitting"
+                :loading="isSubmitting"
               />
             </div>
             
@@ -142,6 +143,7 @@ const businessStore = useBusinessStore()
 const toast = useToast()
 const formValues = reactive({});
 const uploadedFileData = ref(null);
+const isSubmitting = ref(false);
 const router = useRouter();
 const businessModuleId = computed(() => peopleStore.currentPerson?.business?.alfa_module_id || null);
 const marketMarkup = computed(() => businessStore.businessAlfaModule?.market_markup || 50);
@@ -185,7 +187,7 @@ const onFileRemoved = () => {
 
 
 const onFormSubmit = async (form) => {
-  if (!form.valid) {
+  if (!form.valid || isSubmitting.value) {
     return;
   }
 
@@ -212,14 +214,16 @@ const onFormSubmit = async (form) => {
   formValues['business_id'] = peopleStore.businessId
   formValues['file'] = uploadedFileData.value
 
+  isSubmitting.value = true;
+
   try {
     const response = await api.createProduct(formValues);
-    
+
     // Add the new product to the store
     if (response.data && response.data.data) {
       productStore.addProduct(response.data.data);
     }
-    
+
     toast.add({
       severity: 'success',
       summary: 'Éxito',
@@ -229,13 +233,14 @@ const onFormSubmit = async (form) => {
     router.push('/business');
 
   } catch (err) {
-    // Handle duplicate email error
     toast.add({
       severity: 'error',
       summary: 'Error',
       detail: 'Error al crear el producto. Por favor, intenta de nuevo.',
       life: 3000,
     });
+  } finally {
+    isSubmitting.value = false;
   }
 };
 </script>

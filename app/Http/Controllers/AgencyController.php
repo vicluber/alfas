@@ -71,9 +71,28 @@ class AgencyController extends Controller
                 throw new \Exception('Could not resolve agent person_id');
             }
 
+            $destination = $request->input('destination', []);
+
+            // If the agent has free plan privileges, skip MercadoPago and create the plan directly
+            if (auth()->user()->pays_plan === false) {
+                $planData = [
+                    'user_email'     => $email,
+                    'alfa_module_id' => $alfaModuleId,
+                    'city_id'        => $destination['id'] ?? null,
+                    'neighborhood_id' => $destination['neighborhood_id'] ?? null,
+                ];
+
+                $this->planService->createPlanFromStore($planData);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Plan enviado exitosamente.',
+                ], 201);
+            }
+
             $data = [
                 'user_email'     => $email,
-                'destination'    => $request->input('destination', []),
+                'destination'    => $destination,
                 'alfa_module_id' => $alfaModuleId,
             ];
 

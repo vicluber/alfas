@@ -58,28 +58,7 @@
               </div>
             </div>
 
-            <!-- External User Invitation Card — DISABLED -->
-            <!-- <div class="grid-item">
-              <div class="modern-card">
-                <div class="modern-card-header">
-                  <i class="pi pi-user-plus"></i>
-                  <h3>Invitar Excepcional</h3>
-                </div>
-                <div class="modern-card-body">
-                  <BaseForm @submit="onInviteExternalUser" :validation-schema="inviteValidationSchema">
-                    <div class="form-group">
-                      <EmailField />
-                    </div>
-                    <div class="form-group">
-                      <AlfaModuleField />
-                    </div>
-                    <div class="form-actions">
-                      <Button type="submit" label="Enviar Invitación" class="action-btn" />
-                    </div>
-                  </BaseForm>
-                </div>
-              </div>
-            </div> -->
+            <!-- InviteExternalUser component intentionally excluded (feature disabled) -->
 
             <!-- People Management Card -->
             <div class="grid-item">
@@ -301,27 +280,6 @@ const onInviteBusiness = async (values) => {
   await sendInvite(values.email, 'business_user', values.alfa_module_id)
 }
 
-const onInviteExternalUser = async (values) => {
-  try {
-    await api.sendExternalUserInvitation({ 
-      email: values.email, 
-      alfa_module_id: values.alfa_module_id 
-    })
-    toast.add({ 
-      severity: 'success', 
-      summary: 'Éxito', 
-      detail: 'Invitación de usuario externo enviada correctamente', 
-      life: 3000 
-    })
-  } catch (err) {
-    toast.add({ 
-      severity: 'error', 
-      summary: 'Error', 
-      detail: 'No se pudo enviar la invitación de usuario externo', 
-      life: 3000 
-    })
-  }
-}
 </script>
 
 <style lang="scss" scoped>

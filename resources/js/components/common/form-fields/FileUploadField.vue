@@ -19,10 +19,14 @@
         @select="onFileSelect($event)"
         @uploader="onManualUpload($event)"
         :multiple="false"
+        :fileLimit="1"
         accept="application/pdf,image/*"
         :maxFileSize="2000000"
         :auto="false"
         :customUpload="true"
+        chooseLabel="Elegir"
+        uploadLabel="Subir"
+        cancelLabel="Cancelar"
       >
       </FileUpload>
 
