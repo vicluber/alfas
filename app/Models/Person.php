@@ -17,6 +17,8 @@ class Person extends Model
         'city_id',
         'state_id',
         'neighborhood_id',
+        'business_id',
+        'agency_id',
     ];
 
     public function business()
