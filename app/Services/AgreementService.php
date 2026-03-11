@@ -61,8 +61,8 @@ class AgreementService
         return Agreement::create([
             'agency_id' => $agencyId,
             'business_id' => null, // Will be set when host accepts
-            'start_date' => Carbon::parse($agreementData['startDate'])->format('Y-m-d'),
-            'end_date' => Carbon::parse($agreementData['finishDate'])->format('Y-m-d'),
+            'start_date' => !empty($agreementData['startDate']) ? Carbon::parse($agreementData['startDate'])->format('Y-m-d') : null,
+            'end_date' => !empty($agreementData['finishDate']) ? Carbon::parse($agreementData['finishDate'])->format('Y-m-d') : null,
             'profit' => $agreementData['profitable'],
             'token' => Str::random(64),
             'host_email' => $agreementData['email'],
@@ -95,16 +95,14 @@ class AgreementService
             throw new Exception("Invalid email format");
         }
 
-        if (empty($agreementData['startDate']) || empty($agreementData['finishDate'])) {
-            throw new Exception("Start and end dates are required");
-        }
+        // Validate date order only if both dates are provided
+        if (!empty($agreementData['startDate']) && !empty($agreementData['finishDate'])) {
+            $startDate = Carbon::parse($agreementData['startDate']);
+            $endDate = Carbon::parse($agreementData['finishDate']);
 
-        // Validate date order
-        $startDate = Carbon::parse($agreementData['startDate']);
-        $endDate = Carbon::parse($agreementData['finishDate']);
-        
-        if ($endDate->lte($startDate)) {
-            throw new Exception("End date must be after start date");
+            if ($endDate->lte($startDate)) {
+                throw new Exception("End date must be after start date");
+            }
         }
 
         // Validate profitable field if required

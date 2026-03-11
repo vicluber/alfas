@@ -212,14 +212,6 @@ const onFormSubmit = async (formValues) => {
   margin-bottom: 2rem;
 }
 
-.logo-container {
-  margin-bottom: 1.5rem;
-}
-
-.logo {
-  height: 60px;
-  width: auto;
-}
 
 .form-title {
   font-size: 2rem;

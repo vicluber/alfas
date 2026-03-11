@@ -6,15 +6,17 @@
         
         <!-- Header Section -->
         <div class="agency-header">
-          <div class="header-content row">
-            <div class="col-10">
-              <h1 class="agency-title">Panel de organización</h1>
-              <p class="agency-subtitle">Invita planes, crea convenios y acuerdos con organizaciones</p>
-            </div>
-            <div class="col-2">
-              <div class="header-icon">
-              <i class="pi pi-briefcase"></i>
-            </div>
+          <div class="header-content">
+            <div class="row">
+              <div class="col-10">
+                <h1 class="agency-title">Panel de organización</h1>
+                <p class="agency-subtitle">Invita planes, crea convenios y acuerdos con organizaciones</p>
+              </div>
+              <div class="col-2">
+                <div class="header-icon">
+                <i class="pi pi-briefcase"></i>
+              </div>
+              </div>
             </div>
             
           </div>
