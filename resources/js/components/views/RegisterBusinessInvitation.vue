@@ -3,28 +3,16 @@
     <div class="invitation-content">
       <!-- Left Side - Hero -->
       <div class="invitation-hero">
-        <div class="hero-content">
-          <div class="hero-icon">
-            <i class="pi pi-shop"></i>
+        <div class="invitation-hero-content">
+          <div class="logo-container logo-container--hero">
+            <img :src="logo" alt="Alfas Logo" class="logo logo--auth" />
           </div>
-          <h1 class="hero-title">¡Únete como Negocio!</h1>
+          <h1 class="hero-title">
+            <span class="title-highlight">¡Únete</span> a Alfas!
+          </h1>
           <p class="hero-subtitle">
-            Registra tu negocio y forma parte de nuestra red de comercios que ofrecen descuentos exclusivos
+            Sumate a ALFAS y crezcamos juntos
           </p>
-          <div class="hero-features">
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Aumenta tu visibilidad</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Atrae nuevos clientes</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Gestión simplificada</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -263,75 +251,6 @@ const onSubmit = async (formValues) => {
   min-height: 750px;
 }
 
-/* Left Side - Hero */
-.invitation-hero {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.invitation-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="business-pattern" width="25" height="25" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><circle cx="12.5" cy="12.5" r="3" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23business-pattern)"/></svg>');
-  opacity: 0.6;
-}
-
-.hero-content {
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  animation: slideInLeft 0.8s ease-out;
-}
-
-.hero-icon {
-  font-size: 4rem;
-  color: $highlight-primary;
-  margin-bottom: 1.5rem;
-  text-shadow: 0 4px 20px rgba($highlight-primary, 0.3);
-}
-
-.hero-title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-bottom: 1rem;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
-}
-
-.hero-subtitle {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  margin-bottom: 2rem;
-  line-height: 1.6;
-}
-
-.hero-features {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.feature-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 1rem;
-  opacity: 0.95;
-}
-
-.feature-item i {
-  color: #4ade80;
-  font-size: 1.2rem;
-}
 
 /* Right Side - Form */
 .invitation-form-section {
@@ -354,14 +273,6 @@ const onSubmit = async (formValues) => {
   margin-bottom: 2rem;
 }
 
-.logo-container {
-  margin-bottom: 1.5rem;
-}
-
-.logo {
-  height: 60px;
-  width: auto;
-}
 
 .form-title {
   font-size: 1.75rem;
@@ -609,19 +520,6 @@ const onSubmit = async (formValues) => {
     min-height: auto;
   }
   
-  .invitation-hero {
-    padding: 2rem;
-    min-height: 300px;
-  }
-  
-  .hero-title {
-    font-size: 2rem;
-  }
-  
-  .hero-subtitle {
-    font-size: 1rem;
-  }
-  
   .invitation-form-section {
     padding: 2rem;
     max-height: none;
@@ -640,10 +538,6 @@ const onSubmit = async (formValues) => {
 
   .form-section {
     padding: 1.5rem;
-  }
-  
-  .hero-features {
-    gap: 0.75rem;
   }
   
   .dialog-actions {

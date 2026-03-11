@@ -3,41 +3,22 @@
     <div class="invitation-content">
       <!-- Left Side - Hero -->
       <div class="invitation-hero">
-        <div class="hero-content">
-          <div class="hero-icon">
-            <i class="pi pi-briefcase"></i>
+        <div class="invitation-hero-content">
+          <div class="logo-container logo-container--hero">
+            <img :src="logo" alt="Alfas Logo" class="logo logo--auth" />
           </div>
-          <h1 class="hero-title">¡Únete como Agencia!</h1>
+          <h1 class="hero-title">
+            <span class="title-highlight">¡Únete</span> a Alfas!
+          </h1>
           <p class="hero-subtitle">
-            Registra tu agencia de turismo y forma parte de nuestra red global de partners especializados
+            Sumate a ALFAS y crezcamos juntos
           </p>
-          <div class="hero-features">
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Gestión integral de viajes</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Red global de contactos</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-check-circle"></i>
-              <span>Herramientas profesionales</span>
-            </div>
-          </div>
         </div>
       </div>
 
       <!-- Right Side - Form -->
       <div class="invitation-form-section">
         <div class="form-container">
-          <div class="form-header">
-            <div class="logo-container">
-              <img :src="logo" alt="Alfas Logo" class="logo" />
-            </div>
-            <h2 class="form-title">Registro de Agencia</h2>
-            <p class="form-subtitle">Completa la información para registrar tu agencia de turismo</p>
-          </div>
 
           <BaseForm
             @submit="showConfirmationDialog"
@@ -81,12 +62,12 @@
             <div class="form-section">
               <div class="section-header">
                 <i class="pi pi-briefcase section-icon"></i>
-                <h3 class="section-title">Datos de la Agencia</h3>
+                <h3 class="section-title">Datos de la organización</h3>
               </div>
               <div class="form-fields">
                 <Location className="form-field-full" />
-                <TextField name="agency_name" label="Nombre de la Agencia" className="form-field-full" />
-                <EmailField name="agency_email" label="Email de la Agencia" className="form-field-full" />
+                <TextField name="agency_name" label="Nombre de la organización" className="form-field-full" />
+                <EmailField name="agency_email" label="Email de la organización" className="form-field-full" />
                 <TaxNumberField className="form-field-full" />
               </div>
             </div>
@@ -100,7 +81,7 @@
 
             <button type="submit" class="submit-btn">
               <i class="pi pi-briefcase"></i>
-              <span>Registrar Agencia</span>
+              <span>Registrar organización</span>
             </button>
           </BaseForm>
         </div>
@@ -175,8 +156,8 @@ const validationSchema = yup.object({
   mpAlias: yup.string().required('El alias de MercadoPago es obligatorio'),
   state: yup.mixed().required('Debe seleccionar una provincia'),
   city: yup.mixed().required('Debe seleccionar una ciudad'),
-  agency_name: yup.string().required('El nombre de la agencia es obligatorio'),
-  agency_email: yup.string().email('Email no es válido').required('El email de la agencia es obligatorio'),
+  agency_name: yup.string().required('El nombre de la organización es obligatorio'),
+  agency_email: yup.string().email('Email no es válido').required('El email de la organización es obligatorio'),
   taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
   terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones').required('Debes aceptar los términos'),
 })
@@ -266,75 +247,6 @@ const onSubmit = async (formValues) => {
   min-height: 800px;
 }
 
-/* Left Side - Hero */
-.invitation-hero {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.invitation-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="agency-pattern" width="30" height="30" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="10" height="10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><circle cx="15" cy="15" r="2" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23agency-pattern)"/></svg>');
-  opacity: 0.6;
-}
-
-.hero-content {
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  animation: slideInLeft 0.8s ease-out;
-}
-
-.hero-icon {
-  font-size: 4rem;
-  color: $highlight-primary;
-  margin-bottom: 1.5rem;
-  text-shadow: 0 4px 20px rgba($highlight-primary, 0.3);
-}
-
-.hero-title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-bottom: 1rem;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
-}
-
-.hero-subtitle {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  margin-bottom: 2rem;
-  line-height: 1.6;
-}
-
-.hero-features {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.feature-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 1rem;
-  opacity: 0.95;
-}
-
-.feature-item i {
-  color: #4ade80;
-  font-size: 1.2rem;
-}
 
 /* Right Side - Form */
 .invitation-form-section {
@@ -357,14 +269,6 @@ const onSubmit = async (formValues) => {
   margin-bottom: 2rem;
 }
 
-.logo-container {
-  margin-bottom: 1.5rem;
-}
-
-.logo {
-  height: 60px;
-  width: auto;
-}
 
 .form-title {
   font-size: 1.75rem;
@@ -612,19 +516,6 @@ const onSubmit = async (formValues) => {
     min-height: auto;
   }
   
-  .invitation-hero {
-    padding: 2rem;
-    min-height: 300px;
-  }
-  
-  .hero-title {
-    font-size: 2rem;
-  }
-  
-  .hero-subtitle {
-    font-size: 1rem;
-  }
-  
   .invitation-form-section {
     padding: 2rem;
     max-height: none;
@@ -643,10 +534,6 @@ const onSubmit = async (formValues) => {
   
   .form-section {
     padding: 1.5rem;
-  }
-  
-  .hero-features {
-    gap: 0.75rem;
   }
   
   .dialog-actions {

@@ -30,7 +30,8 @@
   min-height: 750px;
 }
 
-.auth-hero {
+.auth-hero,
+.invitation-hero {
   background: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
   color: $white;
   display: flex;
@@ -41,7 +42,8 @@
   overflow: hidden;
 }
 
-.auth-hero::before {
+.auth-hero::before,
+.invitation-hero::before {
   content: '';
   position: absolute;
   top: 0;
@@ -52,7 +54,8 @@
   opacity: 0.6;
 }
 
-.auth-hero-content {
+.auth-hero-content,
+.invitation-hero-content {
   text-align: center;
   position: relative;
   z-index: 1;
@@ -316,7 +319,8 @@
     grid-template-columns: 1fr;
   }
   
-  .auth-hero {
+  .auth-hero,
+  .invitation-hero {
     padding: $spacing-3xl;
     min-height: 300px;
   }

@@ -44,14 +44,19 @@
                 <label for="password" class="input-label d-none">Contraseña</label>
                 <div class="input-wrapper">
                   <i class="pi pi-lock input-icon"></i>
-                  <InputText 
-                    v-model="password" 
-                    type="password" 
+                  <InputText
+                    v-model="password"
+                    :type="showPassword ? 'text' : 'password'"
                     id="password"
                     placeholder="Tu contraseña"
                     class="form-input"
                     required
                   />
+                  <i
+                    :class="showPassword ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                    class="password-toggle-icon"
+                    @click="showPassword = !showPassword"
+                  ></i>
                 </div>
               </div>
 
@@ -106,6 +111,7 @@ import { hydrateStores } from '@/js/helpers/hydrateStores';
 import logo from '@/assets/logo.png';
 const email = ref('');
 const password = ref('');
+const showPassword = ref(false);
 const error = ref('');
 const loading = ref(false);
 
@@ -161,5 +167,17 @@ const register = () => {
 
 .register-section span {
   margin-right: $spacing-sm;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  right: $spacing-md;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: $text-muted;
+  &:hover {
+    color: $brand-primary;
+  }
 }
 </style>

@@ -1,17 +1,7 @@
 <template>
   <div class="dashboard-container bg-pattern-1">
     <div class="dashboard-content">
-      
-      <!-- Header Section -->
-      <div class="dashboard-header">
-        <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-building"></i>
-          </div>
-          <h1 class="dashboard-title">Crear Convenio de Alojamiento</h1>
-          <p class="dashboard-subtitle">Invita a un host para establecer un convenio de alojamiento con comisión</p>
-        </div>
-      </div>
+    
 
       <!-- Main Content -->
       <div class="dashboard-body">
@@ -21,25 +11,14 @@
           <div class="modern-card">
             <div class="modern-card-header">
               <i class="pi pi-user-plus"></i>
-              <h3>Invitación al Host</h3>
+              <h3>Email del alojamiento</h3>
             </div>
             <div class="modern-card-body">
               <EmailField className="form-field-full"/>
             </div>
           </div>
 
-          <!-- Agreement Details Section -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <i class="pi pi-calendar"></i>
-              <h3>Datos del Convenio</h3>
-            </div>
-            <div class="modern-card-body">
-              <div class="field-wrapper">
-                <DateRangeField />
-              </div>
-            </div>
-          </div>
+
 
           <!-- Submit Section -->
           <div class="form-actions">

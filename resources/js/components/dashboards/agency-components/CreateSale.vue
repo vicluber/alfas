@@ -8,8 +8,8 @@
           <div class="dashboard-header-icon">
             <i class="pi pi-shopping-cart"></i>
           </div>
-          <h1 class="dashboard-title">Crear Nueva Venta</h1>
-          <p class="dashboard-subtitle">Registra una nueva venta de paquete de viaje completando los datos del cliente y del paquete</p>
+          <h1 class="dashboard-title">Nueva activación</h1>
+          <p class="dashboard-subtitle">Registra la activación de un plan completando los datos del cliente</p>
         </div>
       </div>
 

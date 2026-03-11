@@ -9,7 +9,7 @@
                 <img :src="logo" alt="Alfas Logo" class="logo logo--auth" />
               </div>
               <h1 class="hero-title">
-                <span class="title-highlight">¡Únete</span> a Alfas
+                <span class="title-highlight">¡Únete</span> a Alfas!
               </h1>
               <p class="hero-subtitle">
                 Crea tu cuenta y descubre un mundo de descuentos exclusivos y experiencias únicas

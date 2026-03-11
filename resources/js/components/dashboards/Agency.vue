@@ -6,12 +6,17 @@
         
         <!-- Header Section -->
         <div class="agency-header">
-          <div class="header-content">
-            <div class="header-icon">
+          <div class="header-content row">
+            <div class="col-10">
+              <h1 class="agency-title">Panel de organización</h1>
+              <p class="agency-subtitle">Invita planes, crea convenios y acuerdos con organizaciones</p>
+            </div>
+            <div class="col-2">
+              <div class="header-icon">
               <i class="pi pi-briefcase"></i>
             </div>
-            <h1 class="agency-title">Panel de Agencia</h1>
-            <p class="agency-subtitle">Invitar planes, crear convenios y acuerdos de tu agencia con instituciones.</p>
+            </div>
+            
           </div>
         </div>
 
@@ -30,7 +35,7 @@
               <div class="service-content">
                 <div class="service-info">
                   <p class="service-description">
-                    Invita planes a tus clientes para registar ganancias de sus consumos en otros negocios o servicios.
+                    Invita a tus clientes a disfrutar los beneficios de ALFAS
                   </p>
                   <div class="service-actions">
                     <router-link to="/sales/create-sale" custom v-slot="{ navigate }">
@@ -59,7 +64,7 @@
               <div class="service-content">
                 <div class="service-info">
                   <p class="service-description">
-                    Crea un nuevo convenio con un hospedaje. Completa los datos del establecimiento y dale al alojamiento permiso a invitar planes para registrar ganancias de los consumos de sus clientes.
+                    Crea un convenio con un hospedaje y comienza a ganar un porcentaje por cada plan ALFAS activado por sus huéspedes.
                   </p>
                   <div class="service-actions">
                     <router-link to="/sales/create-accommodation-agreement" custom v-slot="{ navigate }">
@@ -75,13 +80,10 @@
               </div>
             </div>
           </div>
-
-          <!-- Agreements List Section -->
-          <AgreementsList v-if="isTourismAgency" />
-
           <!-- Sales List Section -->
           <SalesList />
-
+          <!-- Agreements List Section -->
+          <AgreementsList v-if="isTourismAgency" />
         </div>
       </div>
     </div>
@@ -147,7 +149,6 @@ const isTourismAgency = computed(() => {
 }
 
 .header-content {
-  max-width: 600px;
   margin: 0 auto;
 }
 
@@ -165,9 +166,11 @@ const isTourismAgency = computed(() => {
   margin-bottom: 1rem;
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   line-height: 1.2;
+  text-align: left;
 }
 
 .agency-subtitle {
+text-align: left;
   font-size: 1.2rem;
   opacity: 0.9;
   line-height: 1.6;

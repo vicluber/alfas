@@ -5,11 +5,6 @@
       <!-- Header Section -->
       <div class="dashboard-header">
         <div class="dashboard-header-content">
-          <div class="dashboard-header-icon">
-            <i class="pi pi-receipt"></i>
-          </div>
-          <h1 class="dashboard-title">Detalles de Venta</h1>
-          <p class="dashboard-subtitle">Información detallada de la venta de plan</p>
         </div>
       </div>
 
@@ -74,10 +69,6 @@
                 <span class="amount">{{ formatCurrency(invoice.total_price) }}</span>
               </div>
               <div class="info-item">
-                <label>Tipo de Transacción</label>
-                <span>Venta de Plan por Agencia</span>
-              </div>
-              <div class="info-item">
                 <label>Fecha de Venta</label>
                 <span>{{ formatDate(invoice.created_at) }}</span>
               </div>
@@ -122,7 +113,7 @@
             @click="goBack"
             label="Volver a Ventas"
             icon="pi pi-arrow-left"
-            class="secondary-btn"
+            class="primary-btn"
           />
         </div>
 
@@ -138,7 +129,7 @@
               @click="goBack"
               label="Volver a Ventas"
               icon="pi pi-arrow-left"
-              class="secondary-btn"
+              class="primary-btn"
               style="margin-top: 1rem;"
             />
           </div>
