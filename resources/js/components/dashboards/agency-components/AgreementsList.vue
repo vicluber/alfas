@@ -1,14 +1,6 @@
 <template>
-  <div class="service-card agreements-list">
-    <div class="card-header" @click="open = !open">
-      <div class="card-header-content">
-        <i class="pi pi-file card-icon"></i>
-        <h3 class="card-title">Convenios</h3>
-      </div>
-      <i :class="['pi', open ? 'pi-chevron-up' : 'pi-chevron-down', 'chevron']"></i>
-    </div>
-    <Transition name="slide">
-    <div class="card-body" v-show="open">
+  <AccordionCard icon="pi-file" title="Convenios">
+    <div class="card-body">
       <div v-if="!agreements.length" class="empty-state">
         <i class="pi pi-inbox"></i>
         <p>No hay convenios registrados aún</p>
@@ -18,7 +10,6 @@
         <div class="agreements-header">
           <div class="header-cell">Hospedaje</div>
           <div class="header-cell">Email</div>
-          <!-- <div class="header-cell">Acciones</div> -->
         </div>
 
         <div
@@ -28,116 +19,30 @@
         >
           <div class="row-cell">{{ agreement.business?.name || 'Sin nombre' }}</div>
           <div class="row-cell email">{{ agreement.host_user_email }}</div>
-          <!-- <div class="row-cell actions">
-            <router-link
-              :to="`/agreement/details/${agreement.id}`"
-              custom
-              v-slot="{ navigate }"
-            >
-              <Button
-                @click="navigate"
-                icon="pi pi-eye"
-                class="view-btn"
-                size="small"
-                v-tooltip="'Ver detalles'"
-              />
-            </router-link>
-          </div> -->
         </div>
       </div>
     </div>
-    </Transition>
-  </div>
+  </AccordionCard>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { Button } from 'primevue'
+import { computed } from 'vue'
 import { useAgreementStore } from '@/js/stores/agreement'
+import AccordionCard from '@/js/components/common/AccordionCard.vue'
 
 const agreementStore = useAgreementStore()
-const agreements = computed(() => agreementStore.agreements)
-const open = ref(false)
+const agreements = computed(() => agreementStore.agreements.filter(a => a.accepted))
 </script>
 
 <style lang="scss" scoped>
-.service-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15);
-  border: 1px solid rgba(50, 145, 161, 0.1);
-  overflow: hidden;
-}
-
-.card-header {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="agreements-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23agreements-pattern)"/></svg>');
-    opacity: 0.3;
-  }
-}
-
-.card-header-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.chevron {
-  position: relative;
-  z-index: 1;
-  color: white;
-  font-size: 1rem;
-  transition: transform 0.2s ease;
-}
-
-.card-icon {
-  font-size: 1.5rem;
-  color: #ffd700;
-}
-
-.card-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0;
-  color: white;
-}
-
 .card-body {
   padding: 0;
-}
-
-/* Accordion slide animation */
-.slide-enter-active,
-.slide-leave-active {
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
-  max-height: 2000px;
-}
-
-.slide-enter-from,
-.slide-leave-to {
-  max-height: 0;
-  opacity: 0;
 }
 
 .empty-state {
   text-align: center;
   padding: 3rem 2rem;
+  margin: 2rem;
   color: #6c757d;
 
   i {
@@ -154,6 +59,8 @@ const open = ref(false)
 }
 
 .agreements-table {
+  padding: 2rem;
+
   .agreements-header {
     display: grid;
     grid-template-columns: 2fr 3fr;
@@ -200,28 +107,7 @@ const open = ref(false)
         color: #495057;
         font-size: 0.9rem;
       }
-
-      &.actions {
-        display: flex;
-        justify-content: center;
-      }
     }
-  }
-}
-
-
-.view-btn {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  border: none;
-  color: white;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(50, 145, 161, 0.3);
   }
 }
 
@@ -235,10 +121,6 @@ const open = ref(false)
       grid-template-columns: 1fr;
       gap: 0.5rem;
       padding: 1.25rem;
-
-      .row-cell.actions {
-        justify-content: flex-start;
-      }
     }
   }
 }

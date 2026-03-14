@@ -54,6 +54,7 @@
                     <TextField name="lastName" label="Apellido" className="form-field-half" />
                   </div>
                   <Location className="form-field-full" />
+                  <TextField name="mpAlias" label="Alias de MercadoPago" className="form-field-full" />
                 </div>
               </div>
 
@@ -192,6 +193,7 @@ const onSubmit = async (formValues) => {
       neighborhood_id: formValues.neighborhood?.id,
       business_name: formValues.businessName,
       tax_number: formValues.taxNumber,
+      mp_alias: formValues.mpAlias,
       terms: formValues.terms ? 1 : 0,
     })
     toast.add({ 

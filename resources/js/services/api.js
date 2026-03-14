@@ -318,6 +318,14 @@ export default {
         return apiClient.get(`${AGENCY_PREFIX}/revenue-distributions`);
     },
 
+    getHostInvoices() {
+        return apiClient.get(`${HOST_PREFIX}/invoices`);
+    },
+
+    getHostRevenueDistributions() {
+        return apiClient.get(`${HOST_PREFIX}/revenue-distributions`);
+    },
+
     getAgreementsByAgency(agencyId) {
         return apiClient.get(`${AGENCY_PREFIX}/agreements/${agencyId}`);
     },

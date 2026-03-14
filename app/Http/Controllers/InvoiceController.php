@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use App\Http\Resources\InvoiceResource;
+use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
 {
@@ -25,6 +26,22 @@ class InvoiceController extends Controller
         
         // For admin users, show all invoices
         return InvoiceResource::collection(Invoice::with(['plan.city', 'buyer'])->get());
+    }
+
+    public function indexForHost(Request $request)
+    {
+        $person = $request->user()->person;
+        if (!$person) {
+            throw new \Exception('No person record found for authenticated user');
+        }
+
+        $invoices = Invoice::with(['plan.city', 'buyer'])
+            ->where('buyer_person_id', $person->id)
+            ->where('invoice_type', 'host_plan_sale')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return InvoiceResource::collection($invoices);
     }
 
     public function store(StoreInvoiceRequest $request)

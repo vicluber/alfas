@@ -48,6 +48,10 @@
             </div>
           </div>
         </div>
+
+        <HostSalesList />
+        <HostRevenueDistributionsList />
+
       </div>
 
     </div>
@@ -56,6 +60,8 @@
 
 <script setup>
 import { Button } from 'primevue';
+import HostSalesList from './host-components/HostSalesList.vue';
+import HostRevenueDistributionsList from './host-components/HostRevenueDistributionsList.vue';
 </script>
 
 <style lang="scss" scoped>

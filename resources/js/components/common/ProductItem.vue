@@ -171,7 +171,7 @@ const emit = defineEmits(['product-used']);
 
 const useProduct = () => {
   confirm.require({
-    message: `¿Confirmás que querés usar "${props.product.name}"? Esta acción no se puede deshacer.`,
+    message: `¿Confirmás que querés usar "${props.product.name}"? Lo mas práctico es hacer esto una vez te encuentres en el negocio.`,
     header: 'Usar producto',
     icon: 'pi pi-check-circle',
     acceptLabel: 'Sí, usar',

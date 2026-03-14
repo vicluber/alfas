@@ -1,14 +1,6 @@
 <template>
-  <div class="service-card sales-list">
-    <div class="card-header" @click="open = !open">
-      <div class="card-header-content">
-        <i class="pi pi-list card-icon"></i>
-        <h3 class="card-title">Planes invitados</h3>
-      </div>
-      <i :class="['pi', open ? 'pi-chevron-up' : 'pi-chevron-down', 'chevron']"></i>
-    </div>
-    <Transition name="slide">
-    <div class="card-body" v-show="open">
+  <AccordionCard icon="pi-list" title="Planes invitados">
+    <div class="card-body">
       <div v-if="isLoading" class="loading-state">
         <i class="pi pi-spinner pi-spin"></i>
         <p>Cargando ventas...</p>
@@ -69,18 +61,17 @@
         </div>
       </div>
     </div>
-    </Transition>
-  </div>
+  </AccordionCard>
 </template>
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { Button } from 'primevue'
 import { useInvoiceStore } from '@/js/stores/invoice'
+import AccordionCard from '@/js/components/common/AccordionCard.vue'
 
 const invoiceStore = useInvoiceStore()
 const isLoading = ref(true)
-const open = ref(false)
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '?'
@@ -109,86 +100,8 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-/* Service Card */
-.service-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15);
-  border: 1px solid rgba(50, 145, 161, 0.1);
-  overflow: hidden;
-}
-
-/* Card Header */
-.card-header {
-  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="registry-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23registry-pattern)"/></svg>');
-    opacity: 0.3;
-  }
-}
-
-.card-header-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.chevron {
-  position: relative;
-  z-index: 1;
-  color: white;
-  font-size: 1rem;
-  transition: transform 0.2s ease;
-}
-
-.card-icon {
-  font-size: 1.5rem;
-  color: #ffd700;
-  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
-}
-
-.card-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0;
-  color: white;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-/* Card Body */
 .card-body {
   padding: 0;
-}
-
-/* Accordion slide animation */
-.slide-enter-active,
-.slide-leave-active {
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
-  max-height: 2000px;
-}
-
-.slide-enter-from,
-.slide-leave-to {
-  max-height: 0;
-  opacity: 0;
 }
 
 /* Loading & Empty States */
@@ -315,35 +228,6 @@ onMounted(async () => {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .card-header {
-    padding: 1.5rem;
-  }
-
-  .card-icon {
-    font-size: 1.5rem;
-  }
-
-  .card-title {
-    font-size: 1.25rem;
-  }
-
-  .card-body {
-    padding: 1.5rem;
-  }
-
-  .loading-state,
-  .empty-state {
-    padding: 2rem 1rem;
-
-    i {
-      font-size: 2.5rem;
-    }
-
-    p {
-      font-size: 1rem;
-    }
-  }
-
   .sales-table {
     .sales-header {
       display: none;

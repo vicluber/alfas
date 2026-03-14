@@ -91,6 +91,7 @@ class AgreementController extends Controller
             'state_id' => 'required|integer|exists:states,id',
             'business_name' => 'required|string|max:255',
             'tax_number' => 'required|string|max:255',
+            'mp_alias' => 'nullable|string|max:255',
             'terms' => 'accepted',
         ]);
 
@@ -149,6 +150,7 @@ class AgreementController extends Controller
                 'state_id' => $request->state_id,
                 'neighborhood_id' => $request->neighborhood_id,
                 'business_id' => $business->id,
+                'mp_alias' => $request->mp_alias,
             ]);
 
             // Create user

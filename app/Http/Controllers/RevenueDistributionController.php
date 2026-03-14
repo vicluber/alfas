@@ -42,4 +42,22 @@ class RevenueDistributionController extends Controller
 
         return RevenueDistributionResource::collection($distributions);
     }
+
+    /**
+     * Display revenue distributions for the authenticated host user.
+     */
+    public function indexForHost(Request $request)
+    {
+        $person = $request->user()->person;
+        if (!$person) {
+            throw new \Exception('No person record found for authenticated user');
+        }
+
+        $distributions = RevenueDistribution::with(['invoice', 'rule.alfaModule'])
+            ->forReceiver($person->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return RevenueDistributionResource::collection($distributions);
+    }
 }

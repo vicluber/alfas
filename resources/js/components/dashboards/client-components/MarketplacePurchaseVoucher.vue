@@ -109,7 +109,7 @@ const next = () => { if (currentIndex.value < props.purchases.length - 1) curren
 
 const confirmUse = () => {
   confirm.require({
-    message: `¿Confirmás que querés usar "${current.value?.product?.name}"? Esta acción no se puede deshacer.`,
+    message: `¿Confirmás que querés usar "${current.value?.product?.name}"? Lo mas práctico es hacer esto una vez te encuentres en el negocio.`,
     header: 'Canjear voucher',
     icon: 'pi pi-ticket',
     acceptLabel: 'Sí, canjear',

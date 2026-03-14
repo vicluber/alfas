@@ -53,6 +53,7 @@
 
         <div class="action-buttons">
           <Button
+            v-if="!isHost"
             :label="statusButtonLabel"
             icon="pi pi-user"
             class="p-button-lg p-button-primary"
