@@ -17,6 +17,7 @@ class AlfaModuleResource extends JsonResource
             'market_markup' => $this->market_markup,
             'minimum_discount_threshold' => $this->minimum_discount_threshold,
             'plan_duration' => $this->plan_duration,
+            'marketplace_listing_duration' => $this->marketplace_listing_duration,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

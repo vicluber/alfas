@@ -43,6 +43,9 @@
               
               <NumberField name="plan_duration" label="Duración del Plan (días)" className="form-field" />
               <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
+
+              <NumberField name="marketplace_listing_duration" label="Duración en Marketplace (días)" className="form-field" />
+              <small class="field-help">Número de días que un producto puede estar en el marketplace antes de expirar</small>
               
               <div class="form-actions">
                 <button
@@ -112,6 +115,12 @@
                 </template>
               </Column>
 
+              <Column field="marketplace_listing_duration" header="Duración Marketplace">
+                <template #body="{ data }">
+                  <span class="duration-value">{{ data.marketplace_listing_duration ? data.marketplace_listing_duration + ' días' : '-' }}</span>
+                </template>
+              </Column>
+
               <Column field="created_at" header="Fecha de Creación">
                 <template #body="{ data }">
                   {{ formatDate(data.created_at) }}
@@ -176,7 +185,8 @@ const validationSchema = yup.object({
   agent_price: yup.number().required('El precio del agente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
   market_markup: yup.number().required('El sobrecargo de marketplace es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
   minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
-  plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día')
+  plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día'),
+  marketplace_listing_duration: yup.number().required('La duración en marketplace es obligatoria').min(1, 'Debe ser al menos 1 día')
 })
 
 // Reactive data

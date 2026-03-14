@@ -85,6 +85,8 @@
           <SalesList />
           <!-- Agreements List Section -->
           <AgreementsList v-if="isTourismAgency" />
+          <!-- Revenue Distributions List Section -->
+          <RevenueDistributionsList />
         </div>
       </div>
     </div>
@@ -98,6 +100,7 @@ import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
 import SalesList from './agency-components/SalesList.vue';
 import AgreementsList from './agency-components/AgreementsList.vue';
+import RevenueDistributionsList from './agency-components/RevenueDistributionsList.vue';
 
 const TURISMO_MODULE_ID = 4;
 

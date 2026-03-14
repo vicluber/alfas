@@ -16,6 +16,9 @@ class Kernel extends ConsoleKernel
 
         // Expire plans close to their exact ending time
         $schedule->command('plans:expire')->everyTenMinutes();
+
+        // Expire marketplace product listings past their expiration date
+        $schedule->command('market-products:expire')->daily();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\RevenueDistributionResource;
 use App\Models\RevenueDistribution;
+use Illuminate\Http\Request;
 
 class RevenueDistributionController extends Controller
 {
@@ -18,6 +19,24 @@ class RevenueDistributionController extends Controller
             'rule.alfaModule',
             'receiverPerson',
         ])
+            ->orderByDesc('created_at')
+            ->get();
+
+        return RevenueDistributionResource::collection($distributions);
+    }
+
+    /**
+     * Display revenue distributions for the authenticated agency user.
+     */
+    public function indexForAgency(Request $request)
+    {
+        $person = $request->user()->person;
+        if (!$person) {
+            throw new \Exception('No person record found for authenticated user');
+        }
+
+        $distributions = RevenueDistribution::with(['invoice', 'rule.alfaModule'])
+            ->forReceiver($person->id)
             ->orderByDesc('created_at')
             ->get();
 

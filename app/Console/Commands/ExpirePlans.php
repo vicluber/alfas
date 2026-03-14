@@ -87,6 +87,11 @@ class ExpirePlans extends Command
 
         $listedCount = 0;
 
+        $alfaModule = $plan->alfaModule;
+        $expiresAt = ($alfaModule && $alfaModule->marketplace_listing_duration)
+            ? now()->addDays($alfaModule->marketplace_listing_duration)
+            : null;
+
         foreach ($eligibleProducts as $product) {
             try {
                 MarketProduct::create([
@@ -95,6 +100,7 @@ class ExpirePlans extends Command
                     'plan_id' => $plan->id,
                     'status' => 'available',
                     'seller_type' => 'platform',
+                    'expires_at' => $expiresAt,
                 ]);
                 $listedCount++;
                 $this->line("Listed product {$product->id} ({$product->name}) to marketplace");

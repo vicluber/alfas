@@ -119,6 +119,9 @@ Route::middleware('auth:sanctum', 'verified', 'role:agency_user')
     Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
     Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
     Route::post('/credits/request-withdrawal', [CreditController::class, 'requestWithdrawal']);
+
+    // Revenue distributions for this agency user
+    Route::get('/revenue-distributions', [RevenueDistributionController::class, 'indexForAgency']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:business_user')

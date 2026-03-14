@@ -16,6 +16,7 @@ class AlfaModule extends Model
         'market_markup',
         'minimum_discount_threshold',
         'plan_duration',
+        'marketplace_listing_duration',
     ];
 
     protected $casts = [
@@ -23,6 +24,7 @@ class AlfaModule extends Model
         'agent_price' => 'decimal:2',
         'market_markup' => 'decimal:2',
         'minimum_discount_threshold' => 'decimal:2',
+        'marketplace_listing_duration' => 'integer',
     ];
 
     public function states()

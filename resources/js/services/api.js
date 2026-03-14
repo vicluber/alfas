@@ -314,6 +314,10 @@ export default {
         return apiClient.get(`${AGENCY_PREFIX}/invoices`);
     },
 
+    getAgencyRevenueDistributions() {
+        return apiClient.get(`${AGENCY_PREFIX}/revenue-distributions`);
+    },
+
     getAgreementsByAgency(agencyId) {
         return apiClient.get(`${AGENCY_PREFIX}/agreements/${agencyId}`);
     },

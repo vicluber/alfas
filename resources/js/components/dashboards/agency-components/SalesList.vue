@@ -116,7 +116,6 @@ onMounted(async () => {
   box-shadow: 0 8px 30px rgba(50, 145, 161, 0.15);
   border: 1px solid rgba(50, 145, 161, 0.1);
   overflow: hidden;
-  margin-bottom: 0;
 }
 
 /* Card Header */

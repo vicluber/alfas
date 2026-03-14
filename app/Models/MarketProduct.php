@@ -13,6 +13,11 @@ class MarketProduct extends Model
         'plan_id',
         'status',
         'seller_type',
+        'expires_at',
+    ];
+
+    protected $casts = [
+        'expires_at' => 'datetime',
     ];
 
     public function product()
