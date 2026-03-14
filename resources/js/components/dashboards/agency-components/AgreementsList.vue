@@ -1,12 +1,14 @@
 <template>
   <div class="service-card agreements-list">
-    <div class="card-header">
+    <div class="card-header" @click="open = !open">
       <div class="card-header-content">
         <i class="pi pi-file card-icon"></i>
         <h3 class="card-title">Convenios</h3>
       </div>
+      <i :class="['pi', open ? 'pi-chevron-up' : 'pi-chevron-down', 'chevron']"></i>
     </div>
-    <div class="card-body">
+    <Transition name="slide">
+    <div class="card-body" v-show="open">
       <div v-if="!agreements.length" class="empty-state">
         <i class="pi pi-inbox"></i>
         <p>No hay convenios registrados aún</p>
@@ -44,16 +46,18 @@
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { Button } from 'primevue'
 import { useAgreementStore } from '@/js/stores/agreement'
 
 const agreementStore = useAgreementStore()
 const agreements = computed(() => agreementStore.agreements)
+const open = ref(false)
 </script>
 
 <style lang="scss" scoped>
@@ -71,6 +75,11 @@ const agreements = computed(() => agreementStore.agreements)
   padding: 2rem;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
   &::before {
     content: '';
@@ -89,6 +98,14 @@ const agreements = computed(() => agreementStore.agreements)
   gap: 1rem;
 }
 
+.chevron {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
 .card-icon {
   font-size: 1.5rem;
   color: #ffd700;
@@ -102,7 +119,21 @@ const agreements = computed(() => agreementStore.agreements)
 }
 
 .card-body {
-  padding: 2rem;
+  padding: 0;
+}
+
+/* Accordion slide animation */
+.slide-enter-active,
+.slide-leave-active {
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+  max-height: 2000px;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  max-height: 0;
+  opacity: 0;
 }
 
 .empty-state {

@@ -116,6 +116,7 @@ const isTourismAgency = computed(() => {
   min-height: 100vh;
 }
 
+
 /*.agency-background {
   min-height: calc(100vh - 4rem);
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);

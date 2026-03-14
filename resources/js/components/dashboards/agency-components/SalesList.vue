@@ -1,12 +1,14 @@
 <template>
   <div class="service-card sales-list">
-    <div class="card-header">
+    <div class="card-header" @click="open = !open">
       <div class="card-header-content">
         <i class="pi pi-list card-icon"></i>
         <h3 class="card-title">Planes invitados</h3>
       </div>
+      <i :class="['pi', open ? 'pi-chevron-up' : 'pi-chevron-down', 'chevron']"></i>
     </div>
-    <div class="card-body">
+    <Transition name="slide">
+    <div class="card-body" v-show="open">
       <div v-if="isLoading" class="loading-state">
         <i class="pi pi-spinner pi-spin"></i>
         <p>Cargando ventas...</p>
@@ -67,6 +69,7 @@
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 
@@ -77,6 +80,7 @@ import { useInvoiceStore } from '@/js/stores/invoice'
 
 const invoiceStore = useInvoiceStore()
 const isLoading = ref(true)
+const open = ref(false)
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '?'
@@ -121,6 +125,11 @@ onMounted(async () => {
   padding: 2rem;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
   &::before {
     content: '';
@@ -142,6 +151,14 @@ onMounted(async () => {
   gap: 1rem;
 }
 
+.chevron {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
 .card-icon {
   font-size: 1.5rem;
   color: #ffd700;
@@ -158,7 +175,21 @@ onMounted(async () => {
 
 /* Card Body */
 .card-body {
-  padding: 2rem;
+  padding: 0;
+}
+
+/* Accordion slide animation */
+.slide-enter-active,
+.slide-leave-active {
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+  max-height: 2000px;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  max-height: 0;
+  opacity: 0;
 }
 
 /* Loading & Empty States */
@@ -166,6 +197,7 @@ onMounted(async () => {
 .empty-state {
   text-align: center;
   padding: 3rem 2rem;
+  margin: 2rem;
   color: #6c757d;
 
   i {
@@ -205,6 +237,8 @@ onMounted(async () => {
 
 /* Sales Table */
 .sales-table {
+  padding: 2rem;
+
   .sales-header {
     display: grid;
     grid-template-columns: 2fr 2fr 2fr 1fr 80px;
