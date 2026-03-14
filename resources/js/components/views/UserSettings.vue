@@ -245,8 +245,8 @@
                 </p>
               </div>
               <div class="password-actions">
-                <button 
-                  class="btn-primary change-password-btn" 
+                <button
+                  class="btn-primary change-password-btn"
                   type="button"
                   @click="sendPasswordResetEmail"
                   :disabled="passwordResetLoading"
@@ -254,6 +254,33 @@
                   <i class="pi pi-spinner pi-spin" v-if="passwordResetLoading"></i>
                   <i class="pi pi-envelope" v-else></i>
                   <span>{{ passwordResetLoading ? 'Enviando...' : 'Cambiar Contraseña' }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logout Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <i class="pi pi-sign-out section-icon"></i>
+            <h3 class="section-title">Cerrar Sesión</h3>
+          </div>
+          <div class="section-body">
+            <div class="password-section">
+              <div class="password-info">
+                <p class="password-description">
+                  Cerrá tu sesión en este dispositivo.
+                </p>
+              </div>
+              <div class="password-actions">
+                <button
+                  class="btn-logout"
+                  type="button"
+                  @click="logout"
+                >
+                  <i class="pi pi-sign-out"></i>
+                  <span>Cerrar Sesión</span>
                 </button>
               </div>
             </div>
@@ -271,10 +298,12 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import api from '../../services/api'
 import { useToast } from 'primevue/usetoast'
+import { useRouter } from 'vue-router'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue'
 
+const router = useRouter();
 const userStore = useUserStore();
 const peopleStore = usePeopleStore();
 const businessStore = useBusinessStore();
@@ -356,6 +385,18 @@ const sendPasswordResetEmail = async () => {
     passwordResetLoading.value = false
   }
 }
+
+const logout = async () => {
+  try {
+    await api.logout();
+  } catch (error) {
+    console.log(error);
+  } finally {
+    userStore.clearUser();
+    document.cookie = "laravel_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    router.push('/login');
+  }
+};
 
 onMounted(() => {
   loadCreditData();

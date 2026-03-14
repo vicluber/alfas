@@ -58,7 +58,7 @@ class AgreementController extends Controller
     public function getByAgency($agencyId)
     {
         $agreements = Agreement::where('agency_id', $agencyId)
-            ->with(['business', 'agency'])
+            ->with(['business.people.user', 'agency'])
             ->get();
 
         Log::info('[Agreement::getByAgency]', [
@@ -158,7 +158,7 @@ class AgreementController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'role' => 'host_user',
-                'is_new' => 1,
+                'is_new' => 0,
             ]);
 
             // Send email verification

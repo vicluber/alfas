@@ -13,6 +13,7 @@ class AgreementResource extends JsonResource
             'id' => $this->id,
             'business' => new BusinessResource($this->whenLoaded('business')),
             'agency' => new AgencyResource($this->whenLoaded('agency')),
+            'host_user_email' => $this->whenLoaded('business', fn() => $this->business->people->first()?->user?->email),
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'profil' => $this->profit,

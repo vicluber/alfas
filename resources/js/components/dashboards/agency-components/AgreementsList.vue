@@ -15,9 +15,8 @@
       <div v-else class="agreements-table">
         <div class="agreements-header">
           <div class="header-cell">Hospedaje</div>
-          <div class="header-cell">Vigencia</div>
-          <div class="header-cell">Estado</div>
-          <div class="header-cell">Acciones</div>
+          <div class="header-cell">Email</div>
+          <!-- <div class="header-cell">Acciones</div> -->
         </div>
 
         <div
@@ -26,15 +25,8 @@
           class="agreements-row"
         >
           <div class="row-cell">{{ agreement.business?.name || 'Sin nombre' }}</div>
-          <div class="row-cell dates">
-            {{ formatDate(agreement.start_date) }} — {{ formatDate(agreement.end_date) }}
-          </div>
-          <div class="row-cell">
-            <span :class="['status-badge', isActive(agreement) ? 'active' : 'expired']">
-              {{ isActive(agreement) ? 'Vigente' : 'Vencido' }}
-            </span>
-          </div>
-          <div class="row-cell actions">
+          <div class="row-cell email">{{ agreement.host_user_email }}</div>
+          <!-- <div class="row-cell actions">
             <router-link
               :to="`/agreement/details/${agreement.id}`"
               custom
@@ -48,7 +40,7 @@
                 v-tooltip="'Ver detalles'"
               />
             </router-link>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
@@ -62,13 +54,6 @@ import { useAgreementStore } from '@/js/stores/agreement'
 
 const agreementStore = useAgreementStore()
 const agreements = computed(() => agreementStore.agreements)
-
-const isActive = (agreement) => new Date(agreement.end_date) >= new Date()
-
-const formatDate = (dateStr) => {
-  if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-}
 </script>
 
 <style lang="scss" scoped>
@@ -141,7 +126,7 @@ const formatDate = (dateStr) => {
 .agreements-table {
   .agreements-header {
     display: grid;
-    grid-template-columns: 2fr 2fr 1fr 80px;
+    grid-template-columns: 2fr 3fr;
     gap: 1rem;
     padding: 1.25rem 1rem;
     background: #f8f9fa;
@@ -159,7 +144,7 @@ const formatDate = (dateStr) => {
 
   .agreements-row {
     display: grid;
-    grid-template-columns: 2fr 2fr 1fr 80px;
+    grid-template-columns: 2fr 3fr;
     gap: 1rem;
     padding: 1.25rem 1rem;
     background: white;
@@ -181,7 +166,7 @@ const formatDate = (dateStr) => {
       color: #2c3e50;
       font-size: 1rem;
 
-      &.dates {
+      &.email {
         color: #495057;
         font-size: 0.9rem;
       }
@@ -194,23 +179,6 @@ const formatDate = (dateStr) => {
   }
 }
 
-.status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-
-  &.active {
-    background: rgba(34, 197, 94, 0.1);
-    color: #16a34a;
-  }
-
-  &.expired {
-    background: rgba(239, 68, 68, 0.1);
-    color: #dc2626;
-  }
-}
 
 .view-btn {
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);

@@ -20,9 +20,6 @@
       <div class="invitation-form-section">
         <div class="form-container">
           <div class="form-header">
-            <div class="logo-container">
-              <img :src="logo" alt="Alfas Logo" class="logo" />
-            </div>
             <h2 class="form-title">Aceptar Invitación</h2>
             <p class="form-subtitle">Completa tu información para activar tu plan</p>
           </div>

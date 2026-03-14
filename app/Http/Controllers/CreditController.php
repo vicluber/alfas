@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\CreditWithdrawalRequestMail;
+use App\Mail\CreditWithdrawalConfirmationMail;
+use App\Mail\CreditTransferCompletedMail;
 use Exception;
 
 class CreditController extends Controller
@@ -287,18 +289,30 @@ class CreditController extends Controller
                 ->whereNull('withdrawn_at')
                 ->update(['status' => 'withdrawal_requested']);
 
+            // Load person with location relations for email
+            $person = $user->person->load('city', 'state', 'neighborhood');
+
             // Prepare email data
             $emailData = [
                 'user_id' => $user->id,
-                'user_name' => $user->person->first_name . ' ' . $user->person->last_name,
+                'user_name' => $person->first_name . ' ' . $person->last_name,
                 'user_email' => $user->email,
                 'user_role' => $user->role,
                 'available_credit' => $availableCredit,
                 'request_date' => now()->format('d/m/Y H:i'),
+                'tax_id' => $person->tax_id,
+                'cbu_cvu' => $person->cbu_cvu,
+                'mp_alias' => $person->mp_alias,
+                'city' => $person->city?->name,
+                'state' => $person->state?->name,
+                'neighborhood' => $person->neighborhood?->name,
             ];
 
             // Send email to platform admin
-            Mail::to('externaluser@alfas.com.ar')->send(new CreditWithdrawalRequestMail($emailData));
+            Mail::to('admin@alfas.com.ar')->send(new CreditWithdrawalRequestMail($emailData));
+
+            // Send confirmation email to the user
+            Mail::to($user->email)->send(new CreditWithdrawalConfirmationMail($emailData));
 
             return response()->json([
                 'success' => true,
@@ -383,16 +397,27 @@ class CreditController extends Controller
      * @param int $personId
      * @return JsonResponse
      */
-    public function markWithdrawalAsTransferred(int $personId): JsonResponse
+    public function markWithdrawalAsTransferred(int $personId, Request $request): JsonResponse
     {
+        $request->validate([
+            'transfer_reference' => 'required|string|max:255',
+        ]);
+
         try {
-            // Update all withdrawal_requested distributions to processed
+            $person = \App\Models\Person::with('user')->findOrFail($personId);
+            $transferReference = $request->transfer_reference;
+            $totalAmount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
+                ->where('status', 'withdrawal_requested')
+                ->whereNull('withdrawn_at')
+                ->sum('amount');
+
             $updatedCount = \App\Models\RevenueDistribution::where('receiver_person_id', $personId)
                 ->where('status', 'withdrawal_requested')
                 ->whereNull('withdrawn_at')
                 ->update([
                     'status' => 'processed',
-                    'withdrawn_at' => now()
+                    'withdrawn_at' => now(),
+                    'transfer_reference' => $transferReference,
                 ]);
 
             if ($updatedCount === 0) {
@@ -400,6 +425,16 @@ class CreditController extends Controller
                     'success' => false,
                     'message' => 'No se encontraron distribuciones pendientes para este usuario'
                 ], 404);
+            }
+
+            // Notify the user
+            if ($person->user) {
+                Mail::to($person->user->email)->send(new CreditTransferCompletedMail([
+                    'user_name' => $person->first_name . ' ' . $person->last_name,
+                    'amount' => $totalAmount,
+                    'transfer_reference' => $transferReference,
+                    'transfer_date' => now()->format('d/m/Y H:i'),
+                ]));
             }
 
             return response()->json([

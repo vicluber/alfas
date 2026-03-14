@@ -1,6 +1,5 @@
 <template>
   <div class="dashboard-container">
-    <ConfirmDialog />
     <div class="dashboard-content">
         
         <!-- Dashboard Header -->
@@ -168,7 +167,7 @@
 </template>
   
 <script setup>
-import { Button, Card, Message, ConfirmDialog } from 'primevue';
+import { Button, Card, Message } from 'primevue';
 import { useConfirm } from 'primevue/useconfirm';
 import { onMounted, computed, ref } from 'vue';
 import { useProductStore } from '@/js/stores/product';

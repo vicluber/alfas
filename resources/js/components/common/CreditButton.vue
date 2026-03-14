@@ -13,7 +13,7 @@
     >
       <i class="pi pi-wallet"></i>
       <span class="nav-label">
-        Credito {{ formattedCredit }}
+        <span class="credit-word">Credito </span>{{ formattedCredit }}
       </span>
     </button>
   </div>
@@ -266,6 +266,12 @@ watch(
   }
   50% {
     opacity: 0.6;
+  }
+}
+
+@media (max-width: 350px) {
+  .credit-word {
+    display: none;
   }
 }
 </style>

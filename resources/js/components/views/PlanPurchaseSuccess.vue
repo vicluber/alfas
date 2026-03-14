@@ -3,8 +3,8 @@
     <div class="success-card">
       <div class="success-header">
         <i class="pi pi-check-circle success-icon"></i>
-        <h1 class="success-title">¡Compra Exitosa!</h1>
-        <p class="success-subtitle">Tu plan ha sido adquirido correctamente</p>
+        <h1 class="success-title">{{ title }}</h1>
+        <p class="success-subtitle">{{ subtitle }}</p>
       </div>
 
       <div class="success-content">
@@ -14,8 +14,8 @@
             <div class="step">
               <i class="pi pi-face-smile step-icon"></i>
               <div class="step-content">
-                <h4>Disfruta tu plan</h4>
-                <p>Tu plan se activará en las fechas que seleccionaste</p>
+                <h4>{{ stepTitle }}</h4>
+                <p>{{ stepText }}</p>
               </div>
             </div>
           </div>
@@ -52,11 +52,11 @@
         </div>
 
         <div class="action-buttons">
-          <Button 
-            label="Ver estado" 
+          <Button
+            :label="statusButtonLabel"
             icon="pi pi-user"
             class="p-button-lg p-button-primary"
-            @click="viewPlanStatus"
+            @click="viewStatus"
           />
           <Button 
             label="Contactar soporte" 
@@ -73,14 +73,45 @@
 <script setup>
 import { Button } from 'primevue'
 import { useRouter, useRoute } from 'vue-router'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import { useUserStore } from '@/js/stores/user'
+import { storeToRefs } from 'pinia'
 
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
+const userStore = useUserStore()
+const { role } = storeToRefs(userStore)
 
 const planData = ref(null)
+
+const isHost = computed(() => role.value === 'host_user')
+const isAgency = computed(() => role.value === 'agency_user')
+
+const title = computed(() => {
+  if (isHost.value) return '¡Invitación enviada!'
+  if (isAgency.value) return '¡Compra registrada!'
+  return '¡Compra Exitosa!'
+})
+
+const subtitle = computed(() => {
+  if (isHost.value) return 'El plan del huésped ha sido contratado correctamente'
+  if (isAgency.value) return 'El plan del cliente ha sido contratado correctamente'
+  return 'Tu plan ha sido adquirido correctamente'
+})
+
+const stepTitle = computed(() => {
+  if (isHost.value) return 'El huésped recibirá su invitación'
+  if (isAgency.value) return 'El cliente recibirá su invitación'
+  return 'Disfruta tu plan'
+})
+
+const stepText = computed(() => {
+  if (isHost.value) return 'Le enviaremos un email con los detalles del plan a las fechas seleccionadas'
+  if (isAgency.value) return 'Le enviaremos un email con los detalles del plan a las fechas seleccionadas'
+  return 'Tu plan se activará en las fechas que seleccionaste'
+})
 
 const formatDate = (dateString) => {
   if (!dateString) return '-'
@@ -92,10 +123,17 @@ const formatDate = (dateString) => {
   })
 }
 
-const viewPlanStatus = () => {
-  // All users now use client dashboard
-  router.push('/client/user-settings')
+const viewStatus = () => {
+  if (isHost.value) router.push('/host/check-agreement-status')
+  else if (isAgency.value) router.push('/sales')
+  else router.push('/client/user-settings')
 }
+
+const statusButtonLabel = computed(() => {
+  if (isHost.value) return 'Ver convenios'
+  if (isAgency.value) return 'Ver ventas'
+  return 'Ver estado'
+})
 
 const contactSupport = () => {
   toast.add({
@@ -107,7 +145,6 @@ const contactSupport = () => {
 }
 
 onMounted(() => {
-  // Try to get plan data from route query params if available
   if (route.query.plan) {
     try {
       planData.value = JSON.parse(decodeURIComponent(route.query.plan))

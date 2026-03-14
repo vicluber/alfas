@@ -104,6 +104,42 @@
     </div>
   </div>
 
+  <!-- Transfer Reference Dialog -->
+  <Dialog
+    v-model:visible="showTransferReferenceDialog"
+    header="Número de comprobante"
+    :draggable="false"
+    :modal="true"
+    :style="{ width: '30rem' }"
+  >
+    <div class="transfer-reference-content">
+      <p>Ingresá el número de comprobante de la transferencia realizada. Este número será enviado al usuario por email.</p>
+      <InputText
+        v-model="transferReference"
+        placeholder="Ej: 0000123456789"
+        class="w-full mt-3"
+        autofocus
+      />
+    </div>
+    <template #footer>
+      <Button
+        label="Cancelar"
+        icon="pi pi-times"
+        @click="showTransferReferenceDialog = false; transferReference = ''"
+        severity="secondary"
+        outlined
+      />
+      <Button
+        label="Aceptar"
+        icon="pi pi-check"
+        @click="markAsTransferred"
+        severity="success"
+        :loading="isMarking"
+        :disabled="!transferReference.trim()"
+      />
+    </template>
+  </Dialog>
+
   <!-- Review Withdrawal Modal -->
   <Dialog
     v-model:visible="showReviewDialog"
@@ -194,7 +230,7 @@
         <Button
           label="Marcar como Transferido"
           icon="pi pi-check-circle"
-          @click="markAsTransferred"
+          @click="showTransferReferenceDialog = true"
           severity="success"
           outlined
           :loading="isMarking"
@@ -225,6 +261,8 @@ const people = ref([]);
 const loading = ref(false);
 const searchQuery = ref('');
 const showReviewDialog = ref(false);
+const showTransferReferenceDialog = ref(false);
+const transferReference = ref('');
 const reviewData = ref(null);
 const isApproving = ref(false);
 const isMarking = ref(false);
@@ -319,23 +357,24 @@ const reviewWithdrawal = async (person) => {
 };
 
 const markAsTransferred = async () => {
-  if (!reviewData.value) return;
+  if (!reviewData.value || !transferReference.value.trim()) return;
 
   isMarking.value = true;
   try {
-    await api.markWithdrawalAsTransferred(reviewData.value.person.id);
+    await api.markWithdrawalAsTransferred(reviewData.value.person.id, transferReference.value.trim());
 
     toast.add({
       severity: 'success',
       summary: 'Transferencia Completada',
-      detail: 'Las distribuciones han sido marcadas como procesadas',
+      detail: 'Las distribuciones han sido marcadas como procesadas y se notificó al usuario.',
       life: 3000
     });
 
+    showTransferReferenceDialog.value = false;
     showReviewDialog.value = false;
     reviewData.value = null;
+    transferReference.value = '';
 
-    // Reload the table to update the data
     await loadPeople();
   } catch (error) {
     console.error('Failed to mark as transferred:', error);
@@ -583,6 +622,22 @@ onMounted(() => {
   i {
     color: #0ea5e9;
   }
+}
+
+.transfer-reference-content {
+  p {
+    color: #475569;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.w-full {
+  width: 100%;
+}
+
+.mt-3 {
+  margin-top: 0.75rem;
 }
 
 .dialog-actions {

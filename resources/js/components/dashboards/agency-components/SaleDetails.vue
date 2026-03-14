@@ -30,10 +30,6 @@
           <div class="modern-card-body">
             <div class="info-grid">
               <div class="info-item">
-                <label>Módulo</label>
-                <span>{{ invoice.plan?.alfaModule?.name || 'No especificado' }}</span>
-              </div>
-              <div class="info-item">
                 <label>Destino</label>
                 <span>{{ invoice.plan?.city?.name || 'No especificado' }}</span>
               </div>

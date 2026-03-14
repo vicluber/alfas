@@ -20,9 +20,6 @@
       <div class="invitation-form-section">
         <div class="form-container">
           <div class="form-header">
-            <div class="logo-container">
-              <img :src="logo" alt="Alfas Logo" class="logo" />
-            </div>
             <h2 class="form-title">Registro de Negocio</h2>
             <p class="form-subtitle">Completa la información para registrar tu negocio en nuestra plataforma</p>
           </div>

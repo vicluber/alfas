@@ -17,9 +17,8 @@ Tu pago ha sido procesado exitosamente y tu **Plan de ahorro infinito** ya está
 
 ## ¿Qué puedes hacer ahora?
 
-✨ **Acceder a descuentos exclusivos** en productos locales  
-🌍 **Explorar el marketplace global** de ofertas  
-💰 **Revender descuentos** no utilizados  
+✨ **Acceder a descuentos exclusivos** en productos locales
+🌍 **Explorar el marketplace global** de ofertas
 🎯 **Disfrutar beneficios** en múltiples destinos
 
 @component('mail::button', ['url' => config('app.url') . '/external/user-settings'])

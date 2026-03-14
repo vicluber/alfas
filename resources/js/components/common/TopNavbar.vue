@@ -265,23 +265,29 @@ const logout = async () => {
     padding: 0 0.75rem;
     height: 55px;
   }
-  
+
   .brand-link {
     gap: 0.5rem;
   }
-  
+
   .brand-logo {
     height: 28px;
   }
-  
+
   .brand-text {
     font-size: 1.1rem;
   }
-  
+
   .nav-button {
     padding: 0.5rem;
     min-width: 44px;
     justify-content: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .logout-button {
+    display: none;
   }
 }
 

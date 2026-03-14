@@ -350,9 +350,11 @@ export default {
         });
     },
 
-    markWithdrawalAsTransferred(personId) {
+    markWithdrawalAsTransferred(personId, transferReference) {
         return getCsrfCookie().then(() => {
-            return apiClient.post(`${ADMIN_PREFIX}/credits/mark-transferred/${personId}`);
+            return apiClient.post(`${ADMIN_PREFIX}/credits/mark-transferred/${personId}`, {
+                transfer_reference: transferReference,
+            });
         });
     },
 

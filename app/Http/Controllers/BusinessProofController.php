@@ -82,7 +82,7 @@ class BusinessProofController extends Controller
                 ]),
             ];
 
-            Mail::to('externaluser@alfas.com.ar')->send(new BusinessProofSubmissionMail($emailData));
+            Mail::to('admin@alfas.com.ar')->send(new BusinessProofSubmissionMail($emailData));
 
             return response()->json([
                 'message' => 'Business proof submitted successfully',

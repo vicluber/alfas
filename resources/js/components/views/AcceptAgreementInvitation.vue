@@ -20,13 +20,6 @@
         <!-- Right Side - Form -->
         <div class="invitation-form-section">
           <div class="form-container">
-            <div class="form-header">
-              <div class="logo-container">
-                <img :src="logo" alt="Alfas Logo" class="logo" />
-              </div>
-              <h2 class="form-title">Aceptar Convenio de Alojamiento</h2>
-              <p class="form-subtitle">Complete los datos para crear su negocio y aceptar el convenio</p>
-            </div>
 
             <BaseForm
               @submit="showConfirmationDialog"
