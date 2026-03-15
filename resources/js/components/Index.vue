@@ -36,6 +36,10 @@
                   <i class="pi pi-file-text"></i>
                   <span>Términos y Condiciones</span>
                 </a>
+                <button v-if="installPrompt" class="terms-link install-link" @click="installApp">
+                  <i class="pi pi-download"></i>
+                  <span>Instalar app</span>
+                </button>
               </div>
             </div>
           </div>
@@ -71,12 +75,25 @@ import { roles } from '@/js/enums/roles.js'
 const userStore = useUserStore()
 const router = useRouter()
 const loading = ref(true)
+
+const installPrompt = ref(null)
+
 function showLogin() {
     router.push('/login')
 }
 function showRegister() {
     router.push('/register')
 }
+
+const installApp = async () => {
+    if (!installPrompt.value) return
+    installPrompt.value.prompt()
+    const { outcome } = await installPrompt.value.userChoice
+    if (outcome === 'accepted') {
+        installPrompt.value = null
+    }
+}
+
 onMounted(() => {
     if (userStore.role === roles.admin.value) {
         router.push('/admin')
@@ -91,6 +108,15 @@ onMounted(() => {
     } else if (userStore.role === roles.external_user.value) {
         router.push('/external')
     }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault()
+        installPrompt.value = e
+    })
+
+    window.addEventListener('appinstalled', () => {
+        installPrompt.value = null
+    })
 })
 </script>
 

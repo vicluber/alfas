@@ -38,9 +38,9 @@
           </router-link>
 
           <CreditButton ref="creditButtonRef" />
-          
-          <button 
-            v-if="userStore.isLoggedIn" 
+
+          <button
+            v-if="userStore.isLoggedIn"
             class="nav-button logout-button"
             @click="logout"
           >
