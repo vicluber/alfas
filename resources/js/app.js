@@ -1,4 +1,10 @@
 import { createApp } from 'vue';
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js');
+  });
+}
 import App from './App.vue';
 import router from './router';
 import PrimeVue from 'primevue/config';
