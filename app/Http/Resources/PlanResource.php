@@ -13,6 +13,7 @@ class PlanResource extends JsonResource
         return [
             'id' => $this->id,
             'user_email' => $this->user_email,
+            'user_name' => $this->whenLoaded('user', fn() => trim(($this->user->person->first_name ?? '') . ' ' . ($this->user->person->last_name ?? '')) ?: null),
             'invoice_id' => $this->invoice_id,
             'file' => new FileResource($this->whenLoaded('file')),
             'token' => $this->token,

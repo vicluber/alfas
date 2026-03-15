@@ -145,6 +145,29 @@ class PlanService
     /**
      * Accept plan invitation and create user account
      */
+    public function activatePlanForExistingUser(array $data): array
+    {
+        $plan = Plan::where('token', $data['token'])
+            ->where('user_email', $data['email'])
+            ->where('active', false)
+            ->firstOrFail();
+
+        $planExpiresAt = $plan->created_at->addDays(config('auth.plan_invitation_token_ttl_days', 30));
+        if (now()->greaterThan($planExpiresAt)) {
+            throw new \Exception('Plan invitation token has expired');
+        }
+
+        $user = User::where('email', $data['email'])->whereNotNull('email_verified_at')->first();
+        if (!$user) {
+            throw new \Exception('No verified user found for this email');
+        }
+
+        $plan->active = true;
+        $plan->save();
+
+        return ['success' => true, 'message' => 'Plan activated'];
+    }
+
     public function acceptPlanInvitation(array $data): array
     {
         $plan = Plan::where('token', $data['token'])

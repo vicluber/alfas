@@ -132,7 +132,7 @@ const viewStatus = () => {
 
 const statusButtonLabel = computed(() => {
   if (isHost.value) return 'Ver convenios'
-  if (isAgency.value) return 'Ver ventas'
+  if (isAgency.value) return 'Ver invitaciones'
   return 'Ver estado'
 })
 

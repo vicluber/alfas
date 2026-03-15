@@ -84,9 +84,9 @@
                 <label>Email</label>
                 <span class="email">{{ invoice.plan?.user_email || 'No especificado' }}</span>
               </div>
-              <div class="info-item" v-if="recipientUser">
+              <div class="info-item" v-if="invoice.plan?.user_name">
                 <label>Nombre</label>
-                <span>{{ recipientUser.first_name }} {{ recipientUser.last_name }}</span>
+                <span>{{ invoice.plan.user_name }}</span>
               </div>
               <div class="info-item">
                 <label>Estado de Invitación</label>
@@ -107,7 +107,7 @@
         <div class="actions-section">
           <Button
             @click="goBack"
-            label="Volver a Ventas"
+            label="Volver"
             icon="pi pi-arrow-left"
             class="primary-btn"
           />
@@ -123,7 +123,7 @@
             <p style="margin-top: 1rem; color: #6c757d;">No se pudo cargar la venta solicitada.</p>
             <Button
               @click="goBack"
-              label="Volver a Ventas"
+              label="Volver"
               icon="pi pi-arrow-left"
               class="primary-btn"
               style="margin-top: 1rem;"

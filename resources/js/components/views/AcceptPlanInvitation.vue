@@ -16,52 +16,82 @@
         </div>
       </div>
 
-      <!-- Right Side - Form -->
+      <!-- Right Side -->
       <div class="invitation-form-section">
         <div class="form-container">
-          <div class="form-header">
-            <h2 class="form-title">Aceptar Invitación</h2>
-            <p class="form-subtitle">Completa tu información para activar tu plan</p>
+
+          <!-- Loading state -->
+          <div v-if="isChecking" class="checking-state">
+            <i class="pi pi-spinner pi-spin"></i>
+            <p>Verificando invitación...</p>
           </div>
 
-          <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :validation-schema="validationSchema" :reset-on-submit="false" class="invitation-form">
-            <!-- User Data Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <i class="pi pi-user section-icon"></i>
-                <h3 class="section-title">Datos de Usuario</h3>
-              </div>
-              <div class="form-fields">
-                <EmailField className="form-field-full" disabled />
-                <div class="form-row">
-                  <PasswordConfirmationField className="form-field-full" />
-                </div>
-              </div>
+          <!-- Existing user: simple accept -->
+          <div v-else-if="userExists" class="existing-user-section">
+            <div class="form-header">
+              <i class="pi pi-check-circle existing-icon"></i>
+              <h2 class="form-title">¡Tu plan te espera!</h2>
+              <p class="form-subtitle">Ya tenés una cuenta en Alfas. Solo hacé clic para activar tu plan.</p>
             </div>
-
-            <!-- Personal Data Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <i class="pi pi-id-card section-icon"></i>
-                <h3 class="section-title">Datos Personales</h3>
-              </div>
-              <div class="form-fields">
-                <div class="form-row">
-                  <TextField name="firstName" label="Nombre" className="form-field-half" />
-                  <TextField name="lastName" label="Apellido" className="form-field-half" />
-                </div>
-                <Location className="form-field-full" />
-              </div>
+            <div class="email-display">
+              <i class="pi pi-envelope"></i>
+              <span>{{ email }}</span>
             </div>
-
-            <button type="submit" class="submit-btn">
-              <i class="pi pi-check"></i>
-              <span>Activar Mi Plan</span>
+            <button class="submit-btn" @click="acceptAsExistingUser" :disabled="isSubmitting">
+              <i class="pi pi-bolt"></i>
+              <span>{{ isSubmitting ? 'Activando...' : 'Activar Mi Plan' }}</span>
             </button>
-          </BaseForm>
+          </div>
+
+          <!-- New user: full registration form -->
+          <div v-else>
+            <div class="form-header">
+              <h2 class="form-title">Aceptar Invitación</h2>
+              <p class="form-subtitle">Completa tu información para activar tu plan</p>
+            </div>
+
+            <BaseForm @submit="showConfirmationDialog" autocomplete="off" :initial-values="{ email }" :validation-schema="validationSchema" :reset-on-submit="false" class="invitation-form">
+              <!-- User Data Section -->
+              <div class="form-section">
+                <div class="section-header">
+                  <i class="pi pi-user section-icon"></i>
+                  <h3 class="section-title">Datos de Usuario</h3>
+                </div>
+                <div class="form-fields">
+                  <EmailField className="form-field-full" disabled />
+                  <div class="form-row">
+                    <PasswordConfirmationField className="form-field-full" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Personal Data Section -->
+              <div class="form-section">
+                <div class="section-header">
+                  <i class="pi pi-id-card section-icon"></i>
+                  <h3 class="section-title">Datos Personales</h3>
+                </div>
+                <div class="form-fields">
+                  <div class="form-row">
+                    <TextField name="firstName" label="Nombre" className="form-field-half" />
+                    <TextField name="lastName" label="Apellido" className="form-field-half" />
+                  </div>
+                  <Location className="form-field-full" />
+                </div>
+              </div>
+
+              <button type="submit" class="submit-btn">
+                <i class="pi pi-check"></i>
+                <span>Activar Mi Plan</span>
+              </button>
+            </BaseForm>
+          </div>
+
         </div>
       </div>
     </div>
+
+    <!-- Confirmation Dialog (new user only) -->
     <Dialog v-model:visible="showConfirmDialog" modal header="Confirmar Registro" :style="{ width: '500px' }" class="modern-dialog">
       <div class="dialog-content">
         <div class="dialog-icon">
@@ -89,7 +119,7 @@ import api from '@/js/services/api'
 
 import BaseForm from '../common/BaseForm.vue'
 import { Button, Dialog } from 'primevue'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 import {
   EmailField,
@@ -100,11 +130,9 @@ import {
 
 import logo from '@/assets/logo.png'
 
-// Password validation
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 const passwordMessage = 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
 
-// Local validation schema - ONLY fields in this form
 const validationSchema = yup.object({
   email: yup.string().email('Email no es válido').required('El email es obligatorio'),
   password: yup.string().matches(passwordRegex, passwordMessage).required('La contraseña es obligatoria'),
@@ -122,8 +150,35 @@ const token = route.query.token || ''
 const email = route.query.email || ''
 
 const toast = useToast()
+const isChecking = ref(true)
+const userExists = ref(false)
+const isSubmitting = ref(false)
 const showConfirmDialog = ref(false)
 const pendingFormValues = ref(null)
+
+onMounted(async () => {
+  try {
+    const res = await api.checkPlanInvitation({ token, email })
+    userExists.value = res.data.user_exists
+  } catch {
+    userExists.value = false
+  } finally {
+    isChecking.value = false
+  }
+})
+
+const acceptAsExistingUser = async () => {
+  isSubmitting.value = true
+  try {
+    await api.acceptPlanInvitationExisting({ token, email })
+    toast.add({ severity: 'success', summary: 'Éxito', detail: '¡Tu plan fue activado! Iniciá sesión para usarlo.', life: 3000 })
+    setTimeout(() => router.push('/login'), 1500)
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Error', detail: err.response?.data?.message || 'Error al activar el plan.', life: 3000 })
+  } finally {
+    isSubmitting.value = false
+  }
+}
 
 const showConfirmationDialog = (formValues) => {
   pendingFormValues.value = formValues
@@ -149,26 +204,15 @@ const onFormSubmit = async (formValues) => {
       password_confirmation: formValues.password_confirmation,
     })
 
-    toast.add({
-      severity: 'success',
-      summary: 'Éxito',
-      detail: 'Plan activado. Te enviamos un correo de confirmación.',
-      life: 3000,
-    })
+    toast.add({ severity: 'success', summary: 'Éxito', detail: 'Plan activado. Te enviamos un correo de confirmación.', life: 3000 })
     setTimeout(() => router.push('/verify-email'), 1500)
   } catch (err) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: err.response?.data?.message || 'Error al activar el plan.',
-      life: 3000,
-    })
+    toast.add({ severity: 'error', summary: 'Error', detail: err.response?.data?.message || 'Error al activar el plan.', life: 3000 })
   }
 }
 </script>
 
 <style lang="scss" scoped>
-/* Main Container */
 .plan-invitation-container {
   min-height: 100vh;
   display: flex;
@@ -188,8 +232,6 @@ const onFormSubmit = async (formValues) => {
   min-height: 700px;
 }
 
-
-/* Right Side - Form */
 .invitation-form-section {
   padding: 2rem;
   display: flex;
@@ -204,11 +246,54 @@ const onFormSubmit = async (formValues) => {
   animation: slideInRight 0.8s ease-out;
 }
 
+/* Checking state */
+.checking-state {
+  text-align: center;
+  color: #6c757d;
+
+  i {
+    font-size: 2rem;
+    color: #3291a1;
+    margin-bottom: 1rem;
+    display: block;
+  }
+}
+
+/* Existing user section */
+.existing-user-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.existing-icon {
+  font-size: 3rem;
+  color: #3291a1;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.email-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(50, 145, 161, 0.06);
+  border: 1px solid rgba(50, 145, 161, 0.2);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  color: #2c3e50;
+  font-size: 1rem;
+
+  i {
+    color: #3291a1;
+    font-size: 1.1rem;
+  }
+}
+
 .form-header {
   text-align: center;
   margin-bottom: 2rem;
 }
-
 
 .form-title {
   font-size: 2rem;
@@ -223,7 +308,6 @@ const onFormSubmit = async (formValues) => {
   margin: 0;
 }
 
-/* Form Sections */
 .invitation-form {
   margin-bottom: 2rem;
 }
@@ -270,14 +354,8 @@ const onFormSubmit = async (formValues) => {
   gap: 1rem;
 }
 
-/* Form Field Styling */
-:deep(.form-field-full) {
-  width: 100%;
-}
-
-:deep(.form-field-half) {
-  width: 100%;
-}
+:deep(.form-field-full) { width: 100%; }
+:deep(.form-field-half) { width: 100%; }
 
 :deep(.p-inputtext),
 :deep(.p-dropdown),
@@ -303,7 +381,6 @@ const onFormSubmit = async (formValues) => {
   font-size: 0.9rem;
 }
 
-/* Submit Button */
 .submit-btn {
   width: 100%;
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
@@ -320,15 +397,19 @@ const onFormSubmit = async (formValues) => {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(50, 145, 161, 0.4);
+    background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
 }
 
-.submit-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 35px rgba(50, 145, 161, 0.4);
-  background: linear-gradient(135deg, #2c7d8c 0%, #267078 100%);
-}
-
-/* Dialog Styling */
 :deep(.modern-dialog .p-dialog-header) {
   background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 100%);
   color: white;
@@ -339,9 +420,7 @@ const onFormSubmit = async (formValues) => {
   padding: 2rem;
 }
 
-.dialog-content {
-  text-align: center;
-}
+.dialog-content { text-align: center; }
 
 .dialog-icon {
   font-size: 3rem;
@@ -368,61 +447,26 @@ const onFormSubmit = async (formValues) => {
   border-radius: 8px;
 }
 
-.dialog-btn-secondary {
-  border-radius: 8px;
-}
-
-/* Animations */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
+.dialog-btn-secondary { border-radius: 8px; }
 
 @keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(50px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
-/* Mobile Layout */
 @media (max-width: 1024px) {
   .invitation-content {
     grid-template-columns: 1fr;
     margin: 1rem;
   }
-  
-  .invitation-form-section {
-    padding: 2rem;
-  }
-  
-  .form-title {
-    font-size: 1.75rem;
-  }
-  
-  .form-row {
-    grid-template-columns: 1fr;
-  }
+
+  .invitation-form-section { padding: 2rem; }
+  .form-title { font-size: 1.75rem; }
+  .form-row { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
-
-  .form-section {
-    padding: 1.5rem;
-  }
-  
-  .dialog-actions {
-    flex-direction: column;
-  }
+  .form-section { padding: 1.5rem; }
+  .dialog-actions { flex-direction: column; }
 }
 </style>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Person;
 use App\Models\Plan;
+use App\Models\User;
 use App\Http\Requests\StorePlanRequest;
 use App\Http\Requests\UpdatePlanRequest;
 use App\Http\Resources\PlanResource;
@@ -103,6 +104,47 @@ class PlanController extends Controller
     {
         $plan->delete();
         return response()->noContent();
+    }
+
+    public function checkInvitation(Request $request)
+    {
+        $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        $plan = Plan::where('token', $request->token)
+            ->where('user_email', $request->email)
+            ->where('active', false)
+            ->first();
+
+        if (!$plan) {
+            return response()->json(['valid' => false, 'user_exists' => false]);
+        }
+
+        $userExists = User::where('email', $request->email)
+            ->whereNotNull('email_verified_at')
+            ->exists();
+
+        return response()->json(['valid' => true, 'user_exists' => $userExists]);
+    }
+
+    public function acceptInvitationExistingUser(Request $request)
+    {
+        $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        try {
+            $result = $this->planService->activatePlanForExistingUser($request->only('token', 'email'));
+            return response()->json(['message' => $result['message']]);
+        } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'expired')) {
+                return response()->json(['message' => 'Invitation expired', 'error' => $e->getMessage()], 422);
+            }
+            return response()->json(['message' => 'Failed to accept invitation', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function acceptInvitation(Request $request)

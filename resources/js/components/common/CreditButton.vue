@@ -269,7 +269,7 @@ watch(
   }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 550px) {
   .credit-word {
     display: none;
   }

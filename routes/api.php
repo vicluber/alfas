@@ -195,7 +195,9 @@ Route::get('/invite-client-from-email', [BusinessProofController::class, 'invite
 Route::get('/market-products', [MarketProductController::class, 'index']);
 Route::get('/market-products/price', [MarketProductController::class, 'getMarketplacePrice']);
 
+Route::get('/plans/invitation-check', [PlanController::class, 'checkInvitation']);
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation'])->middleware('throttle:5,1');
+Route::post('/plans/accept-existing', [PlanController::class, 'acceptInvitationExistingUser'])->middleware('throttle:5,1');
 Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware('throttle:5,1');
 Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation'])->middleware('throttle:5,1');
 

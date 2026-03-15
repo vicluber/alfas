@@ -15,7 +15,7 @@ class InvoiceController extends Controller
         // For agency users, only show their agency's invoices
         if (auth()->user()->role === 'agency_user') {
             $currentPersonId = auth()->user()->person_id;
-            $invoices = Invoice::with(['plan.city', 'buyer'])
+            $invoices = Invoice::with(['plan.city', 'plan.user.person', 'buyer'])
                 ->where('buyer_person_id', $currentPersonId)
                 ->where('invoice_type', 'agency_plan_sale')
                 ->orderBy('created_at', 'desc')

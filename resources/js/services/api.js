@@ -399,6 +399,12 @@ export default {
     acceptPlanInvitation(data) {
         return apiClient.post('/plans/accept', data);
     },
+    checkPlanInvitation(params) {
+        return apiClient.get('/plans/invitation-check', { params });
+    },
+    acceptPlanInvitationExisting(data) {
+        return apiClient.post('/plans/accept-existing', data);
+    },
 
     sendInvitation(invitationData) {
         return getCsrfCookie().then(() => {
