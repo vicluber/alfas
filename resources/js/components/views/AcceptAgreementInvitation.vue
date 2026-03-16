@@ -17,10 +17,35 @@
           </div>
         </div>
 
-        <!-- Right Side - Form -->
+        <!-- Right Side -->
         <div class="invitation-form-section">
           <div class="form-container">
 
+            <!-- Loading state -->
+            <div v-if="isChecking" class="checking-state">
+              <i class="pi pi-spinner pi-spin"></i>
+              <p>Verificando invitación...</p>
+            </div>
+
+            <!-- Existing user: simple accept -->
+            <div v-else-if="userExists" class="existing-user-section">
+              <div class="form-header">
+                <i class="pi pi-check-circle existing-icon"></i>
+                <h2 class="form-title">¡Tu convenio te espera!</h2>
+                <p class="form-subtitle">Ya tenés una cuenta en Alfas. Solo hacé clic para aceptar el convenio.</p>
+              </div>
+              <div class="email-display">
+                <i class="pi pi-envelope"></i>
+                <span>{{ email }}</span>
+              </div>
+              <button class="submit-btn" @click="acceptAsExistingUser" :disabled="isSubmitting">
+                <i class="pi pi-handshake"></i>
+                <span>{{ isSubmitting ? 'Aceptando...' : 'Aceptar Convenio' }}</span>
+              </button>
+            </div>
+
+            <!-- New user: full registration form -->
+            <div v-else>
             <BaseForm
               @submit="showConfirmationDialog"
               :initial-values="{ email, terms: false }"
@@ -82,6 +107,8 @@
                 <span>Aceptar Convenio</span>
               </button>
             </BaseForm>
+            </div>
+
           </div>
         </div>
       </div>
@@ -123,7 +150,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import * as yup from 'yup'
@@ -163,11 +190,38 @@ const router = useRouter()
 const token = route.query.token || ''
 const email = route.query.email || ''
 const toast = useToast()
+const isChecking = ref(true)
+const userExists = ref(false)
+const isSubmitting = ref(false)
 const showErrorDialog = ref(false)
 const errorMessage = ref('')
 const errorTitle = ref('')
 const showConfirmDialog = ref(false)
 const pendingFormValues = ref(null)
+
+onMounted(async () => {
+  try {
+    const res = await api.checkAgreementInvitation({ token, email })
+    userExists.value = res.data.user_exists
+  } catch {
+    userExists.value = false
+  } finally {
+    isChecking.value = false
+  }
+})
+
+const acceptAsExistingUser = async () => {
+  isSubmitting.value = true
+  try {
+    await api.acceptAgreementInvitationExisting({ token, email })
+    toast.add({ severity: 'success', summary: 'Éxito', detail: '¡Convenio aceptado! Iniciá sesión para verlo.', life: 3000 })
+    setTimeout(() => router.push('/login'), 1500)
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Error', detail: err.response?.data?.error || 'Error al aceptar el convenio.', life: 3000 })
+  } finally {
+    isSubmitting.value = false
+  }
+}
 
 const showConfirmationDialog = (formValues) => {
   pendingFormValues.value = formValues
@@ -265,6 +319,48 @@ const onSubmit = async (formValues) => {
   width: 100%;
   max-width: 500px;
   animation: slideInRight 0.8s ease-out;
+}
+
+.checking-state {
+  text-align: center;
+  color: #6c757d;
+
+  i {
+    font-size: 2rem;
+    color: #3291a1;
+    margin-bottom: 1rem;
+    display: block;
+  }
+}
+
+.existing-user-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.existing-icon {
+  font-size: 3rem;
+  color: #3291a1;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.email-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(50, 145, 161, 0.06);
+  border: 1px solid rgba(50, 145, 161, 0.2);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  color: #2c3e50;
+  font-size: 1rem;
+
+  i {
+    color: #3291a1;
+    font-size: 1.1rem;
+  }
 }
 
 .form-header {

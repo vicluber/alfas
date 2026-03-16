@@ -34,7 +34,7 @@ const creditLoading = ref(false);
 const isRequesting = ref(false);
 
 const showCredit = computed(() => {
-  return userStore.isLoggedIn && (userStore.role === 'agency_user' || userStore.role === 'business_user');
+  return userStore.isLoggedIn && (userStore.role === 'agency_user' || userStore.role === 'business_user' || userStore.role === 'host_user');
 });
 
 const hasCredit = computed(() => {

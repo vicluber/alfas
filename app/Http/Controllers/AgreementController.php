@@ -79,6 +79,80 @@ class AgreementController extends Controller
         return AgreementResource::collection($agreements);
     }
 
+    public function checkInvitation(Request $request)
+    {
+        $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        $agreement = Agreement::where('token', $request->token)
+            ->where('host_email', $request->email)
+            ->where('accepted', false)
+            ->first();
+
+        if (!$agreement) {
+            return response()->json(['valid' => false, 'user_exists' => false]);
+        }
+
+        $userExists = User::where('email', $request->email)
+            ->whereNotNull('email_verified_at')
+            ->exists();
+
+        return response()->json(['valid' => true, 'user_exists' => $userExists]);
+    }
+
+    public function acceptInvitationExistingUser(Request $request)
+    {
+        $request->validate([
+            'token' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $agreement = Agreement::where('token', $request->token)
+                ->where('host_email', $request->email)
+                ->where('accepted', false)
+                ->first();
+
+            if (!$agreement) {
+                return response()->json(['error' => 'Invalid token or agreement already accepted.', 'error_type' => 'invalid_token'], 422);
+            }
+
+            $expiresAt = $agreement->created_at->addDays(config('auth.agreement_token_ttl_days', 7));
+            if (now()->greaterThan($expiresAt)) {
+                return response()->json(['error' => 'Agreement invitation expired.', 'error_type' => 'agreement_expired'], 422);
+            }
+
+            $user = User::where('email', $request->email)
+                ->whereNotNull('email_verified_at')
+                ->first();
+
+            if (!$user) {
+                throw new \Exception('No verified user found for this email');
+            }
+
+            $businessId = $user->person->business_id;
+            if (!$businessId) {
+                throw new \Exception("User {$user->id} has no business linked");
+            }
+
+            $agreement->update([
+                'business_id' => $businessId,
+                'accepted' => true,
+            ]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Agreement accepted successfully']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['error' => 'Failed to accept agreement: ' . $e->getMessage(), 'error_type' => 'server_error'], 500);
+        }
+    }
+
     public function acceptInvitation(Request $request)
     {
         $request->validate([

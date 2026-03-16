@@ -152,6 +152,14 @@ Route::middleware('auth:sanctum', 'verified', 'role:host_user')
     Route::post('/plans', [PlanController::class, 'startHostPlanPurchase']);
     Route::get('/invoices', [InvoiceController::class, 'indexForHost']);
     Route::get('/revenue-distributions', [RevenueDistributionController::class, 'indexForHost']);
+
+    // Credit management routes
+    Route::get('/credits', [CreditController::class, 'index']);
+    Route::get('/credits/history', [CreditController::class, 'withdrawalHistory']);
+    Route::post('/credits/cash-out', [CreditController::class, 'cashOut']);
+    Route::post('/credits/preview-cash-out', [CreditController::class, 'previewCashOut']);
+    Route::get('/credits/can-cash-out', [CreditController::class, 'canCashOut']);
+    Route::post('/credits/request-withdrawal', [CreditController::class, 'requestWithdrawal']);
 });
 
 Route::middleware('auth:sanctum', 'verified', 'role:client')
@@ -199,6 +207,8 @@ Route::get('/plans/invitation-check', [PlanController::class, 'checkInvitation']
 Route::post('/plans/accept', [PlanController::class, 'acceptInvitation'])->middleware('throttle:5,1');
 Route::post('/plans/accept-existing', [PlanController::class, 'acceptInvitationExistingUser'])->middleware('throttle:5,1');
 Route::post('/invitations/accept', [InvitationController::class, 'accept'])->middleware('throttle:5,1');
+Route::get('/agreements/check', [AgreementController::class, 'checkInvitation']);
+Route::post('/agreements/accept-existing', [AgreementController::class, 'acceptInvitationExistingUser'])->middleware('throttle:5,1');
 Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation'])->middleware('throttle:5,1');
 
 // Routes available to any authenticated user

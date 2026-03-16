@@ -50,6 +50,7 @@
         </div>
 
         <HostSalesList />
+        <HostAgreementsList />
         <HostRevenueDistributionsList />
 
       </div>
@@ -61,6 +62,7 @@
 <script setup>
 import { Button } from 'primevue';
 import HostSalesList from './host-components/HostSalesList.vue';
+import HostAgreementsList from './host-components/HostAgreementsList.vue';
 import HostRevenueDistributionsList from './host-components/HostRevenueDistributionsList.vue';
 </script>
 

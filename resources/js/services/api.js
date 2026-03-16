@@ -428,6 +428,14 @@ export default {
         return apiClient.post('/invitations/accept', data);
     },
 
+    checkAgreementInvitation(params) {
+        return apiClient.get('/agreements/check', { params });
+    },
+    acceptAgreementInvitationExisting(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post('/agreements/accept-existing', data);
+        });
+    },
     acceptAgreementInvitation(data) {
         return apiClient.post('/agreements/accept', data);
     },
@@ -453,68 +461,76 @@ export default {
         return apiClient.get('/businesses/locations', { params });
     },
 
-    // Credit management endpoints (work for both agency and business roles)
+    // Credit management endpoints (work for agency, business, and host roles)
     getCredits() {
         const userStore = useUserStore();
         const userRole = userStore.role;
-        
+
         let prefix;
         if (userRole === 'agency_user') {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
-        
+
         return apiClient.get(`${prefix}/credits`);
     },
 
     getCreditHistory() {
         const userStore = useUserStore();
         const userRole = userStore.role;
-        
+
         let prefix;
         if (userRole === 'agency_user') {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
-        
+
         return apiClient.get(`${prefix}/credits/history`);
     },
 
     canCashOut() {
         const userStore = useUserStore();
         const userRole = userStore.role;
-        
+
         let prefix;
         if (userRole === 'agency_user') {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
-        
+
         return apiClient.get(`${prefix}/credits/can-cash-out`);
     },
 
     previewCashOut(amount) {
         const userStore = useUserStore();
         const userRole = userStore.role;
-        
+
         let prefix;
         if (userRole === 'agency_user') {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
-        
+
         return getCsrfCookie().then(() => {
             return apiClient.post(`${prefix}/credits/preview-cash-out`, { amount });
         });
@@ -529,6 +545,8 @@ export default {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
@@ -547,6 +565,8 @@ export default {
             prefix = AGENCY_PREFIX;
         } else if (userRole === 'business_user') {
             prefix = BUSINESS_PREFIX;
+        } else if (userRole === 'host_user') {
+            prefix = HOST_PREFIX;
         } else {
             throw new Error('Credit management not available for this user role');
         }
