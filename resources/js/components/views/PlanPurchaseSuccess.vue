@@ -59,12 +59,7 @@
             class="p-button-lg p-button-primary"
             @click="viewStatus"
           />
-          <Button 
-            label="Contactar soporte" 
-            icon="pi pi-headphones"
-            class="p-button-lg p-button-outlined"
-            @click="contactSupport"
-          />
+          <SupportButton />
         </div>
       </div>
     </div>
@@ -73,6 +68,7 @@
 
 <script setup>
 import { Button } from 'primevue'
+import SupportButton from '@/js/components/common/SupportButton.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
@@ -136,14 +132,6 @@ const statusButtonLabel = computed(() => {
   return 'Ver estado'
 })
 
-const contactSupport = () => {
-  toast.add({
-    severity: 'info',
-    summary: 'Contactar Soporte',
-    detail: 'Funcionalidad de soporte en desarrollo',
-    life: 3000
-  })
-}
 
 onMounted(() => {
   if (route.query.plan) {

@@ -33,7 +33,7 @@
               @click="activeView = 'market'"
             >
               <i class="pi pi-globe"></i>
-              <span>Marketplace</span>
+              <span>Rincón de Descuentos</span>
             </button>
           </div>
         </div>
@@ -127,7 +127,7 @@
                   </div>
                 </div>
                 <p class="scheduled-plan-message">
-                  Mientras tanto, explora el marketplace de descuentos disponibles para todos.
+                  Mientras tanto, explora el rincón de descuentos disponibles para todos.
                 </p>
               </div>
             </div>

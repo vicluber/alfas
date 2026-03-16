@@ -27,12 +27,7 @@
             class="p-button-lg p-button-primary"
             @click="goBack"
           />
-          <Button
-            label="Contactar soporte"
-            icon="pi pi-headphones"
-            class="p-button-lg p-button-outlined"
-            @click="contactSupport"
-          />
+          <SupportButton />
         </div>
       </div>
     </div>
@@ -42,22 +37,12 @@
 <script setup>
 import { Button } from 'primevue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import SupportButton from '@/js/components/common/SupportButton.vue'
 
 const router = useRouter()
-const toast = useToast()
 
 const goBack = () => {
   router.push('/')
-}
-
-const contactSupport = () => {
-  toast.add({
-    severity: 'info',
-    summary: 'Contactar Soporte',
-    detail: 'Funcionalidad de soporte en desarrollo',
-    life: 3000
-  })
 }
 </script>
 

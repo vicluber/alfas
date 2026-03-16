@@ -8,13 +8,13 @@
         <PriceField name="agent_price" label="Precio del Plan para Agentes" />
       </div>
 
-      <NumberField name="market_markup" label="Sobrecargo de Marketplace (%)" />
+      <NumberField name="market_markup" label="Sobrecargo de Rincón de Descuentos (%)" />
 
       <PriceField name="minimum_discount_threshold" label="Mínimo de Descuentos Requerido" />
 
       <NumberField name="plan_duration" label="Duración del Plan (días)" />
 
-      <NumberField name="marketplace_listing_duration" label="Duración en Marketplace (días)" />
+      <NumberField name="marketplace_listing_duration" label="Duración en Rincón de Descuentos (días)" />
 
       <div class="form-actions">
         <Button type="submit" label="Actualizar" icon="pi pi-save" class="btn-primary" />
@@ -44,10 +44,10 @@ const validationSchema = yup.object({
   name: yup.string().required('El nombre del módulo es obligatorio'),
   client_price: yup.number().required('El precio del cliente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
   agent_price: yup.number().required('El precio del agente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
-  market_markup: yup.number().required('El sobrecargo de marketplace es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
+  market_markup: yup.number().required('El sobrecargo del rincón de descuentos es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
   minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
   plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día'),
-  marketplace_listing_duration: yup.number().required('La duración en marketplace es obligatoria').min(1, 'Debe ser al menos 1 día')
+  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día')
 })
 
 const formInitialValues = computed(() => {

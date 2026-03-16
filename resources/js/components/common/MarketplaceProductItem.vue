@@ -16,7 +16,7 @@
         </div>
         <div class="marketplace-badge">
           <i class="pi pi-shopping-bag"></i>
-          <span>Marketplace</span>
+          <span>Rincón de Descuentos</span>
         </div>
       </div>
     </template>

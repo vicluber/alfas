@@ -61,7 +61,7 @@ const INVOICE_TYPE_LABELS = {
   agency_plan_sale: 'Venta de plan',
   host_plan_sale: 'Plan de hospedaje',
   direct_plan_purchase: 'Compra directa',
-  marketplace_product_purchase: 'Compra marketplace',
+  marketplace_product_purchase: 'Compra rincón de descuentos',
   local_product_purchase: 'Compra local',
   platform_marketplace_sale: 'Venta plataforma',
 }

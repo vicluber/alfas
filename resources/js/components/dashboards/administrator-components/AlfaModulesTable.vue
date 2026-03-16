@@ -34,8 +34,8 @@
               </div>
               
               <div class="form-field">
-                <NumberField name="market_markup" label="Sobrecargo de Marketplace (%)" className="form-field" />
-                <small class="field-help">Porcentaje de sobrecargo aplicado a productos del marketplace</small>
+                <NumberField name="market_markup" label="Sobrecargo de Rincón de Descuentos (%)" className="form-field" />
+                <small class="field-help">Porcentaje de sobrecargo aplicado a productos del rincón de descuentos</small>
               </div>
               
               <PriceField name="minimum_discount_threshold" label="Mínimo de Descuentos Requerido" className="form-field" />
@@ -44,8 +44,8 @@
               <NumberField name="plan_duration" label="Duración del Plan (días)" className="form-field" />
               <small class="field-help">Número de días que dura un plan de este módulo (ej: 30, 60, 365)</small>
 
-              <NumberField name="marketplace_listing_duration" label="Duración en Marketplace (días)" className="form-field" />
-              <small class="field-help">Número de días que un producto puede estar en el marketplace antes de expirar</small>
+              <NumberField name="marketplace_listing_duration" label="Duración en Rincón de Descuentos (días)" className="form-field" />
+              <small class="field-help">Número de días que un producto puede estar en el rincón de descuentos antes de expirar</small>
               
               <div class="form-actions">
                 <button
@@ -115,7 +115,7 @@
                 </template>
               </Column>
 
-              <Column field="marketplace_listing_duration" header="Duración Marketplace">
+              <Column field="marketplace_listing_duration" header="Duración Rincón de Descuentos">
                 <template #body="{ data }">
                   <span class="duration-value">{{ data.marketplace_listing_duration ? data.marketplace_listing_duration + ' días' : '-' }}</span>
                 </template>
@@ -183,10 +183,10 @@ const validationSchema = yup.object({
   name: yup.string().required('El nombre del módulo es obligatorio'),
   client_price: yup.number().required('El precio del cliente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
   agent_price: yup.number().required('El precio del agente es obligatorio').min(0, 'El precio debe ser mayor o igual a 0'),
-  market_markup: yup.number().required('El sobrecargo de marketplace es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
+  market_markup: yup.number().required('El sobrecargo del rincón de descuentos es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
   minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
   plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día'),
-  marketplace_listing_duration: yup.number().required('La duración en marketplace es obligatoria').min(1, 'Debe ser al menos 1 día')
+  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día')
 })
 
 // Reactive data

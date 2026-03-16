@@ -28,7 +28,7 @@
     <div v-if="isLoading" class="loading-state">
       <div class="spinner-container">
         <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #3291a1;"></i>
-        <p>Cargando productos del marketplace...</p>
+        <p>Cargando productos del rincón de descuentos...</p>
       </div>
     </div>
     
@@ -37,7 +37,7 @@
         <i class="pi pi-shopping-bag"></i>
       </div>
       <h3>No hay productos disponibles</h3>
-      <p>Actualmente no hay productos en el marketplace global. ¡Vuelve pronto para ver nuevas ofertas!</p>
+      <p>Actualmente no hay productos en el rincón de descuentos. ¡Vuelve pronto para ver nuevas ofertas!</p>
     </div>
 
     <div v-else-if="filteredProducts.length === 0 && selectedCategory" class="empty-state">
