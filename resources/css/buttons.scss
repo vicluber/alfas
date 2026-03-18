@@ -82,6 +82,36 @@
   background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
 }
 
+.btn-delete-account {
+  width: 100%;
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  color: $white;
+  border: none;
+  border-radius: $radius-md;
+  padding: $spacing-lg $spacing-3xl;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: $transition-all;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  margin-bottom: $spacing-2xl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
 .btn-secondary {
   background: $glass-medium;
   color: $white;

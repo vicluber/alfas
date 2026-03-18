@@ -214,6 +214,7 @@ Route::post('/agreements/accept', [AgreementController::class, 'acceptInvitation
 // Routes available to any authenticated user
 Route::middleware('auth:sanctum', 'verified')->group(function () {
     Route::get('/user', [UserController::class, 'me']);
+    Route::post('/user/request-account-deletion', [UserController::class, 'requestAccountDeletion']);
     // Shared lookup data
     Route::get('/cities/state/{stateId}', [CityController::class, 'getByState']);
     Route::get('/alfa-modules', [AlfaModuleController::class, 'index']);

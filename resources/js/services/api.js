@@ -63,6 +63,10 @@ export default {
         });
     },
 
+    requestAccountDeletion(data) {
+        return apiClient.post('/user/request-account-deletion', data);
+    },
+
     forgotPassword(email) {
         return getCsrfCookie().then(() => {
             return apiClient.post('/forgot-password', email);

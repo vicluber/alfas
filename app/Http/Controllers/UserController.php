@@ -6,8 +6,10 @@ use Illuminate\Http\Request;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use App\Mail\AccountDeletionRequestMail;
 
 class UserController extends Controller
 {
@@ -149,6 +151,33 @@ class UserController extends Controller
         }
 
         return response()->json(['message' => 'Token inválido o expirado'], 403);
+    }
+
+    public function requestAccountDeletion(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        $user = auth()->user();
+
+        if (!Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'La contraseña es incorrecta.'], 422);
+        }
+
+        $person = $user->person;
+
+        Mail::to('admin@alfas.com.ar')->send(new AccountDeletionRequestMail([
+            'user_id'      => $user->id,
+            'user_name'    => $person ? trim("{$person->first_name} {$person->last_name}") : 'No especificado',
+            'user_email'   => $user->email,
+            'user_role'    => $user->role,
+            'request_date' => now()->format('d/m/Y H:i'),
+        ]));
+
+        return response()->json([
+            'message' => 'Tu solicitud fue recibida. Tus datos serán eliminados dentro de los próximos 30 días y te notificaremos cuando se complete.',
+        ]);
     }
 
     public function resendVerificationEmail(Request $request)

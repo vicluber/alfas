@@ -260,32 +260,62 @@
           </div>
         </div>
 
-        <!-- Logout Section -->
+        <!-- Logout + Delete Account Section -->
         <div class="form-section">
           <div class="section-header">
             <i class="pi pi-sign-out section-icon"></i>
             <h3 class="section-title">Cerrar Sesión</h3>
           </div>
           <div class="section-body">
-            <div class="password-section">
-              <div class="password-info">
-                <p class="password-description">
-                  Cerrá tu sesión en este dispositivo.
-                </p>
-              </div>
-              <div class="password-actions">
-                <button
-                  class="btn-logout"
-                  type="button"
-                  @click="logout"
-                >
+            <div class="row g-3">
+              <div class="col-6">
+                <button class="btn-logout w-100" type="button" @click="logout">
                   <i class="pi pi-sign-out"></i>
                   <span>Cerrar Sesión</span>
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn-delete-account w-100" type="button" @click="showDeleteDialog = true">
+                  <i class="pi pi-trash"></i>
+                  <span>Borrar Cuenta</span>
                 </button>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Delete Account Dialog -->
+        <Dialog
+          v-model:visible="showDeleteDialog"
+          header="Eliminar cuenta"
+          :modal="true"
+          :draggable="false"
+          :style="{ width: '380px' }"
+        >
+          <div class="delete-dialog-body">
+            <p class="delete-dialog-text">
+              Para confirmar, ingresá tu contraseña. Tus datos serán eliminados en un plazo de <strong>30 días</strong>.
+            </p>
+            <InputText
+              v-model="deletePassword"
+              type="password"
+              placeholder="Tu contraseña"
+              class="w-100"
+              @keyup.enter="confirmDeleteAccount"
+            />
+            <small v-if="deletePasswordError" class="delete-error">{{ deletePasswordError }}</small>
+          </div>
+          <template #footer>
+            <Button label="Cancelar" severity="secondary" text @click="closeDeleteDialog" />
+            <Button
+              :label="deletingAccount ? 'Enviando...' : 'Confirmar'"
+              :icon="deletingAccount ? 'pi pi-spin pi-spinner' : 'pi pi-trash'"
+              :disabled="deletingAccount"
+              severity="danger"
+              @click="confirmDeleteAccount"
+            />
+          </template>
+        </Dialog>
       </div>
     </div>
   </div>
@@ -299,6 +329,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import api from '../../services/api'
 import { useToast } from 'primevue/usetoast'
 import { useRouter } from 'vue-router'
+import { Dialog, InputText, Button } from 'primevue'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue'
@@ -386,6 +417,41 @@ const sendPasswordResetEmail = async () => {
   }
 }
 
+// Delete account
+const showDeleteDialog = ref(false)
+const deletePassword = ref('')
+const deletePasswordError = ref('')
+const deletingAccount = ref(false)
+
+const closeDeleteDialog = () => {
+  showDeleteDialog.value = false
+  deletePassword.value = ''
+  deletePasswordError.value = ''
+}
+
+const confirmDeleteAccount = async () => {
+  deletePasswordError.value = ''
+  if (!deletePassword.value) {
+    deletePasswordError.value = 'Ingresá tu contraseña.'
+    return
+  }
+  deletingAccount.value = true
+  try {
+    await api.requestAccountDeletion({ password: deletePassword.value })
+    closeDeleteDialog()
+    toast.add({
+      severity: 'info',
+      summary: 'Solicitud recibida',
+      detail: 'Tus datos serán eliminados dentro de los próximos 30 días. Te notificaremos cuando se complete.',
+      life: 8000,
+    })
+  } catch (err) {
+    deletePasswordError.value = err.response?.data?.message || 'Ocurrió un error. Intentá de nuevo.'
+  } finally {
+    deletingAccount.value = false
+  }
+}
+
 const logout = async () => {
   try {
     await api.logout();
@@ -414,4 +480,23 @@ watch(
 
 <style lang="scss" scoped>
 @import '/resources/css/user-settings.scss';
+
+.delete-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.delete-dialog-text {
+  color: #495057;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.delete-error {
+  color: #ef4444;
+  font-size: 0.85rem;
+}
 </style>
