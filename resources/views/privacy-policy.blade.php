@@ -197,9 +197,7 @@
             <li>Nombre y apellido</li>
             <li>Dirección de correo electrónico (requiere verificación al registrarse)</li>
             <li>Contraseña (almacenada de forma cifrada, nunca en texto plano)</li>
-            <li>Número de teléfono (opcional)</li>
-            <li>Nombre de usuario (opcional)</li>
-            <li>Ubicación geográfica: provincia, ciudad y barrio (opcional)</li>
+            <li>Ubicación geográfica: provincia, ciudad y barrio</li>
         </ul>
 
         <h3>Usuarios de negocio o agencia:</h3>
@@ -259,7 +257,6 @@
         <ul>
             <li><strong>Cookie de sesión</strong> (<code>alfas_session</code>): identifica tu sesión activa. Solo accesible por el servidor (HTTP-only).</li>
             <li><strong>Cookie CSRF</strong>: protege contra ataques de falsificación de solicitudes.</li>
-            <li><strong>Token de recordarme</strong> (opcional): mantiene tu sesión iniciada entre visitas.</li>
         </ul>
         <p>No utilizamos cookies de rastreo de terceros, publicidad comportamental ni el ID de publicidad de Android.</p>
     </section>

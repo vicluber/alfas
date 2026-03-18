@@ -32,7 +32,7 @@
               </div>
               
               <div class="additional-links">
-                <a href="https://alfas.com.ar/terminos-y-condiciones.html" class="terms-link" target="_blank">
+                <a href="https://alphas.onrender.com/privacy-policy" class="terms-link" target="_blank">
                   <i class="pi pi-file-text"></i>
                   <span>Términos y Condiciones</span>
                 </a>
