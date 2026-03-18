@@ -224,19 +224,24 @@ class ProductController extends Controller
         $products = Product::where('business_id', $business->id)
             ->with(['file', 'categories'])
             ->get()
-            ->map(function ($product) use ($user) {
-                // Find if user has purchased this product
+            ->map(function ($product) use ($user, $plan) {
+                // Scope to purchases made within the current plan period only,
+                // so products used in a previous plan don't block re-purchasing
                 $purchase = \App\Models\Purchase::where('product_id', $product->id)
                     ->where('user_id', $user->id)
+                    ->whereIn('status', ['paid', 'used'])
+                    ->where('created_at', '>=', $plan->starting_at)
                     ->with('invoice')
+                    ->latest()
                     ->first();
 
                 // Add purchase information to product
-                // Note: 'available' is a computed value (no purchase exists), not a database status
-                // Database only stores: 'paid' (purchased, not used) or 'used' (already consumed)
+                // Note: 'available' is a computed value (no purchase exists or it expired), not a database status
+                // Database only stores: 'paid' (purchased, not used), 'used' (already consumed), 'expired'
                 $product->purchase_status = $purchase ? $purchase->status : 'available';
                 $product->reference_code = $purchase ? $purchase->invoice->invoice_id : null;
                 $product->purchased_at = $purchase ? $purchase->created_at : null;
+                $product->purchase_expires_at = $purchase ? $purchase->expires_at : null;
 
                 return $product;
             });

@@ -16,6 +16,8 @@
 
       <NumberField name="marketplace_listing_duration" label="Duración en Rincón de Descuentos (días)" />
 
+      <NumberField name="purchase_redemption_days" label="Días para canjear compra" />
+
       <div class="form-actions">
         <Button type="submit" label="Actualizar" icon="pi pi-save" class="btn-primary" />
       </div>
@@ -47,7 +49,8 @@ const validationSchema = yup.object({
   market_markup: yup.number().required('El sobrecargo del rincón de descuentos es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
   minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
   plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día'),
-  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día')
+  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día'),
+  purchase_redemption_days: yup.number().required('Los días para canjear son obligatorios').min(1, 'Debe ser al menos 1 día')
 })
 
 const formInitialValues = computed(() => {
@@ -58,7 +61,8 @@ const formInitialValues = computed(() => {
     market_markup: props.module.market_markup || '',
     minimum_discount_threshold: props.module.minimum_discount_threshold || '',
     plan_duration: props.module.plan_duration || '',
-    marketplace_listing_duration: props.module.marketplace_listing_duration || ''
+    marketplace_listing_duration: props.module.marketplace_listing_duration || '',
+    purchase_redemption_days: props.module.purchase_redemption_days || ''
   }
 })
 

@@ -46,7 +46,10 @@
 
               <NumberField name="marketplace_listing_duration" label="Duración en Rincón de Descuentos (días)" className="form-field" />
               <small class="field-help">Número de días que un producto puede estar en el rincón de descuentos antes de expirar</small>
-              
+
+              <NumberField name="purchase_redemption_days" label="Días para canjear compra" className="form-field" />
+              <small class="field-help">Número de días que tiene el cliente para canjear su compra en el negocio</small>
+
               <div class="form-actions">
                 <button
                   type="submit"
@@ -121,6 +124,12 @@
                 </template>
               </Column>
 
+              <Column field="purchase_redemption_days" header="Días para Canjear">
+                <template #body="{ data }">
+                  <span class="duration-value">{{ data.purchase_redemption_days ? data.purchase_redemption_days + ' días' : '-' }}</span>
+                </template>
+              </Column>
+
               <Column field="created_at" header="Fecha de Creación">
                 <template #body="{ data }">
                   {{ formatDate(data.created_at) }}
@@ -186,7 +195,8 @@ const validationSchema = yup.object({
   market_markup: yup.number().required('El sobrecargo del rincón de descuentos es obligatorio').min(0, 'El sobrecargo debe ser mayor o igual a 0').max(100, 'El sobrecargo debe ser menor o igual a 100'),
   minimum_discount_threshold: yup.number().required('El mínimo de descuentos es obligatorio').min(0, 'El mínimo debe ser mayor o igual a 0'),
   plan_duration: yup.number().required('La duración del plan es obligatoria').min(1, 'La duración debe ser al menos 1 día'),
-  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día')
+  marketplace_listing_duration: yup.number().required('La duración en rincón de descuentos es obligatoria').min(1, 'Debe ser al menos 1 día'),
+  purchase_redemption_days: yup.number().required('Los días para canjear son obligatorios').min(1, 'Debe ser al menos 1 día')
 })
 
 // Reactive data

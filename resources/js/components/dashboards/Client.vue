@@ -273,7 +273,8 @@ const pendingMarketplacePurchases = ref([])
 const fetchPendingMarketplacePurchase = async () => {
   try {
     const response = await api.getMyMarketplacePurchases()
-    pendingMarketplacePurchases.value = response.data?.data ?? response.data
+    const all = response.data?.data ?? response.data
+    pendingMarketplacePurchases.value = all.filter(p => !p.expires_at || new Date(p.expires_at) > new Date())
   } catch (error) {
     console.error('Error fetching marketplace purchases:', error)
   }

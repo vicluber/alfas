@@ -13,9 +13,7 @@ class Purchase extends Model
      * Status field values:
      * - 'paid' (default): Product purchased but not yet used/redeemed
      * - 'used': Product already consumed/redeemed by client at business
-     *
-     * Note: There is no 'available' status in the database - if a product hasn't
-     * been purchased, no purchase record exists at all.
+     * - 'expired': Redemption window passed without the client using it
      */
     protected $fillable = [
         'user_id',
@@ -24,6 +22,11 @@ class Purchase extends Model
         'quantity',
         'total_price',
         'status',
+        'expires_at',
+    ];
+
+    protected $casts = [
+        'expires_at' => 'datetime',
     ];
 
     public function user()

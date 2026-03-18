@@ -250,7 +250,14 @@ class PaymentProcessingService
     private function createPurchaseFromPayment(array $reference, int $invoiceId): Purchase
     {
         $reference['invoice_id'] = $invoiceId;
-        
+
+        $product = Product::with('business.alfaModule')->find($reference['product_id']);
+        if (!$product || !$product->business || !$product->business->alfaModule) {
+            throw new Exception("Cannot determine redemption window: product {$reference['product_id']} has no alfa module");
+        }
+
+        $reference['expires_at'] = now()->addDays($product->business->alfaModule->purchase_redemption_days);
+
         return Purchase::create($reference);
     }
 

@@ -37,6 +37,13 @@
               <small>Código de referencia:</small>
               <strong>{{ product.reference_code }}</strong>
             </div>
+            <CountdownTimer
+              v-if="!isUsed && product.purchase_expires_at"
+              :target-date="product.purchase_expires_at"
+              label=""
+              expired-text="Voucher expirado"
+              class="product-countdown"
+            />
           </div>
           <div v-else class="product-pricing">
             <span v-if="discountPercent > 0" class="original-price">
@@ -66,10 +73,10 @@
         <div class="product-actions">
           <Button
             v-if="isPurchased"
-            :label="isUsed ? 'Consumido' : 'Usar'"
-            :icon="isUsed ? 'pi pi-times-circle' : 'pi pi-check-circle'"
-            :class="isUsed ? 'consumed-button action-btn' : 'use-button action-btn'"
-            :disabled="isUsed"
+            :label="isUsed ? 'Consumido' : isExpired ? 'Expirado' : 'Usar'"
+            :icon="isUsed ? 'pi pi-times-circle' : isExpired ? 'pi pi-clock' : 'pi pi-check-circle'"
+            :class="isUsed || isExpired ? 'consumed-button action-btn' : 'use-button action-btn'"
+            :disabled="isUsed || isExpired"
             @click="useProduct"
           />
           <Button
@@ -88,6 +95,7 @@
 <script setup>
 import { Card, Button } from 'primevue';
 import { computed, ref } from 'vue';
+import CountdownTimer from '@/js/components/common/CountdownTimer.vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import api from '@/js/services/api';
@@ -111,6 +119,11 @@ const confirm = useConfirm();
 //   'used'      - Purchase exists, already consumed (database status)
 const isPurchased = computed(() => props.product.purchase_status === 'paid' || props.product.purchase_status === 'used');
 const isUsed = computed(() => props.product.purchase_status === 'used');
+const isExpired = computed(() => {
+  if (props.product.purchase_status !== 'paid') return false
+  if (!props.product.purchase_expires_at) return false
+  return new Date(props.product.purchase_expires_at) <= new Date()
+})
 
 const discountPercent = computed(() => Number(props.product.discount) || 0);
 
@@ -399,6 +412,10 @@ const useProduct = () => {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.product-countdown {
+  margin-top: 0.25rem;
 }
 
 .purchased-label {

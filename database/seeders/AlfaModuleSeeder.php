@@ -17,6 +17,7 @@ class AlfaModuleSeeder extends Seeder
                 'market_markup'              => 50.00,
                 'minimum_discount_threshold' => 30000.00,
                 'plan_duration'              => 30,
+                'purchase_redemption_days'   => 2,
             ],
             [
                 'name'                       => 'Nutrición',
@@ -25,6 +26,7 @@ class AlfaModuleSeeder extends Seeder
                 'market_markup'              => 50.00,
                 'minimum_discount_threshold' => 30000.00,
                 'plan_duration'              => 30,
+                'purchase_redemption_days'   => 2,
             ],
             [
                 'name'                       => 'Hogar',
@@ -33,6 +35,7 @@ class AlfaModuleSeeder extends Seeder
                 'market_markup'              => 50.00,
                 'minimum_discount_threshold' => 30000.00,
                 'plan_duration'              => 30,
+                'purchase_redemption_days'   => 2,
             ],
             [
                 'name'                       => 'Turismo',
@@ -41,6 +44,7 @@ class AlfaModuleSeeder extends Seeder
                 'market_markup'              => 50.00,
                 'minimum_discount_threshold' => 3000.00,
                 'plan_duration'              => 1,
+                'purchase_redemption_days'   => 2,
             ],
         ];
 

@@ -23,12 +23,13 @@
         >
           <i class="pi pi-chevron-left"></i>
         </button>
-        <span class="carousel-counter">{{ currentIndex + 1 }} de {{ purchases.length }}</span>
+        <span class="carousel-counter">{{ currentIndex + 1 }} de {{ activeList.length }}</span>
         <button
           class="carousel-arrow"
-          :disabled="currentIndex === purchases.length - 1"
+          :disabled="currentIndex === activeList.length - 1"
           @click="next"
         >
+
           <i class="pi pi-chevron-right"></i>
         </button>
       </div>
@@ -48,9 +49,6 @@
           <div v-else class="voucher-image-placeholder">
             <i class="pi pi-image"></i>
           </div>
-          <div class="voucher-discount-badge" v-if="discountPercent > 0">
-            -{{ discountPercent }}%
-          </div>
         </div>
 
         <!-- Product info -->
@@ -60,9 +58,12 @@
             <i class="pi pi-shop"></i>
             {{ current.product?.business?.name }}
           </p>
-          <div class="voucher-pricing">
-            <span class="voucher-original-price">${{ Number(current.product?.price).toFixed(2) }}</span>
-            <span class="voucher-final-price">${{ discountedPrice }}</span>
+          <div class="voucher-countdown">
+            <CountdownTimer
+              :target-date="current.expires_at"
+              label=""
+              expired-text="Voucher expirado"
+            />
           </div>
 
           <!-- Reference code -->
@@ -94,6 +95,7 @@
 import { computed, ref } from 'vue'
 import { Button } from 'primevue'
 import { useConfirm } from 'primevue/useconfirm'
+import CountdownTimer from '@/js/components/common/CountdownTimer.vue'
 
 const props = defineProps({
   purchases: { type: Array, required: true }
@@ -102,10 +104,15 @@ const props = defineProps({
 const emit = defineEmits(['use'])
 
 const confirm = useConfirm()
+
+const activeList = computed(() =>
+  props.purchases.filter(p => !p.expires_at || new Date(p.expires_at) > new Date())
+)
+
 const currentIndex = ref(0)
-const current = computed(() => props.purchases[currentIndex.value])
+const current = computed(() => activeList.value[currentIndex.value])
 const prev = () => { if (currentIndex.value > 0) currentIndex.value-- }
-const next = () => { if (currentIndex.value < props.purchases.length - 1) currentIndex.value++ }
+const next = () => { if (currentIndex.value < activeList.value.length - 1) currentIndex.value++ }
 
 const confirmUse = () => {
   confirm.require({
@@ -117,13 +124,6 @@ const confirmUse = () => {
     accept: () => emit('use', current.value),
   })
 }
-
-const discountPercent = computed(() => Number(current.value?.product?.discount) || 0)
-const discountedPrice = computed(() => {
-  const price = Number(current.value?.product?.price)
-  const discount = discountPercent.value
-  return (price - price * discount / 100).toFixed(2)
-})
 </script>
 
 <style scoped>
@@ -237,19 +237,6 @@ const discountedPrice = computed(() => {
   }
 }
 
-.voucher-discount-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-  color: white;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
-}
-
 /* Body */
 .voucher-body {
   padding: 1.25rem 1.5rem;
@@ -277,23 +264,8 @@ const discountedPrice = computed(() => {
   }
 }
 
-.voucher-pricing {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+.voucher-countdown {
   margin-bottom: 1rem;
-}
-
-.voucher-original-price {
-  color: #adb5bd;
-  font-size: 0.9rem;
-  text-decoration: line-through;
-}
-
-.voucher-final-price {
-  color: #3291a1;
-  font-size: 1.6rem;
-  font-weight: 800;
 }
 
 /* Reference code */

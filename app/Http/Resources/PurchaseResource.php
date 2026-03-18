@@ -18,6 +18,7 @@ class PurchaseResource extends JsonResource
             'id' => $this->id,
             'invoice_id' => $this->invoice_id,
             'status' => $this->status,
+            'expires_at' => $this->expires_at,
             'quantity' => $this->quantity,
             'total_price' => $this->total_price,
             'reference_code' => $this->whenLoaded('invoice', fn() => $this->invoice->invoice_id),

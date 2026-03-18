@@ -19,6 +19,9 @@ class Kernel extends ConsoleKernel
 
         // Expire marketplace product listings past their expiration date
         $schedule->command('market-products:expire')->daily();
+
+        // Expire purchases whose redemption window has passed
+        $schedule->command('purchases:expire')->daily();
     }
 
     /**

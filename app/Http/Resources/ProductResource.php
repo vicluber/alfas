@@ -33,6 +33,7 @@ class ProductResource extends JsonResource
             'purchase_status' => $this->purchase_status ?? 'available',
             'reference_code' => $this->reference_code ?? null,
             'purchased_at' => $this->purchased_at ?? null,
+            'purchase_expires_at' => $this->purchase_expires_at ?? null,
         ];
     }
 }
