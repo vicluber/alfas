@@ -64,19 +64,12 @@ provide('fileUploadedSuccessfully', fileUploadedSuccessfully);
 const onFileUpload = (data) => {
   uploadedFileData.value = data;
   fileUploadedSuccessfully.value = true;
-  
-  // Update the business store with new logo data to refresh preview
-  if (businessStore.currentBusiness) {
-    businessStore.currentBusiness.logo = {
-      file_path: data.stored_file_name
-    };
-  }
 };
-
 
 const onSave = async () => {
   try {
-    await api.updateBusinessLogo({ file: uploadedFileData.value });
+    const response = await api.updateBusinessLogo({ file: uploadedFileData.value });
+    businessStore.setCurrentBusiness(response.data.data ?? response.data);
     toast.add({ severity: 'success', summary: 'Éxito', detail: 'Logo actualizado correctamente', life: 3000 });
   } catch (error) {
     toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el logo', life: 3000 });

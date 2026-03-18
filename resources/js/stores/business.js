@@ -55,9 +55,7 @@ export const useBusinessStore = defineStore('business', () => {
   const businessLogoId = computed(() => currentBusiness.value?.logo_id || null);
   const businessLogo = computed(() => currentBusiness.value?.logo || null);
   const businessLogoPath = computed(() => currentBusiness.value?.logo?.file_path || null);
-  const businessLogoUrl = computed(() => 
-    currentBusiness.value?.logo?.file_path ? `/storage/${currentBusiness.value.logo.file_path}` : null
-  );
+  const businessLogoUrl = computed(() => currentBusiness.value?.logo?.full_url ?? null);
   const businessCityName = computed(() => currentBusiness.value?.city?.name || '');
   const businessStateName = computed(() => currentBusiness.value?.state?.name || '');
   const businessAlfaModule = computed(() => currentBusiness.value?.alfa_module || null);
