@@ -222,14 +222,12 @@
       </div>
     </div>
 
-    <!-- Delete Confirmation Dialog -->
-    <ConfirmDialog />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { DataTable, Column, Button, InputText, Textarea, Checkbox, ConfirmDialog, Tag } from 'primevue'
+import { DataTable, Column, Button, InputText, Textarea, Checkbox, Tag } from 'primevue'
 import Dropdown from 'primevue/dropdown'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'

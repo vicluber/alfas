@@ -393,11 +393,10 @@
         </div>
       </Dialog>
 
-  <ConfirmDialog></ConfirmDialog>
 </template>
 
 <script setup>
-import { Button, Column, DataTable, Dialog, Tag, ConfirmDialog, TabView, TabPanel, InputText } from 'primevue';
+import { Button, Column, DataTable, Dialog, Tag, TabView, TabPanel, InputText } from 'primevue';
 import { onMounted, ref, computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';

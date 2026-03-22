@@ -16,6 +16,7 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'role' => $this->role,
             'is_new' => $this->isNew,
+            'pays_plan' => $this->pays_plan,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'person' => new PersonResource($this->whenLoaded('person')),
