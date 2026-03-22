@@ -21,7 +21,7 @@ class RevenueDistributionRuleController extends Controller
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
             // but excluded from dropdown options since new rules aren't needed (100% hardcoded to business)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale', 'host_marketplace_product_purchase'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
@@ -61,7 +61,7 @@ class RevenueDistributionRuleController extends Controller
 
         $validatedData = $request->validate([
             // Note: 'local_product_purchase' kept in validation for backward compatibility (existing rules in DB)
-            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale'])],
+            'invoice_type' => ['required', 'string', Rule::in(['direct_plan_purchase', 'local_product_purchase', 'agency_plan_sale', 'marketplace_product_purchase', 'platform_marketplace_sale', 'host_plan_sale', 'host_marketplace_product_purchase'])],
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
