@@ -104,12 +104,12 @@
                 </div>
                 <div class="info-value">{{ businessCityName || 'No especificada' }}</div>
               </div>
-              <div class="info-item">
+              <div v-if="businessNeighborhoodName" class="info-item">
                 <div class="info-label">
                   <i class="pi pi-map"></i>
                   Barrio
                 </div>
-                <div class="info-value">{{ businessNeighborhoodName || 'No especificado' }}</div>
+                <div class="info-value">{{ businessNeighborhoodName }}</div>
               </div>
               <div class="info-item">
                 <div class="info-label">
@@ -204,12 +204,12 @@
                 </div>
                 <div class="info-value">{{ agencyCityName || 'No especificada' }}</div>
               </div>
-              <div class="info-item">
+              <div v-if="agencyNeighborhoodName" class="info-item">
                 <div class="info-label">
                   <i class="pi pi-map"></i>
                   Barrio
                 </div>
-                <div class="info-value">{{ agencyNeighborhoodName || 'No especificado' }}</div>
+                <div class="info-value">{{ agencyNeighborhoodName }}</div>
               </div>
               <div class="info-item">
                 <div class="info-label">
@@ -341,14 +341,13 @@ const businessStore = useBusinessStore();
 
 const { email, role: userRole } = storeToRefs(userStore);
 const { firstName, lastName, cityName, stateName, businessId, agencyId, currentPerson } = storeToRefs(peopleStore);
-const { currentBusiness, businessName, businessAddress, businessCityName, businessStateName, businessTaxNumber } = storeToRefs(businessStore);
+const { currentBusiness, businessName, businessCompanyEmail, businessAddress, businessCityName, businessStateName, businessTaxNumber } = storeToRefs(businessStore);
 
 const hasBusiness = computed(() => Boolean(businessId.value));
 const hasAgency = computed(() => Boolean(agencyId.value));
 const hasCreditAccess = computed(() => userRole.value === 'agency_user' || userRole.value === 'business_user');
 const showCredit = computed(() => hasCreditAccess.value || hasBusiness.value || hasAgency.value);
 
-const businessCompanyEmail = computed(() => currentBusiness.value?.company_email || '');
 const businessNeighborhoodName = computed(() => currentBusiness.value?.neighborhood?.name || '');
 
 const agencyName = computed(() => currentPerson.value?.agency?.name || '');

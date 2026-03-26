@@ -209,6 +209,8 @@ class AgreementController extends Controller
             // Create business
             $business = Business::create([
                 'name' => $request->business_name,
+                'address' => $request->business_address ?? null,
+                'company_email' => $request->company_email ?? null,
                 'city_id' => $request->city_id,
                 'state_id' => $request->state_id,
                 'neighborhood_id' => $request->neighborhood_id,

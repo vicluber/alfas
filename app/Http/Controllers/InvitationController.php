@@ -159,6 +159,8 @@ class InvitationController extends Controller
             if ($invitation->role === 'business_user') {
                 $business = Business::create([
                     'name' => $data['business_name'],
+                    'address' => $data['business_address'] ?? null,
+                    'company_email' => $data['company_email'] ?? null,
                     'city_id' => $data['city_id'] ?? null,
                     'state_id' => $data['state_id'] ?? null,
                     'neighborhood_id' => $data['neighborhood_id'] ?? null,

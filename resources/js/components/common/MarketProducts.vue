@@ -1,14 +1,6 @@
 <template>
   <div class="market-products-container">
 
-    <!-- Pending marketplace purchase voucher -->
-    <MarketplacePurchaseVoucher
-      v-if="pendingPurchases.length > 0"
-      :purchases="pendingPurchases"
-      class="voucher-section"
-      @use="onUsePurchase"
-    />
-
     <!-- Category Filter -->
     <div class="filters-section" ref="filtersSection">
       <div class="filter-container">
@@ -72,49 +64,15 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { Select } from 'primevue';
-import { useToast } from 'primevue/usetoast';
 import MarketplaceProductItem from './MarketplaceProductItem.vue';
-import MarketplacePurchaseVoucher from '@/js/components/dashboards/client-components/MarketplacePurchaseVoucher.vue';
 import api from '@/js/services/api';
 import { useCategoriesStore } from '@/js/stores/categories';
 
 const categoriesStore = useCategoriesStore();
-const toast = useToast();
 const marketProducts = ref([]);
 const isLoading = ref(false);
 const selectedCategory = ref(null);
 const filtersSection = ref(null);
-const pendingPurchases = ref([]);
-
-const fetchPendingPurchases = async () => {
-  try {
-    const response = await api.getMyMarketplacePurchases();
-    const all = response.data?.data ?? response.data;
-    pendingPurchases.value = all.filter(p => !p.expires_at || new Date(p.expires_at) > new Date());
-  } catch {
-    pendingPurchases.value = [];
-  }
-};
-
-const onUsePurchase = async (purchase) => {
-  try {
-    await api.markPurchaseAsUsed(purchase.product.id);
-    toast.add({
-      severity: 'success',
-      summary: 'Producto usado',
-      detail: `Código ${purchase.reference_code} presentado correctamente.`,
-      life: 4000,
-    });
-    await fetchPendingPurchases();
-  } catch (err) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: err.response?.data?.message || 'No se pudo marcar el producto como usado.',
-      life: 3000,
-    });
-  }
-};
 
 // Computed property for category options (grouped by alfa_module)
 const categoryOptions = computed(() => {
@@ -147,13 +105,10 @@ onMounted(async () => {
     await categoriesStore.loadActiveCategories();
   }
 
-  // Load market products and pending purchases in parallel
+  // Load market products
   isLoading.value = true;
   try {
-    const [res] = await Promise.all([
-      api.getMarketProducts(),
-      fetchPendingPurchases(),
-    ]);
+    const res = await api.getMarketProducts();
     marketProducts.value = res.data.data || res.data;
   } catch (err) {
     console.error('Failed to load market products', err);
@@ -172,10 +127,6 @@ defineExpose({
 <style scoped>
 .market-products-container {
   padding: 2rem 0;
-}
-
-.voucher-section {
-  margin-bottom: 3rem;
 }
 
 /* Filter Section */

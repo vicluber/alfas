@@ -106,7 +106,7 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user' => $user->load('person.city', 'person.state', 'person.business.logo', 'person.business.alfaModule', 'person.agency'),
+            'user' => $user->load('person.city', 'person.state', 'person.business.logo', 'person.business.alfaModule', 'person.business.city', 'person.business.state', 'person.business.neighborhood', 'person.agency.city', 'person.agency.state', 'person.agency.neighborhood'),
             'role' => $role,
         ]);
     }
@@ -165,7 +165,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return response()->json([
                 'authenticated' => true,
-                'data' => Auth::user()->load('person.city', 'person.state', 'person.business.logo', 'person.business.alfaModule', 'person.agency'),
+                'data' => Auth::user()->load('person.city', 'person.state', 'person.business.logo', 'person.business.alfaModule', 'person.business.city', 'person.business.state', 'person.business.neighborhood', 'person.agency.city', 'person.agency.state', 'person.agency.neighborhood'),
             ], 200);
         }
 
