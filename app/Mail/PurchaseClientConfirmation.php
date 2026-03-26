@@ -18,14 +18,16 @@ class PurchaseClientConfirmation extends Mailable
     public Invoice $invoice;
     public string $businessName;
     public string $referenceCode;
+    public ?string $businessAddress;
 
-    public function __construct(Purchase $purchase, Product $product, Invoice $invoice, string $businessName, string $referenceCode)
+    public function __construct(Purchase $purchase, Product $product, Invoice $invoice, string $businessName, string $referenceCode, ?string $businessAddress = null)
     {
         $this->purchase = $purchase;
         $this->product = $product;
         $this->invoice = $invoice;
         $this->businessName = $businessName;
         $this->referenceCode = $referenceCode;
+        $this->businessAddress = $businessAddress;
     }
 
     public function build()

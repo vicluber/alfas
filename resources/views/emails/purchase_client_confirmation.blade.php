@@ -8,6 +8,9 @@ Tu compra fue procesada correctamente.
 **Producto:** {{ $product->name ?? 'Producto' }}
 **Total pagado:** ${{ $invoice->total_price }}
 **Negocio:** {{ $businessName }}
+@if($businessAddress)
+**Dirección:** {{ $businessAddress }}
+@endif
 
 ## Código de referencia
 Guarda este código para presentarlo en el negocio:

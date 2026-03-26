@@ -22,7 +22,8 @@ class ProductResource extends JsonResource
             'file' => new FileResource($this->whenLoaded('file')),
             'business' => $this->business ? [
                 'id' => $this->business->id,
-                'name' => $this->business->name
+                'name' => $this->business->name,
+                'address' => $this->business->address
             ] : null,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             // Purchase status (only included when set by controller)

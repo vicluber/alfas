@@ -360,11 +360,12 @@ class PaymentProcessingService
 
             $businessEmail = $businessContact?->user?->email;
             $businessName = $business->name ?? 'Negocio';
+            $businessAddress = $business->address;
 
             $referenceCode = $invoice->invoice_id ?? ('PUR-' . $purchase->id);
 
             Mail::to($buyer->email)->send(
-                new PurchaseClientConfirmation($purchase, $product, $invoice, $businessName, $referenceCode)
+                new PurchaseClientConfirmation($purchase, $product, $invoice, $businessName, $referenceCode, $businessAddress)
             );
 
             if ($businessEmail) {

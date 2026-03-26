@@ -70,6 +70,10 @@
                       </div>
                       <div class="business-info">
                         <h5 class="business-name">{{ business.name }}</h5>
+                        <p v-if="business.address" class="business-address">
+                          <i class="pi pi-map-marker"></i>
+                          {{ business.address }}
+                        </p>
                         <div class="business-action">
                           <i class="pi pi-arrow-right"></i>
                           Ver Productos
@@ -597,8 +601,24 @@ onMounted(async () => {
   font-size: 1.2rem;
   font-weight: 700;
   color: #2c3e50;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.business-address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #6c757d;
+  font-size: 0.85rem;
   margin-bottom: 1rem;
   text-align: center;
+
+  i {
+    color: #3291a1;
+    font-size: 0.8rem;
+  }
 }
 
 .business-action {
