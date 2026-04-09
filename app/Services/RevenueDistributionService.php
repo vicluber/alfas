@@ -61,13 +61,6 @@ class RevenueDistributionService
             throw new \Exception("Missing buyer geographic data (city) for invoice {$invoice->id}");
         }
 
-        // Check if this is a direct individual purchase by non-Argentina user
-        if ($invoice->invoice_type === 'direct_plan_purchase' && 
-            $clientLocation['country_id'] !== $this->getArgentinaCountryId()) {
-            return $this->distributeToplatformOnly($invoice);
-        }
-
-
         // Agency sales use geographic distribution regardless of client location
         // Argentina individual purchases also use geographic distribution
         $planLocation = $this->getPlanLocation($invoice);
@@ -268,7 +261,6 @@ class RevenueDistributionService
                 'neighborhood_id' => $invoice->buyer->neighborhood_id,
                 'city_id' => $invoice->buyer->city_id,
                 'state_id' => $invoice->buyer->city->state_id ?? null,
-                'country_id' => $this->getArgentinaCountryId(), // Assume Argentina for now
             ];
         }
 
@@ -278,47 +270,10 @@ class RevenueDistributionService
                 'neighborhood_id' => $invoice->plan->temp_neighborhood_id ?? null,
                 'city_id' => $invoice->plan->temp_city_id,
                 'state_id' => $invoice->plan->temp_state_id,
-                'country_id' => $this->getArgentinaCountryId(), // Since we only collect Argentina addresses
             ];
         }
 
         return null;
-    }
-
-    /**
-     * Get Argentina country ID (hardcoded as per frontend Location.vue)
-     */
-    private function getArgentinaCountryId()
-    {
-        return 7; // Argentina country ID as defined in the system
-    }
-
-    /**
-     * Distribute 100% of revenue to platform (for non-Argentina individual plan purchases only)
-     */
-    private function distributeToplatformOnly(Invoice $invoice)
-    {
-        try {
-            // Create a single revenue distribution record giving 100% to platform
-            $distribution = new RevenueDistribution([
-                'invoice_id' => $invoice->id,
-                'revenue_distribution_rule_id' => null, // No rule needed for 100% platform
-                'receiver_person_id' => 1, // Alfas platform person ID
-                'receiver_role' => 'platform',
-                'percentage' => 100.00,
-                'amount' => $invoice->total_price,
-                'status' => 'pending',
-            ]);
-
-            $distribution->save();
-
-            Log::info("Non-Argentina individual plan purchase - 100% revenue to platform for invoice {$invoice->id}");
-            return true;
-
-        } catch (\Exception $e) {
-            Log::error("Failed to distribute non-Argentina revenue for invoice {$invoice->id}: " . $e->getMessage());
-            return false;
-        }
     }
 
     /**
