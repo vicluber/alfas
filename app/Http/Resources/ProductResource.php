@@ -23,7 +23,9 @@ class ProductResource extends JsonResource
             'business' => $this->business ? [
                 'id' => $this->business->id,
                 'name' => $this->business->name,
-                'address' => $this->business->address
+                'address' => $this->business->address,
+                'city' => $this->business->city ? ['id' => $this->business->city->id, 'name' => $this->business->city->name] : null,
+                'state' => $this->business->state ? ['id' => $this->business->state->id, 'name' => $this->business->state->name] : null,
             ] : null,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             // Purchase status (only included when set by controller)

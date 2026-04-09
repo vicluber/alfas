@@ -1,27 +1,40 @@
 <template>
   <div class="market-products-container">
 
-    <!-- Category Filter -->
+    <!-- Filters -->
     <div class="filters-section" ref="filtersSection">
       <div class="filter-container">
-        <div class="filter-group">
-          <label class="filter-label">Filtrar por categoría:</label>
-          <Select
-            v-model="selectedCategory"
-            :options="categoryOptions"
-            optionLabel="label"
-            optionValue="value"
-            optionGroupLabel="label"
-            optionGroupChildren="items"
-            placeholder="Todas las categorías"
-            showClear
-            class="category-filter"
-            @change="filterProducts"
-          />
+        <div class="filters-groups">
+          <div class="filter-group">
+            <label class="filter-label">Categoría:</label>
+            <Select
+              v-model="selectedCategory"
+              :options="categoryOptions"
+              optionLabel="label"
+              optionValue="value"
+              optionGroupLabel="label"
+              optionGroupChildren="items"
+              placeholder="Todas las categorías"
+              showClear
+              class="category-filter"
+            />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Ciudad:</label>
+            <Select
+              v-model="selectedCity"
+              :options="cityOptions"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Todas las ciudades"
+              showClear
+              class="category-filter"
+            />
+          </div>
         </div>
         <div class="filter-info">
-          {{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }} 
-          {{ selectedCategory ? 'en esta categoría' : 'disponibles' }}
+          {{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }}
+          {{ isFiltering ? 'encontrados' : 'disponibles' }}
         </div>
       </div>
     </div>
@@ -41,12 +54,12 @@
       <p>Actualmente no hay productos en el rincón de descuentos. ¡Vuelve pronto para ver nuevas ofertas!</p>
     </div>
 
-    <div v-else-if="filteredProducts.length === 0 && selectedCategory" class="empty-state">
+    <div v-else-if="filteredProducts.length === 0 && isFiltering" class="empty-state">
       <div class="empty-icon">
         <i class="pi pi-filter"></i>
       </div>
-      <h3>No hay productos en esta categoría</h3>
-      <p>No se encontraron productos para la categoría seleccionada.</p>
+      <h3>No hay productos con estos filtros</h3>
+      <p>No se encontraron productos para los filtros seleccionados.</p>
     </div>
     
     <div v-else class="products-grid">
@@ -72,6 +85,7 @@ const categoriesStore = useCategoriesStore();
 const marketProducts = ref([]);
 const isLoading = ref(false);
 const selectedCategory = ref(null);
+const selectedCity = ref(null);
 const filtersSection = ref(null);
 
 // Computed property for category options (grouped by alfa_module)
@@ -79,25 +93,37 @@ const categoryOptions = computed(() => {
   return categoriesStore.categoriesGroupedByModule;
 });
 
-// Computed property for filtered products
-const filteredProducts = computed(() => {
-  if (!selectedCategory.value) {
-    return marketProducts.value;
-  }
-  
-  return marketProducts.value.filter(mp => {
-    const product = mp.product;
-    if (!product.categories || product.categories.length === 0) {
-      return false;
+// Computed property for city options — only cities present in current marketplace products
+const cityOptions = computed(() => {
+  const cityMap = new Map();
+  marketProducts.value.forEach(mp => {
+    const city = mp.product?.business?.city;
+    if (city && !cityMap.has(city.id)) {
+      cityMap.set(city.id, { label: city.name, value: city.id });
     }
-    return product.categories.some(category => category.id === selectedCategory.value);
   });
+  return Array.from(cityMap.values()).sort((a, b) => a.label.localeCompare(b.label));
 });
 
-const filterProducts = () => {
-  // Filtering is handled by computed property, this method can be used for additional logic if needed
-  console.log('Filter changed to:', selectedCategory.value);
-};
+const isFiltering = computed(() => selectedCategory.value !== null || selectedCity.value !== null);
+
+// Computed property for filtered products
+const filteredProducts = computed(() => {
+  return marketProducts.value.filter(mp => {
+    const product = mp.product;
+
+    if (selectedCity.value) {
+      if (product.business?.city?.id !== selectedCity.value) return false;
+    }
+
+    if (selectedCategory.value) {
+      if (!product.categories || product.categories.length === 0) return false;
+      if (!product.categories.some(cat => cat.id === selectedCategory.value)) return false;
+    }
+
+    return true;
+  });
+});
 
 onMounted(async () => {
   // Load categories first
@@ -146,10 +172,17 @@ defineExpose({
   gap: 1rem;
 }
 
+.filters-groups {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
 .filter-group {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .filter-label {
@@ -175,18 +208,23 @@ defineExpose({
     align-items: stretch;
     gap: 1rem;
   }
-  
+
+  .filters-groups {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
   .filter-group {
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
   }
-  
+
   .category-filter {
     min-width: unset;
     width: 100%;
   }
-  
+
   .filter-info {
     text-align: center;
   }
