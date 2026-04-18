@@ -539,7 +539,8 @@ class RevenueDistributionService
 
         $query = DB::table('people')
             ->join('businesses', 'people.business_id', '=', 'businesses.id')
-            ->where('people.business_id', '>', 0); // Has business association
+            ->join('users', 'users.person_id', '=', 'people.id')
+            ->where('users.role', 'business_user');
 
         // Filter by alfa_module_id if specified
         if ($alfaModuleId !== null) {
