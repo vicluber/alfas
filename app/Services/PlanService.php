@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Plan;
 use App\Models\Person;
 use App\Models\User;
+use App\Models\Agreement;
 use App\Models\Invoice;
 use App\Models\MercadoPagoInvoice;
 use App\Models\AlfaModule;
@@ -675,13 +676,21 @@ class PlanService
             'total_price'    => $reference['total_price'],
         ]);
 
+        $hostPerson = Person::find($hostPersonId);
+        $agencyId = null;
+        if ($hostPerson?->business_id) {
+            $agreement = Agreement::where('business_id', $hostPerson->business_id)->first();
+            $agencyId = $agreement?->agency_id;
+        }
+
         DB::beginTransaction();
         try {
             $invoice = Invoice::create([
                 'total_price'      => $reference['total_price'],
                 'invoice_id'       => 'HST-' . Str::upper(Str::random(8)),
                 'buyer_person_id'  => $hostPersonId,
-                'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'seller_person_id' => $hostPersonId,
+                'agency_id'        => $agencyId,
                 'invoice_type'     => 'host_plan_sale',
             ]);
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Invoice;
+use App\Models\Agency;
 use App\Models\RevenueDistributionRule;
 use App\Models\RevenueDistribution;
 use App\Models\Person;
@@ -368,8 +369,13 @@ class RevenueDistributionService
                 return [1]; // Alfas platform (single receiver)
 
             case 'agent':
-                // Agency sale (module-specific, no geographic context): seller is the agency
                 if (is_null($rule->location_context)) {
+                    // host_plan_sale: the agent is the agency the host signed an agreement with
+                    if ($invoice->agency_id) {
+                        $agency = Agency::find($invoice->agency_id);
+                        return $agency?->owner_id ? [$agency->owner_id] : [];
+                    }
+                    // agency_plan_sale: the seller person is the agency
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
