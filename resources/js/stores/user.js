@@ -9,6 +9,7 @@ export const useUserStore = defineStore('user', () => {
     const role = ref('');
     const isLoggedIn = ref(false);
     const email = ref('');
+    const paysplan = ref(null);
 
     function setUser(data) {
         user.value = data.username;
@@ -16,6 +17,7 @@ export const useUserStore = defineStore('user', () => {
         role.value = data.role;
         isLoggedIn.value = true;
         email.value = data.email;
+        paysplan.value = data.pays_plan ?? null;
         
         // Set person data in people store
         const peopleStore = usePeopleStore();
@@ -36,7 +38,8 @@ export const useUserStore = defineStore('user', () => {
         role.value = '';
         isLoggedIn.value = false;
         email.value = '';
-        
+        paysplan.value = null;
+
         // Clear person data from people store
         const peopleStore = usePeopleStore();
         peopleStore.clearCurrentPerson();
@@ -52,6 +55,7 @@ export const useUserStore = defineStore('user', () => {
         role,
         isLoggedIn,
         email,
+        paysplan,
         setUser,
         clearUser,
     };

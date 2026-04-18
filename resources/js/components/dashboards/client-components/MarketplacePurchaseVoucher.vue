@@ -58,6 +58,10 @@
             <i class="pi pi-shop"></i>
             {{ current.product?.business?.name }}
           </p>
+          <p v-if="current.product?.business?.address" class="voucher-business-address">
+            <i class="pi pi-map-marker"></i>
+            {{ current.product?.business?.address }}
+          </p>
           <div class="voucher-countdown">
             <CountdownTimer
               :target-date="current.expires_at"
@@ -256,11 +260,31 @@ const confirmUse = () => {
   gap: 0.4rem;
   color: #6c757d;
   font-size: 0.9rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 
   i {
     color: #3291a1;
     font-size: 0.85rem;
+  }
+}
+
+.voucher-business-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: #2c3e50;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(50, 145, 161, 0.1);
+  border-radius: 8px;
+
+  i {
+    color: #3291a1;
+    font-size: 0.9rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
   }
 }
 

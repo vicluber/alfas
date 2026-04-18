@@ -54,7 +54,7 @@
           </div>
 
           <!-- Agreements Section -->
-          <div v-if="isTourismAgency" class="service-card">
+          <div v-if="showAgreements" class="service-card">
             <div class="card-header">
               <div class="card-header-content">
                 <i class="pi pi-file card-icon"></i>
@@ -84,7 +84,7 @@
           <!-- Sales List Section -->
           <SalesList />
           <!-- Agreements List Section -->
-          <AgreementsList v-if="isTourismAgency" />
+          <AgreementsList v-if="showAgreements" />
           <!-- Revenue Distributions List Section -->
           <RevenueDistributionsList />
         </div>
@@ -98,6 +98,7 @@ import { Button } from 'primevue';
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePeopleStore } from '@/js/stores/people';
+import { useUserStore } from '@/js/stores/user';
 import SalesList from './agency-components/SalesList.vue';
 import AgreementsList from './agency-components/AgreementsList.vue';
 import RevenueDistributionsList from './agency-components/RevenueDistributionsList.vue';
@@ -107,10 +108,16 @@ const TURISMO_MODULE_ID = 4;
 const peopleStore = usePeopleStore();
 const { currentPerson } = storeToRefs(peopleStore);
 
+const userStore = useUserStore();
+const { paysplan } = storeToRefs(userStore);
+
 const isTourismAgency = computed(() => {
   const agencyModuleId = currentPerson.value?.agency?.alfa_module_id ?? null;
   return agencyModuleId === TURISMO_MODULE_ID;
 });
+
+// Agencies with pays_plan === false give free plans and don't use agreements
+const showAgreements = computed(() => isTourismAgency.value && paysplan.value !== false);
 </script>
 
 <style lang="scss" scoped>

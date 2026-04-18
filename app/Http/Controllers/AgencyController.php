@@ -6,10 +6,12 @@ use App\Http\Requests\StoreAgencyRequest;
 use App\Http\Requests\UpdateAgencyRequest;
 use App\Http\Resources\AgencyResource;
 use App\Models\Agency;
+use App\Models\Invoice;
 use App\Models\Person;
 use App\Services\PlanService;
 use App\Services\AgreementService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class AgencyController extends Controller
 {
@@ -76,13 +78,27 @@ class AgencyController extends Controller
             // If the agent has free plan privileges, skip MercadoPago and create the plan directly
             if (auth()->user()->pays_plan === false) {
                 $planData = [
-                    'user_email'     => $email,
-                    'alfa_module_id' => $alfaModuleId,
-                    'city_id'        => $destination['id'] ?? null,
+                    'user_email'      => $email,
+                    'alfa_module_id'  => $alfaModuleId,
+                    'city_id'         => $destination['id'] ?? null,
                     'neighborhood_id' => $destination['neighborhood_id'] ?? null,
                 ];
 
-                $this->planService->createPlanFromStore($planData);
+                $plan = $this->planService->createPlanFromStore($planData);
+
+                // Create a $0 invoice so the plan appears in the agent's "Planes invitados" list
+                $invoice = Invoice::create([
+                    'total_price'      => 0,
+                    'invoice_id'       => 'AGT-FREE-' . Str::upper(Str::random(8)),
+                    'buyer_person_id'  => $agencyPersonId,
+                    'seller_person_id' => (int) config('app.platform_person_id', 1),
+                    'invoice_type'     => 'agency_plan_sale',
+                    'plan_id'          => $plan->id,
+                    'payment_status'   => 'completed',
+                    'status'           => 'paid',
+                ]);
+
+                $plan->update(['invoice_id' => $invoice->id]);
 
                 return response()->json([
                     'success' => true,

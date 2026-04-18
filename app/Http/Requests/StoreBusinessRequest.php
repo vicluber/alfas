@@ -15,6 +15,7 @@ class StoreBusinessRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'company_email' => 'nullable|string|email|max:255',
             'address' => 'nullable|string|max:255',
             'tax_number' => 'nullable|string|max:50',
             'city_id' => 'nullable|exists:cities,id',

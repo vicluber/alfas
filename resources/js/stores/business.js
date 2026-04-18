@@ -46,6 +46,7 @@ export const useBusinessStore = defineStore('business', () => {
 
   // Computed properties for current business data
   const businessName = computed(() => currentBusiness.value?.name || '');
+  const businessCompanyEmail = computed(() => currentBusiness.value?.company_email || '');
   const businessAddress = computed(() => currentBusiness.value?.address || '');
   const businessPostalCode = computed(() => currentBusiness.value?.postal_code || '');
   const businessCityId = computed(() => currentBusiness.value?.city_id || null);
@@ -66,10 +67,11 @@ export const useBusinessStore = defineStore('business', () => {
     businesses,
     isLoaded,
     isLoading,
-    
+
     // Current user's business data
     currentBusiness,
     businessName,
+    businessCompanyEmail,
     businessAddress,
     businessPostalCode,
     businessCityId,
@@ -84,7 +86,7 @@ export const useBusinessStore = defineStore('business', () => {
     businessStateName,
     businessAlfaModule,
     businessMinimumDiscountThreshold,
-    
+
     // Actions
     setBusinesses,
     setCurrentBusiness,

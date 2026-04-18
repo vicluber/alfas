@@ -25,7 +25,7 @@ class MarketProductController extends Controller
     public function index()
     {
         return MarketProductResource::collection(
-            MarketProduct::with(['product.file', 'product.categories'])
+            MarketProduct::with(['product.file', 'product.categories', 'product.business.city', 'product.business.state'])
                 ->where('status', 'available')
                 ->whereHas('product.business', function($query) {
                     // Only show products from businesses meeting minimum discount threshold,

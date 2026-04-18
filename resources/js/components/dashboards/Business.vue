@@ -5,11 +5,18 @@
         <!-- Dashboard Header -->
         <div class="dashboard-header">
           <div class="dashboard-header-content">
-            <div class="dashboard-header-icon">
-              <i class="pi pi-shop"></i>
+            <div class="row align-items-center">
+              <div class="col-8">
+                <h1 class="dashboard-title">{{ businessName || 'Mi Negocio' }}</h1>
+                <p class="dashboard-subtitle">Gestiona tus productos y descuentos</p>
+              </div>
+              <div class="col-4 text-end">
+                <div class="dashboard-header-logo">
+                  <img v-if="businessLogoUrl" :src="businessLogoUrl" :alt="businessName" class="business-logo-icon" />
+                  <i v-else class="pi pi-shop"></i>
+                </div>
+              </div>
             </div>
-            <h1 class="dashboard-title">Mi Negocio</h1>
-            <p class="dashboard-subtitle">Gestiona tus productos y descuentos</p>
           </div>
         </div>
 
@@ -184,7 +191,7 @@ const userStore = useUserStore();
 const peopleStore = usePeopleStore();
 const businessStore = useBusinessStore();
 
-const { businessName, businessAddress, businessCityName, businessMinimumDiscountThreshold } = storeToRefs(businessStore);
+const { businessName, businessAddress, businessCityName, businessMinimumDiscountThreshold, businessLogoUrl } = storeToRefs(businessStore);
 
 const products = computed(() => productStore.products);
 const router = useRouter();
@@ -274,6 +281,40 @@ const handleEdit = (productId) => {
 
 <style lang="scss" scoped>
 // Component-specific styles only
+
+// Dashboard Header Logo Container
+.dashboard-header-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  i {
+    font-size: 5rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
+// Business Logo Icon
+.business-logo-icon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  background: white;
+}
+
+// Adjust title and subtitle alignment
+.dashboard-title {
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-subtitle {
+  text-align: left;
+  margin: 0;
+}
 
 // Status Checklist Styles
 .status-checklist {

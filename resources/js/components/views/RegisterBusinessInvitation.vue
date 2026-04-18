@@ -71,6 +71,8 @@
               <div class="form-fields">
                 <Location className="form-field-full" />
                 <TextField name="business_name" label="Nombre del Negocio" className="form-field-full" />
+                <TextField name="business_address" label="Dirección" className="form-field-full" :required="false" />
+                <EmailField name="company_email" label="Email Comercial" className="form-field-full" :required="false" />
                 <TaxNumberField className="form-field-full" />
               </div>
             </div>
@@ -160,6 +162,8 @@ const validationSchema = yup.object({
   state: yup.mixed().required('Debe seleccionar una provincia'),
   city: yup.mixed().required('Debe seleccionar una ciudad'),
   business_name: yup.string().required('El nombre del negocio es obligatorio'),
+  business_address: yup.string().max(255, 'Máximo 255 caracteres').nullable(),
+  company_email: yup.string().email('Email no es válido').nullable(),
   taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
   terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones').required('Debes aceptar los términos'),
 })
@@ -201,6 +205,8 @@ const onSubmit = async (formValues) => {
       state_id: formValues.state?.id,
       neighborhood_id: formValues.neighborhood?.id,
       business_name: formValues.business_name,
+      business_address: formValues.business_address || null,
+      company_email: formValues.company_email || null,
       tax_number: formValues.taxNumber,
       terms: formValues.terms ? 1 : 0, // Send 1 for Laravel's 'accepted' rule
     })

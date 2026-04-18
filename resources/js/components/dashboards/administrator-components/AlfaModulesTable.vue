@@ -168,14 +168,12 @@
       <EditAlfaModuleForm v-if="selectedModule" :module="selectedModule" @saved="onModuleSaved" />
     </Dialog>
 
-    <!-- Delete Confirmation Dialog -->
-    <ConfirmDialog />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { DataTable, Column, Button, ConfirmDialog, Dialog } from 'primevue'
+import { DataTable, Column, Button, Dialog } from 'primevue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import * as yup from 'yup'

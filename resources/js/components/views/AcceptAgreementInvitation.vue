@@ -91,6 +91,8 @@
                 </div>
                 <div class="form-fields">
                   <TextField name="businessName" label="Nombre del alojamiento" className="form-field-full" />
+                  <TextField name="businessAddress" label="Dirección" className="form-field-full" :required="false" />
+                  <EmailField name="companyEmail" label="Email Comercial" className="form-field-full" :required="false" />
                   <TaxNumberField className="form-field-full"/>
                 </div>
               </div>
@@ -181,6 +183,8 @@ const validationSchema = yup.object({
   state: yup.mixed().required('Debe seleccionar una provincia'),
   city: yup.mixed().required('Debe seleccionar una ciudad'),
   businessName: yup.string().required('El nombre del alojamiento es obligatorio'),
+  businessAddress: yup.string().max(255, 'Máximo 255 caracteres').nullable(),
+  companyEmail: yup.string().email('Email no es válido').nullable(),
   taxNumber: yup.string().max(20, 'Máximo 20 caracteres'),
   terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones').required('Debes aceptar los términos'),
 })
@@ -246,6 +250,8 @@ const onSubmit = async (formValues) => {
       state_id: formValues.state?.id,
       neighborhood_id: formValues.neighborhood?.id,
       business_name: formValues.businessName,
+      business_address: formValues.businessAddress || null,
+      company_email: formValues.companyEmail || null,
       tax_number: formValues.taxNumber,
       mp_alias: formValues.mpAlias,
       terms: formValues.terms ? 1 : 0,
