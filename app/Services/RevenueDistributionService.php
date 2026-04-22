@@ -423,9 +423,9 @@ class RevenueDistributionService
                 return [$invoice->seller_person_id];
 
             case 'host':
-                // Host/accommodation partners - similar to businesses but for hospitality
+                // The host is the buyer (host_user who paid for their guest's plan)
                 if (is_null($rule->location_context)) {
-                    return [$invoice->seller_person_id];
+                    return [$invoice->buyer_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
                     return $this->findAllHostsWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);

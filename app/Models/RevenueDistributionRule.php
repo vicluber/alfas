@@ -13,6 +13,7 @@ class RevenueDistributionRule extends Model
         'invoice_type',
         'alfa_module_id',
         'receiver_role',
+        'receiver_source',
         'location_context',
         'geographic_scope',
         'percentage',
