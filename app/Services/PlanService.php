@@ -515,6 +515,8 @@ class PlanService
             'total_price'      => $reference['total_price'],
         ]);
 
+        $agencyId = Person::find($agencyPersonId)?->agency_id;
+
         DB::beginTransaction();
         try {
             $invoice = Invoice::create([
@@ -522,6 +524,7 @@ class PlanService
                 'invoice_id'       => 'AGT-' . Str::upper(Str::random(8)),
                 'buyer_person_id'  => $agencyPersonId,
                 'seller_person_id' => (int) config('app.platform_person_id', 1),
+                'agency_id'        => $agencyId,
                 'invoice_type'     => 'agency_plan_sale',
             ]);
 

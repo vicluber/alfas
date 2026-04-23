@@ -92,6 +92,7 @@ class AgencyController extends Controller
                     'invoice_id'       => 'AGT-FREE-' . Str::upper(Str::random(8)),
                     'buyer_person_id'  => $agencyPersonId,
                     'seller_person_id' => (int) config('app.platform_person_id', 1),
+                    'agency_id'        => $agentPerson->agency_id,
                     'invoice_type'     => 'agency_plan_sale',
                     'plan_id'          => $plan->id,
                     'payment_status'   => 'completed',
