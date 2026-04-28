@@ -148,8 +148,9 @@ npm run dev
 **Service Layer Pattern:**
 Controllers delegate business logic to services (`app/Services/`):
 - `PlanService` - Plan creation, pricing, payment
-- `RevenueDistributionService` - Revenue sharing calculations
+- `RevenueDistributionService` - Revenue sharing calculations (active, being replaced)
 - `PaymentProcessingService` - MercadoPago integration
+- `app/Services/Revenue/` - New refactored distributor (`InvoiceRevenueDistributor`) split into `GeographicLookup`, `InvoiceContext`, `ReceiverResolver`, `RuleBasedDistributor`. **Not yet wired up** — `PaymentProcessingService` still calls the old service. Swap happens once all invoice types are verified. See `Documentation/RevenueDistribution.md`.
 
 **Key Models & Relationships:**
 ```

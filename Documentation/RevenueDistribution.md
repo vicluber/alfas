@@ -15,13 +15,14 @@ This document explains the **complete revenue distribution system for marketplac
 2. **Business expects** to receive: $2000 - 10% = $1800
 3. **Platform** resells the same product but **reduces the discount** from 10% to 7.5%
 4. **Customer pays**: $2000 - 7.5% = $1850
-5. **Revenue split**: Business gets $1800, Platform gets $50 difference
+5. **Money flow**: Business receives $1800 directly via MercadoPago split; platform retains $50 as `marketplace_fee`
 
-### **Key Insight: Platform Profits by Reducing Discounts**
+### **Key Insight: MercadoPago Splits the Payment at Source**
 - The platform doesn't add fees on top
 - The platform **reduces the business discount** and keeps the difference
-- Customer pays more than business expected, business gets exactly what they wanted
-- Platform gets the "discount reduction premium"
+- When the customer pays, MercadoPago routes `business_expected_price` ($1800) directly to the business's MercadoPago account using their OAuth token, and retains `marketplace_fee` ($50) for the platform
+- The business receives their money instantly and directly — it never passes through the platform
+- The platform then distributes the $50 commission internally via the revenue distribution rules
 
 ---
 
@@ -59,10 +60,11 @@ This document explains the **complete revenue distribution system for marketplac
    ```
 
 ### **Financial Validation**
-- ✅ Business gets exactly what they expected: $1800
+- ✅ Business gets exactly what they expected: $1800 (direct MercadoPago split)
 - ✅ Customer pays a reduced discount price: $1850
-- ✅ Platform gets the difference: $50
+- ✅ Platform retains the difference as `marketplace_fee`: $50
 - ✅ Total adds up: $1800 + $50 = $1850
+- ✅ The $50 commission is then distributed internally via revenue distribution rules
 
 ---
 
@@ -104,7 +106,7 @@ This document explains the **complete revenue distribution system for marketplac
 
 -- PARTICIPANT TRACKING
 - buyer_person_id: Customer who purchased
-- seller_person_id: Person who listed on marketplace (not business owner!)
+- seller_person_id: For local products: the business owner person. For marketplace: the user who listed on marketplace (legacy — since manual selling was removed, this is effectively the platform user)
 
 -- STATUS TRACKING
 - status: 'pending', 'paid', 'failed'
@@ -131,26 +133,36 @@ Each field serves a specific purpose in revenue distribution:
 
 **Example Rules for Marketplace:**
 ```sql
--- Rule 1: Business gets 100% of business_expected_price
-id=1, invoice_type='marketplace_product_purchase', receiver_role='business', 
-amount_source='business_expected_price', percentage=100.00
+-- The business_expected_price ($1800) is NOT distributed via rules.
+-- It is paid directly to the business by MercadoPago at payment time (OAuth marketplace split).
+-- Only the platform_markup_amount ($50 commission) is distributed via rules:
 
--- Rule 2: Platform gets 100% of platform_markup_amount  
-id=2, invoice_type='marketplace_product_purchase', receiver_role='platform',
-amount_source='platform_markup_amount', percentage=100.00
+-- Rule 1: Platform gets 33.3% of the commission
+id=1, invoice_type='marketplace_product_purchase', receiver_role='platform',
+amount_source='platform_markup_amount', percentage=33.30
+
+-- Rule 2: Agent gets 33.3% of the commission
+id=2, invoice_type='marketplace_product_purchase', receiver_role='agent',
+amount_source='platform_markup_amount', percentage=33.30
+
+-- Rule 3: Business (geographic) gets 33.3% of the commission
+id=3, invoice_type='marketplace_product_purchase', receiver_role='business',
+amount_source='platform_markup_amount', percentage=33.30
 ```
 
-#### **5. `revenue_distributions` Table - THE MONEY SPLIT**
+#### **5. `revenue_distributions` Table - THE COMMISSION SPLIT**
 ```sql
 - id: Distribution record identifier
 - invoice_id: Which invoice this distribution is for
 - revenue_distribution_rule_id: Which rule was applied
 - receiver_person_id: Who gets the money
-- receiver_role: 'business' or 'platform'
-- percentage: 100.00 (from the rule)
-- amount: Calculated amount ($1800 for business, $50 for platform)
+- receiver_role: 'platform', 'agent', or 'business'
+- percentage: 33.30 (each stakeholder gets a third of the commission)
+- amount: Calculated amount (e.g. $16.65 each from a $50 commission)
 - status: 'pending', 'processed', 'paid'
 ```
+
+**Note**: The business_expected_price ($1800) does NOT appear here. It was already paid directly to the business by MercadoPago at purchase time and requires no further processing.
 
 ---
 
@@ -174,6 +186,12 @@ amount_source='platform_markup_amount', percentage=100.00
 - Verify payment was approved in MercadoPago
 - Extract payment reference data (user_id, product_id, total_price)
 
+#### **Step 1b: MercadoPago Payment Split (happens before callback)**
+Before the callback fires, when the purchase preference was created (`PurchaseController::startMercadoPago`):
+- Payment is routed to the **business's MercadoPago account** using their OAuth `sellerAccessToken`
+- `marketplace_fee` = `platform_markup_amount` ($50) is retained by the platform automatically
+- Business receives $1800 directly — this money never enters the platform's distribution system
+
 #### **Step 2: Create Invoice with Financial Breakdown**
 ```php
 // Detect marketplace product
@@ -185,25 +203,25 @@ if ($marketProduct) {
     $originalPrice = $product->price;  // $2000
     $businessDiscountPercent = $product->discount;  // 10%
     $businessExpectedPrice = $originalPrice * (1 - $businessDiscountPercent / 100);  // $1800
-    
+
     $alfaModule = $product->business->alfaModule;
     $platformMarkupPercent = $alfaModule->market_markup;  // 25%
-    
+
     $marketplaceDiscountPercent = $businessDiscountPercent * (1 - $platformMarkupPercent / 100);  // 7.5%
     $customerPaysPrice = $originalPrice * (1 - $marketplaceDiscountPercent / 100);  // $1850
-    
+
     $platformMarkupAmount = $customerPaysPrice - $businessExpectedPrice;  // $50
-    
-    // Store in invoice
+
+    // Store in invoice (business_expected_price is recorded for audit, not for distribution)
     $invoice = Invoice::create([
-        'total_price' => $customerPaysPrice,  // $1850
-        'business_expected_price' => $businessExpectedPrice,  // $1800
-        'platform_markup_amount' => $platformMarkupAmount,  // $50
-        'original_price' => $originalPrice,  // $2000
+        'total_price' => $customerPaysPrice,              // $1850 — what customer paid
+        'business_expected_price' => $businessExpectedPrice,  // $1800 — already paid to business via MP
+        'platform_markup_amount' => $platformMarkupAmount,    // $50 — commission to distribute
+        'original_price' => $originalPrice,               // $2000
         'business_discount_amount' => $originalPrice - $businessExpectedPrice,  // $200
-        'invoice_type' => 'marketplace_product_purchase',  // CRITICAL for rules
+        'invoice_type' => 'marketplace_product_purchase', // CRITICAL for rules
         'buyer_person_id' => $buyerPersonId,
-        'seller_person_id' => $marketplaceSellerPersonId,  // Person who listed it
+        'seller_person_id' => $marketplaceSellerPersonId, // User who listed it on marketplace
     ]);
 }
 ```
@@ -247,24 +265,20 @@ $rules = RevenueDistributionRule::where('invoice_type', 'marketplace_product_pur
 
 #### **Step 3: Process Each Amount Source**
 ```php
+// Only platform_markup_amount rules exist for marketplace_product_purchase.
+// business_expected_price was already paid to business by MercadoPago — no rule needed.
 foreach ($rulesGroupedByAmountSource as $amountSource => $rulesForAmountSource) {
-    if ($amountSource === 'business_expected_price') {
-        $baseAmount = $invoice->business_expected_price;  // $1800
-    } elseif ($amountSource === 'platform_markup_amount') {
-        $baseAmount = $invoice->platform_markup_amount;  // $50
-    }
-    
+    // $amountSource = 'platform_markup_amount', $baseAmount = $50
+    $baseAmount = $invoice->platform_markup_amount;
+
     foreach ($rulesForAmountSource as $rule) {
-        $distributionAmount = $baseAmount * ($rule->percentage / 100);  // Usually 100%
-        
-        // Find who gets the money
-        if ($rule->receiver_role === 'business') {
-            $receiverPersonId = /* business owner person_id */;
-        } elseif ($rule->receiver_role === 'platform') {
-            $receiverPersonId = 1;  // Platform person ID
-        }
-        
-        // Create distribution record
+        $distributionAmount = $baseAmount * ($rule->percentage / 100);  // 33.3% of $50 = ~$16.65
+
+        // Find who gets this share of the commission
+        // 'platform' → platform person ID
+        // 'agent'    → agency in the plan's city (geographic lookup)
+        // 'business' → seller_person_id on the invoice
+
         RevenueDistribution::create([
             'invoice_id' => $invoice->id,
             'revenue_distribution_rule_id' => $rule->id,
@@ -280,13 +294,20 @@ foreach ($rulesGroupedByAmountSource as $amountSource => $rulesForAmountSource) 
 
 #### **Final Result in `revenue_distributions` table:**
 ```sql
--- Distribution 1: Business gets their expected amount
-id=1, invoice_id=8, receiver_person_id=3, receiver_role='business', 
-amount=1800.00, status='pending'
+-- The $1800 (business_expected_price) was already paid to business via MercadoPago — NOT here.
+-- Only the $50 commission is distributed:
 
--- Distribution 2: Platform gets markup amount
-id=2, invoice_id=8, receiver_person_id=1, receiver_role='platform',
-amount=50.00, status='pending'
+-- Distribution 1: Platform gets 33.3% of commission
+id=1, invoice_id=8, receiver_person_id=1, receiver_role='platform',
+amount=16.65, status='pending'
+
+-- Distribution 2: Agent gets 33.3% of commission
+id=2, invoice_id=8, receiver_person_id=5, receiver_role='agent',
+amount=16.65, status='pending'
+
+-- Distribution 3: Business (geographic) gets 33.3% of commission
+id=3, invoice_id=8, receiver_person_id=3, receiver_role='business',
+amount=16.65, status='pending'
 ```
 
 ---
@@ -314,17 +335,18 @@ Any inconsistency will cause payment/distribution mismatches.
 The `invoice_type` field MUST be `'marketplace_product_purchase'` for marketplace products. This is how revenue distribution rules know which rules to apply.
 
 ### **4. Amount Source Targeting**
-Revenue rules target specific invoice amounts:
-- `business_expected_price`: What business should get
-- `platform_markup_amount`: What platform should get
-- `total_price`: What customer paid (usually not used for distribution)
+Revenue rules only distribute the commission (`platform_markup_amount`). The `business_expected_price` is never distributed via rules — it is paid directly to the business by MercadoPago at purchase time and requires no further processing.
+- `platform_markup_amount`: The commission the platform retained via MercadoPago `marketplace_fee` — this is what the rules distribute
+- `business_expected_price`: Audit field only — records what the business received directly from MercadoPago
+- `total_price`: What the customer paid (not used for distribution)
 
 ### **5. Person ID Resolution**
 - **Buyer**: Always the customer who purchased
-- **Seller**: The person who listed the product on marketplace (NOT the business owner)
-- **Revenue Recipients**: 
-  - Business role → Business owner person ID
-  - Platform role → Platform person ID (usually 1)
+- **Seller**: For local products, the business owner. For marketplace products, the user who listed it (since manual selling was removed, effectively the platform user)
+- **Commission Recipients**:
+  - Platform role → Platform person ID
+  - Agent role → Agency in the relevant city (geographic lookup)
+  - Business role → `seller_person_id` on the invoice
 
 ---
 
@@ -390,7 +412,7 @@ When marketplace revenue distribution fails, check:
 
 6. **Do amounts add up correctly?**
    ```sql
-   -- Should equal invoice.total_price
+   -- Should equal invoice.platform_markup_amount (NOT total_price — business_expected_price was paid directly via MercadoPago)
    SELECT SUM(amount) FROM revenue_distributions WHERE invoice_id = X;
    ```
 
