@@ -32,16 +32,17 @@ class ExpirePlans extends Command
     {
         $now = Carbon::now();
 
-        $expiredPlans = Plan::where('active', true)
-            ->where('ending_at', '<=', $now)
+        $expiredPlans = Plan::where('ending_at', '<=', $now)
+            ->whereNull('marketplace_processed_at')
             ->get();
 
         $planExpired = 0;
         $productsListed = 0;
 
         foreach ($expiredPlans as $plan) {
-            // 1. Mark plan as inactive (existing behavior)
+            // 1. Mark plan as inactive and record processing
             $plan->active = false;
+            $plan->marketplace_processed_at = $now;
             $plan->save();
             $planExpired++;
 
