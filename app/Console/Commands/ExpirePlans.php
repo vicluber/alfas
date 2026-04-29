@@ -83,8 +83,7 @@ class ExpirePlans extends Command
         })->whereDoesntHave('purchases', function($query) use ($user) {
             // Products they DIDN'T purchase during their plan
             $query->where('user_id', $user->id);
-        })->whereDoesntHave('marketProduct') // Not already in marketplace
-          ->get();
+        })->get();
 
         $listedCount = 0;
 

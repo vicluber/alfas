@@ -44,31 +44,39 @@ class PaymentProcessingService
      */
     public function processMercadoPagoPayment(string $paymentId, ?string $accessToken = null): Purchase
     {
-        // Step 1: Validate payment with MercadoPago
         $payment = $this->validatePayment($paymentId, $accessToken);
-
-        // Step 2: Extract and validate payment reference data
         $reference = $this->extractPaymentReference($payment);
 
-        // Step 3: Create invoice for the purchase
-        $invoice = $this->createInvoiceFromPayment($reference);
+        // Resolve the market product once so invoice creation and sold-marking
+        // are guaranteed to operate on the exact same row.
+        $marketProduct = $this->resolveMarketProduct($reference);
 
-        // Step 4: Record MercadoPago transaction details
+        $invoice = $this->createInvoiceFromPayment($reference, $marketProduct);
         $this->recordMercadoPagoTransaction($invoice, $payment);
-
-        // Step 5: Mark marketplace product as sold if applicable
-        $this->markMarketProductAsSold($reference);
-
-        // Step 6: Create and return the purchase record
+        $this->markMarketProductAsSold($marketProduct);
         $purchase = $this->createPurchaseFromPayment($reference, $invoice->id);
-
-        // Step 7: Distribute revenue after all entities are created
         $this->distributeRevenue($invoice);
-
-        // Step 8: Send purchase notifications to client and business
         $this->sendPurchaseEmails($purchase, $invoice);
 
         return $purchase;
+    }
+
+    private function resolveMarketProduct(array $reference): ?MarketProduct
+    {
+        if (($reference['purchase_context'] ?? null) !== 'marketplace') {
+            return null;
+        }
+
+        $marketProduct = MarketProduct::where('product_id', $reference['product_id'])
+            ->where('status', 'available')
+            ->orderBy('expires_at')
+            ->first();
+
+        if (!$marketProduct) {
+            throw new Exception('Marketplace product not available');
+        }
+
+        return $marketProduct;
     }
 
     /**
@@ -117,9 +125,8 @@ class PaymentProcessingService
      * 
      * Moved from PurchaseController::mercadoPagoCallback() lines 97-109
      */
-    private function createInvoiceFromPayment(array $reference): Invoice
+    private function createInvoiceFromPayment(array $reference, ?MarketProduct $marketProduct): Invoice
     {
-        // Get buyer person from user ID
         $buyerUser = User::find($reference['user_id']);
         $buyerPersonId = $buyerUser ? $buyerUser->person_id : null;
 
@@ -127,27 +134,14 @@ class PaymentProcessingService
             throw new Exception('Buyer user not found or has no associated person');
         }
 
-        // Get seller person from product's business
         $product = Product::with(['business.people', 'business.alfaModule'])->find($reference['product_id']);
         if (!$product || !$product->business) {
             throw new Exception('Product not found or has no associated business');
         }
-        
+
         $purchaseContext = $reference['purchase_context'] ?? null;
         if (!in_array($purchaseContext, ['local', 'marketplace'], true)) {
             throw new Exception('Invalid purchase context');
-        }
-
-        // Check if this is a marketplace product (context-required)
-        $marketProduct = null;
-        if ($purchaseContext === 'marketplace') {
-            $marketProduct = MarketProduct::where('product_id', $reference['product_id'])
-                ->where('status', 'available')
-                ->first();
-
-            if (!$marketProduct) {
-                throw new Exception('Marketplace product not available');
-            }
         }
         
         // Determine invoice type and seller based on whether it's a marketplace product
@@ -309,15 +303,13 @@ class PaymentProcessingService
      * This prevents the product from appearing in marketplace listings
      * and ensures it can't be purchased again.
      */
-    private function markMarketProductAsSold(array $reference): void
+    private function markMarketProductAsSold(?MarketProduct $marketProduct): void
     {
-        if (($reference['purchase_context'] ?? null) !== 'marketplace') {
+        if (!$marketProduct) {
             return;
         }
 
-        MarketProduct::where('product_id', $reference['product_id'])
-            ->where('status', 'available')
-            ->update(['status' => 'sold']);
+        $marketProduct->update(['status' => 'sold']);
     }
 
     /**

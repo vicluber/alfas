@@ -24,23 +24,29 @@ class MarketProductController extends Controller
     }
     public function index()
     {
-        return MarketProductResource::collection(
-            MarketProduct::with(['product.file', 'product.categories', 'product.business.city', 'product.business.state'])
-                ->where('status', 'available')
-                ->whereHas('product.business', function($query) {
-                    // Only show products from businesses meeting minimum discount threshold,
-                    // product count requirements (7-10), and with MercadoPago connected and NOT expired
-                    $query->meetingMinimumDiscount()
-                          ->meetingProductCount()
-                          ->whereNotNull('mp_access_token')
-                          ->whereNotNull('mp_user_id')
-                          ->where(function($q) {
-                              $q->whereNull('mp_token_expires_at')
-                                ->orWhere('mp_token_expires_at', '>', now());
-                          });
-                })
-                ->get()
-        );
+        $rows = MarketProduct::with(['product.file', 'product.categories', 'product.business.city', 'product.business.state'])
+            ->where('status', 'available')
+            ->whereHas('product.business', function($query) {
+                $query->meetingMinimumDiscount()
+                      ->meetingProductCount()
+                      ->whereNotNull('mp_access_token')
+                      ->whereNotNull('mp_user_id')
+                      ->where(function($q) {
+                          $q->whereNull('mp_token_expires_at')
+                            ->orWhere('mp_token_expires_at', '>', now());
+                      });
+            })
+            ->orderBy('expires_at')
+            ->get()
+            ->groupBy('product_id')
+            ->map(function($group) {
+                $representative = $group->first();
+                $representative->available_count = $group->count();
+                return $representative;
+            })
+            ->values();
+
+        return MarketProductResource::collection($rows);
     }
 
     public function store(Request $request)

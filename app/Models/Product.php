@@ -23,9 +23,9 @@ class Product extends Model
         return $this->belongsTo(File::class);
     }
 
-    public function marketProduct()
+    public function marketProducts()
     {
-        return $this->hasOne(MarketProduct::class);
+        return $this->hasMany(MarketProduct::class);
     }
 
     public function alfaModule()

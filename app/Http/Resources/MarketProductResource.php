@@ -8,8 +8,9 @@ class MarketProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'marketplace_price' => $this->getMarketplacePrice(), // Calculated dynamically
+            'marketplace_price' => $this->getMarketplacePrice(),
             'status' => $this->status,
+            'available_count' => $this->available_count ?? 1,
             'seller_type' => $this->seller_type,
             'product' => new ProductResource($this->whenLoaded('product')),
             'user' => $this->whenLoaded('user', function() {
