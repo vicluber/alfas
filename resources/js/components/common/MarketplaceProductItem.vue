@@ -38,16 +38,9 @@
           </div>
         </div>
         <p class="product-description" v-if="product.description">{{ product.description }}</p>
-        <div class="product-categories" v-if="product.categories && product.categories.length > 0">
-          <div class="category-tags">
-            <span
-              v-for="category in product.categories"
-              :key="category.id"
-              class="category-tag"
-            >
-              {{ category.name }}
-            </span>
-          </div>
+        <div class="product-availability">
+          <i class="pi pi-tag"></i>
+          <small>{{ marketProduct.available_count }} {{ marketProduct.available_count === 1 ? 'disponible' : 'disponibles' }}</small>
         </div>
         <div class="product-location" v-if="businessInfo">
           <i class="pi pi-map-marker"></i>
@@ -296,25 +289,22 @@ const buyProduct = async () => {
   }
 }
 
-.product-categories {
-  margin-bottom: 0.75rem;
-}
-
-.category-tags {
+.product-availability {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
-}
+  margin-bottom: 0.75rem;
 
-.category-tag {
-  display: inline-block;
-  background: #f8f9fa;
-  color: #6c757d;
-  font-size: 0.7rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  border: 1px solid #e9ecef;
-  font-weight: 500;
+  i {
+    color: #3291a1;
+    font-size: 0.75rem;
+  }
+
+  small {
+    color: #495057;
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
 }
 
 .product-location {
