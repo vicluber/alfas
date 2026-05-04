@@ -41,7 +41,7 @@ class InvoiceContext
             platformPersonId: self::resolvePlatformPersonId(),
             agencyOwnerId:    self::resolveAgencyOwner($invoice),
             hostPersonId:     self::resolveHostPersonId($invoice),
-            sellerPersonId:   $invoice->seller_person_id,
+            sellerPersonId:   self::resolveSellerPersonId($invoice),
             buyerPersonId:    $invoice->buyer_person_id,
             alfaModuleId:     self::resolveAlfaModuleId($invoice),
             clientCityId:     self::resolveClientCityId($invoice),
@@ -137,5 +137,29 @@ class InvoiceContext
     private static function resolveProductCityId(Invoice $invoice): ?int
     {
         return $invoice->purchases->first()?->product?->business?->city_id;
+    }
+
+    private static function resolveSellerPersonId(Invoice $invoice): ?int
+    {
+        // For marketplace invoices, invoice.seller_person_id is the expired plan holder
+        // (set from market_products.user_id at purchase time) — not the business owner.
+        // Resolve the product's actual business_user person instead.
+        $marketplaceTypes = [
+            'marketplace_product_purchase',
+            'platform_marketplace_sale',
+            'host_marketplace_product_purchase',
+        ];
+
+        if (in_array($invoice->invoice_type, $marketplaceTypes, true)) {
+            $business = $invoice->purchases->first()?->product?->business;
+            if ($business) {
+                return Person::where('business_id', $business->id)
+                    ->whereHas('user', fn($q) => $q->where('role', 'business_user'))
+                    ->value('id');
+            }
+            return null;
+        }
+
+        return $invoice->seller_person_id;
     }
 }

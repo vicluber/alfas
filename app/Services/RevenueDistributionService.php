@@ -370,9 +370,15 @@ class RevenueDistributionService
 
             case 'agent':
                 if (is_null($rule->location_context)) {
-                    // host_plan_sale: the agent is the agency the host signed an agreement with
+                    // Direct: invoice carries agency_id (agency_plan_sale, host_plan_sale)
                     if ($invoice->agency_id) {
                         $agency = Agency::find($invoice->agency_id);
+                        return $agency?->owner_id ? [$agency->owner_id] : [];
+                    }
+                    // Indirect: marketplace invoice → origin plan → plan's purchase invoice → agency_id
+                    $originPlanInvoice = $invoice->originPlan?->invoice;
+                    if ($originPlanInvoice?->agency_id) {
+                        $agency = Agency::find($originPlanInvoice->agency_id);
                         return $agency?->owner_id ? [$agency->owner_id] : [];
                     }
                     // agency_plan_sale: the seller person is the agency
@@ -390,8 +396,25 @@ class RevenueDistributionService
                 return [];        
 
             case 'business':
-                // If no geographic context, prefer seller on invoice (e.g., direct business sale)
                 if (is_null($rule->location_context)) {
+                    // For marketplace invoices, seller_person_id is the expired plan holder —
+                    // resolve the product's actual business owner instead.
+                    $marketplaceTypes = [
+                        'marketplace_product_purchase',
+                        'platform_marketplace_sale',
+                        'host_marketplace_product_purchase',
+                    ];
+                    if (in_array($invoice->invoice_type, $marketplaceTypes, true)) {
+                        $purchase = $invoice->purchases()->with('product.business')->first();
+                        $business = $purchase?->product?->business;
+                        if ($business) {
+                            $businessPerson = Person::where('business_id', $business->id)
+                                ->whereHas('user', fn($q) => $q->where('role', 'business_user'))
+                                ->first();
+                            return $businessPerson ? [$businessPerson->id] : [];
+                        }
+                        return [];
+                    }
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
@@ -423,9 +446,17 @@ class RevenueDistributionService
                 return [$invoice->seller_person_id];
 
             case 'host':
-                // The host is the buyer (host_user who paid for their guest's plan)
                 if (is_null($rule->location_context)) {
-                    return [$invoice->buyer_person_id];
+                    // For host_plan_sale: the buyer of this invoice IS the host
+                    if ($invoice->invoice_type === 'host_plan_sale') {
+                        return [$invoice->buyer_person_id];
+                    }
+                    // For host_marketplace_product_purchase: trace back to the host_plan_sale buyer
+                    $originPlanInvoice = $invoice->originPlan?->invoice;
+                    if ($originPlanInvoice?->invoice_type === 'host_plan_sale') {
+                        return [$originPlanInvoice->buyer_person_id];
+                    }
+                    return [];
                 }
                 if ($rule->location_context === 'client_location') {
                     return $this->findAllHostsWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
