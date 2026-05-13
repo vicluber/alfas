@@ -36,6 +36,12 @@ class RuleBasedDistributor
                 return true;
             }
 
+            if ($invoice->invoice_type === 'admin_invitation_marketplace_product_purchase') {
+                $this->distributeAdminInvitationMarketplacePurchase($invoice);
+                DB::commit();
+                return true;
+            }
+
             $context = InvoiceContext::fromInvoice($invoice);
             $rules   = $this->loadRules($invoice->invoice_type, $context->alfaModuleId);
 
@@ -104,6 +110,24 @@ class RuleBasedDistributor
             'status'                       => 'processed',
             'processed_at'                 => now(),
         ]);
+    }
+
+    private function distributeAdminInvitationMarketplacePurchase(Invoice $invoice): void
+    {
+        $context = InvoiceContext::fromInvoice($invoice);
+        $amount  = (float) ($invoice->platform_markup_amount ?? 0);
+
+        RevenueDistribution::create([
+            'invoice_id'                   => $invoice->id,
+            'revenue_distribution_rule_id' => null,
+            'receiver_person_id'           => $context->platformPersonId,
+            'receiver_role'                => 'platform',
+            'percentage'                   => 100.00,
+            'amount'                       => $amount,
+            'status'                       => 'pending',
+        ]);
+
+        Log::info("[RuleBasedDistributor] Admin invitation marketplace sale — 100% markup to platform for invoice {$invoice->id}");
     }
 
     private function record(

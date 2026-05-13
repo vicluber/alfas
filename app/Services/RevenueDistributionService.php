@@ -30,6 +30,19 @@ class RevenueDistributionService
                 }
             }
 
+            // SPECIAL CASE: Admin invitation marketplace sales ALWAYS give 100% of markup to platform
+            // The plan was free — no agent exists, no split possible
+            if ($invoice->invoice_type === 'admin_invitation_marketplace_product_purchase') {
+                $success = $this->distributeAdminInvitationMarketplacePurchase($invoice);
+                if ($success) {
+                    DB::commit();
+                    return true;
+                } else {
+                    DB::rollBack();
+                    return false;
+                }
+            }
+
             // Get the alfa_module_id from the associated entity
             $alfaModuleId = $this->getAlfaModuleFromInvoice($invoice);
 
@@ -313,6 +326,32 @@ class RevenueDistributionService
 
         } catch (\Exception $e) {
             Log::error("Failed to distribute local product purchase revenue for invoice {$invoice->id}: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function distributeAdminInvitationMarketplacePurchase(Invoice $invoice): bool
+    {
+        try {
+            $amount = $invoice->platform_markup_amount ?? 0;
+
+            $distribution = new RevenueDistribution([
+                'invoice_id'                   => $invoice->id,
+                'revenue_distribution_rule_id' => null,
+                'receiver_person_id'           => $this->getPlatformPersonId(),
+                'receiver_role'                => 'platform',
+                'percentage'                   => 100.00,
+                'amount'                       => $amount,
+                'status'                       => 'pending',
+            ]);
+
+            $distribution->save();
+
+            Log::info("Admin invitation marketplace sale - 100% markup to platform for invoice {$invoice->id}");
+            return true;
+
+        } catch (\Exception $e) {
+            Log::error("Failed to distribute admin invitation marketplace revenue for invoice {$invoice->id}: " . $e->getMessage());
             return false;
         }
     }

@@ -148,6 +148,7 @@ class InvoiceContext
             'marketplace_product_purchase',
             'platform_marketplace_sale',
             'host_marketplace_product_purchase',
+            'admin_invitation_marketplace_product_purchase',
         ];
 
         if (in_array($invoice->invoice_type, $marketplaceTypes, true)) {

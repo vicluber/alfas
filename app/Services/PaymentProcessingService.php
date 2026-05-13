@@ -156,12 +156,15 @@ class PaymentProcessingService
             // Differentiate by how the original plan was acquired:
             // 'purchase' = client bought it directly (no agent) → platform_marketplace_sale
             // 'invitation' via host → host_marketplace_product_purchase
-            // 'invitation' via agency / 'admin_invitation' → marketplace_product_purchase
+            // 'admin_invitation' = free plan gifted by admin → admin_invitation_marketplace_product_purchase
+            // 'invitation' via agency → marketplace_product_purchase
             $originPlan = $marketProduct->plan;
             if ($originPlan && $originPlan->acquisition_method === 'purchase') {
                 $invoiceType = 'platform_marketplace_sale';
             } elseif ($originPlan && $originPlan->invoice?->invoice_type === 'host_plan_sale') {
                 $invoiceType = 'host_marketplace_product_purchase';
+            } elseif ($originPlan && $originPlan->acquisition_method === 'admin_invitation') {
+                $invoiceType = 'admin_invitation_marketplace_product_purchase';
             } else {
                 $invoiceType = 'marketplace_product_purchase';
             }
