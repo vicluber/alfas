@@ -108,7 +108,7 @@ class BusinessController extends Controller
 
             \DB::commit();
 
-            return new BusinessResource($business->load('logo'));
+            return new BusinessResource($business->load('logo', 'alfaModule', 'city', 'state', 'neighborhood'));
         } catch (\Exception $e) {
             \DB::rollBack();
             \Log::error('Failed to upload logo: ' . $e->getMessage());
