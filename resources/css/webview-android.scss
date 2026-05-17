@@ -1,0 +1,17 @@
+// Safe-area insets for Android WebView (status bar / navigation bar overlap)
+// These CSS variables are injected by the native WebView via JavaScript.
+// On a regular browser they default to 0px so this file is harmless there.
+
+:root {
+  --safe-area-inset-top: 0px;
+  --safe-area-inset-bottom: 0px;
+}
+
+body {
+  padding-top: var(--safe-area-inset-top);
+  padding-bottom: var(--safe-area-inset-bottom);
+}
+
+.modern-navbar {
+  margin-top: var(--safe-area-inset-top);
+}
