@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Business;
@@ -33,14 +34,16 @@ class BusinessMercadoPagoController extends Controller
             }
 
             // Generate PKCE code_verifier and code_challenge
-            $codeVerifier = bin2hex(random_bytes(32)); // 64 character random string
+            $codeVerifier = bin2hex(random_bytes(32));
             $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+            $state = bin2hex(random_bytes(16));
 
-            // Store business_id and code_verifier in session for callback
-            session([
-                'oauth_business_id' => $business->id,
-                'oauth_code_verifier' => $codeVerifier,
-            ]);
+            // Store in cache instead of session — the callback arrives with a MercadoPago
+            // Referer, so Sanctum never starts a session for it.
+            Cache::put("mp_oauth_{$state}", [
+                'business_id' => $business->id,
+                'code_verifier' => $codeVerifier,
+            ], now()->addMinutes(15));
 
             $appId = config('services.mercadopago.app_id');
             $redirectUri = route('mercadopago.oauth.callback');
@@ -50,6 +53,7 @@ class BusinessMercadoPagoController extends Controller
                 'response_type' => 'code',
                 'platform_id' => 'mp',
                 'redirect_uri' => $redirectUri,
+                'state' => $state,
                 'code_challenge' => $codeChallenge,
                 'code_challenge_method' => 'S256',
             ]);
@@ -80,12 +84,22 @@ class BusinessMercadoPagoController extends Controller
         }
 
         try {
-            // Get code_verifier from session
-            $codeVerifier = session('oauth_code_verifier');
-            if (!$codeVerifier) {
-                Log::error('No code_verifier in session during OAuth callback');
+            // Retrieve state stored in cache during auth URL generation
+            $state = $request->input('state');
+            if (!$state) {
+                Log::error('No state parameter in MercadoPago OAuth callback');
                 return redirect('/business?mp_error=session_expired');
             }
+
+            $oauthData = Cache::get("mp_oauth_{$state}");
+            if (!$oauthData) {
+                Log::error('OAuth state not found in cache (expired or missing)', ['state' => $state]);
+                return redirect('/business?mp_error=session_expired');
+            }
+
+            $codeVerifier = $oauthData['code_verifier'];
+            $businessId = $oauthData['business_id'];
+            Cache::forget("mp_oauth_{$state}");
 
             // Exchange code for access token with PKCE
             $response = Http::asForm()->post('https://api.mercadopago.com/oauth/token', [
@@ -107,13 +121,6 @@ class BusinessMercadoPagoController extends Controller
 
             $data = $response->json();
 
-            // Get business from session
-            $businessId = session('oauth_business_id');
-            if (!$businessId) {
-                Log::error('No business_id in session during OAuth callback');
-                return redirect('/business?mp_error=session_expired');
-            }
-
             $business = Business::find($businessId);
             if (!$business) {
                 Log::error('Business not found during OAuth callback', ['business_id' => $businessId]);
@@ -121,7 +128,7 @@ class BusinessMercadoPagoController extends Controller
             }
 
             // Calculate token expiration (MercadoPago tokens expire in 180 days)
-            $expiresAt = now()->addSeconds($data['expires_in'] ?? 15552000); // Default: 180 days
+            $expiresAt = now()->addSeconds($data['expires_in'] ?? 15552000);
 
             // Save OAuth credentials to business
             $business->update([
@@ -131,9 +138,6 @@ class BusinessMercadoPagoController extends Controller
                 'mp_public_key' => $data['public_key'] ?? null,
                 'mp_token_expires_at' => $expiresAt,
             ]);
-
-            // Clear session
-            session()->forget(['oauth_business_id', 'oauth_code_verifier']);
 
             Log::info('MercadoPago OAuth successful', [
                 'business_id' => $business->id,
@@ -225,18 +229,22 @@ class BusinessMercadoPagoController extends Controller
             // Check if business has credentials in DB
             $hasCredentials = !empty($business->mp_access_token) && !empty($business->mp_user_id);
 
-            // LIVE VALIDATION: If credentials exist, verify token is actually valid
+            // LIVE VALIDATION: verify token against MercadoPago API.
+            // null means the check was inconclusive (network error, timeout, MP 5xx) —
+            // in that case we keep credentials and assume still connected.
+            // Only false (HTTP 401/403) means the token is definitively invalid.
             $isConnected = false;
             if ($hasCredentials) {
-                $isConnected = $this->mercadoPago->validateAccessToken($business->mp_access_token);
+                $validationResult = $this->mercadoPago->validateAccessToken($business->mp_access_token);
 
-                if (!$isConnected) {
-                    Log::warning('Business login detected invalid MercadoPago token - clearing credentials', [
+                if ($validationResult === true) {
+                    $isConnected = true;
+                } elseif ($validationResult === false) {
+                    Log::warning('MercadoPago token definitively invalid — clearing credentials', [
                         'business_id' => $business->id,
                         'business_name' => $business->name,
                     ]);
 
-                    // Clear expired/invalid MercadoPago credentials
                     $business->update([
                         'mp_access_token' => null,
                         'mp_refresh_token' => null,
@@ -244,7 +252,6 @@ class BusinessMercadoPagoController extends Controller
                         'mp_token_expires_at' => null,
                     ]);
 
-                    // Notify business owner about expired connection
                     try {
                         $businessContact = $business->people()
                             ->whereHas('user')
@@ -266,6 +273,12 @@ class BusinessMercadoPagoController extends Controller
                             'error' => $e->getMessage(),
                         ]);
                     }
+                } else {
+                    // null — couldn't verify, assume still connected
+                    $isConnected = true;
+                    Log::warning('MercadoPago token validation inconclusive — keeping credentials', [
+                        'business_id' => $business->id,
+                    ]);
                 }
             }
 

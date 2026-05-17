@@ -155,7 +155,14 @@ class MercadoPagoService
      * @param string $accessToken The OAuth access token to validate
      * @return bool True if token is valid, false if invalid/expired/revoked
      */
-    public function validateAccessToken(string $accessToken): bool
+    /**
+     * Validate a MercadoPago access token against the live API.
+     *
+     * Returns true (valid), false (definitively invalid — 401/403), or null (couldn't verify
+     * due to network error, timeout, or unexpected MP API error). Callers must NOT clear
+     * credentials on null — only on false.
+     */
+    public function validateAccessToken(string $accessToken): ?bool
     {
         try {
             $response = \Http::withHeaders([
@@ -169,17 +176,26 @@ class MercadoPagoService
                 return true;
             }
 
-            Log::warning('[MP] Token validation: invalid', [
+            if (in_array($response->status(), [401, 403])) {
+                Log::warning('[MP] Token validation: definitively invalid', [
+                    'status' => $response->status(),
+                    'message' => $response->json('message') ?? $response->body(),
+                ]);
+                return false;
+            }
+
+            // Unexpected status (5xx, rate limit, etc.) — don't treat as invalid
+            Log::warning('[MP] Token validation: inconclusive', [
                 'status' => $response->status(),
                 'message' => $response->json('message') ?? $response->body(),
             ]);
-            return false;
+            return null;
 
         } catch (\Exception $e) {
-            Log::error('[MP] Token validation: exception', [
+            Log::error('[MP] Token validation: exception (network/timeout)', [
                 'message' => $e->getMessage(),
             ]);
-            return false;
+            return null;
         }
     }
 }
