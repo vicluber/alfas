@@ -1,0 +1,15 @@
+// Android WebView — edge-to-edge support
+// The Android app injects --safe-area-inset-top with the real status bar height.
+// Desktop and standard browsers never set it, so the 0px fallback keeps layout unchanged.
+
+:root {
+  --safe-area-inset-top: 0px;
+}
+
+// Shifts navbar content below the Android status bar without affecting sticky behavior.
+// padding-top on the container (not body) avoids changing document height,
+// which would break intersection observers and sticky scroll logic.
+.modern-navbar {
+  padding-top: var(--safe-area-inset-top);
+  margin-top: 0 !important;
+}
