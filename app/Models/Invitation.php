@@ -21,4 +21,9 @@ class Invitation extends Model
     protected $casts = [
         'pays_plan' => 'boolean',
     ];
+
+    public function setEmailAttribute($value)
+    {
+        $this->attributes['email'] = strtolower($value);
+    }
 }

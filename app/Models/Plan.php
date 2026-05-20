@@ -35,6 +35,11 @@ class Plan extends Model
         'ending_at' => 'datetime',
     ];
 
+    public function setUserEmailAttribute($value)
+    {
+        $this->attributes['user_email'] = strtolower($value);
+    }
+
     public function user()
     {
         // The local key is the email stored in user_email and the owner key is

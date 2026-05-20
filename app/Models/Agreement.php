@@ -20,6 +20,11 @@ class Agreement extends Model
         'accepted',
     ];
 
+    public function setHostEmailAttribute($value)
+    {
+        $this->attributes['host_email'] = strtolower($value);
+    }
+
     public function business()
     {
         return $this->belongsTo(Business::class);

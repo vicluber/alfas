@@ -17,7 +17,7 @@ class AuthController extends Controller
         \DB::beginTransaction();
         try {
             // Check if there's a plan with this email that has temporary address data
-            $planWithAddress = Plan::where('user_email', $request->email)
+            $planWithAddress = Plan::where('user_email', strtolower($request->email))
                 ->whereNotNull('temp_city_id')
                 ->first();
 

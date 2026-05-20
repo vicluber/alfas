@@ -52,6 +52,16 @@ class User extends Authenticatable implements MustVerifyEmail
         'pays_plan' => 'boolean',
     ];
 
+    public function setEmailAttribute($value)
+    {
+        $this->attributes['email'] = strtolower($value);
+    }
+
+    public function setUsernameAttribute($value)
+    {
+        $this->attributes['username'] = strtolower($value);
+    }
+
     public function person()
     {
         return $this->belongsTo(Person::class);
