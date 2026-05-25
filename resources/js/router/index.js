@@ -18,6 +18,7 @@ import PeopleTable from '@/js/components/dashboards/administrator-components/Peo
 import ProductsTable from '@/js/components/dashboards/administrator-components/ProductsTable.vue'
 import UsersTable from '@/js/components/dashboards/administrator-components/UsersTable.vue'
 import AlfaModulesTable from '@/js/components/dashboards/administrator-components/AlfaModulesTable.vue'
+import AlfaZonesTable from '@/js/components/dashboards/administrator-components/AlfaZonesTable.vue'
 import RevenueDistributionRulesTable from '@/js/components/dashboards/administrator-components/RevenueDistributionRulesTable.vue'
 import RevenueDistributionsTable from '@/js/components/dashboards/administrator-components/RevenueDistributionsTable.vue'
 import CategoriesTable from '@/js/components/dashboards/administrator-components/CategoriesTable.vue'
@@ -85,6 +86,11 @@ const routes = [
   {
     path: '/admin/alfa-modules',
     component: AlfaModulesTable,
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/admin/alfa-zones',
+    component: AlfaZonesTable,
     meta: { requiresAuth: true, roles: ['admin'] }
   },
   {

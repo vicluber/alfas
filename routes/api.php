@@ -18,6 +18,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MarketProductController;
 use App\Http\Controllers\AlfaModuleController;
+use App\Http\Controllers\AlfaZoneController;
 use App\Http\Controllers\RevenueDistributionRuleController;
 use App\Http\Controllers\RevenueDistributionController;
 use App\Http\Controllers\ModuleAssignmentController;
@@ -85,6 +86,7 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::apiResource('agreements', AgreementController::class);
     Route::apiResource('neighborhoods', NeighborhoodController::class);
     Route::apiResource('alfa-modules', AlfaModuleController::class);
+    Route::apiResource('alfa-zones', AlfaZoneController::class)->except(['show']);
     Route::apiResource('revenue-distribution-rules', RevenueDistributionRuleController::class);
     Route::get('/revenue-distributions', [RevenueDistributionController::class, 'index']);
     Route::apiResource('categories', CategoryController::class);

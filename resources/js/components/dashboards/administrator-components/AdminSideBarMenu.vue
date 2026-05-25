@@ -110,6 +110,31 @@
               </div>
             </div>
 
+            <!-- Zones Management Card -->
+            <div class="grid-item">
+              <div class="modern-card">
+                <div class="modern-card-header">
+                  <i class="pi pi-map"></i>
+                  <h3>Gestión de Zonas</h3>
+                </div>
+                <div class="modern-card-body">
+                  <p class="card-description">
+                    Administra las zonas geográficas del sistema. Agrupa barrios en zonas para mejorar la distribución de ingresos entre stakeholders.
+                  </p>
+                  <div class="form-actions">
+                    <router-link to="/admin/alfa-zones" custom v-slot="{ navigate }">
+                      <Button
+                        label="Gestionar Zonas"
+                        @click="navigate"
+                        icon="pi pi-map"
+                        class="action-btn"
+                      />
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Categories Management Card -->
             <div class="grid-item">
               <div class="modern-card">

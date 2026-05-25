@@ -121,6 +121,30 @@ export default {
         });
     },
 
+    getNeighborhoodsByCity(cityId) {
+        return apiClient.get(`/neighborhoods/city/${cityId}`);
+    },
+
+    // Alfa Zone management (admin CRUD)
+    getAlfaZones() {
+        return apiClient.get(`${ADMIN_PREFIX}/alfa-zones`);
+    },
+    createAlfaZone(data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.post(`${ADMIN_PREFIX}/alfa-zones`, data);
+        });
+    },
+    updateAlfaZone(id, data) {
+        return getCsrfCookie().then(() => {
+            return apiClient.put(`${ADMIN_PREFIX}/alfa-zones/${id}`, data);
+        });
+    },
+    deleteAlfaZone(id) {
+        return getCsrfCookie().then(() => {
+            return apiClient.delete(`${ADMIN_PREFIX}/alfa-zones/${id}`);
+        });
+    },
+
     // Category management (admin CRUD + public read)
     getCategories() {
         return apiClient.get('/categories'); // Available to all authenticated users

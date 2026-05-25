@@ -18,6 +18,7 @@ class NeighborhoodResource extends JsonResource
             'district' => $this->district,
             'postal_code' => $this->postal_code,
             'city_id' => $this->city_id,
+            'alfa_zone_id' => $this->alfa_zone_id,
             'city' => $this->whenLoaded('city', function () {
                 return [
                     'id' => $this->city->id,
