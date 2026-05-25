@@ -148,10 +148,11 @@ const onStateSelect = (event) => {
   emit('state-selected', event.value);
 };
 
+const NEIGHBORHOOD_CITIES = [2755, 21415, 12452]; // C.A.B.A, Córdoba Capital, Santa Fe Capital
+
 const onCitySelect = (event) => {
   selectedCity.value = event.value;
-  // Only show neighborhoods for C.A.B.A (city id 2755)
-  if (event.value.id === 2755) {
+  if (NEIGHBORHOOD_CITIES.includes(event.value.id)) {
     filteredNeighborhoods.value = destinationStore.neighborhoodsByCity(event.value.id);
     showNeighborhood.value = true;
   } else {

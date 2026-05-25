@@ -424,15 +424,15 @@ class RevenueDistributionService
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($planLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($productLocation, 'neighborhood', $alfaModuleId);
                 }
-                return [];        
+                return [];
 
             case 'business':
                 if (is_null($rule->location_context)) {
@@ -457,26 +457,26 @@ class RevenueDistributionService
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllBusinessesWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllBusinessesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllBusinessesWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllBusinessesInLocation($planLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllBusinessesWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllBusinessesInLocation($productLocation, 'neighborhood', $alfaModuleId);
                 }
                 return [];
 
             case 'marketplace_agent':
                 // Special case for marketplace sales - agencies get revenue from expired discounts
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($planLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllAgenciesInLocation($productLocation, 'neighborhood', $alfaModuleId);
                 }
                 return [];
 
@@ -498,13 +498,13 @@ class RevenueDistributionService
                     return [];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllHostsWithFallback($clientLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllHostsInLocation($clientLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllHostsWithFallback($planLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllHostsInLocation($planLocation, 'neighborhood', $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllHostsWithFallback($productLocation, $rule->geographic_scope, $alfaModuleId);
+                    return $this->findAllHostsInLocation($productLocation, 'neighborhood', $alfaModuleId);
                 }
                 return [];
 
