@@ -42,8 +42,8 @@ class ReceiverResolver
             return [$context->agencyOwnerId];
         }
 
-        $cityId = $this->requireCityId($rule, $context);
-        return $this->geo->agenciesInCity($cityId, $context->alfaModuleId);
+        $neighborhoodId = $this->requireNeighborhoodId($rule, $context);
+        return $this->geo->agenciesInZone($neighborhoodId, $context->alfaModuleId);
     }
 
     private function resolveBusiness(RevenueDistributionRule $rule, InvoiceContext $context): array
@@ -55,8 +55,8 @@ class ReceiverResolver
             return [$context->sellerPersonId];
         }
 
-        $cityId = $this->requireCityId($rule, $context);
-        return $this->geo->businessesInCity($cityId, $context->alfaModuleId);
+        $neighborhoodId = $this->requireNeighborhoodId($rule, $context);
+        return $this->geo->businessesInZone($neighborhoodId, $context->alfaModuleId);
     }
 
     private function resolveHost(RevenueDistributionRule $rule, InvoiceContext $context): array
@@ -68,23 +68,23 @@ class ReceiverResolver
             return [$context->hostPersonId];
         }
 
-        $cityId = $this->requireCityId($rule, $context);
-        return $this->geo->hostsInCity($cityId, $context->alfaModuleId);
+        $neighborhoodId = $this->requireNeighborhoodId($rule, $context);
+        return $this->geo->hostsInZone($neighborhoodId, $context->alfaModuleId);
     }
 
-    private function requireCityId(RevenueDistributionRule $rule, InvoiceContext $context): int
+    private function requireNeighborhoodId(RevenueDistributionRule $rule, InvoiceContext $context): int
     {
-        $cityId = match ($rule->location_context) {
-            'client_location'  => $context->clientCityId,
-            'plan_location'    => $context->planCityId,
-            'product_location' => $context->productCityId,
+        $neighborhoodId = match ($rule->location_context) {
+            'client_location'  => $context->clientNeighborhoodId,
+            'plan_location'    => $context->planNeighborhoodId,
+            'product_location' => $context->productNeighborhoodId,
             default            => throw new \Exception("Unknown location_context '{$rule->location_context}' on rule {$rule->id}"),
         };
 
-        if ($cityId === null) {
-            throw new \Exception("Rule {$rule->id} requires location_context '{$rule->location_context}' but the invoice has no city data for it");
+        if ($neighborhoodId === null) {
+            throw new \Exception("Rule {$rule->id} requires location_context '{$rule->location_context}' but the invoice has no neighborhood data for it");
         }
 
-        return $cityId;
+        return $neighborhoodId;
     }
 }

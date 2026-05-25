@@ -424,13 +424,13 @@ class RevenueDistributionService
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($clientLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesInLocation($planLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($planLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesInLocation($productLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($productLocation, $alfaModuleId);
                 }
                 return [];
 
@@ -457,26 +457,26 @@ class RevenueDistributionService
                     return [$invoice->seller_person_id];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllBusinessesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllBusinessesInZone($clientLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllBusinessesInLocation($planLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllBusinessesInZone($planLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllBusinessesInLocation($productLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllBusinessesInZone($productLocation, $alfaModuleId);
                 }
                 return [];
 
             case 'marketplace_agent':
                 // Special case for marketplace sales - agencies get revenue from expired discounts
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesInLocation($clientLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($clientLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesInLocation($planLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($planLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesInLocation($productLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllAgenciesInZone($productLocation, $alfaModuleId);
                 }
                 return [];
 
@@ -498,19 +498,96 @@ class RevenueDistributionService
                     return [];
                 }
                 if ($rule->location_context === 'client_location') {
-                    return $this->findAllHostsInLocation($clientLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllHostsInZone($clientLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'plan_location') {
-                    return $this->findAllHostsInLocation($planLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllHostsInZone($planLocation, $alfaModuleId);
                 }
                 if ($rule->location_context === 'product_location') {
-                    return $this->findAllHostsInLocation($productLocation, 'neighborhood', $alfaModuleId);
+                    return $this->findAllHostsInZone($productLocation, $alfaModuleId);
                 }
                 return [];
 
             default:
                 return [];
         }
+    }
+
+    private function findAllAgenciesInZone(?array $location, ?int $alfaModuleId): array
+    {
+        if (!$location || !$location['neighborhood_id']) {
+            return [];
+        }
+
+        $zoneId = DB::table('neighborhoods')->where('id', $location['neighborhood_id'])->value('alfa_zone_id');
+
+        if ($zoneId === null) {
+            return [];
+        }
+
+        $query = DB::table('people')
+            ->join('agencies', 'people.agency_id', '=', 'agencies.id')
+            ->join('neighborhoods', 'agencies.neighborhood_id', '=', 'neighborhoods.id')
+            ->where('neighborhoods.alfa_zone_id', $zoneId)
+            ->where('people.agency_id', '>', 0);
+
+        if ($alfaModuleId !== null) {
+            $query->where('agencies.alfa_module_id', $alfaModuleId);
+        }
+
+        return $query->pluck('people.id')->toArray();
+    }
+
+    private function findAllBusinessesInZone(?array $location, ?int $alfaModuleId): array
+    {
+        if (!$location || !$location['neighborhood_id']) {
+            return [];
+        }
+
+        $zoneId = DB::table('neighborhoods')->where('id', $location['neighborhood_id'])->value('alfa_zone_id');
+
+        if ($zoneId === null) {
+            return [];
+        }
+
+        $query = DB::table('people')
+            ->join('businesses', 'people.business_id', '=', 'businesses.id')
+            ->join('users', 'users.person_id', '=', 'people.id')
+            ->join('neighborhoods', 'businesses.neighborhood_id', '=', 'neighborhoods.id')
+            ->where('users.role', 'business_user')
+            ->where('neighborhoods.alfa_zone_id', $zoneId);
+
+        if ($alfaModuleId !== null) {
+            $query->where('businesses.alfa_module_id', $alfaModuleId);
+        }
+
+        return $query->pluck('people.id')->toArray();
+    }
+
+    private function findAllHostsInZone(?array $location, ?int $alfaModuleId): array
+    {
+        if (!$location || !$location['neighborhood_id']) {
+            return [];
+        }
+
+        $zoneId = DB::table('neighborhoods')->where('id', $location['neighborhood_id'])->value('alfa_zone_id');
+
+        if ($zoneId === null) {
+            return [];
+        }
+
+        $query = DB::table('people')
+            ->join('businesses', 'people.business_id', '=', 'businesses.id')
+            ->join('users', 'users.person_id', '=', 'people.id')
+            ->join('neighborhoods', 'businesses.neighborhood_id', '=', 'neighborhoods.id')
+            ->where('users.role', 'host_user')
+            ->where('neighborhoods.alfa_zone_id', $zoneId);
+
+        if ($alfaModuleId !== null) {
+            $query->where('businesses.alfa_module_id', $alfaModuleId);
+        }
+
+        return $query->pluck('people.id')->toArray();
     }
 
     /**

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             CitySeeder::class,
             NeighborhoodSeeder::class,
+            AlfaZoneSeeder::class,
             AlfaModuleSeeder::class,
             RevenueDistributionRuleSeeder::class,
             // PeopleSeeder::class,

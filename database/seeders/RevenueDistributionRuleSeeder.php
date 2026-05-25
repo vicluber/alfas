@@ -19,7 +19,6 @@ class RevenueDistributionRuleSeeder extends Seeder
                 'receiver_role'    => 'platform',
                 'percentage'       => 33.30,
                 'location_context' => null,
-                'geographic_scope' => null,
                 'amount_source'    => 'platform_markup_amount',
             ],
             [
@@ -28,7 +27,6 @@ class RevenueDistributionRuleSeeder extends Seeder
                 'receiver_role'    => 'business',
                 'percentage'       => 33.30,
                 'location_context' => null,
-                'geographic_scope' => null,
                 'amount_source'    => 'platform_markup_amount',
             ],
             [
@@ -37,7 +35,6 @@ class RevenueDistributionRuleSeeder extends Seeder
                 'receiver_role'    => 'agent',
                 'percentage'       => 33.30,
                 'location_context' => null,
-                'geographic_scope' => null,
                 'amount_source'    => 'platform_markup_amount',
             ],
             [
@@ -46,7 +43,6 @@ class RevenueDistributionRuleSeeder extends Seeder
                 'receiver_role'    => 'platform',
                 'percentage'       => 66.70,
                 'location_context' => null,
-                'geographic_scope' => null,
                 'amount_source'    => 'total_paid',
             ],
             [
@@ -55,7 +51,6 @@ class RevenueDistributionRuleSeeder extends Seeder
                 'receiver_role'    => 'business',
                 'percentage'       => 33.30,
                 'location_context' => 'plan_location',
-                'geographic_scope' => 'city',
                 'amount_source'    => 'total_paid',
             ],
         ];

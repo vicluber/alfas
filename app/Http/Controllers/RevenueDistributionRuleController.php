@@ -25,7 +25,6 @@ class RevenueDistributionRuleController extends Controller
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
-            'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
             'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount'])],
         ]);
@@ -65,7 +64,6 @@ class RevenueDistributionRuleController extends Controller
             'alfa_module_id' => ['required', 'exists:alfa_modules,id'],
             'receiver_role' => ['required', 'string', Rule::in(['platform', 'business', 'agent', 'reseller', 'host'])],
             'location_context' => ['nullable', 'string', Rule::in(['client_location', 'plan_location', 'product_location'])],
-            'geographic_scope' => ['nullable', 'string', Rule::in(['neighborhood', 'city', 'state', 'country'])],
             'percentage' => ['required', 'numeric', 'min:0', 'max:100'],
             'amount_source' => ['required', 'string', Rule::in(['total_paid', 'business_expected_price', 'platform_markup_amount'])],
         ]);
@@ -125,13 +123,6 @@ class RevenueDistributionRuleController extends Controller
                     ['value' => 'client_location', 'label' => 'Ubicación del Cliente'],
                     ['value' => 'plan_location', 'label' => 'Ubicación del Plan'],
                     ['value' => 'product_location', 'label' => 'Ubicación del Producto'],
-                ],
-                'geographic_scopes' => [
-                    ['value' => null, 'label' => 'Ninguno'],
-                    ['value' => 'neighborhood', 'label' => 'Barrio'],
-                    ['value' => 'city', 'label' => 'Ciudad'],
-                    ['value' => 'state', 'label' => 'Provincia'],
-                    ['value' => 'country', 'label' => 'País'],
                 ],
                 'amount_sources' => [
                     ['value' => 'total_paid', 'label' => 'Total Pagado (Monto Total de Factura)'],

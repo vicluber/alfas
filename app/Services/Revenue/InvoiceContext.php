@@ -22,9 +22,9 @@ class InvoiceContext
         public readonly ?int    $sellerPersonId,
         public readonly ?int    $buyerPersonId,
         public readonly ?int    $alfaModuleId,
-        public readonly ?int    $clientCityId,
-        public readonly ?int    $planCityId,
-        public readonly ?int    $productCityId,
+        public readonly ?int    $clientNeighborhoodId,
+        public readonly ?int    $planNeighborhoodId,
+        public readonly ?int    $productNeighborhoodId,
     ) {}
 
     public static function fromInvoice(Invoice $invoice): self
@@ -32,21 +32,20 @@ class InvoiceContext
         $invoice->loadMissing([
             'buyer',
             'originPlan.invoice',
-            'originPlan.city',
-            'plan.city',
+            'plan',
             'purchases.product.business',
         ]);
 
         return new self(
-            platformPersonId: self::resolvePlatformPersonId(),
-            agencyOwnerId:    self::resolveAgencyOwner($invoice),
-            hostPersonId:     self::resolveHostPersonId($invoice),
-            sellerPersonId:   self::resolveSellerPersonId($invoice),
-            buyerPersonId:    $invoice->buyer_person_id,
-            alfaModuleId:     self::resolveAlfaModuleId($invoice),
-            clientCityId:     self::resolveClientCityId($invoice),
-            planCityId:       self::resolvePlanCityId($invoice),
-            productCityId:    self::resolveProductCityId($invoice),
+            platformPersonId:      self::resolvePlatformPersonId(),
+            agencyOwnerId:         self::resolveAgencyOwner($invoice),
+            hostPersonId:          self::resolveHostPersonId($invoice),
+            sellerPersonId:        self::resolveSellerPersonId($invoice),
+            buyerPersonId:         $invoice->buyer_person_id,
+            alfaModuleId:          self::resolveAlfaModuleId($invoice),
+            clientNeighborhoodId:  self::resolveClientNeighborhoodId($invoice),
+            planNeighborhoodId:    self::resolvePlanNeighborhoodId($invoice),
+            productNeighborhoodId: self::resolveProductNeighborhoodId($invoice),
         );
     }
 
@@ -112,31 +111,29 @@ class InvoiceContext
         return null;
     }
 
-    private static function resolveClientCityId(Invoice $invoice): ?int
+    private static function resolveClientNeighborhoodId(Invoice $invoice): ?int
     {
-        if ($invoice->buyer?->city_id) {
-            return $invoice->buyer->city_id;
+        if ($invoice->buyer?->neighborhood_id) {
+            return $invoice->buyer->neighborhood_id;
         }
 
-        // Agency plan sales may store a temporary city for the invited client
-        if ($invoice->originPlan?->temp_city_id) {
-            return $invoice->originPlan->temp_city_id;
+        // Agency plan sales may store a temporary neighborhood for the invited client
+        if ($invoice->originPlan?->temp_neighborhood_id) {
+            return $invoice->originPlan->temp_neighborhood_id;
         }
 
         return null;
     }
 
-    private static function resolvePlanCityId(Invoice $invoice): ?int
+    private static function resolvePlanNeighborhoodId(Invoice $invoice): ?int
     {
-        // originPlan: the plan linked to a marketplace invoice via plan_id field
-        // plan: the plan created FROM a plan purchase invoice (via plans.invoice_id)
         $plan = $invoice->originPlan ?? $invoice->plan;
-        return $plan?->city_id;
+        return $plan?->neighborhood_id;
     }
 
-    private static function resolveProductCityId(Invoice $invoice): ?int
+    private static function resolveProductNeighborhoodId(Invoice $invoice): ?int
     {
-        return $invoice->purchases->first()?->product?->business?->city_id;
+        return $invoice->purchases->first()?->product?->business?->neighborhood_id;
     }
 
     private static function resolveSellerPersonId(Invoice $invoice): ?int

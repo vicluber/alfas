@@ -14,14 +14,17 @@ class Neighborhood extends Model
         'district',
         'postal_code',
         'city_id',
+        'alfa_zone_id',
     ];
 
-    /**
-     * Get the city that owns the neighborhood.
-     */
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function alfaZone()
+    {
+        return $this->belongsTo(AlfaZone::class);
     }
 
     public function alfaModules()
