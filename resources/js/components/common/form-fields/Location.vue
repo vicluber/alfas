@@ -56,7 +56,7 @@
             inputId="neighborhood_in_label"
             :forceSelection="true"
             dropdown
-            :disabled="!selectedCity"
+            :disabled="!selectedCity || isLoadingNeighborhoods"
             @item-select="onNeighborhoodSelect"
           />
           <label for="neighborhood_in_label">Barrio</label>
@@ -76,7 +76,7 @@ import { AutoComplete, FloatLabel, Message } from 'primevue'
 import { FormField } from '@primevue/forms'
 import { useStateStore } from '@/js/stores/state'
 import { useCityStore } from '@/js/stores/city'
-import { useNeighborhoodStore } from '@/js/stores/neighborhood'
+import api from '@/js/services/api'
 
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
@@ -88,17 +88,17 @@ const emit = defineEmits(['state-selected', 'city-selected', 'neighborhood-selec
 
 const stateStore = useStateStore()
 const cityStore = useCityStore()
-const neighborhoodStore = useNeighborhoodStore()
 
 const states = computed(() => stateStore.states)
 const cities = computed(() => cityStore.cities)
-const neighborhoods = computed(() => neighborhoodStore.neighborhoods)
 
 const filteredStates = ref([])
 const filteredCities = ref([])
 const filteredNeighborhoods = ref([])
+const localNeighborhoods = ref([])
 const selectedState = ref(null)
 const selectedCity = ref(null)
+const isLoadingNeighborhoods = ref(false)
 
 const showCity = ref(false)
 const showNeighborhood = ref(false)
@@ -131,11 +131,7 @@ const searchCity = (event) => {
 
 const searchNeighborhood = (event) => {
   const query = normalizeText(event.query)
-  let result = neighborhoods.value
-  if (selectedCity.value) {
-    result = result.filter(neighborhood => neighborhood.city_id === selectedCity.value.id)
-  }
-  filteredNeighborhoods.value = result.filter(neighborhood =>
+  filteredNeighborhoods.value = localNeighborhoods.value.filter(neighborhood =>
     normalizeText(neighborhood.name).includes(query)
   )
 }
@@ -151,13 +147,22 @@ const onStateSelect = (event) => {
 
 const NEIGHBORHOOD_CITIES = [2755, 21415, 12452] // C.A.B.A, Córdoba Capital, Santa Fe Capital
 
-const onCitySelect = (event) => {
+const onCitySelect = async (event) => {
   selectedCity.value = event.value
   if (NEIGHBORHOOD_CITIES.includes(event.value.id)) {
-    filteredNeighborhoods.value = neighborhoods.value.filter(neighborhood => neighborhood.city_id === event.value.id)
+    isLoadingNeighborhoods.value = true
+    try {
+      const res = await api.getNeighborhoodsByCity(event.value.id)
+      localNeighborhoods.value = res.data.data || res.data
+      filteredNeighborhoods.value = localNeighborhoods.value
+    } finally {
+      isLoadingNeighborhoods.value = false
+    }
     showNeighborhood.value = true
   } else {
     showNeighborhood.value = false
+    localNeighborhoods.value = []
+    filteredNeighborhoods.value = []
   }
   emit('city-selected', event.value)
 }
@@ -172,6 +177,7 @@ const resetForm = () => {
   filteredStates.value = []
   filteredCities.value = []
   filteredNeighborhoods.value = []
+  localNeighborhoods.value = []
   showCity.value = false
   showNeighborhood.value = false
 }
@@ -186,9 +192,6 @@ onMounted(async () => {
   }
   if (!cities.value.length) {
     await cityStore.loadCities()
-  }
-  if (!neighborhoods.value.length) {
-    await neighborhoodStore.loadNeighborhoods()
   }
 })
 </script>
