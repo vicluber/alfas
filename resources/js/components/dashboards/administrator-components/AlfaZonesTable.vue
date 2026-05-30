@@ -218,7 +218,6 @@ const searchCities = (event) => {
   const query = event.query.toLowerCase()
   filteredCities.value = cityStore.cities
     .filter(c => c.name.toLowerCase().includes(query))
-    .slice(0, 20)
 }
 
 // ── Create form ───────────────────────────────────────────────────────────────
