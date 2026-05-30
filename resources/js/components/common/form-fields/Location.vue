@@ -145,7 +145,15 @@ const onStateSelect = (event) => {
   emit('state-selected', event.value)
 }
 
-const NEIGHBORHOOD_CITIES = [2755, 21415, 12452] // C.A.B.A, Córdoba Capital, Santa Fe Capital
+// Cities that have real (non-generic) neighborhoods seeded.
+// Add new city IDs here when expanding neighborhood support to more cities.
+const NEIGHBORHOOD_CITIES = [
+  2755,  // C.A.B.A
+  21415, // Córdoba Capital
+  12452, // Santa Fe Capital
+  16549, // Rosario
+  16501, // Mar del Plata
+]
 
 const onCitySelect = async (event) => {
   selectedCity.value = event.value

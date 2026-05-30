@@ -161,10 +161,19 @@ class BusinessController extends Controller
                 ];
             });
 
-        // Get CABA neighborhoods that have businesses (city_id = 2755)
+        // Get neighborhoods that have businesses, only for cities with real neighborhoods
+        // Cities that have real (non-generic) neighborhoods seeded.
+        // Add new city IDs here when expanding neighborhood support to more cities.
+        $capitalCityIds = [
+            2755,  // C.A.B.A
+            21415, // Córdoba Capital
+            12452, // Santa Fe Capital
+            16549, // Rosario
+            16501, // Mar del Plata
+        ];
         $neighborhoods = $businessQuery->clone()
             ->whereNotNull('neighborhood_id')
-            ->where('city_id', 2755) // CABA
+            ->whereIn('city_id', $capitalCityIds)
             ->with('neighborhood')
             ->get()
             ->pluck('neighborhood')
