@@ -98,6 +98,7 @@
               </Column>
 
               <Column field="city.name" header="Ciudad" :showFilterMenu="false">
+                <template #body="{ data }">{{ cityLabel(data.city) }}</template>
                 <template #filter="{ filterModel, filterCallback }">
                   <InputText v-model="filterModel.value" @input="filterCallback()" placeholder="Buscar..." size="small" />
                 </template>
