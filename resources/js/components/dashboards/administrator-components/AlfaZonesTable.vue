@@ -31,7 +31,7 @@
                       @complete="searchCities"
                       @item-select="onCreateCitySelect"
                       @clear="onCreateCityClear"
-                      optionLabel="name"
+                      :optionLabel="cityLabel"
                       :forceSelection="true"
                       class="w-100"
                     />
@@ -182,11 +182,18 @@ import { FilterMatchMode } from '@primevue/core/api'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { useCityStore } from '@/js/stores/city'
+import { useStateStore } from '@/js/stores/state'
 import api from '@/js/services/api'
 
 const toast = useToast()
 const confirm = useConfirm()
 const cityStore = useCityStore()
+const stateStore = useStateStore()
+
+const cityLabel = (city) => {
+  const state = stateStore.getStateById(city.state_id)
+  return state ? `${city.name} - ${state.name}` : city.name
+}
 
 // ── Table ────────────────────────────────────────────────────────────────────
 
@@ -217,7 +224,7 @@ const filteredCities = ref([])
 const searchCities = (event) => {
   const query = event.query.toLowerCase()
   filteredCities.value = cityStore.cities
-    .filter(c => c.name.toLowerCase().includes(query))
+    .filter(c => cityLabel(c).toLowerCase().includes(query))
 }
 
 // ── Create form ───────────────────────────────────────────────────────────────
