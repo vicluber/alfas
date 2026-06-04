@@ -38,7 +38,7 @@
             </div>
             <div class="detail-content">
               <div class="detail-label">Días restantes</div>
-              <div class="detail-value highlight">{{ planStatus.days_remaining }} días</div>
+              <div class="detail-value highlight">{{ formatDaysRemaining(planStatus.days_remaining) }}</div>
             </div>
           </div>
           
@@ -131,9 +131,15 @@ const formatDate = (dateString) => {
   const date = new Date(dateString)
   return date.toLocaleDateString('es-ES', {
     year: 'numeric',
-    month: 'long', 
+    month: 'long',
     day: 'numeric'
   })
+}
+
+const formatDaysRemaining = (days) => {
+  if (days === 0) return '¡Último día!'
+  if (days === 1) return '1 día'
+  return `${days} días`
 }
 
 const getStatusClass = (status) => {
