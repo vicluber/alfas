@@ -80,6 +80,18 @@ class PurchaseController extends Controller
             if (!$marketProduct) {
                 return response()->json(['message' => 'Marketplace product not available'], 422);
             }
+        } else {
+            // For local purchases, verify user's plan is currently active (not just scheduled)
+            $user = auth()->user();
+            $plan = \App\Models\Plan::where('user_email', $user->email)
+                ->where('active', true)
+                ->where('starting_at', '<=', now())
+                ->where('ending_at', '>=', now())
+                ->first();
+
+            if (!$plan) {
+                return response()->json(['message' => 'Tu plan aún no está activo o ha expirado'], 403);
+            }
         }
 
         // Always calculate what the business expects to receive

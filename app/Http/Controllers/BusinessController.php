@@ -55,15 +55,18 @@ class BusinessController extends Controller
             return response()->json(['message' => 'Acceso no autorizado.'], 403);
         }
 
+        // Find active plan (not expired) - don't check starting_at to include scheduled plans
         $plan = \App\Models\Plan::where('user_email', $user->email)
             ->where('active', true)
-            ->where('starting_at', '<=', now())
             ->where('ending_at', '>=', now())
             ->first();
 
         if (! $plan) {
             return response()->json(['message' => 'Plan activo no encontrado.'], 404);
         }
+
+        // Check if plan is scheduled (starting_at is in the future)
+        $isScheduled = $plan->starting_at > now();
 
         // Filter businesses based on plan alfa_module and location (neighborhood-specific or city-wide)
         // Only show businesses with MercadoPago connected and NOT expired
@@ -85,7 +88,11 @@ class BusinessController extends Controller
             $businesses = $businessQuery->where('city_id', $plan->city_id)->with('logo')->get();
         }
 
-        return BusinessResource::collection($businesses);
+        return response()->json([
+            'data' => BusinessResource::collection($businesses),
+            'plan_scheduled' => $isScheduled,
+            'plan_starts_at' => $isScheduled ? $plan->starting_at->toISOString() : null,
+        ]);
     }
 
     public function uploadLogo(Request $request)

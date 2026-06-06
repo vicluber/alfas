@@ -55,11 +55,13 @@ class AgencyController extends Controller
     public function createSale(Request $request)
     {
         try {
-            $email = $request->input('email');
+            $request->validate([
+                'email' => 'required|email',
+                'starting_at' => 'nullable|date|after_or_equal:today',
+            ]);
 
-            if (empty($email)) {
-                return response()->json(['message' => 'El email del cliente es requerido.'], 422);
-            }
+            $email = $request->input('email');
+            $startingAt = $request->input('starting_at');
 
             $agentPerson = Person::with('agency')->find(auth()->user()->person_id);
             $alfaModuleId = $agentPerson?->agency?->alfa_module_id;
@@ -82,6 +84,7 @@ class AgencyController extends Controller
                     'alfa_module_id'  => $alfaModuleId,
                     'city_id'         => $destination['id'] ?? null,
                     'neighborhood_id' => $destination['neighborhood_id'] ?? null,
+                    'starting_at'     => $startingAt,
                 ];
 
                 $plan = $this->planService->createPlanFromStore($planData);
@@ -111,6 +114,7 @@ class AgencyController extends Controller
                 'user_email'     => $email,
                 'destination'    => $destination,
                 'alfa_module_id' => $alfaModuleId,
+                'starting_at'    => $startingAt,
             ];
 
             $result = $this->planService->createAgentPlanPreference($data, $agencyPersonId);

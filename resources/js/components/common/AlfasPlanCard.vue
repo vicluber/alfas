@@ -36,7 +36,14 @@
           <BaseForm @submit="handlePurchase" :validation-schema="validationSchema" autocomplete="off" ref="formRef">
             <AlfaModuleField @update:modelValue="handleModuleSelection" />
             <DestinationSelect />
-            
+            <DateField
+              name="starting_at"
+              label="Fecha de inicio (opcional)"
+              :minDate="new Date()"
+              placeholder="Hoy"
+              showIcon
+            />
+
             <!-- Dynamic Price Display - Only show when module is selected -->
             <div v-if="selectedModule && planPricing?.modules" class="price-preview mb-3 p-3 border rounded">
               <div class="d-flex justify-content-between align-items-center">
@@ -76,13 +83,14 @@ import { useToast } from 'primevue/usetoast'
 import * as yup from 'yup'
 import { computed, ref, onMounted, watch, nextTick } from 'vue'
 import BaseForm from '@/js/components/common/BaseForm.vue'
-import { DestinationSelect, AlfaModuleField } from '@/js/components/common/form-fields'
+import { DestinationSelect, AlfaModuleField, DateField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
 
 const validationSchema = yup.object({
   alfa_module_id: yup.mixed().required('Debe seleccionar un módulo'),
-  destination: yup.mixed().required('Debe seleccionar un destino')
+  destination: yup.mixed().required('Debe seleccionar un destino'),
+  starting_at: yup.date().nullable().min(new Date(), 'La fecha debe ser hoy o en el futuro')
 })
 
 const props = defineProps({
@@ -182,8 +190,9 @@ const handlePurchase = async (formValues) => {
       user_email: userEmail,
       // SECURITY: Removed price - calculated server-side based on module
       alfa_module_id: formValues.alfa_module_id,
-      destination: formValues.destination
-      // Dates will be calculated server-side based on module duration
+      destination: formValues.destination,
+      // Optional start date - if not provided, starts immediately
+      starting_at: formValues.starting_at ? formValues.starting_at.toISOString() : null
     }
     
     // Call MercadoPago API

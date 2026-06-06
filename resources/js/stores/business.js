@@ -7,6 +7,8 @@ export const useBusinessStore = defineStore('business', () => {
   const currentBusiness = ref(null); // Current user's business data
   const isLoaded = ref(false);
   const isLoading = ref(false);
+  const planScheduled = ref(false);
+  const planStartsAt = ref(null);
 
   const setBusinesses = (data) => {
     businesses.value = data.data;
@@ -25,7 +27,7 @@ export const useBusinessStore = defineStore('business', () => {
     if (isLoaded.value && !force) {
       return businesses.value;
     }
-    
+
     if (isLoading.value) {
       return businesses.value;
     }
@@ -34,6 +36,8 @@ export const useBusinessStore = defineStore('business', () => {
     try {
       const res = await api.getClientBusinesses();
       businesses.value = res.data.data;
+      planScheduled.value = res.data.plan_scheduled || false;
+      planStartsAt.value = res.data.plan_starts_at || null;
       isLoaded.value = true;
       return businesses.value;
     } catch (err) {
@@ -67,6 +71,8 @@ export const useBusinessStore = defineStore('business', () => {
     businesses,
     isLoaded,
     isLoading,
+    planScheduled,
+    planStartsAt,
 
     // Current user's business data
     currentBusiness,

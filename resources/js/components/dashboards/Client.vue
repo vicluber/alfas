@@ -1,19 +1,14 @@
 <template>
   <div class="client-dashboard-wrapper">
-    <!-- With Active Plan: Show Tourist-style dashboard -->
-    <div v-if="planStatus.is_currently_active" class="dashboard-container">
+    <!-- With Active or Scheduled Plan: Show Tourist-style dashboard -->
+    <div v-if="planStatus.is_currently_active || planStatus.status === 'scheduled'" class="dashboard-container">
       <div class="dashboard-content">
-        
-        <!-- Dashboard Header 
-        <div class="dashboard-header">
-          <div class="dashboard-header-content">
-            <div class="dashboard-header-icon">
-              <i class="pi pi-compass"></i>
-            </div>
-            <h1 class="dashboard-title">Explorar</h1>
-            <p class="dashboard-subtitle">Descubre negocios locales y el mercado global</p>
-          </div>
-        </div> -->
+
+        <!-- Scheduled Plan Countdown Banner -->
+        <div v-if="planScheduled && countdown" class="scheduled-plan-banner">
+          <i class="pi pi-clock"></i>
+          <span>Tu plan comienza en {{ countdown }}</span>
+        </div>
 
         <!-- Button Toggle Switcher -->
         <div class="view-switcher">
@@ -50,13 +45,14 @@
               </div>
               <div class="modern-card-body">
                 <div class="content-grid">
-                  <router-link
+                  <component
                     v-for="business in businesses"
                     :key="business.id"
-                    :to="`/client/business/${business.id}/products`"
-                    class="grid-item business-link"
+                    :is="planScheduled ? 'div' : 'router-link'"
+                    :to="planScheduled ? undefined : `/client/business/${business.id}/products`"
+                    :class="['grid-item', 'business-link', { 'business-disabled': planScheduled }]"
                   >
-                    <div class="business-card">
+                    <div :class="['business-card', { 'disabled': planScheduled }]">
                       <div class="business-logo-container">
                         <img
                           v-if="business.logo"
@@ -76,11 +72,11 @@
                         </p>
                         <div class="business-action">
                           <i class="pi pi-arrow-right"></i>
-                          Ver Productos
+                          {{ planScheduled ? 'Disponible pronto' : 'Ver Productos' }}
                         </div>
                       </div>
                     </div>
-                  </router-link>
+                  </component>
                 </div>
               </div>
             </div>
@@ -217,7 +213,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useUserStore } from '@/js/stores/user'
 import { useBusinessStore } from '@/js/stores/business'
@@ -328,15 +324,59 @@ const scrollToFilters = () => {
 }
 
 
+// Computed for countdown timer
+const planScheduled = computed(() => businessStore.planScheduled)
+const planStartsAt = computed(() => businessStore.planStartsAt)
+
+const now = ref(new Date())
+let countdownInterval = null
+
+const countdown = computed(() => {
+  if (!planStartsAt.value) return null
+  const start = new Date(planStartsAt.value)
+  const diff = start - now.value
+
+  if (diff <= 0) return null // Plan has started
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+
+  if (days > 0) {
+    return `${days} día${days > 1 ? 's' : ''}, ${hours} hora${hours > 1 ? 's' : ''}`
+  } else if (hours > 0) {
+    return `${hours} hora${hours > 1 ? 's' : ''}, ${minutes} minuto${minutes > 1 ? 's' : ''}`
+  } else {
+    return `${minutes} minuto${minutes > 1 ? 's' : ''}`
+  }
+})
+
 onMounted(async () => {
   await fetchPlanStatus()
   await cityStore.loadCities()
-  // Load businesses if plan is active (replaces hydrateStores logic)
-  if (planStatus.value.is_currently_active) {
+  // Load businesses if plan is active OR scheduled (replaces hydrateStores logic)
+  if (planStatus.value.is_currently_active || planStatus.value.status === 'scheduled') {
     await businessStore.loadBusinessesForCity()
   }
   // Always check for pending marketplace purchases regardless of plan status
   await fetchPendingMarketplacePurchase()
+
+  // Start countdown timer if plan is scheduled
+  if (planScheduled.value) {
+    countdownInterval = setInterval(() => {
+      now.value = new Date()
+      // Refresh page when countdown reaches zero
+      if (countdown.value === null && planScheduled.value) {
+        window.location.reload()
+      }
+    }, 60000) // Update every minute
+  }
+})
+
+onUnmounted(() => {
+  if (countdownInterval) {
+    clearInterval(countdownInterval)
+  }
 })
 </script>
 
@@ -953,5 +993,58 @@ onMounted(async () => {
     }
   }
 
+}
+
+/* Scheduled Plan Countdown Banner */
+.scheduled-plan-banner {
+  background: linear-gradient(135deg, #3291a1 0%, #2a7a87 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 15px rgba(50, 145, 161, 0.3);
+
+  i {
+    font-size: 1.3rem;
+  }
+}
+
+/* Disabled Business Cards for Scheduled Plans */
+.business-link.business-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.business-card.disabled {
+  opacity: 0.6;
+  filter: grayscale(40%);
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .business-action {
+    color: #95a5a6;
+
+    i {
+      display: none;
+    }
+  }
 }
 </style>

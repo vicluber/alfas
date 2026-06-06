@@ -149,6 +149,7 @@ const onFormSubmit = async (formValues) => {
 
     const saleResponse = await api.createPlanSale({
       ...formValues,
+      starting_at: formValues.startDate ? formValues.startDate.toISOString() : null,
       clientAddress: {
         state_id: clientLocation.value.state?.id,
         city_id: clientLocation.value.city?.id,

@@ -240,7 +240,7 @@ class PlanService
             throw new \Exception("AlfaModule {$data['alfa_module_id']} has no client_price configured");
         }
 
-        $dates = $this->calculatePlanDates($data['alfa_module_id']);
+        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_at'] ?? null);
 
         Log::info('[Plan:Client] Creating preference', [
             'user_email' => $data['user_email'],
@@ -300,7 +300,7 @@ class PlanService
             throw new \Exception("AlfaModule {$data['alfa_module_id']} has no agent_price configured");
         }
 
-        $dates = $this->calculatePlanDates($data['alfa_module_id']);
+        $dates = $this->calculatePlanDates($data['alfa_module_id'], $data['starting_at'] ?? null);
 
         Log::info('[Plan:Agent] Creating preference', [
             'agency_person_id' => $agencyPersonId,
