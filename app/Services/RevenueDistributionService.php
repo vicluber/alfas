@@ -7,6 +7,7 @@ use App\Models\Agency;
 use App\Models\RevenueDistributionRule;
 use App\Models\RevenueDistribution;
 use App\Models\Person;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -269,6 +270,22 @@ class RevenueDistributionService
      */
     private function getClientLocation(Invoice $invoice)
     {
+        // For platform/host marketplace sales, use ORIGINAL PLAN HOLDER's location
+        // (the person whose expired plan created this marketplace listing)
+        // The agent share should go to agencies in the original plan holder's zone,
+        // not the random marketplace buyer's zone.
+        $marketplaceTypes = ['platform_marketplace_sale', 'host_marketplace_product_purchase'];
+        if (in_array($invoice->invoice_type, $marketplaceTypes, true) && $invoice->originPlan) {
+            $planHolderUser = User::where('email', $invoice->originPlan->user_email)->first();
+            if ($planHolderUser?->person?->city_id) {
+                return [
+                    'neighborhood_id' => $planHolderUser->person->neighborhood_id,
+                    'city_id' => $planHolderUser->person->city_id,
+                    'state_id' => $planHolderUser->person->city->state_id ?? null,
+                ];
+            }
+        }
+
         // First try to get location from buyer person (for completed registrations)
         if ($invoice->buyer && $invoice->buyer->city_id) {
             return [
