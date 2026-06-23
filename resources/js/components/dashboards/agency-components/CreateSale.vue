@@ -93,12 +93,20 @@ import {
   DateField, EmailField, DestinationSelect, Location
 } from '@/js/components/common/form-fields';
 import { ref } from 'vue';
+import { NEIGHBORHOOD_CITIES } from '@/js/enums/neighborhoodCities';
 
 const validationSchema = yup.object({
   email: yup.string().email('Email no es válido').required('El email es obligatorio'),
   state: yup.mixed().required('Debe seleccionar una provincia'),
   city: yup.mixed().required('Debe seleccionar una ciudad'),
   destination: yup.mixed().required('Debe seleccionar un destino'),
+  // Barrio is mandatory when the destination city has real neighborhoods (CABA, Córdoba, ...),
+  // because zone-scoped revenue distribution maps that neighborhood to its alfa_zone.
+  destination_neighborhood: yup.mixed().when('destination', {
+    is: (dest) => !!dest && NEIGHBORHOOD_CITIES.includes(dest.id),
+    then: (schema) => schema.required('Debe seleccionar un barrio'),
+    otherwise: (schema) => schema.nullable(),
+  }),
   startDate: yup.date().required('La fecha de inicio es obligatoria')
 });
 
@@ -150,6 +158,13 @@ const onFormSubmit = async (formValues) => {
     const saleResponse = await api.createPlanSale({
       ...formValues,
       starting_at: formValues.startDate ? formValues.startDate.toISOString() : null,
+      // Carry the chosen barrio INTO the destination object — the backend reads
+      // destination.neighborhood_id. Without this merge the selected neighborhood is dropped
+      // and the plan is saved city-wide.
+      destination: {
+        ...formValues.destination,
+        neighborhood_id: formValues.destination_neighborhood?.id ?? null,
+      },
       clientAddress: {
         state_id: clientLocation.value.state?.id,
         city_id: clientLocation.value.city?.id,

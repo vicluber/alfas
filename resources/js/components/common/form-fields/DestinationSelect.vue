@@ -80,6 +80,7 @@ import { FormField } from '@primevue/forms';
 import { useDestinationStore } from '@/js/stores/destination';
 import { usePeopleStore } from '@/js/stores/people';
 import { storeToRefs } from 'pinia';
+import { NEIGHBORHOOD_CITIES } from '@/js/enums/neighborhoodCities';
 
 const props = defineProps({
   stateClassName: { type: String, default: 'col-12' },
@@ -147,16 +148,6 @@ const onStateSelect = (event) => {
   selectedCity.value = null;
   emit('state-selected', event.value);
 };
-
-// Cities that have real (non-generic) neighborhoods seeded.
-// Add new city IDs here when expanding neighborhood support to more cities.
-const NEIGHBORHOOD_CITIES = [
-  2755,  // C.A.B.A
-  21415, // Córdoba Capital
-  12452, // Santa Fe Capital
-  16549, // Rosario
-  16501, // Mar del Plata
-]
 
 const onCitySelect = (event) => {
   selectedCity.value = event.value;

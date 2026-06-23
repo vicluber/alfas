@@ -15,6 +15,7 @@ class RevenueDistributionRule extends Model
         'receiver_role',
         'receiver_source',
         'location_context',
+        'geographic_scope',
         'percentage',
         'amount_source',
     ];

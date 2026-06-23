@@ -440,16 +440,7 @@ class RevenueDistributionService
                     // agency_plan_sale: the seller person is the agency
                     return [$invoice->seller_person_id];
                 }
-                if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesInZone($clientLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesInZone($planLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesInZone($productLocation, $alfaModuleId);
-                }
-                return [];
+                return $this->resolveGeographicReceivers('agent', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
 
             case 'business':
                 if (is_null($rule->location_context)) {
@@ -473,29 +464,11 @@ class RevenueDistributionService
                     }
                     return [$invoice->seller_person_id];
                 }
-                if ($rule->location_context === 'client_location') {
-                    return $this->findAllBusinessesInZone($clientLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'plan_location') {
-                    return $this->findAllBusinessesInZone($planLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'product_location') {
-                    return $this->findAllBusinessesInZone($productLocation, $alfaModuleId);
-                }
-                return [];
+                return $this->resolveGeographicReceivers('business', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
 
             case 'marketplace_agent':
                 // Special case for marketplace sales - agencies get revenue from expired discounts
-                if ($rule->location_context === 'client_location') {
-                    return $this->findAllAgenciesInZone($clientLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'plan_location') {
-                    return $this->findAllAgenciesInZone($planLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'product_location') {
-                    return $this->findAllAgenciesInZone($productLocation, $alfaModuleId);
-                }
-                return [];
+                return $this->resolveGeographicReceivers('agent', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
 
             case 'reseller':
                 // Marketplace sale: reseller gets a share — use seller_person_id (original owner)
@@ -514,20 +487,56 @@ class RevenueDistributionService
                     }
                     return [];
                 }
-                if ($rule->location_context === 'client_location') {
-                    return $this->findAllHostsInZone($clientLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'plan_location') {
-                    return $this->findAllHostsInZone($planLocation, $alfaModuleId);
-                }
-                if ($rule->location_context === 'product_location') {
-                    return $this->findAllHostsInZone($productLocation, $alfaModuleId);
-                }
-                return [];
+                return $this->resolveGeographicReceivers('host', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
 
             default:
                 return [];
         }
+    }
+
+    /**
+     * Resolve geographic stakeholders for a rule, honouring its geographic_scope.
+     *
+     * The rule's location_context selects WHICH location to use (client / plan / product);
+     * the rule's geographic_scope selects the granularity:
+     *   - 'zone': map the location's neighborhood to its alfa_zone and split among everyone in it
+     *   - 'city': split among everyone located in the location's city (no neighborhood needed)
+     *
+     * Scope defaults to 'zone' when unset, preserving the prior zone-only behaviour.
+     *
+     * @param string $entity One of 'agent', 'business', 'host'.
+     */
+    private function resolveGeographicReceivers(string $entity, $rule, $clientLocation, $planLocation, $productLocation, ?int $alfaModuleId): array
+    {
+        $location = match ($rule->location_context) {
+            'client_location'  => $clientLocation,
+            'plan_location'    => $planLocation,
+            'product_location' => $productLocation,
+            default            => null,
+        };
+
+        if (!$location) {
+            return [];
+        }
+
+        $scope = $rule->geographic_scope ?? 'zone';
+
+        if ($scope === 'city') {
+            return match ($entity) {
+                'agent'    => $this->findAllAgenciesInLocation($location, 'city', $alfaModuleId),
+                'business' => $this->findAllBusinessesInLocation($location, 'city', $alfaModuleId),
+                'host'     => $this->findAllHostsInLocation($location, 'city', $alfaModuleId),
+                default    => [],
+            };
+        }
+
+        // 'zone' (default): neighborhood → alfa_zone lookup
+        return match ($entity) {
+            'agent'    => $this->findAllAgenciesInZone($location, $alfaModuleId),
+            'business' => $this->findAllBusinessesInZone($location, $alfaModuleId),
+            'host'     => $this->findAllHostsInZone($location, $alfaModuleId),
+            default    => [],
+        };
     }
 
     private function findAllAgenciesInZone(?array $location, ?int $alfaModuleId): array

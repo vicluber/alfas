@@ -142,7 +142,7 @@
                       </div>
                       <div class="tooltip-container">
                         <i class="pi pi-info-circle tooltip-icon"
-                           v-tooltip.top="'Qué tan específica debe ser la coincidencia geográfica:\n\n• Barrio: Buscar interesados en el mismo barrio exacto\n• Ciudad: Buscar interesados en la misma ciudad exacta\n• Provincia: Buscar interesados en la misma provincia\n• País: Buscar interesados en el mismo país\n\n🔄 FALLBACK AUTOMÁTICO: Si no se encuentran interesados, el sistema prueba automáticamente los siguientes niveles (ej: Barrio → Ciudad → Provincia)'"></i>
+                           v-tooltip.top="'Qué tan amplia es la búsqueda de interesados a partir de la ubicación elegida:\n\n• Ciudad: Reparte entre TODOS los interesados (negocios/agencias/locatarios) de la ciudad de esa ubicación, sin importar el barrio.\n• Zona: Toma el barrio de esa ubicación, lo mapea a su zona Alfa y reparte entre los interesados de esa zona.\n\n⚠️ Zona requiere que la ubicación tenga un barrio asignado; si no lo tiene, no se encontrarán interesados y ese porcentaje pasa a la plataforma. Para planes a nivel ciudad usá Ciudad.'"></i>
                       </div>
                     </div>
                   </div>
@@ -558,10 +558,8 @@ const getLocationContextLabel = (context) => {
 
 const getGeographicScopeLabel = (scope) => {
   const scopeMap = {
-    'neighborhood': 'Barrio',
     'city': 'Ciudad',
-    'state': 'Provincia',
-    'country': 'País'
+    'zone': 'Zona'
   }
   return scopeMap[scope] || scope
 }
