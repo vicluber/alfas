@@ -233,14 +233,6 @@
                 </template>
               </Column>
 
-              <Column header="Flags" style="width: 120px">
-                <template #body="{ data }">
-                  <div class="flags-column">
-                    <Tag v-if="data.location_context && data.geographic_scope" value="Geo" severity="success" class="small-tag" />
-                  </div>
-                </template>
-              </Column>
-
               <Column header="Acciones" style="width: 200px">
                 <template #body="{ data }">
                   <div class="table-actions">
@@ -508,6 +500,7 @@ const getInvoiceTypeLabel = (type) => {
     'agency_plan_sale': 'Venta Plan Agente',
     'marketplace_product_purchase': 'Compra Rincón de Descuentos (Plan Invitado)',
     'platform_marketplace_sale': 'Compra Rincón de Descuentos (Plan Directo)',
+    'host_marketplace_product_purchase': 'Compra Rincón de Descuentos (Plan Host)',
     'host_plan_sale': 'Venta Plan Host'
   }
   return typeMap[type] || type
@@ -520,6 +513,7 @@ const getInvoiceTypeSeverity = (type) => {
     'agency_plan_sale': 'warning',
     'marketplace_product_purchase': 'help',
     'platform_marketplace_sale': 'help',
+    'host_marketplace_product_purchase': 'help',
     'host_plan_sale': 'contrast'
   }
   return severityMap[type] || 'secondary'
@@ -790,17 +784,6 @@ onMounted(async () => {
 .percentage-value {
   font-weight: 600;
   color: #3291a1;
-}
-
-.flags-column {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  
-  .small-tag {
-    font-size: 0.75rem;
-    padding: 0.125rem 0.375rem;
-  }
 }
 
 .table-actions {
