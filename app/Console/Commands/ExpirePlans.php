@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Plan;
 use App\Models\Product;
 use App\Models\MarketProduct;
+use App\Models\RevenueDistributionRule;
 use Carbon\Carbon;
 
 class ExpirePlans extends Command
@@ -69,16 +70,27 @@ class ExpirePlans extends Command
             return 0;
         }
 
-        // Find products client was eligible for but didn't purchase
-        $eligibleProducts = Product::whereHas('business', function($query) use ($plan) {
-            // Products from businesses matching plan's location and module
-            $query->where('alfa_module_id', $plan->alfa_module_id);
-                  // ->meetingMinimumDiscount(); // Commented: List all products, filter at display time instead
+        // Lookup geographic_scope from distribution rules for this module
+        $geographicScope = RevenueDistributionRule::where('alfa_module_id', $plan->alfa_module_id)
+            ->where('location_context', 'plan_location')
+            ->where('receiver_role', 'business')
+            ->value('geographic_scope') ?? 'zone';
 
-            if ($plan->neighborhood_id) {
-                $query->where('neighborhood_id', $plan->neighborhood_id);
-            } else {
+        // Find products client was eligible for but didn't purchase
+        $eligibleProducts = Product::whereHas('business', function($query) use ($plan, $geographicScope) {
+            // Products from businesses matching plan's module
+            $query->where('alfa_module_id', $plan->alfa_module_id);
+
+            // Apply geographic filter based on module's configured scope
+            if ($geographicScope === 'city') {
                 $query->where('city_id', $plan->city_id);
+            } else {
+                // 'zone' scope: use neighborhood if available, else city
+                if ($plan->neighborhood_id) {
+                    $query->where('neighborhood_id', $plan->neighborhood_id);
+                } else {
+                    $query->where('city_id', $plan->city_id);
+                }
             }
         })->whereDoesntHave('purchases', function($query) use ($user) {
             // Products they DIDN'T purchase during their plan
