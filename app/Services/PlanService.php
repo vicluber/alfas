@@ -456,7 +456,12 @@ class PlanService
                 'alfa_module_id'     => $reference['alfa_module_id'],
             ]);
 
-            $invoice->update(['plan_id' => $plan->id]);
+            $invoice->update([
+                'plan_id'        => $plan->id,
+                'status'         => 'paid',
+                'payment_status' => 'completed',
+                'paid_at'        => now(),
+            ]);
 
             Log::info('[Plan:Client] Plan created — active immediately', [
                 'plan_id'     => $plan->id,
@@ -554,7 +559,12 @@ class PlanService
                 'alfa_module_id'     => $reference['alfa_module_id'],
             ]);
 
-            $invoice->update(['plan_id' => $plan->id]);
+            $invoice->update([
+                'plan_id'        => $plan->id,
+                'status'         => 'paid',
+                'payment_status' => 'completed',
+                'paid_at'        => now(),
+            ]);
 
             Log::info('[Plan:Agent] Plan created — inactive, awaiting client registration', [
                 'plan_id'          => $plan->id,
@@ -723,7 +733,12 @@ class PlanService
                 'alfa_module_id'     => $reference['alfa_module_id'],
             ]);
 
-            $invoice->update(['plan_id' => $plan->id]);
+            $invoice->update([
+                'plan_id'        => $plan->id,
+                'status'         => 'paid',
+                'payment_status' => 'completed',
+                'paid_at'        => now(),
+            ]);
 
             Log::info('[Plan:Host] Plan created — inactive, awaiting guest registration', [
                 'plan_id'        => $plan->id,
