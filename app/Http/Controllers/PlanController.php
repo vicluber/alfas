@@ -185,6 +185,7 @@ class PlanController extends Controller
             'destination' => 'required|array',
             'destination.id' => 'required|integer|exists:cities,id',
             'destination.name' => 'required|string',
+            'destination.neighborhood_id' => 'nullable|integer|exists:neighborhoods,id',
             'starting_at' => 'nullable|date|after_or_equal:today',
         ]);
 

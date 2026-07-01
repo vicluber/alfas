@@ -86,10 +86,19 @@ import BaseForm from '@/js/components/common/BaseForm.vue'
 import { DestinationSelect, AlfaModuleField, DateField } from '@/js/components/common/form-fields'
 import api from '@/js/services/api'
 import { useUserStore } from '@/js/stores/user'
+import { NEIGHBORHOOD_CITIES } from '@/js/enums/neighborhoodCities'
 
 const validationSchema = yup.object({
   alfa_module_id: yup.mixed().required('Debe seleccionar un módulo'),
   destination: yup.mixed().required('Debe seleccionar un destino'),
+  // Barrio is mandatory when the destination city has real neighborhoods (CABA, Córdoba, ...),
+  // because zone-scoped modules (e.g. Hogar) map that neighborhood to its alfa_zone.
+  // City-scoped modules (Turismo) ignore it.
+  destination_neighborhood: yup.mixed().when('destination', {
+    is: (dest) => !!dest && NEIGHBORHOOD_CITIES.includes(dest.id),
+    then: (schema) => schema.required('Debe seleccionar un barrio'),
+    otherwise: (schema) => schema.nullable(),
+  }),
   starting_at: yup.date().nullable().min(new Date(), 'La fecha debe ser hoy o en el futuro')
 })
 
@@ -190,7 +199,13 @@ const handlePurchase = async (formValues) => {
       user_email: userEmail,
       // SECURITY: Removed price - calculated server-side based on module
       alfa_module_id: formValues.alfa_module_id,
-      destination: formValues.destination,
+      // Carry the chosen barrio INTO the destination object — the backend reads
+      // destination.neighborhood_id. Without this merge the selected neighborhood is
+      // dropped and the plan is saved without a zone. City-scoped modules (Turismo) ignore it.
+      destination: {
+        ...formValues.destination,
+        neighborhood_id: formValues.destination_neighborhood?.id ?? null,
+      },
       // Optional start date - if not provided, starts immediately
       starting_at: formValues.starting_at ? formValues.starting_at.toISOString() : null
     }

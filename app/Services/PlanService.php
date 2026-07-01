@@ -247,6 +247,7 @@ class PlanService
             'alfa_module_id' => $data['alfa_module_id'],
             'price' => $module->client_price,
             'city_id' => $data['destination']['id'],
+            'neighborhood_id' => $data['destination']['neighborhood_id'] ?? null,
             'starting_at' => $dates['starting_at'],
             'ending_at' => $dates['ending_at'],
         ]);
@@ -257,6 +258,7 @@ class PlanService
             'total_price'    => (float) $module->client_price,
             'alfa_module_id' => $data['alfa_module_id'],
             'city_id'        => $data['destination']['id'],
+            'neighborhood_id' => $data['destination']['neighborhood_id'] ?? null,
             'starting_at'    => $dates['starting_at'],
             'ending_at'      => $dates['ending_at'],
         ], (object) [
@@ -453,6 +455,7 @@ class PlanService
                 'ending_at'          => $reference['ending_at'],
                 'invoice_id'         => $invoice->id,
                 'city_id'            => $reference['city_id'],
+                'neighborhood_id'    => $reference['neighborhood_id'] ?? null,
                 'alfa_module_id'     => $reference['alfa_module_id'],
             ]);
 

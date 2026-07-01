@@ -6,6 +6,9 @@ use App\Http\Requests\StoreBusinessRequest;
 use App\Http\Requests\UpdateBusinessRequest;
 use App\Http\Resources\BusinessResource;
 use App\Models\Business;
+use App\Models\City;
+use App\Models\Neighborhood;
+use App\Models\RevenueDistributionRule;
 use Illuminate\Http\Request;
 use App\Services\FileService;
 
@@ -68,8 +71,8 @@ class BusinessController extends Controller
         // Check if plan is scheduled (starting_at is in the future)
         $isScheduled = $plan->starting_at > now();
 
-        // Filter businesses based on plan alfa_module and location (neighborhood-specific or city-wide)
-        // Only show businesses with MercadoPago connected and NOT expired
+        // Filter businesses by the plan's alfa_module and geographic scope.
+        // Only show businesses with MercadoPago connected and NOT expired.
         $businessQuery = Business::where('alfa_module_id', $plan->alfa_module_id)
             ->whereNotNull('mp_access_token')
             ->whereNotNull('mp_user_id')
@@ -80,12 +83,45 @@ class BusinessController extends Controller
             ->meetingMinimumDiscount()
             ->meetingProductCount();
 
-        if ($plan->neighborhood_id) {
-            // Plan is neighborhood-specific, show only businesses in that neighborhood
-            $businesses = $businessQuery->where('neighborhood_id', $plan->neighborhood_id)->with('logo')->get();
-        } else {
-            // Plan is city-wide, show all businesses in the city
+        // Determine the module's geographic granularity, consistent with how the
+        // revenue rules (RevenueDistributionService) and ExpirePlans resolve it:
+        // Turismo-style modules operate per-city ('city'); every other module
+        // operates per-zone ('zone', the default when no rule is configured).
+        $geographicScope = RevenueDistributionRule::where('alfa_module_id', $plan->alfa_module_id)
+            ->where('location_context', 'plan_location')
+            ->where('receiver_role', 'business')
+            ->value('geographic_scope') ?? 'zone';
+
+        $city = City::find($plan->city_id);
+
+        if ($geographicScope === 'city' || ! ($city && $city->alfa_zone)) {
+            // City-based module (e.g. Turismo), OR a zone-based module in a
+            // non-zoned city — small towns have no neighborhoods, so the whole
+            // city acts as a single zone. Show all businesses in the city.
             $businesses = $businessQuery->where('city_id', $plan->city_id)->with('logo')->get();
+        } else {
+            // Zone-based module in a zoned city (e.g. CABA): map the plan's
+            // neighborhood to its alfa_zone and show every business whose
+            // neighborhood belongs to that same zone.
+            if (! $plan->neighborhood_id) {
+                return response()->json([
+                    'message' => 'El plan no tiene un barrio asignado y no se puede resolver su zona.',
+                ], 422);
+            }
+
+            $zoneId = Neighborhood::where('id', $plan->neighborhood_id)->value('alfa_zone_id');
+            if ($zoneId === null) {
+                return response()->json([
+                    'message' => 'El barrio del plan no está asignado a ninguna zona.',
+                ], 422);
+            }
+
+            $businesses = $businessQuery
+                ->whereHas('neighborhood', function ($query) use ($zoneId) {
+                    $query->where('alfa_zone_id', $zoneId);
+                })
+                ->with('logo')
+                ->get();
         }
 
         return response()->json([
