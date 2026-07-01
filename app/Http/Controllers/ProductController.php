@@ -7,6 +7,9 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\Business;
+use App\Models\City;
+use App\Models\Neighborhood;
+use App\Models\RevenueDistributionRule;
 use App\Services\FileService;
 
 class ProductController extends Controller
@@ -186,16 +189,35 @@ class ProductController extends Controller
             return response()->json(['message' => 'Negocio no pertenece al módulo del plan.'], 404);
         }
 
-        // Validate business location against plan location
-        if ($plan->neighborhood_id) {
-            // Plan is neighborhood-specific, business must be in the same neighborhood
-            if ($business->neighborhood_id !== $plan->neighborhood_id) {
-                return response()->json(['message' => 'Negocio no pertenece al barrio del plan.'], 404);
-            }
-        } else {
-            // Plan is city-wide, business must be in the same city
+        // Validate business location against the plan's geographic scope, using the
+        // same rules as BusinessController::businessesForClient: Turismo-style modules
+        // match by city ('city'); every other module matches by zone ('zone', default).
+        $geographicScope = RevenueDistributionRule::where('alfa_module_id', $plan->alfa_module_id)
+            ->where('location_context', 'plan_location')
+            ->where('receiver_role', 'business')
+            ->value('geographic_scope') ?? 'zone';
+
+        $city = City::find($plan->city_id);
+
+        if ($geographicScope === 'city' || ! ($city && $city->alfa_zone)) {
+            // City-based module (e.g. Turismo), or a zone-based module in a non-zoned
+            // city: the business must be in the plan's city.
             if ($business->city_id !== $plan->city_id) {
                 return response()->json(['message' => 'Negocio no pertenece a la ciudad del plan.'], 404);
+            }
+        } else {
+            // Zone-based module in a zoned city: the business must belong to the same
+            // alfa_zone as the plan's neighborhood.
+            if (! $plan->neighborhood_id) {
+                return response()->json(['message' => 'El plan no tiene un barrio asignado y no se puede resolver su zona.'], 422);
+            }
+            $planZoneId = Neighborhood::where('id', $plan->neighborhood_id)->value('alfa_zone_id');
+            if ($planZoneId === null) {
+                return response()->json(['message' => 'El barrio del plan no está asignado a ninguna zona.'], 422);
+            }
+            $businessZoneId = Neighborhood::where('id', $business->neighborhood_id)->value('alfa_zone_id');
+            if ($businessZoneId === null || $businessZoneId !== $planZoneId) {
+                return response()->json(['message' => 'Negocio no pertenece a la zona del plan.'], 404);
             }
         }
 

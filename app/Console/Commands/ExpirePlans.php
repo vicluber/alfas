@@ -8,6 +8,8 @@ use App\Models\Plan;
 use App\Models\Product;
 use App\Models\MarketProduct;
 use App\Models\RevenueDistributionRule;
+use App\Models\City;
+use App\Models\Neighborhood;
 use Carbon\Carbon;
 
 class ExpirePlans extends Command
@@ -70,27 +72,51 @@ class ExpirePlans extends Command
             return 0;
         }
 
-        // Lookup geographic_scope from distribution rules for this module
+        // Determine the module's geographic granularity, consistent with the
+        // listing filter (BusinessController::businessesForClient) and the revenue
+        // rules: Turismo-style modules operate per-city ('city'); every other
+        // module operates per-zone ('zone', the default when no rule is configured).
         $geographicScope = RevenueDistributionRule::where('alfa_module_id', $plan->alfa_module_id)
             ->where('location_context', 'plan_location')
             ->where('receiver_role', 'business')
             ->value('geographic_scope') ?? 'zone';
 
-        // Find products client was eligible for but didn't purchase
-        $eligibleProducts = Product::whereHas('business', function($query) use ($plan, $geographicScope) {
+        $city = City::find($plan->city_id);
+        $useCityScope = $geographicScope === 'city' || ! ($city && $city->alfa_zone);
+
+        // For a zone-scoped plan in a zoned city, resolve the plan's alfa_zone up
+        // front. If it can't be resolved we cannot know which businesses the client
+        // was eligible for, so we skip auto-listing this plan rather than guessing.
+        $zoneId = null;
+        if (! $useCityScope) {
+            if (! $plan->neighborhood_id) {
+                $this->error("Plan {$plan->id} is zone-scoped but has no neighborhood_id; skipping auto-listing.");
+                return 0;
+            }
+            $zoneId = Neighborhood::where('id', $plan->neighborhood_id)->value('alfa_zone_id');
+            if ($zoneId === null) {
+                $this->error("Plan {$plan->id} neighborhood {$plan->neighborhood_id} has no alfa_zone_id; skipping auto-listing.");
+                return 0;
+            }
+        }
+
+        // Find products client was eligible for but didn't purchase. The eligible
+        // set MUST match what BusinessController::businessesForClient showed during
+        // the plan, so the geographic filter is resolved identically here.
+        $eligibleProducts = Product::whereHas('business', function($query) use ($plan, $useCityScope, $zoneId) {
             // Products from businesses matching plan's module
             $query->where('alfa_module_id', $plan->alfa_module_id);
 
-            // Apply geographic filter based on module's configured scope
-            if ($geographicScope === 'city') {
+            if ($useCityScope) {
+                // City-based module (e.g. Turismo), or a zone-based module in a
+                // non-zoned city (the whole city acts as a single zone).
                 $query->where('city_id', $plan->city_id);
             } else {
-                // 'zone' scope: use neighborhood if available, else city
-                if ($plan->neighborhood_id) {
-                    $query->where('neighborhood_id', $plan->neighborhood_id);
-                } else {
-                    $query->where('city_id', $plan->city_id);
-                }
+                // Zone-based module in a zoned city: every business whose
+                // neighborhood belongs to the plan's alfa_zone.
+                $query->whereHas('neighborhood', function($q) use ($zoneId) {
+                    $q->where('alfa_zone_id', $zoneId);
+                });
             }
         })->whereDoesntHave('purchases', function($query) use ($user) {
             // Products they DIDN'T purchase during their plan
