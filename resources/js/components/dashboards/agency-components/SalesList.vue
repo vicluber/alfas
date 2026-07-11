@@ -38,8 +38,8 @@
           </div>
 
           <div class="row-cell">
-            <span :class="['status-badge', sale.accepted ? 'accepted' : 'pending']">
-              {{ sale.accepted ? 'Aceptada' : 'Pendiente' }}
+            <span :class="['status-badge', sale.status]">
+              {{ statusLabels[sale.status] }}
             </span>
           </div>
 
@@ -78,13 +78,22 @@ const formatDate = (dateStr) => {
   return new Date(dateStr).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
+const statusLabels = { active: 'Activa', expired: 'Expirada', pending: 'Pendiente' }
+
+const now = Date.now()
+const planStatus = (plan) => {
+  if (plan?.active) return 'active'                                          // aceptada y vigente
+  if (plan?.ending_at && new Date(plan.ending_at).getTime() < now) return 'expired' // vencida
+  return 'pending'                                                          // aún no aceptada
+}
+
 const sales = computed(() => {
   return invoiceStore.invoices.map(invoice => ({
     id: invoice.id,
     client_display: invoice.plan?.user_email || 'Email no disponible',
     destination: invoice.plan?.city?.name || 'No especificado',
     dates: invoice.plan ? `${formatDate(invoice.plan.starting_at)} — ${formatDate(invoice.plan.ending_at)}` : '—',
-    accepted: !!invoice.plan?.active,
+    status: planStatus(invoice.plan),
   }))
 })
 
@@ -136,7 +145,7 @@ onMounted(async () => {
   font-size: 0.8rem;
   font-weight: 600;
 
-  &.accepted {
+  &.active {
     background: rgba(34, 197, 94, 0.1);
     color: #16a34a;
   }
@@ -144,6 +153,11 @@ onMounted(async () => {
   &.pending {
     background: rgba(234, 179, 8, 0.1);
     color: #ca8a04;
+  }
+
+  &.expired {
+    background: rgba(107, 114, 128, 0.12);
+    color: #6b7280;
   }
 }
 
