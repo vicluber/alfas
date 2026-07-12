@@ -11,6 +11,6 @@
 import { Button } from 'primevue'
 
 const openSupport = () => {
-  window.open('https://alfas.com.ar/contacto', '_blank', 'noopener,noreferrer')
+  window.open('https://alfas.com.ar/soporte-de-alfas-2/', '_blank', 'noopener,noreferrer')
 }
 </script>
