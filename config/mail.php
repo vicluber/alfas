@@ -114,6 +114,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Notification Address
+    |--------------------------------------------------------------------------
+    |
+    | Inbox that receives platform/admin notifications (client recommendations,
+    | credit withdrawal requests, account deletion requests). Set ADMIN_EMAIL
+    | in .env to point these at a mailbox that is actually monitored.
+    |
+    */
+
+    'admin_address' => env('ADMIN_EMAIL', 'admin@alfas.com.ar'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Markdown Mail Settings
     |--------------------------------------------------------------------------
     |

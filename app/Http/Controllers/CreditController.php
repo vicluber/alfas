@@ -309,7 +309,7 @@ class CreditController extends Controller
             ];
 
             // Send email to platform admin
-            Mail::to('admin@alfas.com.ar')->send(new CreditWithdrawalRequestMail($emailData));
+            Mail::to(config('mail.admin_address'))->send(new CreditWithdrawalRequestMail($emailData));
 
             // Send confirmation email to the user
             Mail::to($user->email)->send(new CreditWithdrawalConfirmationMail($emailData));

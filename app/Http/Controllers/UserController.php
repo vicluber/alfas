@@ -167,7 +167,7 @@ class UserController extends Controller
 
         $person = $user->person;
 
-        Mail::to('admin@alfas.com.ar')->send(new AccountDeletionRequestMail([
+        Mail::to(config('mail.admin_address'))->send(new AccountDeletionRequestMail([
             'user_id'      => $user->id,
             'user_name'    => $person ? trim("{$person->first_name} {$person->last_name}") : 'No especificado',
             'user_email'   => $user->email,
