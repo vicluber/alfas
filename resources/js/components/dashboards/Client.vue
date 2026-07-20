@@ -1,5 +1,13 @@
 <template>
   <div class="client-dashboard-wrapper">
+    <!-- Pending marketplace voucher: persistent banner shown in EVERY plan state -->
+    <div v-if="pendingMarketplacePurchases.length > 0" class="voucher-banner">
+      <MarketplacePurchaseVoucher
+        :purchases="pendingMarketplacePurchases"
+        @use="onUsePurchase"
+      />
+    </div>
+
     <!-- With Active or Scheduled Plan: Show Tourist-style dashboard -->
     <div v-if="planStatus.is_currently_active || planStatus.status === 'scheduled'" class="dashboard-container">
       <div class="dashboard-content">
@@ -162,15 +170,7 @@
     <div v-else class="external-dashboard">
       <!-- Hero Section -->
       <div class="hero-section">
-        <!-- Pending marketplace purchase: show voucher instead of plan card -->
-        <MarketplacePurchaseVoucher
-          v-if="pendingMarketplacePurchases.length > 0"
-          :purchases="pendingMarketplacePurchases"
-          @use="onUsePurchase"
-        />
-
-        <!-- No purchase: show plan card -->
-        <div v-else class="hero-content">
+        <div class="hero-content">
           <div class="hero-text">
             <h1 class="hero-title">
               <i class="pi pi-star hero-icon"></i>
@@ -682,6 +682,25 @@ onUnmounted(() => {
 }
 
 /* External-style Dashboard Styles (when no active plan) */
+
+/* Persistent voucher banner (shown above the dashboard in every plan state) */
+.voucher-banner {
+  background: linear-gradient(135deg, #3291a1 0%, #2c7d8c 25%, #267078 50%, #1f5a64 75%, #1a4d56 100%);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.voucher-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 0.3;
+}
 
 /* Main Container */
 .external-dashboard {
