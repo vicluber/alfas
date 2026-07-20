@@ -231,6 +231,26 @@
         <!-- MercadoPago OAuth Connection (only for business users) -->
         <ConnectMercadoPago v-if="userRole === 'business_user'" variant="section" />
         
+        <!-- Support Section (all users) -->
+        <div class="form-section">
+          <div class="section-header">
+            <i class="pi pi-headphones section-icon"></i>
+            <h3 class="section-title">Soporte</h3>
+          </div>
+          <div class="section-body">
+            <div class="password-section">
+              <div class="password-info">
+                <p class="password-description">
+                  ¿Necesitás ayuda? Contactanos a través de nuestro formulario de soporte.
+                </p>
+              </div>
+              <div class="password-actions">
+                <SupportButton />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Password Change Section -->
         <div class="form-section">
           <div class="section-header">
@@ -333,6 +353,7 @@ import { Dialog, InputText, Button } from 'primevue'
 import BusinessUserSettings from '@/js/components/dashboards/business-components/BusinessUserSettings.vue'
 import ClientPlanStatus from '@/js/components/dashboards/client-components/ClientPlanStatus.vue'
 import ConnectMercadoPago from '@/js/components/dashboards/business-components/ConnectMercadoPago.vue'
+import SupportButton from '@/js/components/common/SupportButton.vue'
 
 const router = useRouter();
 const userStore = useUserStore();
