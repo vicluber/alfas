@@ -32,19 +32,24 @@ class PurchaseController extends Controller
     }
 
     /**
-     * Return the authenticated client's paid (not yet used) marketplace purchases.
+     * Return the authenticated client's paid (not yet used) redeemable product
+     * purchases (vouchers). Covers both marketplace products and products bought
+     * at a business inside a plan (local_product_purchase) — every product a
+     * client still has to present at the business to redeem.
      */
     public function myMarketplacePurchases(Request $request)
     {
-        $marketplaceInvoiceTypes = [
+        $productPurchaseInvoiceTypes = [
             'marketplace_product_purchase',
             'platform_marketplace_sale',
             'host_marketplace_product_purchase',
+            'admin_invitation_marketplace_product_purchase',
+            'local_product_purchase',
         ];
 
         $purchases = Purchase::where('user_id', auth()->id())
             ->where('status', 'paid')
-            ->whereHas('invoice', fn($q) => $q->whereIn('invoice_type', $marketplaceInvoiceTypes))
+            ->whereHas('invoice', fn($q) => $q->whereIn('invoice_type', $productPurchaseInvoiceTypes))
             ->with(['product.file', 'product.business', 'invoice'])
             ->get();
 
