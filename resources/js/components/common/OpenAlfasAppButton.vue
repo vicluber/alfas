@@ -32,7 +32,7 @@ const props = defineProps({
   },
   fallbackUrl: {
     type: String,
-    default: 'https://alfas.com.ar'
+    default: 'https://alphas.onrender.com/'
   }
 })
 
