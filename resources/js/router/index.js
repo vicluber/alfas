@@ -62,6 +62,8 @@ const routes = [
   { path: '/register-invited', component: RegisterInvited, meta: { requiresAuth: false } },
   { path: '/plan-purchase-success', component: PlanPurchaseSuccess, meta: { requiresAuth: false } },
   { path: '/plan-purchase-failure', component: PlanPurchaseFailure, meta: { requiresAuth: false } },
+  { path: '/purchase-success', component: PlanPurchaseSuccess, meta: { requiresAuth: false } },
+  { path: '/purchase-failure', component: PlanPurchaseFailure, meta: { requiresAuth: false } },
   { path: '/notice', component: PublicNotice, meta: { requiresAuth: false } },
   {
     path: '/admin',

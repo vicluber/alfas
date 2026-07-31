@@ -21,10 +21,11 @@
         </div>
 
         <div class="action-buttons">
+          <OpenAlfasAppButton label="Volver a la App Alfas" />
           <Button
             label="Volver e intentar de nuevo"
             icon="pi pi-arrow-left"
-            class="p-button-lg p-button-primary"
+            class="p-button-lg p-button-outlined"
             @click="goBack"
           />
           <SupportButton />
@@ -38,6 +39,7 @@
 import { Button } from 'primevue'
 import { useRouter } from 'vue-router'
 import SupportButton from '@/js/components/common/SupportButton.vue'
+import OpenAlfasAppButton from '@/js/components/common/OpenAlfasAppButton.vue'
 
 const router = useRouter()
 

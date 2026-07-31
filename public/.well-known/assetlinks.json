@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.will.alfas",
+      "sha256_cert_fingerprints": [
+        "69:12:29:DF:6C:BA:D4:C2:6F:6A:48:46:56:0A:6D:58:81:1F:AC:CE:9B:20:5C:7E:75:0E:DA:A2:59:18:97:22"
+      ]
+    }
+  }
+]

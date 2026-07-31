@@ -52,11 +52,12 @@
         </div>
 
         <div class="action-buttons">
+          <OpenAlfasAppButton label="Abrir App Alfas" />
           <Button
             v-if="!isHost"
             :label="statusButtonLabel"
             icon="pi pi-user"
-            class="p-button-lg p-button-primary"
+            class="p-button-lg p-button-outlined"
             @click="viewStatus"
           />
           <SupportButton />
@@ -69,6 +70,7 @@
 <script setup>
 import { Button } from 'primevue'
 import SupportButton from '@/js/components/common/SupportButton.vue'
+import OpenAlfasAppButton from '@/js/components/common/OpenAlfasAppButton.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'

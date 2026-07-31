@@ -280,8 +280,16 @@ class PurchaseController extends Controller
         try {
             // HTTP validation - ensure payment ID is provided
             $paymentId = $request->query('payment_id');
-            if (!$paymentId) {
-                return response()->json(['message' => 'Missing payment id'], 400);
+            $status = $request->query('status');
+
+            $paymentIdMissing = !$paymentId || $paymentId === 'null';
+            $paymentNotApproved = $status && $status !== 'approved' && $status !== 'null';
+
+            if ($paymentIdMissing || $paymentNotApproved) {
+                if (!$request->expectsJson()) {
+                    return redirect('/purchase-failure');
+                }
+                return response()->json(['message' => 'Payment not completed'], 422);
             }
 
             $accessToken = null;
@@ -298,7 +306,7 @@ class PurchaseController extends Controller
 
             // Handle different response formats based on request type
             if (!$request->expectsJson()) {
-                return redirect('/');
+                return redirect('/purchase-success');
             }
 
             // Format HTTP response with purchase data
@@ -309,6 +317,9 @@ class PurchaseController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            if (!$request->expectsJson()) {
+                return redirect('/purchase-failure');
+            }
             // Handle all payment processing errors consistently
             return response()->json([
                 'message' => 'Payment processing failed',
