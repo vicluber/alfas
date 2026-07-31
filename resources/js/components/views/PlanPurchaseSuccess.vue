@@ -53,13 +53,6 @@
 
         <div class="action-buttons">
           <OpenAlfasAppButton label="Abrir App Alfas" />
-          <Button
-            v-if="!isHost"
-            :label="statusButtonLabel"
-            icon="pi pi-user"
-            class="p-button-lg p-button-outlined"
-            @click="viewStatus"
-          />
           <SupportButton />
         </div>
       </div>
@@ -68,7 +61,6 @@
 </template>
 
 <script setup>
-import { Button } from 'primevue'
 import SupportButton from '@/js/components/common/SupportButton.vue'
 import OpenAlfasAppButton from '@/js/components/common/OpenAlfasAppButton.vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -122,17 +114,7 @@ const formatDate = (dateString) => {
   })
 }
 
-const viewStatus = () => {
-  if (isHost.value) router.push('/host/check-agreement-status')
-  else if (isAgency.value) router.push('/sales')
-  else router.push('/client/user-settings')
-}
 
-const statusButtonLabel = computed(() => {
-  if (isHost.value) return 'Ver convenios'
-  if (isAgency.value) return 'Ver invitaciones'
-  return 'Ver estado'
-})
 
 
 onMounted(() => {
