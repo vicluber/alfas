@@ -145,11 +145,14 @@ class AuthController extends Controller
             return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
+        $user->update(['is_new' => false]);
         $token = $user->createToken('auth_token')->plainTextToken;
+        $role = $user->role;
 
         return response()->json([
             'token' => $token,
-            'user' => $user,
+            'user' => $user->load('person.city', 'person.state', 'person.business.logo', 'person.business.alfaModule', 'person.business.city', 'person.business.state', 'person.business.neighborhood', 'person.agency.city', 'person.agency.state', 'person.agency.neighborhood'),
+            'role' => $role,
         ]);
     }
 
