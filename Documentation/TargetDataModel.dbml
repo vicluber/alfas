@@ -6,7 +6,8 @@
 // Current model, for comparison: Documentation/schema.dbml
 //
 // Conventions used throughout:
-//   *_cents  bigint  — money in minor units, never float/decimal
+//   *_cents  bigint  — money in ARS cents, never float/decimal. Alfas is a
+//                      single-currency business, so there is no currency column.
 //   *_bp     int     — percentages in basis points (10000 = 100.00 %)
 //   All FKs are NOT NULL unless the absence of the value is itself
 //   a meaningful business state. No "nullable because some rows
@@ -376,7 +377,6 @@ Table orders {
   plan_id             bigint
   plan_voucher_id     bigint
   source_plan_id      bigint
-  currency            char(3)         [not null, default: 'ARS']
   list_price_cents    bigint          [not null]
   discount_bp         int             [not null]
   markup_bp           int             [not null, default: 0]

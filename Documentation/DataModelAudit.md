@@ -36,7 +36,13 @@ I checked everything three times, in three different ways, so that no conclusion
 
 3. **I read the frontend.** The Pinia stores, `services/api.js`, `enums/`, and the dashboards — to find facts the screen has to rebuild by itself because the database does not hold them.
 
-**One honest warning about the numbers.** There is not much data yet — only tens of rows. When I say a column is empty on all 24 invoices, that is strong proof that the running code never fills it, and in every case I also checked the code to confirm. It is *not* proof that nobody ever planned to use it.
+**Two honest warnings about the numbers.**
+
+**They are only a hint, never proof of current behaviour.** The dump was taken on 2026-06-26. Code written after that date cannot show up in it. This caught me once already: I reported that `invoices.status` is never filled, but a fix three days after the dump started filling it for plan purchases (see the correction in F3). Where a number below matters, read the code as well — the code is the only statement of what happens today.
+
+**Small numbers.** There are only tens of rows. "Empty on all 24 invoices" is good evidence that the running code never filled it, and in every case I checked the code too. It is *not* proof that nobody ever planned to use it.
+
+**And every database here is a development instance.** Local, staging and production are all rebuilt with `migrate:fresh --seed` or re-imported from staging, and no real money has moved. So nothing in this document proposes preserving existing rows, and no fix below needs a backfill.
 
 ---
 
@@ -101,15 +107,40 @@ and `$percentagePerStakeholder` is `$rule->percentage / $stakeholderCount` — a
 
 Empty on every row: `total_paid`, `business_discount_rate`, `platform_markup_rate`, `marketplace_discount_rate`, `marketplace_discount_amount`, `business_net_amount`, `platform_fee_amount`, `issue_date`, `due_date`, `cancelled_at`, `refunded_at`, `refund_reason`, `external_reference`, `description`, `service_period_start`, `service_period_end`, `business_id`, `subtotal`, `tax_rate`, `tax_amount`, `billing_city_id`, `service_city_id`, `invoice_number`, `fiscal_document_type`, `sent_at`, `viewed_at`, `last_reminder_at`.
 
-Always the same value: `status = 'pending'` — **on all 24, including the 13 that are already paid**. Also `currency = 'ARS'`, `tax_compliant = false`, `reminder_count = 0`, `payment_reminder_enabled = true`.
+Always the same value: `currency = 'ARS'`, `tax_compliant = false`, `reminder_count = 0`, `payment_reminder_enabled = true`.
+
+Also `status = 'pending'` on all 24 rows, including the 13 that are paid — **but that measurement is stale, see the correction below.**
 
 Actually useful: `payment_status` (13 `completed`, 11 `pending`).
 
-**Why it hurts.** Two problems, and the second one is a real bug.
+**Why it hurts.** One real bug, and one thing that only looks like a bug.
 
-`Invoice::isPaid()` (`app/Models/Invoice.php:182`) accepts either column. So any code that reads only `status` thinks every invoice is unpaid, forever. `Invoice::isOverdue()` needs `due_date`, which is never filled, so it always answers "no".
+**The real bug — `total_paid`. PARTLY FIXED on 2026-08-04, see §6.**
 
-Worse: **16 of the 41 split rules** say they use the column `total_paid`. That column is empty on **every** invoice. `RevenueDistributionRule::getAmountFromInvoice()` (`app/Models/RevenueDistributionRule.php:88`) quietly uses `total_price` instead when `total_paid` is empty. So 39% of your split rules use a different column than the one they name. Right now the result happens to be correct, by luck. This quiet substitution is exactly what `CLAUDE.md` forbids, and it sits in the code that moves money.
+**16 of the 41 split rules** name the column `total_paid` as the amount to use. That column was empty on **every** invoice. `RevenueDistributionRule::getAmountFromInvoice()` (`app/Models/RevenueDistributionRule.php:88`) hid this by resolving it as `$invoice->total_paid ?? $invoice->total_price`. So 39 % of the split rules quietly used a different column than the one they name.
+
+The two columns are genuinely different things:
+
+- `total_price` is **our** number. The code calculates it, puts it inside the payment request's `external_reference`, MercadoPago carries that text untouched, and the callback reads it back out. It is what we *asked for* — never proof of a charge.
+- `total_paid` is what MercadoPago says it **actually charged** (`$payment->transaction_amount`). Until 2026-08-04 that value was only ever written to a log line.
+
+So the rules were right and the code was wrong. `total_paid` is now written at all four points where a payment completes. What is still open is listed in §6.
+
+**The two status columns — my first reading of this was wrong. Corrected 2026-08-04.**
+
+I reported that `status` is never filled. It is, for most invoices. The truth:
+
+- `invoices.status` starts at `'pending'` (a database default).
+- **Plan** purchases set it to `'paid'` after payment — `PlanService` lines 464, 568 and 743. That was added on **2026-06-29** in commit `162c61c`.
+- **Product** purchases never set it. `PaymentProcessingService` writes `payment_status` but not `status`, so a paid product invoice stays `'pending'` for ever.
+
+My measurement showing `'pending'` on all 24 rows came from a dump taken **2026-06-26** — three days before that fix existed. So the numbers described a database older than the code.
+
+**So what should happen to `status`? Delete it.** Not "start filling it properly".
+
+Checked on 2026-08-04: nothing reads that column. No query filters on it, `InvoiceResource` does not send it, the frontend never receives it. The only code that mentions it is the ten dead methods on the `Invoice` model (see F15). `payment_status` already carries the real state.
+
+Keeping it would mean adding a line to `PaymentProcessingService` to maintain a column nobody reads, in a table the redesign replaces. Deleting it means removing the column and the three `'status' => 'paid'` writes in `PlanService`. Deletion is less work and leaves less to be wrong.
 
 **Fix.** A new `orders` table with six money columns that all mean something: normal price, discount, markup, total paid, shop's part, commission. One status column. Split rules point at a column that is guaranteed to have a value. Invoice numbers, tax fields and payment reminders come back later, when there is a feature that actually fills them.
 
@@ -362,6 +393,20 @@ Two notes on that list.
 
 That was **141 dead lines out of 928**, in the file that decides who gets paid. **(Deleted — see §6.)**
 
+**Ten dead methods on the `Invoice` model.** Found 2026-08-04, not yet deleted:
+
+`getBusinessRevenue`, `getPlatformRevenue`, `getTotalWithTax`, `getEffectiveDiscountPercentage`, `isOverdue`, `isPaid`, `isMarketplacePurchase`, `hasRevenueDistribution`, `getTotalDistributedAmount`, `getDistributionSummary`.
+
+**How I know.** I searched the whole repository — not only `app/`, but Blade email templates and Vue files. Each one appears exactly twice: its own definition, and this document. The single real call anywhere is `isOverdue()` calling `isPaid()`, and `isOverdue()` is itself dead.
+
+**Why Laravel is not calling them behind the scenes.** Laravel auto-calls a model method only when its name ends in `Attribute` — `getBusinessRevenueAttribute()` would run when you write `$invoice->business_revenue`. None of these end in `Attribute`, and `Invoice` has no `$appends` list. So Laravel never touches them. And `InvoiceResource`, which decides what the API returns for an invoice, sends 6 fields — none from these methods. Someone wrote helpers for a screen that was never built.
+
+**One more, missed during the phase 0 cleanup.** `getDistributionSummary()` on `Invoice` exists only to call `RevenueDistributionService::getDistributionSummary()`. Since nothing calls the `Invoice` one, the service one has no live caller either — about 20 more dead lines in `RevenueDistributionService`, kept during phase 0 because `Invoice` appeared to use it. Checking one level up was the step I skipped.
+
+Deleting them is worth more than the line count: four of them read the always-empty columns from the top of F15 through chains like `business_net_amount ?? business_expected_price ?? total_paid`, so this removes four more hidden substitutions from the money code, and it removes the `status` confusion described in F3.
+
+Also dead, and part of the same picture: `Invoice::booted()` is commented out at `app/Models/Invoice.php:95-102`, with a note explaining that revenue distribution must be triggered by hand after the related records exist. That comment is the only remaining trace of the ordering rule, so keep the explanation somewhere before deleting the block.
+
 One warning for later: the same method also has a branch for `reseller`. No rule uses it either — **but the admin screen does offer "Revendedor" as a choice** (`RevenueDistributionRuleController::getOptions()`). So an admin could create such a rule tomorrow. That branch must stay.
 
 ---
@@ -476,6 +521,7 @@ No real money has moved in production yet. So all of this can be done as one cle
 | Phase | Work | Fixes |
 |---|---|---|
 | **0** ✅ | Delete what is provably dead. **Done — see §6.** | F12, F15 |
+| **0b** | Finish what phase 0 started. Three deletions, nothing added: (1) the 10 dead `Invoice` methods, the commented `booted()` block, and `RevenueDistributionService::getDistributionSummary()` whose only caller was one of them; (2) the 26 always-empty `invoices` columns **plus the `status` column** — nothing reads any of them and the API sends none of them to any screen; (3) the 7 `?? total_price` fallbacks. | F3, F15 |
 | **1** | Areas: add `countries`, add `zones` with at least one per city, make `neighborhoods.zone_id` required, add the city-or-zone setting to `alfa_modules`. Point the three catalogue places and the money code at that one setting. Delete `cities.alfa_zone` and both hand-written city lists. | F8, F17 |
 | **2** | People and companies: `organizations`, the members table, the MercadoPago table, the payout accounts table. Hosts become `kind = 'host'`. Fix the owner guessing and the four ways of saying "Alfas". | F6, F7, F13, F14 |
 | **3** | `orders` + `payments`, with the UNIQUE rule and the CHECK rule, and money in whole cents. Rewrite the two payment callbacks so the payment row is saved first. **The most valuable phase — do not leave it for later.** | F1, F2, F3, F4, F16 |
@@ -494,13 +540,17 @@ No real money has moved in production yet. So all of this can be done as one cle
 - **`purchases.status = 'used'`** (the shop confirming the client actually turned up). A real feature. It becomes a `used_at` date on the voucher.
 - **The rewrite already sitting in `app/Services/Revenue/`.** It is a cleaner split of the *current* design, and it is not connected yet (`PaymentProcessingService` still calls the old service). It should be finished against the **new** tables. If it is finished against the old ones, it inherits F3, F4 and F7 exactly as they are.
 - **Categories, file storage, the MercadoPago login flow, email templates**, and everything in the Vue layer above the stores. Not part of a database audit.
-- **More than one currency.** `invoices.currency` is always `ARS`. The new design keeps a currency column but assumes one currency in the maths. Real multi-currency needs an exchange-rate table and is a separate decision.
+- **More than one currency — decided against, 2026-08-04.** The owner confirmed Alfas is and will stay ARS-only. `invoices.currency` was dropped, and the new design has no currency column at all: `*_cents` means ARS cents. If that ever changes it needs an exchange-rate table and a fresh decision, not a column.
 
 ---
 
 ## 6. Cleanup done on 2026-08-04
 
-This was Phase 0. Only dead code was deleted. No working feature was touched.
+This was Phase 0, plus the first half of the `total_paid` fix from F3. All of it is on `main` and pushed (`cb630ee..e514967`, 6 commits).
+
+**Be clear about what was NOT done: no column was removed from any table.** Only dead *code* was deleted, and one whole table was dropped (`modulables`, which never held a row). `invoices` still has all 48 of its columns, and 26 of them are still empty on every row. The list of columns to remove is in F15, and the work is phase 0b.
+
+No working feature was touched.
 
 **Why it was safe.** Before deleting anything, I checked that no code in the project can reach it. PHP has two ways to call a method without writing its name: a variable holding the method name, and a feature called reflection. I searched for both. The only place in the whole project that used a variable method name was `ModuleAssignmentController` — and that file was deleted too. Reflection is used nowhere. So a plain text search over the project was enough to be certain.
 
@@ -529,5 +579,39 @@ Two of the deleted files were testing code that no longer exists: `SaleServiceTe
 Until then, changes are checked by hand: `php -l` on changed files, `php artisan route:list`, `npm run build`, and clicking through the affected screens.
 
 The four rules saved from those tests are items 9 to 12 in §3.
+
+### The `total_paid` fix (commit `e514967`)
+
+`invoices.total_paid` is now filled with what MercadoPago says it actually charged (`$payment->transaction_amount`), at all four points where a payment completes:
+
+| Where | Which purchase |
+|---|---|
+| `PlanService::processClientPayment` | a client buys a plan for themselves |
+| `PlanService::processAgentPayment` | an agency sells a plan to a client |
+| `PlanService::processHostPayment` | a host buys a plan for a guest |
+| `PaymentProcessingService::createInvoiceFromPayment` | a product / voucher purchase |
+
+Six lines in total. Four are the new value in the same array as the other invoice fields. The other two are because the fourth path builds its invoice inside a helper that did not receive the payment object, so the amount is passed in as an argument. No logic changed.
+
+**Still open:** the 7 `?? total_price` fallbacks are still in the code. They now almost never trigger, but they still hide which column is really being used. Delete them.
+
+Old rows do not matter. Every database here is a development instance rebuilt with `migrate:fresh --seed` or re-imported from staging, so there is nothing to preserve and no backfill to write.
+
+The amount is required (`float`) on the product path, and that is correct: both payment paths already refuse anything that is not approved before an invoice is created (`PaymentProcessingService:95`, `PlanService:367`), and an approved MercadoPago payment always carries an amount. There is no case where the amount is missing.
+
+### How to test payments by hand
+
+There is **no local payment bypass**. `Documentation/README.md` lists a `DevPaymentBypass.md`, but that file does not exist. So testing a payment means a real MercadoPago test payment.
+
+Each of the four rows in the table above is a separate purchase you have to make, with a different kind of user. The product purchase is the one worth testing first, because it is the only one where a function signature changed and therefore the only one that can crash.
+
+After each purchase, check the newest invoice:
+
+```bash
+ddev psql -c "SELECT id, invoice_type, total_price, total_paid, payment_status
+              FROM invoices ORDER BY id DESC LIMIT 3;"
+```
+
+`total_paid` must now hold a number, and it should equal `total_price`. Before this fix it was always empty.
 
 **Checked after the cleanup:** every changed PHP file parses with no error; the class loader rebuilt (6 881 classes, nothing missing); all 174 routes still load; the new migration applies, undoes itself, and applies again cleanly; the frontend builds; and a text search finds no leftover mention of anything deleted.
