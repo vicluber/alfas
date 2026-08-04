@@ -1,0 +1,763 @@
+// =====================================================================
+// ALFAS — TARGET DATA MODEL (proposed)
+// Paste into https://dbdiagram.io/d
+//
+// Companion document: Documentation/DataModelAudit.md
+// Current model, for comparison: Documentation/schema.dbml
+//
+// Conventions used throughout:
+//   *_cents  bigint  — money in minor units, never float/decimal
+//   *_bp     int     — percentages in basis points (10000 = 100.00 %)
+//   All FKs are NOT NULL unless the absence of the value is itself
+//   a meaningful business state. No "nullable because some rows
+//   do not need it" columns.
+//
+// Laravel framework tables (migrations, password_reset_tokens,
+// personal_access_tokens, failed_jobs, jobs) are unchanged and
+// omitted here on purpose.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// GEOGRAPHY  —  one uniform chain: country > state > city > zone > neighborhood
+// ---------------------------------------------------------------------
+
+Table countries {
+  id            smallint      [pk, increment]
+  name          varchar(80)   [not null]
+  iso3166_1     char(2)       [not null, unique]
+
+  note: 'NEW. Today referenced by code (city.state.country_id) and by a hardcoded 193-entry JS array, but absent from the database.'
+}
+
+Table states {
+  id            bigint        [pk, increment]
+  country_id    smallint      [not null]
+  name          varchar(80)   [not null]
+  iso3166_2     varchar(6)    [not null]
+  created_at    timestamp
+  updated_at    timestamp
+
+  indexes {
+    (country_id, iso3166_2) [unique]
+  }
+  note: 'id widened from smallint to bigint for consistency with every other key.'
+}
+
+Table cities {
+  id            bigint        [pk, increment]
+  state_id      bigint        [not null]
+  name          varchar(120)  [not null]
+  postal_code   varchar(12)
+  created_at    timestamp
+  updated_at    timestamp
+
+  indexes {
+    (state_id, name)
+  }
+  note: 'Dropped: alfa_zone boolean (replaced by zones), nomenclature (constant 1).'
+}
+
+Table zones {
+  id            bigint        [pk, increment]
+  city_id       bigint        [not null]
+  name          varchar(120)  [not null]
+  is_default    boolean       [not null, default: false]
+  created_at    timestamp
+  updated_at    timestamp
+
+  indexes {
+    (city_id, name) [unique]
+  }
+  note: 'Commercial territory. EVERY city has at least one zone (is_default covering the whole city), so zone lookup never needs a fallback and "is this city zoned" becomes count(zones) > 1 instead of a boolean plus two hardcoded city-id arrays.'
+}
+
+Table neighborhoods {
+  id            bigint        [pk, increment]
+  city_id       bigint        [not null]
+  zone_id       bigint        [not null]
+  name          varchar(120)  [not null]
+  created_at    timestamp
+  updated_at    timestamp
+
+  indexes {
+    zone_id
+    (city_id, name) [unique]
+  }
+  note: 'zone_id is now NOT NULL. Dropped: postal_code (100 % null), district (100 % null).'
+}
+
+
+// ---------------------------------------------------------------------
+// PARTIES  —  natural persons, logins, and one table for every counterparty
+// ---------------------------------------------------------------------
+
+Table people {
+  id              bigint        [pk, increment]
+  first_name      varchar(120)  [not null]
+  last_name       varchar(120)  [not null]
+  neighborhood_id bigint        [not null]
+  created_at      timestamp
+  updated_at      timestamp
+
+  note: 'A natural person. Location is a single FK to neighborhood: city, zone, state and country are reachable from it, so the city_id/state_id/neighborhood_id trio (which could disagree) is gone. Dropped: business_id, agency_id (see organization_members), mp_alias, tax_id, cbu_cvu (see payout_accounts).'
+}
+
+Table users {
+  id                bigint        [pk, increment]
+  person_id         bigint        [not null, unique]
+  email             varchar(255)  [not null, unique]
+  password          varchar(255)  [not null]
+  email_verified_at timestamp
+  remember_token    varchar(100)
+  created_at        timestamp
+  updated_at        timestamp
+
+  note: 'A login, nothing more. Dropped: username (always equal to email), role (see organization_members plus is_staff), is_new (constant false), alfa_module_id (derivable), pays_plan (moved to invitations.payload).'
+}
+
+Table organizations {
+  id              bigint          [pk, increment]
+  kind            organization_kind [not null]
+  alfa_module_id  bigint
+  name            varchar(200)    [not null]
+  legal_name      varchar(200)
+  tax_id          varchar(20)
+  email           varchar(255)
+  address         varchar(255)
+  neighborhood_id bigint          [not null]
+  logo_file_id    bigint
+  status          organization_status [not null, default: 'active']
+  created_at      timestamp
+  updated_at      timestamp
+
+  indexes {
+    (kind, alfa_module_id)
+    neighborhood_id
+  }
+  note: 'Every commercial counterparty: the platform itself, agencies, merchants and hosts. Replaces the agencies table, the businesses table, and the practice of storing hosts as fake business rows. alfa_module_id is NULL only for kind = platform.'
+}
+
+Table organization_members {
+  id              bigint        [pk, increment]
+  organization_id bigint        [not null]
+  person_id       bigint        [not null]
+  role            member_role   [not null]
+  is_primary      boolean       [not null, default: false]
+  created_at      timestamp
+  updated_at      timestamp
+
+  indexes {
+    (organization_id, person_id) [unique]
+    (organization_id, is_primary)
+  }
+  note: 'Who acts for which organization, and which one is the owner. Replaces agencies.owner_id, people.business_id, people.agency_id, users.role, and the people()->first() guess used today to find "the business owner".'
+}
+
+Table payout_accounts {
+  id              bigint        [pk, increment]
+  organization_id bigint        [not null]
+  kind            payout_kind   [not null]
+  mp_alias        varchar(255)
+  cbu_cvu         varchar(22)
+  tax_id          varchar(20)
+  is_default      boolean       [not null, default: false]
+  created_at      timestamp
+  updated_at      timestamp
+
+  indexes {
+    (organization_id, is_default)
+  }
+  note: 'Where an organization receives its money. Replaces people.mp_alias / tax_id / cbu_cvu, which were on the wrong entity (money is owed to the organization, not to whichever employee happens to be linked).'
+}
+
+Table mp_credentials {
+  id              bigint        [pk, increment]
+  organization_id bigint        [not null, unique]
+  mp_user_id      varchar(64)   [not null]
+  access_token    text          [not null]
+  refresh_token   text          [not null]
+  public_key      varchar(255)
+  expires_at      timestamp     [not null]
+  created_at      timestamp
+  updated_at      timestamp
+
+  note: 'MercadoPago OAuth connection, split out of businesses. Presence of a row with expires_at in the future IS "connected" — no five nullable columns that can be half-populated.'
+}
+
+
+// ---------------------------------------------------------------------
+// CATALOG  —  verticals, categories and the discount offers themselves
+// ---------------------------------------------------------------------
+
+Table alfa_modules {
+  id                            bigint    [pk, increment]
+  name                          varchar(80) [not null, unique]
+  geographic_scope              geo_scope [not null]
+  client_price_cents            bigint    [not null]
+  agent_price_cents             bigint    [not null]
+  market_markup_bp              int       [not null]
+  minimum_discount_cents        bigint    [not null]
+  plan_duration_days            int       [not null]
+  listing_duration_days         int       [not null]
+  redemption_window_days        int       [not null]
+  min_offers_per_merchant       int       [not null, default: 7]
+  max_offers_per_merchant       int       [not null, default: 15]
+  created_at                    timestamp
+  updated_at                    timestamp
+
+  note: 'A commercial vertical (Turismo, Cosmetica, ...) and all of its terms. geographic_scope is NEW and is the single source of truth for city-vs-zone granularity, replacing four separate lookups into revenue_distribution_rules. min/max offers per merchant replace the 7 and 15 hardcoded in a model scope.'
+}
+
+Table categories {
+  id              bigint        [pk, increment]
+  alfa_module_id  bigint        [not null]
+  name            varchar(120)  [not null]
+  slug            varchar(120)  [not null, unique]
+  color           varchar(20)
+  icon            varchar(60)
+  archived_at     timestamp
+  created_at      timestamp
+  updated_at      timestamp
+
+  note: 'Dropped: description (100 % null), is_active boolean (replaced by archived_at, which also records when).'
+}
+
+Table offers {
+  id                bigint        [pk, increment]
+  organization_id   bigint        [not null]
+  name              varchar(200)  [not null]
+  description       text
+  list_price_cents  bigint        [not null]
+  discount_bp       int           [not null]
+  image_file_id     bigint
+  status            offer_status  [not null, default: 'draft']
+  published_at      timestamp
+  archived_at       timestamp
+  created_at        timestamp
+  updated_at        timestamp
+
+  indexes {
+    (organization_id, status)
+  }
+  note: 'Was products. Renamed to what it is: a reusable discount template, not inventory. Dropped alfa_module_id (100 % null, always inherited from the merchant). Added an explicit status so "published" is a fact rather than a side effect of six query filters.'
+}
+
+Table category_offer {
+  id            bigint    [pk, increment]
+  category_id   bigint    [not null]
+  offer_id      bigint    [not null]
+
+  indexes {
+    (category_id, offer_id) [unique]
+  }
+}
+
+Table files {
+  id          bigint        [pk, increment]
+  path        varchar(500)  [not null]
+  name        varchar(255)  [not null]
+  mime_type   varchar(120)  [not null]
+  size_bytes  bigint
+  created_at  timestamp
+  updated_at  timestamp
+}
+
+
+// ---------------------------------------------------------------------
+// COMMERCIAL RELATIONSHIPS  —  agreements and one unified invitation flow
+// ---------------------------------------------------------------------
+
+Table agreements {
+  id                    bigint            [pk, increment]
+  agency_id             bigint            [not null]
+  counterparty_id       bigint            [not null]
+  status                agreement_status  [not null, default: 'active']
+  signed_at             timestamp         [not null]
+  ends_at               timestamp
+  created_at            timestamp
+  updated_at            timestamp
+
+  indexes {
+    (agency_id, counterparty_id) [unique]
+    counterparty_id
+  }
+  note: 'An agency onboarded a merchant or a host. counterparty_id is NOT NULL because an unaccepted agreement is not an agreement — it is an invitation. Dropped: host_email, token, accepted (all three moved to invitations), profit (constant true), and the nullable business_id it needed while pending.'
+}
+
+Table invitations {
+  id                bigint            [pk, increment]
+  kind              invitation_kind   [not null]
+  email             varchar(255)      [not null]
+  token             varchar(64)       [not null, unique]
+  alfa_module_id    bigint
+  inviter_person_id bigint
+  inviter_org_id    bigint
+  order_id          bigint
+  payload           json
+  expires_at        timestamp         [not null]
+  accepted_at       timestamp
+  accepted_person_id bigint
+  created_at        timestamp
+  updated_at        timestamp
+
+  indexes {
+    (email, kind)
+    expires_at
+  }
+  note: 'ONE invitation mechanism. Replaces three parallel ones: the invitations table, plans.token + plans.user_email + plans.active, and agreements.token + agreements.host_email + agreements.accepted. expires_at is stored rather than recomputed from created_at plus a config value in four different places.'
+}
+
+
+// ---------------------------------------------------------------------
+// ENTITLEMENTS  —  plans and the voucher entity that was missing
+// ---------------------------------------------------------------------
+
+Table plans {
+  id                  bigint        [pk, increment]
+  client_person_id    bigint        [not null]
+  alfa_module_id      bigint        [not null]
+  city_id             bigint        [not null]
+  zone_id             bigint
+  order_id            bigint
+  status              plan_status   [not null]
+  starts_at           timestamp     [not null]
+  ends_at             timestamp     [not null]
+  expired_at          timestamp
+  created_at          timestamp
+  updated_at          timestamp
+
+  indexes {
+    (client_person_id, status)
+    (status, ends_at)
+    (alfa_module_id, city_id, zone_id)
+  }
+  note: 'A time-boxed, module-scoped, geographically-scoped entitlement. client_person_id is a real FK (was a user_email string join). zone_id is NULL only when the module scope is city. order_id is NULL only for admin gift plans. Dropped: user_email, token, active, acquisition_method (now order.channel), temp_state_id / temp_city_id / temp_neighborhood_id (100 % null, duplicated the person location), file_id (100 % null), start_notified_at, marketplace_processed_at (now expired_at).'
+}
+
+Table plan_vouchers {
+  id                    bigint          [pk, increment]
+  plan_id               bigint          [not null]
+  offer_id              bigint          [not null]
+  status                voucher_status  [not null, default: 'granted']
+  holder_person_id      bigint          [not null]
+  redeemed_by_person_id bigint
+  redeem_order_id       bigint
+  listed_at             timestamp
+  listing_expires_at    timestamp
+  redeemed_at           timestamp
+  redemption_expires_at timestamp
+  used_at               timestamp
+  expired_at            timestamp
+  created_at            timestamp
+  updated_at            timestamp
+
+  indexes {
+    (plan_id, offer_id) [unique]
+    (offer_id, redeemed_by_person_id) [unique]
+    (status, listing_expires_at)
+  }
+  note: 'THE ENTITY THAT DOES NOT EXIST TODAY. One row is the right to redeem one offer under one plan, with a single lifecycle: granted > redeemed > used, or granted > listed > sold, or > expired. It replaces market_products (a voucher in the listed state) AND purchases (a voucher in the redeemed state), and it turns two rules that are currently enforced only by query filters into database constraints: one voucher per offer per plan, and one redemption per person per offer.'
+}
+
+
+// ---------------------------------------------------------------------
+// MONEY IN  —  one order per sale, one idempotent payment ledger
+// ---------------------------------------------------------------------
+
+Table orders {
+  id                  bigint          [pk, increment]
+  number              varchar(24)     [not null, unique]
+  kind                order_kind      [not null]
+  channel             order_channel   [not null]
+  buyer_person_id     bigint          [not null]
+  seller_org_id       bigint          [not null]
+  alfa_module_id      bigint          [not null]
+  plan_id             bigint
+  plan_voucher_id     bigint
+  source_plan_id      bigint
+  currency            char(3)         [not null, default: 'ARS']
+  list_price_cents    bigint          [not null]
+  discount_bp         int             [not null]
+  markup_bp           int             [not null, default: 0]
+  gross_cents         bigint          [not null]
+  merchant_cents      bigint          [not null]
+  commission_cents    bigint          [not null]
+  status              order_status    [not null]
+  placed_at           timestamp       [not null]
+  paid_at             timestamp
+  cancelled_at        timestamp
+  refunded_at         timestamp
+  refund_reason       text
+  created_at          timestamp
+  updated_at          timestamp
+
+  indexes {
+    (kind, channel, alfa_module_id)
+    buyer_person_id
+    seller_org_id
+    source_plan_id
+  }
+  note: 'Was invoices: 48 columns of which 27 were 100 % NULL and two of which were competing status enums. kind x channel replaces the 8-value invoice_type string, so a new sales channel no longer needs a CHECK-constraint migration (three have already been needed). Money is integer cents with a database CHECK that gross_cents = merchant_cents + commission_cents — the split can no longer fail to reconcile. source_plan_id records which expired plan produced a marketplace listing, so revenue rules can match on its channel instead of re-deriving it through four chained if statements.'
+}
+
+Table payments {
+  id                    bigint          [pk, increment]
+  order_id              bigint          [not null]
+  provider              pay_provider    [not null]
+  provider_payment_id   varchar(64)     [not null]
+  provider_preference_id varchar(64)
+  status                payment_status  [not null]
+  status_detail         varchar(60)
+  method                varchar(60)
+  amount_cents          bigint          [not null]
+  merchant_fee_cents    bigint
+  raw                   json
+  received_at           timestamp       [not null]
+  created_at            timestamp
+  updated_at            timestamp
+
+  indexes {
+    (provider, provider_payment_id) [unique]
+    order_id
+  }
+  note: 'Was mercado_pago_invoices, provider-neutral. The UNIQUE(provider, provider_payment_id) is the single most important change in this model: today a replayed MercadoPago callback creates a second invoice, a second purchase and a second full revenue distribution, because nothing stops it. raw holds the provider payload for audit — it is no longer the source of truth for what was sold, as external_reference is today.'
+}
+
+
+// ---------------------------------------------------------------------
+// MONEY OUT  —  rules, the resulting shares, and actual payouts
+// ---------------------------------------------------------------------
+
+Table revenue_rules {
+  id                bigint          [pk, increment]
+  alfa_module_id    bigint          [not null]
+  order_kind        order_kind      [not null]
+  order_channel     order_channel   [not null]
+  origin_channel    order_channel
+  beneficiary_role  beneficiary_role [not null]
+  amount_basis      amount_basis    [not null]
+  location_basis    location_basis  [not null, default: 'none']
+  share_bp          int             [not null]
+  effective_from    timestamp       [not null]
+  effective_to      timestamp
+  created_at        timestamp
+  updated_at        timestamp
+
+  indexes {
+    (alfa_module_id, order_kind, order_channel, origin_channel, beneficiary_role) [unique]
+  }
+  note: 'share_bp in basis points so a set of rules can sum to exactly 10000. origin_channel is how a marketplace sale is attributed back to the way its source plan was sold; it replaces four of the eight invoice_type values. geographic_scope is gone from here — granularity now comes from alfa_modules.geographic_scope, which is what the eligibility code needs too. effective_from / effective_to make a rule change auditable instead of silently repricing past orders.'
+}
+
+Table revenue_shares {
+  id                    bigint        [pk, increment]
+  order_id              bigint        [not null]
+  revenue_rule_id       bigint
+  beneficiary_org_id    bigint        [not null]
+  beneficiary_person_id bigint
+  role                  beneficiary_role [not null]
+  amount_basis          amount_basis  [not null]
+  share_bp              int           [not null]
+  amount_cents          bigint        [not null]
+  status                share_status  [not null, default: 'accrued']
+  settled_at            timestamp
+  created_at            timestamp
+  updated_at            timestamp
+
+  indexes {
+    (order_id, amount_basis)
+    (beneficiary_org_id, status)
+  }
+  note: 'Who is owed what for one order. Beneficiary is an ORGANIZATION (the platform included), which removes the hardcoded person id 1 that appears in three different forms in the current code. Reconciliation invariant: for each (order_id, amount_basis), SUM(amount_cents) must equal that basis on the order. Dropped: withdrawn_at and transfer_reference (they described a payout, not a share — see payouts).'
+}
+
+Table payouts {
+  id                  bigint          [pk, increment]
+  beneficiary_org_id  bigint          [not null]
+  payout_account_id   bigint          [not null]
+  amount_cents        bigint          [not null]
+  status              payout_status   [not null, default: 'requested']
+  requested_at        timestamp       [not null]
+  approved_at         timestamp
+  paid_at             timestamp
+  failed_reason       text
+  provider_reference  varchar(120)
+  created_at          timestamp
+  updated_at          timestamp
+
+  indexes {
+    (beneficiary_org_id, status)
+  }
+  note: 'NEW. A cash-out currently has no record of its own: it is inferred from revenue_distributions.withdrawn_at plus transfer_reference plus a withdrawal_requested value smuggled into the share status enum. That makes it impossible to answer "what did we pay this agency in July, and against which sales".'
+}
+
+Table payout_items {
+  id                bigint    [pk, increment]
+  payout_id         bigint    [not null]
+  revenue_share_id  bigint    [not null, unique]
+  amount_cents      bigint    [not null]
+
+  note: 'Which accrued shares a payout settled. UNIQUE on revenue_share_id makes double-paying a share impossible.'
+}
+
+
+// ---------------------------------------------------------------------
+// ENUMS
+// ---------------------------------------------------------------------
+
+Enum organization_kind {
+  "platform"
+  "agency"
+  "merchant"
+  "host"
+}
+
+Enum organization_status {
+  "pending"
+  "active"
+  "suspended"
+}
+
+Enum member_role {
+  "owner"
+  "manager"
+  "staff"
+}
+
+Enum payout_kind {
+  "mercadopago_alias"
+  "bank_cbu"
+}
+
+Enum geo_scope {
+  "city"
+  "zone"
+}
+
+Enum offer_status {
+  "draft"
+  "published"
+  "archived"
+}
+
+Enum agreement_status {
+  "active"
+  "ended"
+  "terminated"
+}
+
+Enum invitation_kind {
+  "staff_user"
+  "agency_user"
+  "merchant_user"
+  "host_agreement"
+  "plan_client"
+  "external_recommender"
+}
+
+Enum plan_status {
+  "pending"
+  "scheduled"
+  "active"
+  "expired"
+  "cancelled"
+}
+
+Enum voucher_status {
+  "granted"
+  "redeemed"
+  "used"
+  "listed"
+  "sold"
+  "expired"
+}
+
+Enum order_kind {
+  "plan"
+  "voucher"
+}
+
+Enum order_channel {
+  "direct"
+  "agency"
+  "host"
+  "admin_gift"
+  "marketplace"
+}
+
+Enum order_status {
+  "pending"
+  "paid"
+  "cancelled"
+  "refunded"
+}
+
+Enum pay_provider {
+  "mercadopago"
+  "manual"
+}
+
+Enum payment_status {
+  "pending"
+  "approved"
+  "rejected"
+  "refunded"
+}
+
+Enum beneficiary_role {
+  "platform"
+  "agency"
+  "merchant"
+  "host"
+}
+
+Enum amount_basis {
+  "gross"
+  "commission"
+  "merchant_net"
+}
+
+Enum location_basis {
+  "none"
+  "buyer"
+  "plan"
+  "merchant"
+}
+
+Enum share_status {
+  "accrued"
+  "payable"
+  "settled"
+  "void"
+}
+
+Enum payout_status {
+  "requested"
+  "approved"
+  "paid"
+  "failed"
+}
+
+
+// ---------------------------------------------------------------------
+// RELATIONSHIPS
+// ---------------------------------------------------------------------
+
+// Geography
+Ref: states.country_id           > countries.id
+Ref: cities.state_id             > states.id
+Ref: zones.city_id               > cities.id
+Ref: neighborhoods.city_id       > cities.id
+Ref: neighborhoods.zone_id       > zones.id
+
+// Parties
+Ref: people.neighborhood_id      > neighborhoods.id
+Ref: users.person_id             - people.id
+Ref: organizations.neighborhood_id > neighborhoods.id
+Ref: organizations.alfa_module_id  > alfa_modules.id
+Ref: organizations.logo_file_id    > files.id
+Ref: organization_members.organization_id > organizations.id
+Ref: organization_members.person_id       > people.id
+Ref: payout_accounts.organization_id      > organizations.id
+Ref: mp_credentials.organization_id       - organizations.id
+
+// Catalog
+Ref: categories.alfa_module_id   > alfa_modules.id
+Ref: offers.organization_id      > organizations.id
+Ref: offers.image_file_id        > files.id
+Ref: category_offer.category_id  > categories.id
+Ref: category_offer.offer_id     > offers.id
+
+// Commercial relationships
+Ref: agreements.agency_id        > organizations.id
+Ref: agreements.counterparty_id  > organizations.id
+Ref: invitations.alfa_module_id     > alfa_modules.id
+Ref: invitations.inviter_person_id  > people.id
+Ref: invitations.inviter_org_id     > organizations.id
+Ref: invitations.order_id           > orders.id
+Ref: invitations.accepted_person_id > people.id
+
+// Entitlements
+Ref: plans.client_person_id      > people.id
+Ref: plans.alfa_module_id        > alfa_modules.id
+Ref: plans.city_id               > cities.id
+Ref: plans.zone_id               > zones.id
+Ref: plans.order_id              > orders.id
+Ref: plan_vouchers.plan_id               > plans.id
+Ref: plan_vouchers.offer_id              > offers.id
+Ref: plan_vouchers.holder_person_id      > people.id
+Ref: plan_vouchers.redeemed_by_person_id > people.id
+Ref: plan_vouchers.redeem_order_id       > orders.id
+
+// Money in
+Ref: orders.buyer_person_id      > people.id
+Ref: orders.seller_org_id        > organizations.id
+Ref: orders.alfa_module_id       > alfa_modules.id
+Ref: orders.plan_id              > plans.id
+Ref: orders.plan_voucher_id      > plan_vouchers.id
+Ref: orders.source_plan_id       > plans.id
+Ref: payments.order_id           > orders.id
+
+// Money out
+Ref: revenue_rules.alfa_module_id        > alfa_modules.id
+Ref: revenue_shares.order_id             > orders.id
+Ref: revenue_shares.revenue_rule_id      > revenue_rules.id
+Ref: revenue_shares.beneficiary_org_id   > organizations.id
+Ref: revenue_shares.beneficiary_person_id > people.id
+Ref: payouts.beneficiary_org_id  > organizations.id
+Ref: payouts.payout_account_id   > payout_accounts.id
+Ref: payout_items.payout_id          > payouts.id
+Ref: payout_items.revenue_share_id   - revenue_shares.id
+
+
+// ---------------------------------------------------------------------
+// GROUPS (visual clustering in dbdiagram)
+// ---------------------------------------------------------------------
+
+TableGroup Geography {
+  countries
+  states
+  cities
+  zones
+  neighborhoods
+}
+
+TableGroup Parties {
+  people
+  users
+  organizations
+  organization_members
+  payout_accounts
+  mp_credentials
+}
+
+TableGroup Catalog {
+  alfa_modules
+  categories
+  offers
+  category_offer
+  files
+}
+
+TableGroup Commercial {
+  agreements
+  invitations
+}
+
+TableGroup Entitlements {
+  plans
+  plan_vouchers
+}
+
+TableGroup MoneyIn {
+  orders
+  payments
+}
+
+TableGroup MoneyOut {
+  revenue_rules
+  revenue_shares
+  payouts
+  payout_items
+}

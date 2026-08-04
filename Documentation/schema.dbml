@@ -1,0 +1,514 @@
+// Alfas — database schema
+// Paste into https://dbdiagram.io/d
+
+Table agencies {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  city_id bigint
+  state_id smallint
+  company_email varchar(255) [not null]
+  owner_id bigint
+  tax_number varchar(255)
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint
+  neighborhood_id bigint
+  address varchar(255)
+}
+
+Table agreements {
+  id bigint [pk, increment]
+  business_id bigint
+  agency_id bigint [not null]
+  start_date date
+  end_date date
+  profit boolean [not null]
+  created_at timestamp
+  updated_at timestamp
+  token varchar(64)
+  host_email varchar(255)
+  accepted boolean [not null]
+}
+
+Table alfa_modules {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+  client_price numeric(8,2) [not null]
+  market_markup numeric(5,2) [not null]
+  minimum_discount_threshold numeric(10,2) [not null]
+  agent_price numeric(8,2)
+  plan_duration integer
+  marketplace_listing_duration integer
+  purchase_redemption_days integer [not null]
+}
+
+Table modulables {
+  id bigint [pk, increment]
+  alfa_module_id bigint [not null]
+  modulable_type varchar(255) [not null]
+  modulable_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+  indexes {
+    (alfa_module_id, modulable_id, modulable_type) [unique]
+  }
+}
+
+Table alfa_zones {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  city_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table businesses {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  tax_number varchar(255)
+  city_id bigint
+  state_id smallint
+  logo_id bigint [unique]
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint
+  neighborhood_id bigint
+  address varchar(255)
+  mp_access_token text
+  mp_refresh_token text
+  mp_user_id varchar(255)
+  mp_public_key varchar(255)
+  mp_token_expires_at timestamp
+  company_email varchar(255)
+}
+
+Table categories {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  slug varchar(255) [not null, unique]
+  description text
+  color varchar(255)
+  icon varchar(255)
+  is_active boolean [not null]
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint [not null]
+}
+
+Table category_product {
+  id bigint [pk, increment]
+  category_id bigint [not null]
+  product_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+  indexes {
+    (category_id, product_id) [unique]
+  }
+}
+
+Table cities {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  state_id smallint [not null]
+  postal_code smallint [not null]
+  alfa_zone boolean [not null]
+  nomenclature integer [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table failed_jobs {
+  id bigint [pk, increment]
+  uuid varchar(255) [not null, unique]
+  connection text [not null]
+  queue text [not null]
+  payload text [not null]
+  exception text [not null]
+  failed_at timestamp [not null]
+}
+
+Table files {
+  id bigint [pk, increment]
+  file_path varchar(255) [not null]
+  file_name varchar(255) [not null]
+  mime_type varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table invitations {
+  id bigint [pk, increment]
+  email varchar(255) [not null]
+  role varchar(255) [not null]
+  token varchar(64) [not null, unique]
+  used boolean [not null]
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint
+  pays_plan boolean
+}
+
+Table invoices {
+  id bigint [pk, increment]
+  total_price numeric(10,2) [not null]
+  invoice_id varchar(255) [not null]
+  buyer_person_id bigint
+  seller_person_id bigint
+  invoice_type invoices_invoice_type [not null]
+  total_paid numeric(10,2)
+  original_price numeric(10,2)
+  business_discount_rate numeric(5,2)
+  business_discount_amount numeric(10,2)
+  business_expected_price numeric(10,2)
+  platform_markup_rate numeric(5,2)
+  platform_markup_amount numeric(10,2)
+  marketplace_discount_rate numeric(5,2)
+  marketplace_discount_amount numeric(10,2)
+  business_net_amount numeric(10,2)
+  platform_fee_amount numeric(10,2)
+  status invoices_status [not null]
+  payment_status invoices_payment_status [not null]
+  issue_date date
+  due_date date
+  paid_at timestamp
+  cancelled_at timestamp
+  refunded_at timestamp
+  refund_reason text
+  external_reference varchar(255)
+  description text
+  service_period_start date
+  service_period_end date
+  business_id bigint
+  agency_id bigint
+  plan_id bigint
+  currency varchar(3) [not null]
+  subtotal numeric(10,2)
+  tax_rate numeric(5,2)
+  tax_amount numeric(10,2)
+  billing_city_id bigint
+  service_city_id bigint
+  tax_compliant boolean [not null]
+  invoice_number varchar(255)
+  fiscal_document_type invoices_fiscal_document_type
+  sent_at timestamp
+  viewed_at timestamp
+  reminder_count integer [not null]
+  last_reminder_at timestamp
+  payment_reminder_enabled boolean [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table market_products {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  user_id bigint [not null]
+  status market_products_status [not null]
+  created_at timestamp
+  updated_at timestamp
+  seller_type market_products_seller_type [not null]
+  plan_id bigint
+  expires_at timestamp
+}
+
+Table mercado_pago_invoices {
+  id bigint [pk, increment]
+  invoice_id bigint [not null]
+  payment_id varchar(255) [not null]
+  status varchar(255)
+  status_detail varchar(255)
+  payment_type_id varchar(255)
+  payment_method_id varchar(255)
+  preference_id varchar(255)
+  external_reference text [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table migrations {
+  id integer [pk, increment]
+  migration varchar(255) [not null]
+  batch integer [not null]
+}
+
+Table neighborhoods {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  postal_code varchar(255)
+  city_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+  district varchar(255)
+  alfa_zone_id bigint
+}
+
+Table password_reset_tokens {
+  email varchar(255) [pk]
+  token varchar(255) [not null]
+  created_at timestamp
+}
+
+Table people {
+  id bigint [pk, increment]
+  first_name varchar(255) [not null]
+  last_name varchar(255) [not null]
+  city_id bigint
+  state_id smallint
+  business_id bigint
+  agency_id bigint
+  created_at timestamp
+  updated_at timestamp
+  neighborhood_id bigint
+  mp_alias varchar(255)
+  tax_id varchar(20)
+  cbu_cvu varchar(22)
+}
+
+Table personal_access_tokens {
+  id bigint [pk, increment]
+  tokenable_type varchar(255) [not null]
+  tokenable_id bigint [not null]
+  name varchar(255) [not null]
+  token varchar(64) [not null, unique]
+  abilities text
+  last_used_at timestamp
+  expires_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table plans {
+  id bigint [pk, increment]
+  user_email varchar(255) [not null]
+  invoice_id bigint
+  file_id bigint [unique]
+  city_id bigint
+  token varchar(64) [not null, unique]
+  active boolean [not null]
+  created_at timestamp
+  updated_at timestamp
+  acquisition_method plans_acquisition_method [not null]
+  alfa_module_id bigint
+  temp_state_id smallint
+  temp_city_id bigint
+  temp_neighborhood_id bigint
+  neighborhood_id bigint
+  starting_at timestamp
+  ending_at timestamp
+  marketplace_processed_at timestamp
+  start_notified_at timestamp
+}
+
+Table products {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  name varchar(255) [not null]
+  description text
+  price numeric(10,2) [not null]
+  discount numeric(5,2) [not null]
+  file_id bigint [unique]
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint
+}
+
+Table purchases {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  product_id bigint [not null]
+  invoice_id bigint
+  quantity integer [not null]
+  total_price numeric(10,2) [not null]
+  created_at timestamp
+  updated_at timestamp
+  status varchar(20) [not null]
+  expires_at timestamp
+}
+
+Table revenue_distribution_rules {
+  id bigint [pk, increment]
+  invoice_type varchar(255) [not null]
+  alfa_module_id bigint
+  receiver_role varchar(255) [not null]
+  percentage numeric(5,2) [not null]
+  created_at timestamp
+  updated_at timestamp
+  location_context varchar(255)
+  amount_source revenue_distribution_rules_amount_source [not null]
+  geographic_scope varchar(255)
+  indexes {
+    (invoice_type, alfa_module_id, receiver_role, location_context) [unique]
+  }
+}
+
+Table revenue_distributions {
+  id bigint [pk, increment]
+  invoice_id bigint [not null]
+  revenue_distribution_rule_id bigint [not null]
+  receiver_person_id bigint
+  receiver_role varchar(255) [not null]
+  percentage numeric(5,2) [not null]
+  amount numeric(10,2) [not null]
+  status varchar(255) [not null]
+  processed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+  withdrawn_at timestamp
+  transfer_reference varchar(255)
+}
+
+Table states {
+  id smallint [pk, increment]
+  name varchar(50) [not null]
+  iso31662_code char(4) [not null, unique]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table users {
+  id bigint [pk, increment]
+  username varchar(255) [not null]
+  person_id bigint [not null, unique]
+  email varchar(255) [not null, unique]
+  password varchar(255) [not null]
+  is_new boolean [not null]
+  email_verified_at timestamp
+  role users_role [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+  alfa_module_id bigint
+  pays_plan boolean
+}
+
+Enum invoices_invoice_type {
+  "direct_plan_purchase"
+  "local_product_purchase"
+  "agency_plan_sale"
+  "host_plan_sale"
+  "marketplace_product_purchase"
+  "platform_marketplace_sale"
+  "host_marketplace_product_purchase"
+  "admin_invitation_marketplace_product_purchase"
+}
+
+Enum invoices_status {
+  "draft"
+  "pending"
+  "paid"
+  "overdue"
+  "cancelled"
+  "refunded"
+}
+
+Enum invoices_payment_status {
+  "pending"
+  "partial"
+  "completed"
+  "failed"
+}
+
+Enum invoices_fiscal_document_type {
+  "A"
+  "B"
+  "C"
+  "international"
+}
+
+Enum market_products_status {
+  "available"
+  "sold"
+  "expired"
+}
+
+Enum market_products_seller_type {
+  "client"
+  "platform"
+}
+
+Enum plans_acquisition_method {
+  "purchase"
+  "invitation"
+  "admin_invitation"
+}
+
+Enum revenue_distribution_rules_amount_source {
+  "total_paid"
+  "business_expected_price"
+  "platform_markup_amount"
+  "subtotal"
+  "tax_amount"
+  "business_discount_amount"
+  "original_price"
+}
+
+Enum users_role {
+  "admin"
+  "tourist"
+  "agency_user"
+  "host_user"
+  "business_user"
+  "external_user"
+  "client"
+}
+
+// ---------- Relationships ----------
+Ref: agencies.alfa_module_id > alfa_modules.id
+Ref: agencies.city_id > cities.id
+Ref: agencies.neighborhood_id > neighborhoods.id
+Ref: agencies.owner_id > people.id
+Ref: agencies.state_id > states.id
+Ref: agreements.agency_id > agencies.id
+Ref: agreements.business_id > businesses.id
+Ref: modulables.alfa_module_id > alfa_modules.id
+Ref: alfa_zones.city_id > cities.id
+Ref: businesses.alfa_module_id > alfa_modules.id
+Ref: businesses.city_id > cities.id
+Ref: businesses.logo_id > files.id
+Ref: businesses.neighborhood_id > neighborhoods.id
+Ref: businesses.state_id > states.id
+Ref: categories.alfa_module_id > alfa_modules.id
+Ref: category_product.category_id > categories.id
+Ref: category_product.product_id > products.id
+Ref: cities.state_id > states.id
+Ref: invitations.alfa_module_id > alfa_modules.id
+Ref: invoices.agency_id > agencies.id
+Ref: invoices.billing_city_id > cities.id
+Ref: invoices.business_id > businesses.id
+Ref: invoices.buyer_person_id > people.id
+Ref: invoices.plan_id > plans.id
+Ref: invoices.seller_person_id > people.id
+Ref: invoices.service_city_id > cities.id
+Ref: market_products.plan_id > plans.id
+Ref: market_products.product_id > products.id
+Ref: market_products.user_id > users.id
+Ref: mercado_pago_invoices.invoice_id > invoices.id
+Ref: neighborhoods.alfa_zone_id > alfa_zones.id
+Ref: neighborhoods.city_id > cities.id
+Ref: people.agency_id > agencies.id
+Ref: people.business_id > businesses.id
+Ref: people.city_id > cities.id
+Ref: people.neighborhood_id > neighborhoods.id
+Ref: people.state_id > states.id
+Ref: plans.alfa_module_id > alfa_modules.id
+Ref: plans.city_id > cities.id
+Ref: plans.file_id > files.id
+Ref: plans.invoice_id > invoices.id
+Ref: plans.neighborhood_id > neighborhoods.id
+Ref: plans.temp_city_id > cities.id
+Ref: plans.temp_neighborhood_id > neighborhoods.id
+Ref: plans.temp_state_id > states.id
+Ref: products.alfa_module_id > alfa_modules.id
+Ref: products.business_id > businesses.id
+Ref: products.file_id > files.id
+Ref: purchases.invoice_id > invoices.id
+Ref: purchases.product_id > products.id
+Ref: purchases.user_id > users.id
+Ref: revenue_distribution_rules.alfa_module_id > alfa_modules.id
+Ref: revenue_distributions.invoice_id > invoices.id
+Ref: revenue_distributions.receiver_person_id > people.id
+Ref: revenue_distributions.revenue_distribution_rule_id > revenue_distribution_rules.id
+Ref: users.alfa_module_id > alfa_modules.id
+Ref: users.person_id > people.id
