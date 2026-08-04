@@ -466,10 +466,6 @@ class RevenueDistributionService
                 }
                 return $this->resolveGeographicReceivers('business', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
 
-            case 'marketplace_agent':
-                // Special case for marketplace sales - agencies get revenue from expired discounts
-                return $this->resolveGeographicReceivers('agent', $rule, $clientLocation, $planLocation, $productLocation, $alfaModuleId);
-
             case 'reseller':
                 // Marketplace sale: reseller gets a share — use seller_person_id (original owner)
                 return [$invoice->seller_person_id];
@@ -656,15 +652,6 @@ class RevenueDistributionService
     }
 
     /**
-     * Find agency person in specified location (legacy method - returns first match)
-     */
-    private function findAgencyInLocation($location, $geographicScope)
-    {
-        $allAgencies = $this->findAllAgenciesInLocation($location, $geographicScope);
-        return empty($allAgencies) ? null : $allAgencies[0];
-    }
-
-    /**
      * Find ALL business persons in specified location that match the alfa module
      */
     private function findAllBusinessesInLocation($location, $geographicScope, $alfaModuleId = null)
@@ -705,66 +692,6 @@ class RevenueDistributionService
     }
 
     /**
-     * Find business person in specified location (legacy method - returns first match)
-     */
-    private function findBusinessInLocation($location, $geographicScope)
-    {
-        $allBusinesses = $this->findAllBusinessesInLocation($location, $geographicScope);
-        return empty($allBusinesses) ? null : $allBusinesses[0];
-    }
-
-    /**
-     * Attempt city → state fallback when no stakeholders found at initial scope (returns ALL matches)
-     */
-    private function findAllAgenciesWithFallback($location, $scope, $alfaModuleId = null)
-    {
-        if (!$location) return [];
-        // Try requested scope first with automatic fallback hierarchy
-        $scopes = [];
-        if ($scope === 'country') {
-            $scopes = ['country', 'state'];
-        } elseif ($scope === 'state') {
-            $scopes = ['state'];
-        } elseif ($scope === 'city') {
-            $scopes = ['city', 'state'];
-        } elseif ($scope === 'neighborhood') {
-            $scopes = ['neighborhood', 'city', 'state'];
-        } else { // default fallback
-            $scopes = ['city', 'state'];
-        }
-
-        foreach ($scopes as $tryScope) {
-            $ids = $this->findAllAgenciesInLocation($location, $tryScope, $alfaModuleId);
-            if (!empty($ids)) return $ids;
-        }
-
-        return [];
-    }
-
-    private function findAllBusinessesWithFallback($location, $scope, $alfaModuleId = null)
-    {
-        if (!$location) return [];
-        // Try requested scope first with automatic fallback hierarchy
-        $scopes = [];
-        if ($scope === 'country') {
-            $scopes = ['country', 'state'];
-        } elseif ($scope === 'state') {
-            $scopes = ['state'];
-        } elseif ($scope === 'city') {
-            $scopes = ['city', 'state'];
-        } elseif ($scope === 'neighborhood') {
-            $scopes = ['neighborhood', 'city', 'state'];
-        } else { // default fallback
-            $scopes = ['city', 'state'];
-        }
-        foreach ($scopes as $tryScope) {
-            $ids = $this->findAllBusinessesInLocation($location, $tryScope, $alfaModuleId);
-            if (!empty($ids)) return $ids;
-        }
-        return [];
-    }
-
-    /**
      * Find ALL host persons in specified location that match the alfa module
      */
     private function findAllHostsInLocation($location, $geographicScope, $alfaModuleId = null)
@@ -798,107 +725,6 @@ class RevenueDistributionService
         }
 
         return $query->select('people.id')->get()->pluck('id')->toArray();
-    }
-
-    private function findAllHostsWithFallback($location, $scope, $alfaModuleId = null)
-    {
-        if (!$location) return [];
-
-        if ($scope === 'country') {
-            $scopes = ['country', 'state'];
-        } elseif ($scope === 'state') {
-            $scopes = ['state'];
-        } elseif ($scope === 'city') {
-            $scopes = ['city', 'state'];
-        } elseif ($scope === 'neighborhood') {
-            $scopes = ['neighborhood', 'city', 'state'];
-        } else {
-            $scopes = ['city', 'state'];
-        }
-
-        foreach ($scopes as $tryScope) {
-            $ids = $this->findAllHostsInLocation($location, $tryScope, $alfaModuleId);
-            if (!empty($ids)) return $ids;
-        }
-
-        return [];
-    }
-
-    /**
-     * Legacy fallback methods for single stakeholder (kept for backward compatibility)
-     */
-    private function findAgencyWithFallback($location, $scope)
-    {
-        if (!$location) return null;
-        // Try requested scope first
-        $scopes = [];
-        if ($scope === 'state') {
-            $scopes = ['state'];
-        } else { // default to city
-            $scopes = ['city', 'state'];
-        }
-
-        foreach ($scopes as $tryScope) {
-            $id = $this->findAgencyInLocation($location, $tryScope);
-            if ($id) return $id;
-        }
-
-        return null;
-    }
-
-    private function findBusinessWithFallback($location, $scope)
-    {
-        if (!$location) return null;
-        $scopes = [];
-        if ($scope === 'state') {
-            $scopes = ['state'];
-        } else { // default to city
-            $scopes = ['city', 'state'];
-        }
-        foreach ($scopes as $tryScope) {
-            $id = $this->findBusinessInLocation($location, $tryScope);
-            if ($id) return $id;
-        }
-        return null;
-    }
-
-
-
-    /**
-     * Process pending distributions (placeholder for future payment processing)
-     */
-    public function processPendingDistributions()
-    {
-        $pendingDistributions = RevenueDistribution::pending()->get();
-
-        foreach ($pendingDistributions as $distribution) {
-            try {
-                // Here you would integrate with payment processing
-                // For now, we just mark as processed
-                $this->processDistribution($distribution);
-            } catch (\Exception $e) {
-                Log::error("Failed to process distribution {$distribution->id}: " . $e->getMessage());
-                $distribution->markAsFailed();
-            }
-        }
-    }
-
-    /**
-     * Process a single distribution (placeholder for payment logic)
-     */
-    private function processDistribution(RevenueDistribution $distribution)
-    {
-        // Placeholder for actual payment processing logic
-        // This could integrate with:
-        // - MercadoPago transfers
-        // - Bank transfers
-        // - Wallet credits
-        // - Etc.
-
-        Log::info("Processing distribution {$distribution->id}: {$distribution->amount} to person {$distribution->receiver_person_id} for role {$distribution->receiver_role}");
-
-        // For now, just mark as processed
-        $distribution->markAsProcessed();
     }
 
     /**
