@@ -236,32 +236,6 @@
             </div>
 
 
-            <!-- Module Assignment Card -->
-            <!-- COMMENTED OUT: Feature may not be needed anymore
-            <div class="grid-item">
-              <div class="modern-card">
-                <div class="modern-card-header">
-                  <i class="pi pi-map-marker"></i>
-                  <h3>Asignación de Módulos</h3>
-                </div>
-                <div class="modern-card-body">
-                  <p class="card-description">
-                    Asigna módulos alfa a lugares específicos (estados, ciudades, barrios). Gestiona qué zonas tienen acceso a cada módulo.
-                  </p>
-                  <div class="form-actions">
-                    <router-link to="/admin/module-assignments" custom v-slot="{ navigate }">
-                      <Button 
-                        label="Gestionar Módulos" 
-                        @click="navigate" 
-                        icon="pi pi-map-marker"
-                        class="action-btn" 
-                      />
-                    </router-link>
-                  </div>
-                </div>
-              </div>
-            </div>
-            -->
           </div>
         </div>
       </div>

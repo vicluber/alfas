@@ -198,16 +198,6 @@ export default {
     getRevenueDistributions() {
         return apiClient.get(`${ADMIN_PREFIX}/revenue-distributions`);
     },
-    // COMMENTED OUT: Feature may not be needed anymore
-    // getModuleAssignments() {
-    //     return apiClient.get(`${ADMIN_PREFIX}/module-assignments`);
-    // },
-    // createModuleAssignment(data) {
-    //     return apiClient.post(`${ADMIN_PREFIX}/module-assignments`, data);
-    // },
-    // deleteModuleAssignment(id) {
-    //     return apiClient.delete(`${ADMIN_PREFIX}/module-assignments/${id}`);
-    // },
 
     getUsers() {
         return apiClient.get(`${ADMIN_PREFIX}/users`);
@@ -310,12 +300,6 @@ export default {
     markPurchaseAsUsed(productId) {
         return getCsrfCookie().then(() => {
             return apiClient.post(`${CLIENT_PREFIX}/purchases/use`, { product_id: productId });
-        });
-    },
-
-    publishMarketProduct(productId) {
-        return getCsrfCookie().then(() => {
-            return apiClient.post(`${CLIENT_PREFIX}/market-products`, { product_id: productId });
         });
     },
 

@@ -15,9 +15,4 @@ class State extends Model
     {
         return $this->hasMany(City::class);
     }
-
-    public function alfaModules()
-    {
-        return $this->morphToMany(AlfaModule::class, 'modulable', 'modulables', 'modulable_id', 'alfa_module_id');
-    }
 }

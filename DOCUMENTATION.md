@@ -67,11 +67,6 @@
 - **update()** - Modify module → Admin dashboard
 - **destroy()** - Delete module → Admin dashboard
 
-## ModuleAssignmentController
-- **index()** - List module-location assignments → ModuleAssignments.vue (admin)
-- **store()** - Assign module to state/city/neighborhood → ModuleAssignments.vue
-- **destroy()** - Remove module assignment → ModuleAssignments.vue
-
 ## UserController
 - **index()** - List all users → Admin dashboard
 - **store()** - Admin creates new user → Admin dashboard

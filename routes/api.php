@@ -21,7 +21,6 @@ use App\Http\Controllers\AlfaModuleController;
 use App\Http\Controllers\AlfaZoneController;
 use App\Http\Controllers\RevenueDistributionRuleController;
 use App\Http\Controllers\RevenueDistributionController;
-use App\Http\Controllers\ModuleAssignmentController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BusinessProofController;
@@ -91,10 +90,6 @@ Route::middleware('auth:sanctum', 'verified', 'role:admin')
     Route::get('/revenue-distributions', [RevenueDistributionController::class, 'index']);
     Route::apiResource('categories', CategoryController::class);
     Route::get('/revenue-distribution-rules-options', [RevenueDistributionRuleController::class, 'getOptions']);
-    // COMMENTED OUT: Feature may not be needed anymore
-    // Route::get('/module-assignments', [ModuleAssignmentController::class, 'index']);
-    // Route::post('/module-assignments', [ModuleAssignmentController::class, 'store']);
-    // Route::delete('/module-assignments/{id}', [ModuleAssignmentController::class, 'destroy']);
     Route::post('/invitations', [InvitationController::class, 'send']);
     Route::post('/invitations/external-user', [InvitationController::class, 'sendExternalUser']);
     Route::get('/download-business-proof/{file}', [BusinessProofController::class, 'adminDownload'])->name('admin.download-business-proof');
@@ -172,7 +167,6 @@ Route::middleware('auth:sanctum', 'verified', 'role:client')
     Route::get('/purchases/marketplace', [PurchaseController::class, 'myMarketplacePurchases']);
     Route::post('/purchases/mercadopago', [PurchaseController::class, 'startMercadoPago']);
     Route::post('/purchases/use', [PurchaseController::class, 'markAsUsed']);
-    Route::post('/market-products', [MarketProductController::class, 'store']);
 });
 
 // External user routes (requires 'external_user' role)
