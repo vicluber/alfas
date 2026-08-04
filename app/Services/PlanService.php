@@ -464,6 +464,7 @@ class PlanService
                 'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
+                'total_paid'     => $payment->transaction_amount,
             ]);
 
             Log::info('[Plan:Client] Plan created — active immediately', [
@@ -567,6 +568,7 @@ class PlanService
                 'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
+                'total_paid'     => $payment->transaction_amount,
             ]);
 
             Log::info('[Plan:Agent] Plan created — inactive, awaiting client registration', [
@@ -741,6 +743,7 @@ class PlanService
                 'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
+                'total_paid'     => $payment->transaction_amount,
             ]);
 
             Log::info('[Plan:Host] Plan created — inactive, awaiting guest registration', [

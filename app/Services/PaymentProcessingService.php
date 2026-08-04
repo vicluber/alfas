@@ -51,7 +51,7 @@ class PaymentProcessingService
         // are guaranteed to operate on the exact same row.
         $marketProduct = $this->resolveMarketProduct($reference);
 
-        $invoice = $this->createInvoiceFromPayment($reference, $marketProduct);
+        $invoice = $this->createInvoiceFromPayment($reference, $marketProduct, $payment->transaction_amount);
         $this->recordMercadoPagoTransaction($invoice, $payment);
         $this->markMarketProductAsSold($marketProduct);
         $purchase = $this->createPurchaseFromPayment($reference, $invoice->id);
@@ -125,7 +125,7 @@ class PaymentProcessingService
      * 
      * Moved from PurchaseController::mercadoPagoCallback() lines 97-109
      */
-    private function createInvoiceFromPayment(array $reference, ?MarketProduct $marketProduct): Invoice
+    private function createInvoiceFromPayment(array $reference, ?MarketProduct $marketProduct, float $paidAmount): Invoice
     {
         $buyerUser = User::find($reference['user_id']);
         $buyerPersonId = $buyerUser ? $buyerUser->person_id : null;
@@ -187,6 +187,7 @@ class PaymentProcessingService
             'invoice_type' => $invoiceType,
             'payment_status' => 'completed',
             'paid_at' => now(),
+            'total_paid' => $paidAmount,
         ];
 
         if ($marketProduct) {
