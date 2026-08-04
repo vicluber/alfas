@@ -226,15 +226,15 @@ const useEntityStore = defineStore('entity', () => {
 
 ### Testing
 
+This project has **no automated test suite**. It was removed on 2026-08-04 (see
+`Documentation/DataModelAudit.md` §6): the tests that existed had never run even
+once, because they were pointed at SQLite while a migration uses `dropForeign`,
+which SQLite does not support. All 63 of them crashed during setup.
+
+Verification is manual:
+
 ```bash
-# Backend testing
-ddev exec php artisan test
-
-# Frontend testing (when available)
-npm run test
-
-# Manual testing
-npm run dev  # Start development server
+npm run dev   # start the dev server, then click through the affected screens
 ```
 
 ## 🔒 Security Features

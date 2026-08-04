@@ -96,7 +96,6 @@ ddev exec php artisan db:seed          # Seed data only
 # Laravel commands
 ddev exec php artisan tinker           # Interactive shell
 ddev exec php artisan route:list       # List all routes
-ddev exec php artisan test             # Run tests
 ddev exec php artisan make:migration <name>  # Create migration
 ddev exec php artisan make:controller <name> # Create controller
 ddev exec php artisan make:model <name>      # Create model

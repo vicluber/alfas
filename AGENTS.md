@@ -5,7 +5,7 @@
 - `routes/` API and web routes (`api.php`, `web.php` for SPA entry).
 - `resources/js/` Vue 3 app (components, stores, router, services); `resources/css/` styles.
 - `public/` public assets and Vite build output.
-- `config/`, `database/` (migrations, seeders, factories), `tests/` PHPUnit tests.
+- `config/`, `database/` (migrations, seeders). No `tests/` — this project has no test suite.
 - `artisan` CLI, `composer.json` PHP deps, `package.json` Vite/Vue deps.
 
 ## Build, Test, and Development Commands
@@ -16,7 +16,6 @@
 - `php artisan serve` — start Laravel backend on `http://127.0.0.1:8000`.
 - `npm run dev` — start Vite dev server for the Vue app.
 - `npm run build` — production build of frontend assets.
-- `php artisan test` (or `vendor/bin/phpunit`) — run test suite.
 
 ## Agent Interaction Rules
 - When the user asks questions (e.g., “why,” “how,” explanations), read files and answer; do not modify code unless explicitly asked to fix or implement something.
@@ -73,15 +72,18 @@ if (planStatus.is_currently_active) {
 - Controllers and services should always populate buyer/seller correctly for full auditability and revenue sharing.
 
 ## Testing Guidelines
-- Framework: PHPUnit (configured via `phpunit.xml`).
-- Place tests under `tests/Unit` and `tests/Feature`; name files `*Test.php`.
-- Prefer factories/seeders from `database/factories` to set up data.
-- Run `php artisan test` locally; aim for meaningful coverage around controllers, services, and policies.
+There is **no test suite**, and none should be added unless the owner asks for one.
+It was removed on 2026-08-04 — the tests that existed had never run once (they
+pointed at SQLite, which cannot handle a `dropForeign` call in one of the
+migrations, so all 63 crashed during setup). PHPUnit and Mockery were uninstalled.
+
+Verify changes by hand: `php -l` on changed files, `php artisan route:list`,
+`npm run build`, and clicking through the affected screens with `npm run dev`.
 
 ## Commit & Pull Request Guidelines
 - Use Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:` with a concise, imperative subject.
-- PRs should include: clear description, linked issues (e.g., `Closes #123`), screenshots/GIFs for UI changes, test notes, and migration notes if schema changes.
-- Ensure CI passes, code is formatted (Pint), and tests are green.
+- PRs should include: clear description, linked issues (e.g., `Closes #123`), screenshots/GIFs for UI changes, and migration notes if schema changes.
+- Ensure code is formatted (Pint) and the frontend builds (`npm run build`).
 
 ## Security & Configuration
 - Never commit secrets. Use `sample-env` to create `.env` and configure DB and mail.
