@@ -461,7 +461,6 @@ class PlanService
 
             $invoice->update([
                 'plan_id'        => $plan->id,
-                'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
                 'total_paid'     => $payment->transaction_amount,
@@ -565,7 +564,6 @@ class PlanService
 
             $invoice->update([
                 'plan_id'        => $plan->id,
-                'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
                 'total_paid'     => $payment->transaction_amount,
@@ -740,7 +738,6 @@ class PlanService
 
             $invoice->update([
                 'plan_id'        => $plan->id,
-                'status'         => 'paid',
                 'payment_status' => 'completed',
                 'paid_at'        => now(),
                 'total_paid'     => $payment->transaction_amount,

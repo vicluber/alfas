@@ -99,7 +99,6 @@ class AgencyController extends Controller
                     'invoice_type'     => 'agency_plan_sale',
                     'plan_id'          => $plan->id,
                     'payment_status'   => 'completed',
-                    'status'           => 'paid',
                 ]);
 
                 $plan->update(['invoice_id' => $invoice->id]);

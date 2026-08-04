@@ -80,18 +80,18 @@ class RevenueDistributionRule extends Model
         return $rules->groupBy('amount_source');
     }
 
-    // Get amount from invoice based on amount_source
+    // Get amount from invoice based on amount_source.
+    // Returns the column the rule actually names. No substitution: a rule that says
+    // total_paid must get total_paid, or the distribution is wrong and we want to know.
     public function getAmountFromInvoice($invoice)
     {
-        switch ($this->amount_source) {
-            case 'total_paid':
-                return $invoice->total_paid ?? $invoice->total_price;
-            case 'business_expected_price':
-                return $invoice->business_expected_price ?? 0;
-            case 'platform_markup_amount':
-                return $invoice->platform_markup_amount ?? 0;
-            default:
-                return $invoice->total_paid ?? $invoice->total_price;
-        }
+        return match ($this->amount_source) {
+            'total_paid' => $invoice->total_paid,
+            'business_expected_price' => $invoice->business_expected_price,
+            'platform_markup_amount' => $invoice->platform_markup_amount,
+            default => throw new \Exception(
+                "Rule {$this->id} has an unknown amount_source '{$this->amount_source}'"
+            ),
+        };
     }
 }

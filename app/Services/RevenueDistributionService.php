@@ -206,7 +206,7 @@ class RevenueDistributionService
                 'receiver_person_id' => $this->getPlatformPersonId(),
                 'receiver_role' => 'platform',
                 'percentage' => 100.00,
-                'amount' => $invoice->total_paid ?? $invoice->total_price,
+                'amount' => $invoice->total_paid,
                 'status' => 'pending',
             ];
         }
@@ -331,7 +331,7 @@ class RevenueDistributionService
                 'receiver_person_id' => $invoice->seller_person_id,
                 'receiver_role' => 'business',
                 'percentage' => 100.00,
-                'amount' => $invoice->total_paid ?? $invoice->total_price,
+                'amount' => $invoice->total_paid,
                 'status' => 'processed',
                 'processed_at' => now(),
             ]);
@@ -727,27 +727,4 @@ class RevenueDistributionService
         return $query->select('people.id')->get()->pluck('id')->toArray();
     }
 
-    /**
-     * Get revenue distribution summary for an invoice
-     */
-    public function getDistributionSummary(Invoice $invoice)
-    {
-        $distributions = $invoice->revenueDistributions()->with('receiverPerson', 'rule')->get();
-
-        return [
-            'total_amount' => $invoice->total_price,
-            'distributions' => $distributions->map(function ($distribution) {
-                return [
-                    'role' => $distribution->receiver_role,
-                    'percentage' => $distribution->percentage,
-                    'amount' => $distribution->amount,
-                    'receiver' => $distribution->receiverPerson ? 
-                        $distribution->receiverPerson->first_name . ' ' . $distribution->receiverPerson->last_name : 
-                        'Platform',
-                    'status' => $distribution->status,
-                ];
-            }),
-            'total_distributed' => $distributions->sum('amount'),
-        ];
-    }
 }

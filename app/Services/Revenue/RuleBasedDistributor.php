@@ -106,7 +106,7 @@ class RuleBasedDistributor
             'receiver_person_id'           => $invoice->seller_person_id,
             'receiver_role'                => 'business',
             'percentage'                   => 100.00,
-            'amount'                       => $invoice->total_paid ?? $invoice->total_price,
+            'amount'                       => $invoice->total_paid,
             'status'                       => 'processed',
             'processed_at'                 => now(),
         ]);
@@ -179,7 +179,7 @@ class RuleBasedDistributor
     private function getBaseAmount(Invoice $invoice, string $amountSource): float
     {
         return (float) match ($amountSource) {
-            'total_paid'              => $invoice->total_paid ?? $invoice->total_price,
+            'total_paid'              => $invoice->total_paid,
             'business_expected_price' => $invoice->business_expected_price,
             'platform_markup_amount'  => $invoice->platform_markup_amount,
             default                   => throw new \Exception("Unknown amount_source '{$amountSource}' for invoice {$invoice->id}"),

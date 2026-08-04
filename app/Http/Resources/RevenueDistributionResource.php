@@ -24,7 +24,6 @@ class RevenueDistributionResource extends JsonResource
             'id' => $this->id,
             'invoice_id' => $this->invoice_id,
             'invoice_type' => $invoice->invoice_type ?? null,
-            'invoice_number' => $invoice->invoice_number ?? null,
             'receiver_role' => $this->receiver_role,
             'receiver_person_id' => $this->receiver_person_id,
             'receiver_name' => $receiverName,
@@ -53,7 +52,7 @@ class RevenueDistributionResource extends JsonResource
                 'name' => $invoice->seller ? trim(($invoice->seller->first_name ?? '') . ' ' . ($invoice->seller->last_name ?? '')) : null,
             ] : null,
             'totals' => $invoice ? [
-                'total_paid' => (float) ($invoice->total_paid ?? 0),
+                'total_paid' => (float) $invoice->total_paid,
                 'business_expected_price' => (float) ($invoice->business_expected_price ?? 0),
                 'platform_markup_amount' => (float) ($invoice->platform_markup_amount ?? 0),
             ] : null,
