@@ -5,3 +5,9 @@ vendor
 /public
 alfas.code-workspace
 .phpunit.result.cache
+
+# Database dumps in the project root. These hold real customer emails and live
+# MercadoPago access tokens — never commit them. Only root-level *.sql is ignored,
+# so Documentation/schema.sql (structure only, no data) is still tracked.
+/*.sql
+/import-prod-db.sh
